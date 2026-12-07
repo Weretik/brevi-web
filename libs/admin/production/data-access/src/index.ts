@@ -4,47 +4,53 @@ export {
   useImportWorkshopStaffMutation,
   useSetWorkshopEmployeeActiveMutation,
   useUpdateWorkshopEmployeeMutation,
-} from './api/workshop-staff.api';
+} from './api/people/workshop-staff.api';
 export {
   useDeleteFabricNormMutation,
   useGetFabricNormsQuery,
   useGetModelCompositionsQuery,
   useImportFabricNormsMutation,
   useSaveFabricNormMutation,
-} from './api/fabric-norms.api';
+} from './api/norms/fabric-norms.api';
 export {
   useCopyProductionOrderMutation,
   useCreateProductionOrderMutation,
   useDeleteProductionOrderMutation,
-  useGetProductionColorsQuery,
-  useGetProductionEmbroideriesQuery,
-  useGetProductionModelSummaryQuery,
-  useGetProductionOrderFilterOptionsQuery,
   useGetProductionOrderHistoryQuery,
   useGetProductionOrderQuery,
-  useGetProductionOrdersQuery,
+  useUpdateProductionOrderMutation,
+} from './api/orders/production-orders.api';
+export {
+  useGetProductionColorsQuery,
+  useGetProductionEmbroideriesQuery,
   useGetProductionQuoteDraftQuery,
   useGetProductionQuoteSourcesQuery,
   useImportProductionOrdersMutation,
+} from './api/orders/production-order-sources.api';
+export {
+  useGetProductionModelSummaryQuery,
+  useGetProductionOrderFilterOptionsQuery,
+  useGetProductionOrdersQuery,
   useLazyGetProductionOrdersQuery,
-  useUpdateProductionOrderMutation,
-} from './api/production-orders.api';
+} from './api/orders/production-order-list.api';
 export {
   useCancelProductionShipmentMutation,
   useChangeProductionOrderStatusMutation,
   useCreateProductionShipmentMutation,
+  useSetProductionItemStagesMutation,
+} from './api/orders/production-tracking.api';
+export {
   useDeleteProductionOrderFileMutation,
   useImportProductionProgressMutation,
   useImportProductionReportPricesMutation,
   useSendProductionOrderTelegramMutation,
-  useSetProductionItemStagesMutation,
   useUploadProductionOrderFileMutation,
-} from './api/production-tracking.api';
+} from './api/orders/production-order-files.api';
 export {
   useGetWorkshopSettingsQuery,
   useSendWorkshopTelegramTestMutation,
   useUpdateWorkshopSettingsMutation,
-} from './api/workshop-settings.api';
+} from './api/settings/workshop-settings.api';
 export {
   useCreateProductionWorkMutation,
   useGetProductionItemWorkQuery,
@@ -54,28 +60,30 @@ export {
   useImportProductionWorkMutation,
   useSaveSewingForecastQueueMutation,
   useVoidProductionWorkMutation,
-} from './api/production-work.api';
+} from './api/work/production-work.api';
 export {
-  useClosePayrollMonthMutation,
-  useCreatePayrollAdjustmentMutation,
-  useCreatePayrollPaymentMutation,
   useGetPayrollEmployeeQuery,
   useGetPayrollMonthQuery,
   useGetPayrollYearQuery,
   useGetTimesheetDayQuery,
-  useReopenPayrollMonthMutation,
   useSaveTimesheetDayMutation,
+} from './api/people/payroll.api';
+export {
+  useClosePayrollMonthMutation,
+  useCreatePayrollAdjustmentMutation,
+  useCreatePayrollPaymentMutation,
+  useReopenPayrollMonthMutation,
   useSetPayrollEmbroideryMutation,
   useSetPayrollIssuedMutation,
   useSetPayrollRolesMutation,
   useVoidPayrollAdjustmentMutation,
   useVoidPayrollPaymentMutation,
-} from './api/payroll.api';
+} from './api/people/payroll-changes.api';
 export {
   useGetWorkshopDashboardQuery,
   useGetWorkshopReportQuery,
-} from './api/workshop-reports.api';
+} from './api/reports/workshop-reports.api';
 export {
   useGetWorkshopArchiveQuery,
   useImportWorkshopArchiveMutation,
-} from './api/workshop-archive.api';
+} from './api/reports/workshop-archive.api';

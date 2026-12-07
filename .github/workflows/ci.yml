@@ -11,21 +11,38 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Pull requests check only the projects their change affects; a push to master checks everything.
+      CI_SCOPE: ${{ github.event_name == 'push' && 'all' || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history lets Nx compare with the base branch and check only affected projects.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - uses: nrwl/nx-set-shas@v4
+      - run: npm run security:audit
       - run: npm run docs:check
+      - run: node --test .claude/hooks/guard.test.mjs
+      - run: npm run contracts:fixtures
       - run: npm run contracts:check
+      - run: npm run ci:test-scripts:fixtures
+      - run: npm run ci:test-scripts
+      - run: npm run architecture:structure:fixtures
+      - run: npm run architecture:structure
       - run: npm run lint
       - run: npm run typecheck:tests:web
-      - run: npm run test:web
+      - run: node tools/ci/run-affected.mjs test:web
+      - run: node tools/ci/run-affected.mjs check:admin-libs
       - run: npx nx build admin-react --configuration=production
       - run: npx nx build storefront --configuration=production
-      - run: npm run lint:site
+      - run: node tools/ci/run-affected.mjs lint:site
       - run: npx nx run site:typecheck
-      - run: npm run test:site
+      - run: node tools/ci/run-affected.mjs test:site
       - run: npx nx build site
+      # The snapshot must equal the contract on the BreviERP default branch; `npm run contracts:sync` refreshes it.
+      - run: npm run contracts:drift

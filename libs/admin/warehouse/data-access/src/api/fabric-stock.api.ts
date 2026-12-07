@@ -1,9 +1,10 @@
+import { apiCall, apiClient } from '@admin/shared/api-client';
+
 import { warehouseBaseApi } from './warehouse-base-api';
 import { warehouseApiError } from '../errors/warehouse-api-error';
+import { mapFabricMovementPage } from '../mappers/fabric-movement.mapper';
 import {
   mapFabricConsumption,
-  mapFabricMovementHistory,
-  mapFabricMovementPage,
   mapFabricStockChoices,
   mapFabricStockList,
   mapFabricStockOperation,
@@ -12,9 +13,7 @@ import {
 import type { components } from '@admin/shared/contracts';
 import type {
   AdjustFabricStockBody,
-  EditFabricMovementBody,
   FabricConsumption,
-  FabricMovementHistory,
   FabricMovementPage,
   FabricMovementQuery,
   FabricStockChoices,
@@ -23,8 +22,6 @@ import type {
   IssueFabricBody,
   OpenFabricStockBody,
   ReceiveFabricBody,
-  RestoreFabricMovementBody,
-  VoidFabricMovementBody,
 } from '@admin/warehouse/model';
 
 type Schemas = components['schemas'];
@@ -34,28 +31,15 @@ const openingInput = (body: OpenFabricStockBody): Schemas['OpenFabricStockInput'
 const receiptInput = (body: ReceiveFabricBody): Schemas['ReceiveFabricInput'] => body;
 const issueInput = (body: IssueFabricBody): Schemas['IssueFabricInput'] => body;
 const adjustmentInput = (body: AdjustFabricStockBody): Schemas['AdjustFabricStockInput'] => body;
-const editInput = (body: EditFabricMovementBody): Schemas['EditFabricMovementInput'] => body;
-const voidInput = (body: VoidFabricMovementBody): Schemas['VoidFabricMovementInput'] => body;
-const restoreInput = (body: RestoreFabricMovementBody): Schemas['RestoreFabricMovementInput'] =>
-  body;
 
 /** A stock operation moves balances, the movement list and the «Тканина» tab of items. */
-const stockChanged = (_result: unknown, error: unknown) =>
+export const stockChanged = (_result: unknown, error: unknown) =>
   error
     ? []
     : [
         { type: 'FabricStock' as const },
         { type: 'FabricMovement' as const },
         { type: 'ItemFabric' as const },
-      ];
-
-/** An edit, void or restore also changes the history of that movement. */
-const movementRevised = (_result: unknown, error: unknown, arg: { movementId: number }) =>
-  error
-    ? []
-    : [
-        ...stockChanged(_result, error),
-        { type: 'FabricMovement' as const, id: `HISTORY-${arg.movementId}` },
       ];
 
 const movementParams = (query: FabricMovementQuery) => ({
@@ -67,134 +51,95 @@ const movementParams = (query: FabricMovementQuery) => ({
   ...(query.search.trim() ? { search: query.search.trim() } : {}),
   ...(query.from ? { from: query.from } : {}),
   ...(query.to ? { to: query.to } : {}),
+  ...(query.supplierId ? { supplierId: query.supplierId } : {}),
 });
 
 export const fabricStockApi = warehouseBaseApi.injectEndpoints({
   endpoints: (build) => ({
     getFabricStock: build.query<FabricStockList, void>({
-      query: () => '/api/warehouse/fabric-stock',
-      transformResponse: mapFabricStockList,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (_arg, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/warehouse/fabric-stock', { signal }),
+          mapFabricStockList,
+          warehouseApiError,
+        ),
       providesTags: [{ type: 'FabricStock', id: 'LIST' }],
     }),
     getFabricStockChoices: build.query<FabricStockChoices, void>({
-      query: () => '/api/warehouse/fabric-stock/choices',
-      transformResponse: mapFabricStockChoices,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (_arg, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/warehouse/fabric-stock/choices', { signal }),
+          mapFabricStockChoices,
+          warehouseApiError,
+        ),
     }),
     getFabricMovements: build.query<FabricMovementPage, FabricMovementQuery>({
-      query: (query) => ({
-        url: '/api/warehouse/fabric-stock/movements',
-        params: movementParams(query),
-      }),
-      transformResponse: mapFabricMovementPage,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (query, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/warehouse/fabric-stock/movements', {
+            params: { query: movementParams(query) },
+            signal,
+          }),
+          mapFabricMovementPage,
+          warehouseApiError,
+        ),
       providesTags: [{ type: 'FabricMovement', id: 'LIST' }],
     }),
     openFabricStock: build.mutation<FabricStockOperationResult, OpenFabricStockBody>({
-      query: (body) => ({
-        url: '/api/warehouse/fabric-stock/openings',
-        method: 'POST',
-        body: openingInput(body),
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (body, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/warehouse/fabric-stock/openings', {
+            body: openingInput(body),
+            signal,
+          }),
+          mapFabricStockOperation,
+          warehouseApiError,
+        ),
       invalidatesTags: stockChanged,
     }),
     receiveFabric: build.mutation<FabricStockOperationResult, ReceiveFabricBody>({
-      query: (body) => ({
-        url: '/api/warehouse/fabric-stock/receipts',
-        method: 'POST',
-        body: receiptInput(body),
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (body, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/warehouse/fabric-stock/receipts', {
+            body: receiptInput(body),
+            signal,
+          }),
+          mapFabricStockOperation,
+          warehouseApiError,
+        ),
       invalidatesTags: stockChanged,
     }),
     issueFabric: build.mutation<FabricStockOperationResult, IssueFabricBody>({
-      query: (body) => ({
-        url: '/api/warehouse/fabric-stock/issues',
-        method: 'POST',
-        body: issueInput(body),
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (body, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/warehouse/fabric-stock/issues', { body: issueInput(body), signal }),
+          mapFabricStockOperation,
+          warehouseApiError,
+        ),
       invalidatesTags: stockChanged,
     }),
     adjustFabricStock: build.mutation<FabricStockOperationResult, AdjustFabricStockBody>({
-      query: (body) => ({
-        url: '/api/warehouse/fabric-stock/adjustments',
-        method: 'POST',
-        body: adjustmentInput(body),
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (body, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/warehouse/fabric-stock/adjustments', {
+            body: adjustmentInput(body),
+            signal,
+          }),
+          mapFabricStockOperation,
+          warehouseApiError,
+        ),
       invalidatesTags: stockChanged,
-    }),
-    reverseFabricMovement: build.mutation<
-      FabricStockOperationResult,
-      { movementId: number; reason: string }
-    >({
-      query: ({ movementId, reason }) => ({
-        url: `/api/warehouse/fabric-stock/movements/${movementId}/reverse`,
-        method: 'POST',
-        body: { reason } satisfies Schemas['ReverseFabricMovementInput'],
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
-      invalidatesTags: stockChanged,
-    }),
-    editFabricMovement: build.mutation<
-      FabricStockOperationResult,
-      { movementId: number; body: EditFabricMovementBody }
-    >({
-      query: ({ movementId, body }) => ({
-        url: `/api/warehouse/fabric-stock/movements/${movementId}`,
-        method: 'PUT',
-        body: editInput(body),
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
-      invalidatesTags: movementRevised,
-    }),
-    voidFabricMovement: build.mutation<
-      FabricStockOperationResult,
-      { movementId: number; body: VoidFabricMovementBody }
-    >({
-      query: ({ movementId, body }) => ({
-        url: `/api/warehouse/fabric-stock/movements/${movementId}/void`,
-        method: 'POST',
-        body: voidInput(body),
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
-      invalidatesTags: movementRevised,
-    }),
-    restoreFabricMovement: build.mutation<
-      FabricStockOperationResult,
-      { movementId: number; body: RestoreFabricMovementBody }
-    >({
-      query: ({ movementId, body }) => ({
-        url: `/api/warehouse/fabric-stock/movements/${movementId}/restore`,
-        method: 'POST',
-        body: restoreInput(body),
-      }),
-      transformResponse: mapFabricStockOperation,
-      transformErrorResponse: warehouseApiError,
-      invalidatesTags: movementRevised,
-    }),
-    getFabricMovementHistory: build.query<FabricMovementHistory, number>({
-      query: (movementId) => `/api/warehouse/fabric-stock/movements/${movementId}/revisions`,
-      transformResponse: mapFabricMovementHistory,
-      transformErrorResponse: warehouseApiError,
-      providesTags: (_result, _error, movementId) => [
-        { type: 'FabricMovement', id: `HISTORY-${movementId}` },
-      ],
     }),
     getFabricConsumption: build.query<FabricConsumption, { from: string; to: string }>({
-      query: (params) => ({ url: '/api/warehouse/fabric-stock/consumption', params }),
-      transformResponse: mapFabricConsumption,
-      transformErrorResponse: warehouseApiError,
+      queryFn: (params, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/warehouse/fabric-stock/consumption', {
+            params: { query: params },
+            signal,
+          }),
+          mapFabricConsumption,
+          warehouseApiError,
+        ),
       providesTags: [{ type: 'FabricMovement', id: 'CONSUMPTION' }],
     }),
   }),
@@ -202,9 +147,7 @@ export const fabricStockApi = warehouseBaseApi.injectEndpoints({
 
 export const {
   useAdjustFabricStockMutation,
-  useEditFabricMovementMutation,
   useGetFabricConsumptionQuery,
-  useGetFabricMovementHistoryQuery,
   useGetFabricMovementsQuery,
   useGetFabricStockChoicesQuery,
   useGetFabricStockQuery,
@@ -212,7 +155,4 @@ export const {
   useLazyGetFabricMovementsQuery,
   useOpenFabricStockMutation,
   useReceiveFabricMutation,
-  useRestoreFabricMovementMutation,
-  useReverseFabricMovementMutation,
-  useVoidFabricMovementMutation,
 } = fabricStockApi;

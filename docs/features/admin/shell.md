@@ -40,7 +40,8 @@ apps/admin-react/
     ├── router/
     │   ├── app-router.tsx # router provider
     │   ├── create-admin-router.tsx # /login, session guard, Admin-only users route
-    │   ├── legacy-menu.ts # groups, icons, sections
+    │   ├── legacy-menu.ts # menu types and order of the groups
+    │   ├── legacy-menu-{work,office,data,admin}.ts # groups, icons and items by section
     │   └── navigation-config.ts # navigation
     ├── theme/ # palette, typography, motion, components
     └── app.tsx # composition
@@ -72,15 +73,14 @@ libs/admin/shared/
     └── interceptors/ # CSRF header, 401 → end of session, logging
 ```
 
-**Where to look:** [composition](../../../apps/admin-react/src/app/app.tsx), [router](../../../apps/admin-react/src/app/router/app-router.tsx), [navigation](../../../apps/admin-react/src/app/router/navigation-config.ts), [session](../../../libs/admin/core/auth/src/index.ts), [routing architecture](../../architecture/admin/runtime/application.md), [shell specification](../../specs/admin/shell/001-react-admin-shell-theme/README.md), [design system specification](../../specs/admin/shell/002-workshop-design-system/README.md).
+**Where to look:** [composition](../../../apps/admin-react/src/app/app.tsx), [router](../../../apps/admin-react/src/app/router/routes/app-router.tsx), [navigation](../../../apps/admin-react/src/app/router/navigation/navigation-config.ts), [session](../../../libs/admin/core/auth/src/index.ts), [routing architecture](../../architecture/admin/runtime/application.md), [shell specification](../../specs/admin/shell/001-react-admin-shell-theme/README.md), [design system specification](../../specs/admin/shell/002-workshop-design-system/README.md).
 
 ## Tests
 
 - `libs/admin/core/shell/src/**/*.component.test.tsx`
 - `libs/admin/core/auth/src/**/*.test.ts(x)` (session, transport, return path, guard, login page)
-- `libs/admin/shared/api-client/src/interceptors/auth-interceptors.integration.test.ts`
+- `libs/admin/shared/api-client/src/client/api-client.integration.test.ts` (CSRF header, session end on 401)
 - `apps/admin-react/src/app/**/*.test.ts(x)` (router, providers, navigation, theme)
-- E2E (run only on request): `apps/admin-react-e2e/src/admin-react.shell.spec.ts`
 
 Focused run: `npx nx test admin-core-shell`; `npx nx test admin-core-auth`; `npx nx test admin-react -- src/app`.
 

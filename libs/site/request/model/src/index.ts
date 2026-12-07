@@ -3,6 +3,7 @@ export {
   REQUEST_ATTACHMENT_MAX_BYTES,
   REQUEST_FIELD_LIMITS,
   REQUEST_FORM_IDLE,
+  REQUEST_ID_FIELD,
   REQUEST_TRAP_FIELD,
 } from './lib/request-form';
 export type {
@@ -19,4 +20,4 @@ export {
   normalizeUkrainianPhone,
   validateRequest,
   validateRequestAttachment,
-} from './lib/validators/request-validators';
+} from './lib/request-validators';

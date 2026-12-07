@@ -1,8 +1,8 @@
 import { Box, Paper, Typography } from '@mui/material';
 
-import { numericTextSx } from '../../model/numeric-text';
+import { numericTextSx } from '../../model/desks/numeric-text';
 
-import type { DashboardMetric } from '../../model/dashboard-view';
+import type { DashboardMetric } from '../../model/desk-views/dashboard-view';
 
 interface MetricStripProps {
   metrics: readonly DashboardMetric[];

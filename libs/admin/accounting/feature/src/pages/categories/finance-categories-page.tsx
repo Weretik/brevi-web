@@ -1,13 +1,6 @@
 import {
-  useDeleteFinanceCategoryMutation,
-  useGetFinanceCategoriesQuery,
-} from '@admin/accounting/data-access';
-import {
   categoryDirectionLabels,
   categoryDirections,
-  countFinanceCategories,
-  financeCategoryRows,
-  ledgerScopeOfTab,
   ledgerTabOfScope,
   nextFinanceSortOrder,
 } from '@admin/accounting/model';
@@ -19,65 +12,39 @@ import {
   ReferencePageHeader,
   ReferenceSearchBar,
 } from '@admin/references/ui';
-import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Box, Button, Paper } from '@mui/material';
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 
 import { FinanceCategoryDrawer } from '../../components/categories/finance-category-drawer';
 import { LedgerScopeTabs } from '../../components/journal/ledger-scope-tabs';
-import { useAccountingSettings } from '../../hooks/accounts/use-accounting-settings';
-
-import type { FinanceCategoryEditorMode } from '../../hooks/categories/use-finance-category-editor';
-import type { CategoryDirection, FinanceCategoryRow } from '@admin/accounting/model';
+import { useFinanceCategoriesPage } from '../../hooks/categories/use-finance-categories-page';
 
 /** «Бухгалтерія → Категорії»: current books and «Домашня бухгалтерія» on tabs (`?tab=archive`). */
 export function FinanceCategoriesPage() {
   const { canCreate } = usePageRights();
-  const query = useGetFinanceCategoriesQuery();
-  const all = useMemo(() => query.data ?? [], [query.data]);
-  const loading = query.isLoading || query.isFetching;
-  const error = query.error
-    ? adminApiErrorMessage(query.error, 'Не вдалося завантажити категорії.')
-    : null;
-  const { cutoverDate } = useAccountingSettings();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const scope = ledgerScopeOfTab(searchParams.get('tab'));
-  const [direction, setDirection] = useState<CategoryDirection>('Expense');
-  const [search, setSearch] = useState('');
-  const [active, setActive] = useState<{
-    mode: FinanceCategoryEditorMode;
-    category: FinanceCategoryRow | null;
-    parentId: string | null;
-  } | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<FinanceCategoryRow | null>(null);
-  const [actionMessage, setActionMessage] = useState<string | null>(null);
-  const [deleteCategory, deleteState] = useDeleteFinanceCategoryMutation();
-  const counts = countFinanceCategories(all, scope);
-  const allRows = useMemo(
-    () => financeCategoryRows(all, scope, direction, ''),
-    [all, scope, direction],
-  );
-  const rows = useMemo(
-    () => (search.trim() ? financeCategoryRows(all, scope, direction, search) : allRows),
-    [all, allRows, scope, direction, search],
-  );
-
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    try {
-      await deleteCategory({ id: pendingDelete.id, version: pendingDelete.version }).unwrap();
-      setActionMessage('Готово: невикористану категорію видалено, використану — вимкнено.');
-    } catch (failure) {
-      setActionMessage(
-        `Не вдалося видалити категорію. ${adminApiErrorMessage(failure, 'Спробуйте ще раз.')}`,
-      );
-    }
-    setPendingDelete(null);
-  }
-
+  const {
+    query,
+    all,
+    loading,
+    error,
+    cutoverDate,
+    setSearchParams,
+    scope,
+    direction,
+    setDirection,
+    search,
+    setSearch,
+    active,
+    setActive,
+    actionMessage,
+    setActionMessage,
+    deleteState,
+    deletion,
+    counts,
+    allRows,
+    rows,
+  } = useFinanceCategoriesPage();
   return (
     <Box sx={{ minWidth: 0 }}>
       <ReferencePageHeader
@@ -139,7 +106,7 @@ export function FinanceCategoriesPage() {
           unavailable={Boolean(error)}
           onView={(category) => setActive({ mode: 'view', category, parentId: null })}
           onEdit={(category) => setActive({ mode: 'edit', category, parentId: null })}
-          onDelete={(id) => setPendingDelete(allRows.find((row) => row.id === id) ?? null)}
+          onDelete={(id) => deletion.request(allRows.find((row) => row.id === id) ?? null)}
         />
       </Paper>
       {active && (
@@ -165,16 +132,16 @@ export function FinanceCategoriesPage() {
         />
       )}
       <FinanceDeleteDialog
-        open={Boolean(pendingDelete)}
+        open={Boolean(deletion.pending)}
         title="Видалити категорію?"
         text={
-          pendingDelete?.level === 0 && pendingDelete.childCount > 0
-            ? `«${pendingDelete.name}» буде видалено разом із підкатегоріями: ${pendingDelete.childCount}. Якщо котрусь із них уже використано в операціях, усю гілку буде вимкнено замість видалення.`
-            : `«${pendingDelete?.name ?? ''}» буде видалено. Якщо категорію вже використано в операціях, її буде вимкнено замість видалення.`
+          deletion.pending?.level === 0 && deletion.pending.childCount > 0
+            ? `«${deletion.pending.name}» буде видалено разом із підкатегоріями: ${deletion.pending.childCount}. Якщо котрусь із них уже використано в операціях, усю гілку буде вимкнено замість видалення.`
+            : `«${deletion.pending?.name ?? ''}» буде видалено. Якщо категорію вже використано в операціях, її буде вимкнено замість видалення.`
         }
         deleting={deleteState.isLoading}
-        onClose={() => setPendingDelete(null)}
-        onConfirm={() => void confirmDelete()}
+        onClose={deletion.cancel}
+        onConfirm={() => void deletion.confirm()}
       />
     </Box>
   );

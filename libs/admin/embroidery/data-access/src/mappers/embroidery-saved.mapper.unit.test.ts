@@ -10,7 +10,7 @@ import type { components } from '@admin/shared/contracts';
 
 type Schemas = components['schemas'];
 
-const input: Schemas['CrmCalculateEmbroideryInput'] = {
+const input: Schemas['CalculateEmbroideryInput'] = {
   mode: 'Garment',
   quantity: 50,
   stitchesPerUnit: 10_000,
@@ -25,7 +25,7 @@ const input: Schemas['CrmCalculateEmbroideryInput'] = {
   expenseOverrides: null,
 };
 
-const saved: Schemas['CrmEmbroiderySavedCalculation'] = {
+const saved: Schemas['EmbroiderySavedCalculationResponse'] = {
   summary: {
     id: 42,
     number: 'ВШ-0042',
@@ -37,7 +37,7 @@ const saved: Schemas['CrmEmbroiderySavedCalculation'] = {
     stitchesPerUnit: 10_000,
     hoopLabel: '18 см',
     incomplete: true,
-    prices: [{ name: 'Опт', unit: 81.54, total: 4077, repeatUnit: 69.64 }],
+    price: { name: 'Опт', unit: 81.54, total: 4077, repeatUnit: 69.64 },
     createdAt: '2026-11-04T19:52:00Z',
     createdByName: 'Олена',
     mockup: {
@@ -77,7 +77,15 @@ describe('embroidery saved mapper', () => {
     const body = toSaveEmbroideryCalculationInput({
       name: '   ',
       customerPublicId: null,
-      calculation: { ...input, machineMinutes: null, expenseOverrides: {} },
+      category: 'Категорія 1',
+      calculation: {
+        ...input,
+        mode: 'Garment',
+        program: 'New',
+        materialMode: 'UsedBlanks',
+        machineMinutes: null,
+        expenseOverrides: {},
+      },
     });
 
     expect(body.name).toBeNull();

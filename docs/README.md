@@ -2,6 +2,7 @@
 
 This is the index of versioned frontend documentation.
 
+- [Workspace architecture decisions (ADR)](architecture/adr/README.md) — Nx workspace, admin SPA, OpenAPI types, and the list of key decisions the audit checks.
 - [Current frontend inventory](architecture/frontend-inventory.md)
 - [Technology stack and key libraries](architecture/technology-and-packages.md)
 - [Admin architecture](architecture/admin/README.md)
@@ -11,7 +12,7 @@ This is the index of versioned frontend documentation.
 - [Local startup and diagnostics](operations/README.md)
 - [Admin API integration](architecture/api/README.md)
 - [API contract lifecycle](architecture/api/contract-workflow.md)
-- [Backend OpenAPI snapshot](contracts/openapi/SOURCE.json)
+- [Backend OpenAPI snapshot](contracts/openapi/SOURCE.md)
 - [Stable engineering rules](standards/README.md)
 - [Feature specifications](specs/README.md)
 - [Idea: sign-in and access like Kedr](ideas/auth-like-kedr.md) (Russian; not an accepted decision)

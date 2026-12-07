@@ -1,8 +1,10 @@
-import { customerListTag } from '../../cache/customers/customer-cache';
-import { customerApiError } from '../../errors/customer-api-error';
-import { mapCustomerKeepinSyncResult } from '../../mappers/customers/customer-keepin-sync.mapper';
+import { apiCall, apiClient } from '@admin/shared/api-client';
 
-import type { CustomerEndpointBuilder } from '../customer-endpoint-builder';
+import { customerListTag } from '../../cache/customer-cache';
+import { customerApiError } from '../../errors/customer-api-error';
+import { mapCustomerKeepinSyncResult } from '../../mappers/customer-keepin-sync.mapper';
+
+import type { CustomerEndpointBuilder } from '../base/customer-endpoint-builder';
 import type { CustomerKeepinSyncResult } from '@admin/clients/model';
 import type { operations } from '@admin/shared/contracts';
 
@@ -14,13 +16,15 @@ export function customerKeepinSync(build: CustomerEndpointBuilder) {
   return {
     /** «Оновити з KeepinCRM»: the daily refresh, applied, never deleting. */
     syncCustomersFromKeepinCrm: build.mutation<CustomerKeepinSyncResult, void>({
-      query: () => ({
-        url: '/api/crm/customers/keepin-sync',
-        method: 'POST',
-        body: { dryRun: false, removeUnlinked: false } satisfies Body,
-      }),
-      transformResponse: mapCustomerKeepinSyncResult,
-      transformErrorResponse: customerApiError,
+      queryFn: (_arg, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/crm/customers/keepin-sync', {
+            body: { dryRun: false, removeUnlinked: false } satisfies Body,
+            signal,
+          }),
+          mapCustomerKeepinSyncResult,
+          customerApiError,
+        ),
       invalidatesTags: (_, error) => (error ? [] : [customerListTag]),
     }),
   };

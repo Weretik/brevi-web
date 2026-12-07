@@ -5,11 +5,11 @@ export {
   useGetPurchasePaymentCandidatesQuery,
   useLinkPurchasePaymentMutation,
   useUnlinkPurchasePaymentMutation,
-  useRecognizeNewPurchaseFilesMutation,
+  useStartNewPurchaseFilesRecognitionMutation,
   useRecognizePurchaseFileMutation,
   useSavePurchaseDocumentMutation,
   useGetPurchaseSuppliersQuery,
   useGetPurchaseSyncStateQuery,
   useReviewPurchaseInvoiceMutation,
   useSyncPurchaseInvoicesMutation,
-} from './api/purchasing.api';
+} from './api/base/purchasing.api';

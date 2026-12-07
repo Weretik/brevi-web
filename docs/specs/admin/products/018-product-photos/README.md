@@ -1,6 +1,6 @@
 # 018 — Product photos, old-site photo import and the active switch
 
-**Status:** implemented 2026-11-04. **Backend:** [CAT-018](../../../../contracts/openapi/backend/catalog/product-photos.openapi.yaml) (BreviERP `docs/sdd/specs/catalog/018-product-photos-and-old-site-import`).
+**Status:** implemented 2026-11-04. **Backend:** [CAT-018](../../../../contracts/openapi/openapi.json) (BreviERP `docs/sdd/specs/catalog/018-product-photos-and-old-site-import`).
 
 The owner asked (2026-11-04) for product photos that quotes (КП) show, the old-site photos and missing sewing models brought over, and a visible «Активний» state with a filter on the «Товари» page.
 
@@ -20,7 +20,7 @@ The owner asked (2026-11-04) for product photos that quotes (КП) show, the old
 - `libs/admin/products/model/src/{entities,validators,mappers}/product-photos/`, `ordering/move-photo.ts` — types, file reading, report sum, moving.
 - `libs/admin/products/feature/src/components/product-photos/` — tab «Фото» and the import panel; hooks in `hooks/product-photos/`.
 - `libs/admin/products/feature/src/hooks/product-overview/use-product-active-switch.ts` — the switch.
-- `libs/admin/products/ui/src/components/product-overview/product-overview-grid.tsx` (columns «Фото», «Активний»), `product-overview-section-chips.tsx` (chips), `sewing-card/sewing-card-header.tsx` (switch).
+- `libs/admin/products/ui/src/tables/product-overview/product-overview-grid.tsx` (columns «Фото», «Активний»), `product-overview-section-chips.tsx` (chips), `sewing-card/sewing-card-header.tsx` (switch).
 
 ## Tests
 

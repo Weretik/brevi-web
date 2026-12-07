@@ -54,16 +54,29 @@ Requirements describe business behavior, design describes frontend boundaries an
 
 If the user authorizes an entire feature, phase, or set of `SC-*` scenarios, the AI proceeds independently through all ready task files in that scope according to `Depends on`. A separate command for each subphase is unnecessary. Execution stops when the scope is complete or a specific blocker requires a decision or new authorization.
 
-## Staged structure check
+## Full audit after the feature
 
-Implement a feature in stages (one scenario, task slice, or layer at a time). After each stage, run a short structure check on the files that stage touched: split files, components, and hooks that mix responsibilities; split large visual components into smaller ones; and move crowded "dump" folders into logical folders or modules under the code organization rules. Do not leave this for the end of the feature. The check is local to changed files and is not the full code audit, which still runs only at the user's explicit request. After the last stage, do a short final pass over the whole feature.
+Implement a feature in stages (one scenario, task slice, or layer at a time) and put every new file where the [code organization rules](code-organization.md) require it from the start. There is no separate structure check after each stage: a local check of changed files misses important problems (owner decision 2026-11-14). When the whole feature is implemented, run one full code audit of the feature against all architecture rules, not only the changed files: library and layer boundaries, data access through the contract, no dump folders, files, components and hooks split by responsibility, theme, locale, states, tests by level, and the feature card and catalog against the code. Fix the confirmed findings before reporting the feature complete.
 
 ## Closing checklist
 
-Before reporting a feature complete, check each item that applies: the feature card and [feature catalog](../../features/README.md) row are created or updated; the [specification index](../../specs/README.md) row and traceability are current; the card's "Tests" section is current; the contract snapshot and generated types are synced after a backend change; loading, empty, and error states exist; a new Admin page, route or action follows [«Права доступу»](../admin/access-rights.md) (menu `access` key, route inside `RequirePageAccess`, buttons by `canAccess`, `defaultAccess` fixture); the existing theme (light and dark), responsive rules, and locale are respected; architecture documentation is updated when a module, route, or boundary is added or changed; the staged structure checks are done.
+Before reporting a feature complete, check each item that applies: the feature card and [feature catalog](../../features/README.md) row are created or updated; the [specification index](../../specs/README.md) row and traceability are current; the card's "Tests" section is current; the contract snapshot and generated types are synced after a backend change; loading, empty, and error states exist; a new Admin page, route or action follows [«Права доступу»](../admin/access-rights.md) (menu `access` key, route inside `RequirePageAccess`, buttons by `canAccess`, `defaultAccess` fixture); the existing theme (light and dark), responsive rules, and locale are respected; architecture documentation is updated when a module, route, or boundary is added or changed; the full feature audit is done and its findings are fixed.
 
 When changing an existing feature, open its card and the code and tests it lists before editing.
 
 ## Completion criteria
 
 All in-scope `SC-*` scenarios are implemented or explicitly deferred; tasks and checkpoints are complete; contracts, documentation, and implementation agree; and evidence of focused tests and regression for the affected feature is recorded. Checks needed for its risks pass or their absence is documented. General tests and a full suite run only at the user's explicit request. The delivery report lists scope, changed files, evidence, unrun checks, and real residual risks. Architecture findings in the current scope must be `verified`; an `open`, `blocked`, or `planned` finding blocks delivery, while `deferred-approved` requires a separate SDD/task, an owner, and explicit approval that the finding is not a prerequisite of the current result.
+
+## Branch names
+
+Every feature or fix is a new branch from the default branch (`master`), named in the Conventional Branch format `<type>/<short-description-in-kebab-case>`.
+
+- **Types:** `feat` (new feature), `fix` (bug), `hotfix` (urgent production fix), `refactor`, `perf`, `docs`, `test`, `chore` (infrastructure, dependencies, CI).
+- **Description:** English, lowercase letters, digits and hyphens, 3–6 words. Examples: `feat/site-order-1c-link`, `fix/model-category-save-button`, `chore/ci-contract-drift`.
+- **Forbidden:** the word `claude`, random suffixes, hashes and dates.
+- **Several repositories:** a feature that touches more than one repository uses the same branch name in all of them.
+- **Bots:** `dependabot/*` and `renovate/*` are allowed as they are. The automatic `chore/sync-backend-contract` branch is valid (three words).
+- **Check:** the `Branch name` workflow (`.github/workflows/branch-name.yml`) runs on every pull request, with no path filter, and fails with an explanation when the name breaks these rules. To make it block merging, mark the `branch name` check as required for `master` in GitHub Settings → Branches (or Rulesets).
+- **No AI attribution:** commits, merge and squash commits, and pull request descriptions carry no `Co-Authored-By`, no `Claude-Session`, and no "Generated with Claude Code" line; the author and committer is the repository owner only (Weretik).
+- **Commit and PR titles:** every commit, pull request title and squash commit follows Conventional Commits `<type>(<scope>): <description>`: English, an optional lowercase scope (module or app), the description starting with a lowercase letter, no trailing period, at most 72 characters; types `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `ci`, `build`; for example `fix(catalog): keep the category filter after reload`. The squash merge takes the PR title as the commit message, and the `PR title` workflow checks it on every pull request.

@@ -1,30 +1,19 @@
-import { productionOrderOverview, productionStageLabels, todayIso } from '@admin/production/model';
-import {
-  ProductionCancelDialog,
-  ProductionConfirmDialog,
-  ProductionItemsTable,
-  ProductionOrderDueAlert,
-  ProductionOrderFacts,
-  ProductionOrderPrint,
-  ProductionOrderStatusPill,
-} from '@admin/production/ui';
+import { ProductionOrderPrint } from '@admin/production/ui';
 import { ReferenceListAlerts, ReferencePageHeader } from '@admin/references/ui';
-import { Alert, Box, CircularProgress, Stack } from '@mui/material';
+import { Alert, Box, CircularProgress } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { ProductionItemDrawer } from '../../components/orders/production-item-drawer';
-import { ProductionItemPanel } from '../../components/orders/production-item-panel';
-import { ProductionOrderActions } from '../../components/orders/production-order-actions';
-import { ProductionOrderHeaderDrawer } from '../../components/orders/production-order-header-drawer';
-import { ProductionOrderHistoryDrawer } from '../../components/orders/production-order-history-drawer';
-import { ProductionOrderWork } from '../../components/tracking/production-order-work';
-import { ProductionShipmentDrawer } from '../../components/tracking/production-shipment-drawer';
+import { ProductionOrderContent } from './production-order-content';
+import { ProductionOrderActions } from '../../components/orders/page/production-order-actions';
+import { ProductionOrderDialogs } from '../../components/orders/page/production-order-dialogs';
+import { ProductionOrderEditDrawers } from '../../components/orders/page/production-order-edit-drawers';
+import { ProductionOrderHistoryDrawer } from '../../components/orders/page/production-order-history-drawer';
 import { useProductionOrderFiles } from '../../hooks/files/use-production-order-files';
-import { useProductionItemPanel } from '../../hooks/orders/use-production-item-panel';
-import { useProductionOrder } from '../../hooks/orders/use-production-order';
-import { useProductionOrderActions } from '../../hooks/orders/use-production-order-actions';
-import { useProductionOrderEditor } from '../../hooks/orders/use-production-order-editor';
+import { useProductionOrder } from '../../hooks/order-editor/use-production-order';
+import { useProductionOrderActions } from '../../hooks/order-editor/use-production-order-actions';
+import { useProductionOrderEditor } from '../../hooks/order-editor/use-production-order-editor';
+import { useProductionItemPanel } from '../../hooks/order-items/use-production-item-panel';
 import { useProductionTelegram } from '../../hooks/telegram/use-production-telegram';
 import { useProductionItemTracking } from '../../hooks/tracking/use-production-item-tracking';
 import { useProductionOrderStatus } from '../../hooks/tracking/use-production-order-status';
@@ -80,10 +69,6 @@ export function ProductionOrderPage() {
     );
 
   const { permissions } = order;
-  const editing = editor.editing;
-  const overview = productionOrderOverview(order, todayIso());
-  const quoteId = order.quoteId;
-  const openItem = panel.item;
 
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -114,70 +99,23 @@ export function ProductionOrderPage() {
         actionMessage={message}
         onCloseActionMessage={() => setMessage(null)}
       />
-      {order.status !== 'New' && (
-        <Box sx={{ mb: 2 }}>
-          <ProductionOrderStatusPill status={order.status} />
-        </Box>
-      )}
-      <ProductionOrderDueAlert overview={overview} />
-      <ProductionOrderFacts
+      <ProductionOrderContent
         order={order}
-        overview={overview}
-        onOpenQuote={quoteId === null ? undefined : () => navigate(`/crm/quotes/${quoteId}`)}
+        editing={Boolean(editor.editing)}
+        panel={panel}
+        tracking={tracking}
+        files={files}
+        telegram={telegram}
+        onEditItem={editor.editItem}
+        onMessage={setMessage}
       />
-      <Stack sx={{ gap: 2 }}>
-        <ProductionItemsTable
-          items={order.items}
-          overview={overview}
-          selectedId={panel.item?.id ?? null}
-          busy={tracking.busy}
-          onOpen={(item) => panel.open(item)}
-          onNextStage={permissions.canTrack ? panel.askStage : undefined}
-        />
-        <ProductionOrderWork
-          order={order}
-          filesBusy={files.busy}
-          telegramBusy={telegram.busy}
-          onUpload={(kind, file) => void files.add(null, kind, file)}
-          onDeleteFile={files.requestDelete}
-          onSendTelegram={() => void telegram.send()}
-          onOpenSettings={permissions.canTrack ? () => navigate('/production/settings') : undefined}
-        />
-      </Stack>
-      {openItem && !editing && !tracking.shipping && (
-        <ProductionItemPanel
-          order={order}
-          item={openItem}
-          tab={panel.tab}
-          busy={tracking.busy || files.busy}
-          onTab={panel.setTab}
-          onMove={(item) => panel.open(item)}
-          onClose={panel.close}
-          onEdit={permissions.canEdit ? () => editor.editItem(openItem) : undefined}
-          onToggleStage={(stage) => void tracking.toggle(openItem, stage)}
-          onShip={() => tracking.openShipping(openItem)}
-          onCancelShipment={(shipmentId) => void tracking.cancel(shipmentId)}
-          onUpload={(kind, file) => void files.add(openItem.id, kind, file)}
-          onDeleteFile={files.requestDelete}
-          onMessage={setMessage}
-        />
-      )}
-      <ProductionConfirmDialog
-        open={panel.pending !== null}
-        title="Відмітити етап?"
-        text={
-          panel.pending
-            ? `Позиція ${panel.pending.item.position} «${panel.pending.item.modelName}»: етап «${productionStageLabels[panel.pending.stage]}».`
-            : ''
-        }
-        confirmLabel="Відмітити"
-        busy={tracking.busy}
-        onClose={panel.cancelStage}
-        onConfirm={() => {
-          const pending = panel.pending;
-          panel.cancelStage();
-          if (pending) void tracking.toggle(pending.item, pending.stage);
-        }}
+      <ProductionOrderDialogs
+        order={order}
+        panel={panel}
+        tracking={tracking}
+        status={status}
+        files={files}
+        actions={actions}
       />
       {historyOpen && (
         <ProductionOrderHistoryDrawer
@@ -188,73 +126,7 @@ export function ProductionOrderPage() {
           onClose={() => setHistoryOpen(false)}
         />
       )}
-      {editing?.kind === 'header' && (
-        <ProductionOrderHeaderDrawer
-          number={order.number}
-          values={editing.values}
-          errors={editor.headerErrors}
-          message={editor.message}
-          saving={editor.saving}
-          onChange={editor.changeHeader}
-          onClose={editor.close}
-          onSubmit={() => void editor.save()}
-        />
-      )}
-      {editing?.kind === 'item' && (
-        <ProductionItemDrawer
-          item={editing.item}
-          values={editing.values}
-          errors={editor.itemErrors}
-          withRate={permissions.seesSewingRate}
-          message={editor.message}
-          saving={editor.saving}
-          onChange={editor.changeItem}
-          onClose={editor.close}
-          onSubmit={() => void editor.save()}
-        />
-      )}
-      {tracking.shipping && (
-        <ProductionShipmentDrawer
-          item={tracking.shipping.item}
-          values={tracking.shipping.values}
-          errors={tracking.errors}
-          message={tracking.message}
-          saving={tracking.saving}
-          onChange={tracking.changeShipping}
-          onClose={tracking.closeShipping}
-          onSubmit={() => void tracking.ship()}
-        />
-      )}
-      <ProductionCancelDialog
-        open={status.cancelling}
-        number={order.number}
-        reason={status.reason}
-        error={status.reasonError}
-        busy={status.busy}
-        onChange={status.changeReason}
-        onClose={status.closeCancel}
-        onConfirm={() => void status.confirmCancel()}
-      />
-      <ProductionConfirmDialog
-        open={files.deleting !== null}
-        title="Видалити файл?"
-        text={`Файл «${files.deleting?.name ?? ''}» зникне із завдання.`}
-        confirmLabel="Видалити"
-        danger
-        busy={files.removing}
-        onClose={files.cancelDelete}
-        onConfirm={() => void files.confirmDelete()}
-      />
-      <ProductionConfirmDialog
-        open={actions.confirmingDelete}
-        title="Видалити завдання?"
-        text={`Завдання № ${order.number} зникне зі списку. КП залишиться.`}
-        confirmLabel="Видалити"
-        danger
-        busy={actions.deleting}
-        onClose={actions.cancelDelete}
-        onConfirm={() => void actions.confirmDelete()}
-      />
+      <ProductionOrderEditDrawers order={order} editor={editor} tracking={tracking} />
       <ProductionOrderPrint order={order} />
     </Box>
   );

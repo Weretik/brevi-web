@@ -1,35 +1,14 @@
-import { useImportFabricNormsMutation } from '@admin/production/data-access';
-import {
-  countFabricNorms,
-  filterFabricNorms,
-  parseBatchSize,
-  parseFabricNormImportFile,
-} from '@admin/production/model';
-import {
-  FabricNormFilterChips,
-  FabricNormModelList,
-  ModelWorkCard,
-  ProductionConfirmDialog,
-} from '@admin/production/ui';
-import {
-  ReferenceFilterRow,
-  ReferenceListAlerts,
-  ReferencePageHeader,
-  ReferenceSearchBar,
-} from '@admin/references/ui';
+import { parseFabricNormImportFile } from '@admin/production/model';
+import { ModelWorkCard, ProductionConfirmDialog } from '@admin/production/ui';
+import { ReferenceListAlerts, ReferencePageHeader } from '@admin/references/ui';
 import { usePageRights } from '@admin/shared/ui';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import { Box, Button, Typography } from '@mui/material';
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 
+import { FabricNormModelColumn } from './fabric-norm-model-column';
 import { ProductionImportDrawer } from '../../components/import/production-import-drawer';
 import { FabricNormDrawer } from '../../components/norms/fabric-norm-drawer';
-import { useFabricNormDeletion } from '../../hooks/norms/use-fabric-norm-deletion';
-import { useFabricNorms } from '../../hooks/norms/use-fabric-norms';
-import { useModelCompositions } from '../../hooks/norms/use-model-compositions';
-
-import type { FabricNormFilter, FabricNormRow } from '@admin/production/model';
+import { useFabricNormsPage } from '../../hooks/norms/use-fabric-norms-page';
 
 /**
  * «Швейний цех › Норми витрати тканини»: the list of models on the left and the work card of the
@@ -39,29 +18,26 @@ import type { FabricNormFilter, FabricNormRow } from '@admin/production/model';
 export function FabricNormsPage() {
   const rights = usePageRights();
   const { canCreate } = rights;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { rows, loading, error, reload } = useFabricNorms();
-  const compositions = useModelCompositions();
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<FabricNormFilter>(null);
-  const [batchText, setBatchText] = useState('');
-  const [editing, setEditing] = useState<FabricNormRow | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const deletion = useFabricNormDeletion(setMessage);
-  const [importNorms] = useImportFabricNormsMutation();
-  const filtered = useMemo(() => filterFabricNorms(rows, search, filter), [rows, search, filter]);
-
-  const requested = searchParams.get('model');
-  const selected = filtered.find((row) => row.modelCode === requested) ?? filtered[0] ?? null;
-  const composition = selected
-    ? compositions.rows.find((model) => model.modelCode === selected.modelCode)
-    : undefined;
-  const batchSize = parseBatchSize(batchText);
-
-  const select = (row: FabricNormRow) =>
-    setSearchParams({ model: row.modelCode }, { replace: true });
-
+  const page = useFabricNormsPage();
+  const {
+    loading,
+    error,
+    reload,
+    compositions,
+    batchText,
+    setBatchText,
+    editing,
+    setEditing,
+    importing,
+    setImporting,
+    message,
+    setMessage,
+    deletion,
+    importNorms,
+    selected,
+    composition,
+    batchSize,
+  } = page;
   return (
     <Box sx={{ minWidth: 0 }}>
       <ReferencePageHeader
@@ -96,38 +72,7 @@ export function FabricNormsPage() {
           alignItems: 'start',
         }}
       >
-        <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          <ReferenceSearchBar
-            placeholder="Модель або MOD"
-            label="Пошук моделей"
-            value={search}
-            onChange={setSearch}
-          />
-          <ReferenceFilterRow
-            filters={
-              <FabricNormFilterChips
-                total={rows.length}
-                counts={countFabricNorms(rows)}
-                value={filter}
-                onChange={setFilter}
-              />
-            }
-            count={filtered.length}
-            total={rows.length}
-            countLabel="Кількість моделей"
-            selectedCount={0}
-            onClearSelection={() => undefined}
-          />
-          <FabricNormModelList
-            rows={filtered}
-            selectedCode={selected?.modelCode ?? null}
-            loading={loading}
-            emptyLabel={
-              rows.length === 0 ? 'Швейних моделей у «Товари» поки немає.' : 'Моделей не знайдено.'
-            }
-            onSelect={select}
-          />
-        </Box>
+        <FabricNormModelColumn page={page} />
         {selected ? (
           <ModelWorkCard
             row={selected}

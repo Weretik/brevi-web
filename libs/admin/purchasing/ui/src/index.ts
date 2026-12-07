@@ -1,5 +1,5 @@
 export * from './tables/invoices/purchase-invoices-table';
-export * from './components/invoices/purchase-invoice-details';
+export * from './details/purchase-invoice-details';
 export * from './forms/review/purchase-review-form';
 export * from './components/documents/purchase-document-view';
 export * from './components/status/purchase-status-chip';
@@ -8,3 +8,4 @@ export * from './forms/documents/purchase-document-form';
 export * from './tables/suppliers/supplier-purchase-invoices-table';
 export * from './components/filters/purchase-invoice-narrowing';
 export * from './components/payments/purchase-payments-view';
+export * from './components/payments/purchase-payment-candidates';

@@ -1,12 +1,16 @@
-import { AppProviders } from './providers/app-providers';
-import { AppRouter } from './router/app-router';
+import { RouteErrorBoundary } from '@admin/core/shell';
 
-import type { createAdminRouter } from './router/create-admin-router';
+import { AppProviders } from './providers/app-providers';
+import { AppRouter } from './router/routes/app-router';
+
+import type { createAdminRouter } from './router/routes/create-admin-router';
 
 export function App({ router }: { router?: ReturnType<typeof createAdminRouter> }) {
   return (
     <AppProviders>
-      <AppRouter router={router} />
+      <RouteErrorBoundary fullScreen>
+        <AppRouter router={router} />
+      </RouteErrorBoundary>
     </AppProviders>
   );
 }

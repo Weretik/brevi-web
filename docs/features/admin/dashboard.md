@@ -54,10 +54,10 @@ libs/admin/dashboard/feature/src/
     ├── main-view.ts # main desk metrics, «Потребує уваги», managers
     ├── stock-shortages.ts # shortage lines from the warehouse reports
     └── numeric-text.ts # mono tabular figures
-apps/admin-react/src/app/router/use-dashboard-viewer.ts # canSee(page) and userId from the session
+apps/admin-react/src/app/slots/dashboard/use-dashboard-viewer.ts # canSee(page) and userId from the session
 ```
 
 ## Tests
 
 - `libs/admin/dashboard/feature/src/pages/dashboard-page.test.tsx`
-- `apps/admin-react/src/app/router/app-router.integration.test.tsx` (manager desk on `/`, profile link)
+- `apps/admin-react/src/app/router/routes/app-router.integration.test.tsx` (manager desk on `/`, profile link)

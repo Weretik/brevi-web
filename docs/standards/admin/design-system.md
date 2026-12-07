@@ -8,15 +8,15 @@ The character is a **work console for the office and the sewing shop**: light gr
 
 All tokens are code; this page describes them, the code is the source of truth.
 
-| File                                                         | Owns                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `apps/admin-react/src/app/theme/palette.ts`                  | `breviBrand`, light and dark palettes, including `palette.navigation`     |
-| `apps/admin-react/src/app/theme/typography.ts`               | IBM Plex Sans, `monoFontFamily`, the type scale                           |
-| `apps/admin-react/src/app/theme/motion.ts`                   | Durations and easing; mapped onto `theme.transitions` in `brevi-theme.ts` |
-| `apps/admin-react/src/app/theme/components.ts`               | MUI component overrides (radii, borders, states, reduced motion)          |
-| `apps/admin-react/src/app/theme/brevi-theme.ts`              | Assembles the theme, `shape.borderRadius: 8`, Ukrainian locales           |
-| `libs/admin/core/shell/src/navigation/navigation-palette.ts` | The `NavigationPalette` type and its MUI palette augmentation             |
-| `apps/admin-react/index.html`                                | Font loading (Google Fonts, Cyrillic) and `noindex`                       |
+| File                                                                     | Owns                                                                      |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `apps/admin-react/src/app/theme/palette.ts`                              | `breviBrand`, light and dark palettes, including `palette.navigation`     |
+| `apps/admin-react/src/app/theme/typography.ts`                           | IBM Plex Sans, `monoFontFamily`, the type scale                           |
+| `apps/admin-react/src/app/theme/motion.ts`                               | Durations and easing; mapped onto `theme.transitions` in `brevi-theme.ts` |
+| `apps/admin-react/src/app/theme/components.ts`                           | MUI component overrides (radii, borders, states, reduced motion)          |
+| `apps/admin-react/src/app/theme/brevi-theme.ts`                          | Assembles the theme, `shape.borderRadius: 8`, Ukrainian locales           |
+| `libs/admin/core/shell/src/navigation/menu/routes/navigation-palette.ts` | The `NavigationPalette` type and its MUI palette augmentation             |
+| `apps/admin-react/index.html`                                            | Font loading (Google Fonts, Cyrillic) and `noindex`                       |
 
 Feature code uses theme paths (`primary.main`, `primary.dark`, `text.secondary`, `divider`, `background.paper`, `success.light`, `theme.transitions.create(...)`) and never hex values, font stacks, or durations. A new token goes into the theme first and onto this page second.
 
@@ -154,7 +154,7 @@ Use these for new pages. Prefer MUI components and the theme overrides; do not r
 5. Loading, empty, error, and forbidden states exist.
 6. Checked in light and dark themes, at phone, tablet, and desktop widths, with the sidebar expanded and collapsed.
 7. Adding and editing a list row uses the reference side panel, not a dialog or a page; creating a product-like object uses a full create page.
-8. New routes are added to `apps/admin-react/src/app/router/legacy-menu.ts` so they appear in the sidebar and breadcrumbs.
+8. New routes are added to `apps/admin-react/src/app/router/navigation/legacy-menu-<section>.ts` (work, office, data, admin) so they appear in the sidebar and breadcrumbs.
 
 ## Do and don't
 

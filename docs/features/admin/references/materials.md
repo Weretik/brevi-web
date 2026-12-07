@@ -69,13 +69,12 @@ libs/admin/references/
     └── fabric-colors/ # grid, form, details, delete dialog
 ```
 
-**Where to look:** [routes](../../../../libs/admin/references/feature/src/references.routes.tsx), [materials page](../../../../libs/admin/references/feature/src/pages/materials/materials-page.tsx), [fabrics tab](../../../../libs/admin/references/feature/src/pages/materials/fabrics-content.tsx), [accessories tab](../../../../libs/admin/references/feature/src/pages/materials/garment-accessories-content.tsx), [shared grid](../../../../libs/admin/references/ui/src/components/reference-list/reference-data-grid.tsx), [fabrics API](../../../../libs/admin/references/data-access/src/api/fabrics/fabrics.api.ts), [accessories API](../../../../libs/admin/references/data-access/src/api/garment-accessories/garment-accessories.api.ts).
+**Where to look:** [routes](../../../../libs/admin/references/feature/src/references.routes.tsx), [materials page](../../../../libs/admin/references/feature/src/pages/materials/materials-page.tsx), [fabrics tab](../../../../libs/admin/references/feature/src/pages/materials/fabrics-content.tsx), [accessories tab](../../../../libs/admin/references/feature/src/pages/materials/garment-accessories-content.tsx), [shared grid](../../../../libs/admin/references/ui/src/tables/reference-list/reference-data-grid.tsx), [fabrics API](../../../../libs/admin/references/data-access/src/api/fabrics/fabrics.api.ts), [accessories API](../../../../libs/admin/references/data-access/src/api/garment-accessories/garment-accessories.api.ts).
 
 ## Tests
 
 - `libs/admin/references/data-access/src/mappers/<fabrics|garment-accessories>/*.unit.test.ts`, shared `libs/admin/references/data-access/src/api/integration/references.api.integration.test.ts`
 - `libs/admin/references/feature/src/pages/materials/*.component.test.tsx`, `libs/admin/references/model/src/queries/reference-lists/reference-supplier-filter.unit.test.ts`
-- `apps/admin-react/src/app/router/app-router.integration.test.tsx` (sidebar item and redirects)
-- E2E (run only on request): `apps/admin-react-e2e/src/garment-accessories.spec.ts`
+- `apps/admin-react/src/app/router/routes/app-router.integration.test.tsx` (sidebar item and redirects)
 
 Focused run: `npx nx test admin-references-data-access -- fabrics garment-accessories fabric-colors`; `npx nx test admin-references-feature -- materials`; `npx nx test admin-production-ui -- production-color-field`.

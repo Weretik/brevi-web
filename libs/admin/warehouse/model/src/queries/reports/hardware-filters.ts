@@ -1,4 +1,4 @@
-import type { HardwareNeed, HardwareReport } from '../../entities/reports/stock-reports';
+import type { HardwareNeed, HardwareReport } from '../../entities/reports/stock-valuation-reports';
 
 const squash = (value: string) => value.normalize('NFC').toLocaleLowerCase('uk-UA').trim();
 
@@ -43,3 +43,7 @@ export function filterHardware(
         (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') || a.code.localeCompare(b.code),
     );
 }
+
+/** How many production orders a hardware need serves (several items of one order count once). */
+export const hardwareTasks = (need: HardwareNeed) =>
+  new Set(need.orders.map((x) => x.orderId)).size;

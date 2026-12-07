@@ -38,6 +38,9 @@
       "@admin/shared/contracts": ["libs/admin/shared/contracts/src/index.ts"],
       "@admin/shared/config": ["libs/admin/shared/config/src/index.ts"],
       "@admin/shared/api-client": ["libs/admin/shared/api-client/src/index.ts"],
+      "@admin/shared/api-client/testing": [
+        "libs/admin/shared/api-client/src/testing/stub-api-fetch.ts"
+      ],
       "@admin/core/auth": ["libs/admin/core/auth/src/index.ts"],
       "@admin/references/data-access": ["libs/admin/references/data-access/src/index.ts"],
       "@admin/references/model": ["libs/admin/references/model/src/index.ts"],
@@ -93,6 +96,12 @@
       "@admin/ai/model": ["libs/admin/ai/model/src/index.ts"],
       "@admin/ai/data-access": ["libs/admin/ai/data-access/src/index.ts"],
       "@admin/ai/feature": ["libs/admin/ai/feature/src/index.ts"],
+      "@admin/activity-log/model": ["libs/admin/activity-log/model/src/index.ts"],
+      "@admin/activity-log/data-access": ["libs/admin/activity-log/data-access/src/index.ts"],
+      "@admin/activity-log/feature": ["libs/admin/activity-log/feature/src/index.ts"],
+      "@admin/scheduling/model": ["libs/admin/scheduling/model/src/index.ts"],
+      "@admin/scheduling/data-access": ["libs/admin/scheduling/data-access/src/index.ts"],
+      "@admin/scheduling/feature": ["libs/admin/scheduling/feature/src/index.ts"],
       "@admin/accounting/model": ["libs/admin/accounting/model/src/index.ts"],
       "@admin/accounting/data-access": ["libs/admin/accounting/data-access/src/index.ts"],
       "@admin/accounting/ui": ["libs/admin/accounting/ui/src/index.ts"],
@@ -163,7 +172,12 @@
       "@site/sizes/feature": ["./libs/site/sizes/feature/src/index.ts"],
       "@site/redirects/data-access": ["./libs/site/redirects/data-access/src/index.ts"],
       "@site/settings/data-access": ["./libs/site/settings/data-access/src/index.ts"],
-      "@site/settings/feature": ["./libs/site/settings/feature/src/index.ts"]
+      "@site/settings/feature": ["./libs/site/settings/feature/src/index.ts"],
+      "@admin/shared/routing": ["libs/admin/shared/routing/src/index.ts"],
+      "@site/cities/model": ["./libs/site/cities/model/src/index.ts"],
+      "@site/cities/ui": ["./libs/site/cities/ui/src/index.ts"],
+      "@site/cities/seo": ["./libs/site/cities/seo/src/index.ts"],
+      "@site/cities/feature": ["./libs/site/cities/feature/src/index.ts"]
     }
   }
 }

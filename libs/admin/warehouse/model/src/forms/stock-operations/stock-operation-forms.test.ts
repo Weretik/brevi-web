@@ -5,15 +5,17 @@ import {
   balanceAfterIssue,
   createFabricAdjustmentValues,
   createFabricIssueValues,
-  createFabricOpeningValues,
-  createFabricReceiptValues,
   fabricAdjustmentBody,
   fabricIssueBody,
+  validateFabricAdjustment,
+  validateFabricIssue,
+} from './fabric-issue-forms';
+import {
+  createFabricOpeningValues,
+  createFabricReceiptValues,
   fabricReceiptBody,
   nextFabricReceiptValues,
   presetFabricReceiptValues,
-  validateFabricAdjustment,
-  validateFabricIssue,
   validateFabricOpening,
   validateFabricReceipt,
 } from './stock-operation-forms';
@@ -27,10 +29,24 @@ const pair = (meters: number): FabricStockPair => ({
     fabricName: 'Грета',
     composition: null,
     density: null,
+    supplier: null,
     meters,
+    booked: 0,
+    free: meters,
     colors: [],
   },
-  color: { color: 'Синій', colorKey: 'синій', meters, version: 'abc', sources: [] },
+  color: {
+    color: 'Синій',
+    colorKey: 'синій',
+    meters,
+    version: 'abc',
+    sources: [],
+    booked: 0,
+    free: meters,
+    toOrder: 0,
+    lastMovement: null,
+    bookings: [],
+  },
 });
 
 describe('stock operation forms', () => {

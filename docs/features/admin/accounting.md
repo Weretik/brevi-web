@@ -1,6 +1,6 @@
 # Admin: Бухгалтерія
 
-**Status:** stage 1 («Рахунки і каси», «Категорії»), stage 2 («Огляд», «Операції», «Перекази», archive «Домашня бухгалтерія», balances) stage 3 («Контрагенти», «Потребують перевірки») stage 4 (files of operations) implemented 2026-11-05 stage 5 («Перенесення архіву») 2026-11-08 and stage 6 («Виписки банку») stage 7 («Відкотити виписку») stage 8 («Звіти», «Журнал змін», «Резервна копія») and stage 9 («Фінанси» in the client and supplier cards, payment links of «Рахунки на закупку») 2026-11-08; the pages were restyled the same day from the approved [mockup](https://claude.ai/artifact/AotN13KWseQLXkcTX2qoau). Backend decisions and later stages are in the BreviERP specification `docs/sdd/specs/accounting/001-finance`; the consumed contract is [backend/accounting](../../contracts/openapi/backend/accounting/finance.openapi.yaml).
+**Status:** stage 1 («Рахунки і каси», «Категорії»), stage 2 («Огляд», «Операції», «Перекази», archive «Домашня бухгалтерія», balances) stage 3 («Контрагенти», «Потребують перевірки») stage 4 (files of operations) implemented 2026-11-05 stage 5 («Перенесення архіву») 2026-11-08 and stage 6 («Виписки банку») stage 7 («Відкотити виписку») stage 8 («Звіти», «Журнал змін», «Резервна копія») and stage 9 («Фінанси» in the client and supplier cards, payment links of «Рахунки на закупку») 2026-11-08; the pages were restyled the same day from the approved [mockup](https://claude.ai/artifact/AotN13KWseQLXkcTX2qoau). Backend decisions and later stages are in the BreviERP specification `docs/sdd/specs/accounting/001-finance`; the consumed contract is [backend/accounting](../../contracts/openapi/openapi.json).
 
 The «Бухгалтерія» menu group follows the «Права доступу» key `accounting` (the director by default): every item has `access: 'accounting'` and the routes are inside `RequirePageAccess`. The backend checks the same key (policy `access:accounting`).
 
@@ -133,7 +133,7 @@ libs/admin/accounting/
     ├── components/journal/                                       # area tabs, quick bar (search, periods, type, «Ще фільтри»)
     ├── hooks/                                                    # editors, journal, choices, settings, files of an operation, archive move
     └── testing/{render.tsx,finance-api-stub.ts}                  # render with the API store, stubbed API
-libs/admin/core/auth/src/session/session-user.ts                  # canUseAccounting
+libs/admin/core/auth/src/session/store/session-user.ts                  # canUseAccounting
 apps/admin-react/src/app/router/{create-admin-router.tsx,legacy-menu.ts,admin-route-layout.tsx}
 ```
 
@@ -162,4 +162,4 @@ apps/admin-react/src/app/router/{create-admin-router.tsx,legacy-menu.ts,admin-ro
 - `feature/src/pages/audit/finance-audit-page.component.test.tsx` — rows, the side panel with changed fields only, the kind filter; `model/src/entities/audit/finance-audit.unit.test.ts`;
 - `feature/src/components/counterparties/counterparty-finance.component.test.tsx` — the operations of one counterparty with the period on «Показати», zero totals and the empty label for a supplier, a reversed period refused; `model/src/queries/counterparties/finance-counterparty-filters.unit.test.ts`;
 - the feature tests pin `Date` to 2026-11-05 (`feature/src/test-setup.ts`), the day the API stub answers, so they do not depend on the day they run;
-- `apps/admin-react/src/app/router/navigation-config.unit.test.ts` — the group only for the director.
+- `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts` — the group only for the director.

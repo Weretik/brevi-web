@@ -46,6 +46,8 @@ The Storefront currently has README files for its Nx feature libraries, but they
 - [Admin React: operations — Calculator sheet fields and a «Цех» page](admin/references/014-operations-sheet/README.md) — implemented 2026-11-02.
 - [Admin React: «Кольори» tab and colours picked from the list in the workshop](admin/references/019-fabric-colors/README.md) — implemented 2026-11-11.
 - [Admin React: Telegram reminders](admin/reminders/001-telegram-reminders/README.md) — implemented and locally verified 2026-11-01.
+- [Admin React: «Фонові задачі»](admin/scheduling/001-background-tasks/README.md) — implemented 2026-11-14 (backend BreviERP SCH-001).
+- [Admin React: «Журнал дій»](admin/activity-log/001-staff-activity-log/README.md) — implemented 2026-11-16 (backend BreviERP ACT-001).
 - [Admin React: «Швейний цех» stage 1](admin/production/001-workshop-references/README.md) — implemented 2026-11-04.
 - [Admin React: «Швейний цех» stage 2, «Виробничі завдання»](admin/production/002-production-orders/README.md) — implemented 2026-11-04.
 - [Admin React: «Швейний цех» stage 3, stages, shipments, files, Telegram](admin/production/003-order-tracking/README.md) — implemented 2026-11-04.
@@ -72,6 +74,8 @@ The Storefront currently has README files for its Nx feature libraries, but they
 - [Visual guidance for tables, menus, and forms](admin/table-visual-guidance.md)
 - [React Admin migration order](admin/react-migration-roadmap.md)
 - [Admin: restore layers and module boundaries](admin/architecture/001-admin-layers-and-boundaries/README.md)
+- [Frontend rules audit and remediation (2026-11-14)](architecture/001-frontend-rules-remediation/README.md) — admin and site, 7 stages; stages 1–3 done.
+- [Full-stack E2E in CI](architecture/002-full-stack-e2e/README.md) — implemented 2026-11-16: six Playwright journeys (Admin, КП and site) against a BreviERP API built from source with a seeded test database, in `.github/workflows/e2e.yml`.
 - [Admin React: auth, permissions, and API foundation](admin/auth/001-auth-permissions-api-foundation/README.md) — history; its token session and TS-007 anonymous mode are replaced by 002.
 - [Admin React: cookie sign-in like Kedr](admin/auth/002-cookie-sign-in/README.md) — sign-in page, cookie session with CSRF, «Немає доступу», «Користувачі».
 - [Public site on Next.js: migration plan from brevi.com.ua](site/migration/README.md) — plan accepted 2026-10-30; each step gets its own SDD.

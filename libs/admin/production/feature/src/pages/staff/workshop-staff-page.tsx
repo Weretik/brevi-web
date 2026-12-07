@@ -1,52 +1,40 @@
-import { useImportWorkshopStaffMutation } from '@admin/production/data-access';
-import {
-  countWorkshopPositions,
-  filterWorkshopStaff,
-  parseStaffImportFile,
-} from '@admin/production/model';
+import { parseStaffImportFile } from '@admin/production/model';
 import {
   ProductionConfirmDialog,
-  WorkshopStaffChips,
   WorkshopStaffGrid,
   WorkshopTabHeader,
 } from '@admin/production/ui';
-import { ReferenceFilterRow, ReferenceListAlerts, ReferenceSearchBar } from '@admin/references/ui';
+import { ReferenceListAlerts } from '@admin/references/ui';
 import { usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import { Box, Button, Paper } from '@mui/material';
-import { useMemo, useState } from 'react';
 
+import { WorkshopStaffFilters } from './workshop-staff-filters';
 import { ProductionImportDrawer } from '../../components/import/production-import-drawer';
 import { WorkshopEmployeeDrawer } from '../../components/staff/workshop-employee-drawer';
-import { useWorkshopEmployeeActivation } from '../../hooks/staff/use-workshop-employee-activation';
-import { useWorkshopStaff } from '../../hooks/staff/use-workshop-staff';
-
-import type { ProductionEditorMode } from '../../hooks/staff/use-workshop-employee-editor';
-import type { WorkshopEmployee, WorkshopStaffStatus } from '@admin/production/model';
+import { useWorkshopStaffPage } from '../../hooks/staff/use-workshop-staff-page';
 
 /** «Швейний цех › Персонал цеху › Працівники»: the list the head of the workshop records work and pay for. */
 export function WorkshopStaffPage() {
   const { canCreate } = usePageRights();
-  const { rows, loading, error, reload } = useWorkshopStaff();
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<WorkshopStaffStatus>('active');
-  const [position, setPosition] = useState<string | null>(null);
-  const [active, setActive] = useState<{
-    mode: ProductionEditorMode;
-    employee: WorkshopEmployee | null;
-  } | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const activation = useWorkshopEmployeeActivation(setMessage);
-  const [importStaff] = useImportWorkshopStaffMutation();
-  const filtered = useMemo(
-    () => filterWorkshopStaff(rows, search, status, position),
-    [rows, search, status, position],
-  );
-  const inStatus = rows.filter((row) => row.isActive === (status === 'active')).length;
-  const activeCount = rows.filter((row) => row.isActive).length;
-
+  const page = useWorkshopStaffPage();
+  const {
+    loading,
+    error,
+    reload,
+    status,
+    active,
+    setActive,
+    importing,
+    setImporting,
+    message,
+    setMessage,
+    activation,
+    importStaff,
+    filtered,
+    inStatus,
+  } = page;
   return (
     <Box sx={{ minWidth: 0 }}>
       <WorkshopTabHeader
@@ -83,33 +71,7 @@ export function WorkshopStaffPage() {
         actionMessage={message}
         onCloseActionMessage={() => setMessage(null)}
       />
-      <ReferenceSearchBar
-        placeholder="Знайти за ПІБ або посадою"
-        label="Пошук працівників"
-        value={search}
-        onChange={setSearch}
-      />
-      <ReferenceFilterRow
-        filters={
-          <WorkshopStaffChips
-            status={status}
-            activeCount={activeCount}
-            archivedCount={rows.length - activeCount}
-            positions={countWorkshopPositions(rows, status)}
-            position={position}
-            onStatusChange={(next) => {
-              setStatus(next);
-              setPosition(null);
-            }}
-            onPositionChange={setPosition}
-          />
-        }
-        count={filtered.length}
-        total={inStatus}
-        countLabel="Кількість працівників"
-        selectedCount={0}
-        onClearSelection={() => undefined}
-      />
+      <WorkshopStaffFilters page={page} />
       <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
         <WorkshopStaffGrid
           rows={filtered}

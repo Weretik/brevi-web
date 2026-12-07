@@ -54,7 +54,7 @@ libs/admin/references/
     └── references.routes.tsx               # route + old URL redirect
 ```
 
-**Where to look:** [route](../../../../libs/admin/references/feature/src/references.routes.tsx), [page](../../../../libs/admin/references/feature/src/pages/pricing-parameters/pricing-parameters-page.tsx), [API](../../../../libs/admin/references/data-access/src/api/pricing-parameters/pricing-parameters.api.ts), [SDD](../../../specs/admin/references/015-pricing-parameters-sheet/README.md), [contract](../../../contracts/openapi/backend/reference/pricing-parameters.openapi.yaml).
+**Where to look:** [route](../../../../libs/admin/references/feature/src/references.routes.tsx), [page](../../../../libs/admin/references/feature/src/pages/pricing-parameters/pricing-parameters-page.tsx), [API](../../../../libs/admin/references/data-access/src/api/pricing-parameters/pricing-parameters.api.ts), [SDD](../../../specs/admin/references/015-pricing-parameters-sheet/README.md), [contract](../../../contracts/openapi/openapi.json).
 
 Products read the parameter list for the PPE product editor lookups
 (`admin-products-feature`, `use-product-lookups.ts`).
@@ -64,7 +64,6 @@ Products read the parameter list for the PPE product editor lookups
 - `libs/admin/references/model/src/forms/pricing-parameters/*.unit.test.ts`
 - `libs/admin/references/data-access/src/mappers/pricing-parameters/*.unit.test.ts`
 - `libs/admin/references/feature/src/pages/pricing-parameters/*.component.test.tsx`
-- `apps/admin-react/src/app/router/app-router.integration.test.tsx` (menu and old URL)
-- E2E (run only on request): `apps/admin-react-e2e/src/pricing-parameters.spec.ts`
+- `apps/admin-react/src/app/router/routes/app-router.integration.test.tsx` (menu and old URL)
 
 Focused run: `npx nx test admin-references-model -- pricing-parameters`; `npx nx test admin-references-data-access -- pricing-parameters`; `npx nx test admin-references-feature -- pricing-parameters`.

@@ -4,7 +4,7 @@
 
 `/uk/about-company` and `/ru/about-company` show the page about Brevi's own sewing production: breadcrumbs, `h1` with two lead paragraphs and a suit photo, three production stages, fabric choice, threads and hardware, branding, and how to start an order. The text is the live `brevi.com.ua` page «Власне виробництво спецодягу Brevi»; Russian is its translation. The page is static and reads no API.
 
-«Обговорити пошиття спецодягу» leads to the contacts block of the home page (`/uk#zayavka`) until the request page exists. The links to `/our-work`, `/logo-printing`, and `/contacts` answer 404 until their stages.
+«Обговорити пошиття спецодягу» opens the [request window](request.md). The links to `/our-work`, `/logo-printing`, and `/contacts` answer 404 until their stages.
 
 ## Structure diagram
 
@@ -38,6 +38,6 @@ libs/site/
 - `libs/site/production/ui/src/lib/production-ui.spec.tsx`
 - `libs/site/production/feature/src/lib/production-page.spec.tsx`
 - `libs/site/production/seo/src/lib/production-seo.spec.ts`
-- `libs/site/shared/ui/src/lib/breadcrumbs.spec.tsx`, `page-section.spec.tsx`
+- `libs/site/shared/ui/src/lib/layout/breadcrumbs.spec.tsx`, `page-section.spec.tsx`
 
 Run one project: `npx nx test site-production-ui`. All site libraries: `npm run test:site`.

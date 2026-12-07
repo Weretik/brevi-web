@@ -1,6 +1,6 @@
 # Admin: Налаштування ШІ
 
-**Status:** implemented 2026-11-05 with stage 3 of «Рахунки на закупку». Backend decisions are in the BreviERP specification `docs/sdd/specs/ai/001-ai-settings`; the consumed contract is [backend/ai](../../contracts/openapi/backend/ai/ai-settings.openapi.yaml).
+**Status:** implemented 2026-11-05 with stage 3 of «Рахунки на закупку». Backend decisions are in the BreviERP specification `docs/sdd/specs/ai/001-ai-settings`; the consumed contract is [backend/ai](../../contracts/openapi/openapi.json).
 
 `/admin/ai` («Адміністрування → Налаштування ШІ») is visible to Admin only (backend policy `RequireAdminRole`). Layout chosen 2026-11-05 (variant A of the [UX review](https://claude.ai/artifact/4WYATYfV17vhvFy68BqYJ1)): a state strip on top, then cards that each save themselves next to their fields.
 
@@ -40,4 +40,4 @@ apps/admin-react/src/app/router/{create-admin-router.tsx,legacy-menu.ts}   # Adm
 
 - `feature/src/pages/ai-settings-page.component.test.tsx` — reason when it does not work, masked key, switch saved at once, limit with its own button, model check, side panel prices, reached limit, add/change/delete conditions, empty condition;
 - `data-access/src/mappers/ai-settings.mapper.unit.test.ts`, `model/src/validators/ai-settings-validation.unit.test.ts`, `model/src/forms/ai-prompt-rules.unit.test.ts`;
-- `apps/admin-react/src/app/router/navigation-config.unit.test.ts` — the menu item only for Admin.
+- `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts` — the menu item only for Admin.

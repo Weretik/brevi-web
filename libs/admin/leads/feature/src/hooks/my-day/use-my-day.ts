@@ -5,7 +5,7 @@ import {
   useRecordLeadCallMutation,
 } from '@admin/leads/data-access';
 import { emptyLeadCallForm, validateLeadCallForm } from '@admin/leads/model';
-import { adminApiErrorMessage } from '@admin/shared/api-client';
+import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
 import type { LeadCallFormValues, LeadSummary } from '@admin/leads/model';
@@ -41,6 +41,8 @@ export function useMyDay(notify: (message: string) => void, focusId: number | nu
   const [called, setCalled] = useState<ReadonlySet<number>>(new Set());
   const [form, setForm] = useState<FormState>(blank(null));
   const [record, recording] = useRecordLeadCallMutation();
+  // One id per attempt on one lead: a repeated press records the call once.
+  const requestId = useRequestId();
 
   const queue = day.data?.queue ?? [];
   const currentId = selectedId ?? queue.find((x) => !called.has(x.id))?.id ?? queue[0]?.id ?? null;
@@ -58,7 +60,13 @@ export function useMyDay(notify: (message: string) => void, focusId: number | nu
       return;
     }
     try {
-      await record({ id: detail.id, version: detail.version, values: current.values }).unwrap();
+      await record({
+        id: detail.id,
+        version: detail.version,
+        values: current.values,
+        requestId: requestId.forPayload({ leadId: detail.id, values: current.values }),
+      }).unwrap();
+      requestId.renew();
       const done = new Set(called).add(detail.id);
       setCalled(done);
       setSelectedId(nextAfter(queue, detail.id, done));
