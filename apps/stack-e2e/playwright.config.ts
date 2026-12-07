@@ -67,7 +67,7 @@ export default defineConfig({
       // A production build, as on Cloudflare: `nx build site` runs before this in CI.
       command: 'npx next start -p 3001',
       cwd: '../site',
-      url: `${siteUrl}/uk`,
+      url: `${siteUrl}/`,
       env: { BREVI_API_URL: apiUrl, SITE_URL: siteUrl },
       reuseExistingServer: !isCi,
       timeout: 120_000,
