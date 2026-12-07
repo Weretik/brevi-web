@@ -9,10 +9,10 @@ describe('wholesale metadata', () => {
 
     expect(uk.title).toBe(WHOLESALE_SEO_TEXT.uk.title);
     expect(ru.title).toBe(WHOLESALE_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/order-in-bulk');
+    expect(uk.alternates?.canonical).toBe('/order-in-bulk');
     expect(ru.alternates?.canonical).toBe('/ru/order-in-bulk');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/order-in-bulk',
+      'uk-UA': '/order-in-bulk',
       'ru-UA': '/ru/order-in-bulk',
     });
   });

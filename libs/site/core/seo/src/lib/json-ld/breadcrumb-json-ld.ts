@@ -3,7 +3,7 @@ import { siteConfig } from '@site/core/config';
 import type { JsonLdData } from './json-ld';
 import type { SiteConfig } from '@site/core/config';
 
-/** `BreadcrumbList` for the visible breadcrumb trail; `path` is the localized path, for example `/uk/contacts`. */
+/** `BreadcrumbList` for the visible breadcrumb trail; `path` is the localized path, for example `/contacts`. */
 export function buildBreadcrumbJsonLd(
   items: readonly { name: string; path: string }[],
   config: SiteConfig = siteConfig,

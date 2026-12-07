@@ -9,7 +9,7 @@ describe('PageSection', () => {
         id="home-catalog"
         title="Каталог спецодягу"
         label={{ index: '02', text: 'Що ми шиємо' }}
-        action={{ href: '/uk/catalog', label: 'Весь каталог' }}
+        action={{ href: '/catalog', label: 'Весь каталог' }}
       >
         content
       </PageSection>,
@@ -21,6 +21,6 @@ describe('PageSection', () => {
       within(section)
         .getByRole('link', { name: /Весь каталог/ })
         .getAttribute('href'),
-    ).toBe('/uk/catalog');
+    ).toBe('/catalog');
   });
 });

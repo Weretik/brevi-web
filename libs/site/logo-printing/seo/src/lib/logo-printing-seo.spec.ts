@@ -10,10 +10,10 @@ describe('logo printing metadata', () => {
 
     expect(uk.title).toBe(LOGO_PRINTING_SEO_TEXT.uk.title);
     expect(ru.title).toBe(LOGO_PRINTING_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/logo-printing');
+    expect(uk.alternates?.canonical).toBe('/logo-printing');
     expect(ru.alternates?.canonical).toBe('/ru/logo-printing');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/logo-printing',
+      'uk-UA': '/logo-printing',
       'ru-UA': '/ru/logo-printing',
     });
   });

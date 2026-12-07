@@ -24,9 +24,9 @@ describe('articles list metadata', () => {
 
     expect(uk.title).toBe(ARTICLES_SEO_TEXT.uk.title);
     expect(ru.title).toBe(ARTICLES_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/articles');
+    expect(uk.alternates?.canonical).toBe('/articles');
     expect(ru.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/articles',
+      'uk-UA': '/articles',
       'ru-UA': '/ru/articles',
     });
   });
@@ -51,8 +51,8 @@ describe('article metadata', () => {
     expect(metadata.description).toBe(article.description);
     expect(metadata.alternates?.canonical).toBe('/ru/articles/navishcho-potriben-specodyag');
     expect(metadata.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/articles/navishcho-potriben-specodyag',
-      'x-default': '/uk/articles/navishcho-potriben-specodyag',
+      'uk-UA': '/articles/navishcho-potriben-specodyag',
+      'x-default': '/articles/navishcho-potriben-specodyag',
     });
     expect(metadata.openGraph).toMatchObject({ type: 'article', publishedTime: '2021-07-29' });
   });
@@ -70,8 +70,8 @@ describe('article metadata', () => {
   it('points the Russian page of an article without Russian texts at the Ukrainian one', () => {
     const metadata = buildArticleMetadata('ru', { ...article, textLocale: 'uk' });
 
-    expect(metadata.alternates).toEqual({ canonical: '/uk/articles/navishcho-potriben-specodyag' });
-    expect(metadata.openGraph).toMatchObject({ url: '/uk/articles/navishcho-potriben-specodyag' });
+    expect(metadata.alternates).toEqual({ canonical: '/articles/navishcho-potriben-specodyag' });
+    expect(metadata.openGraph).toMatchObject({ url: '/articles/navishcho-potriben-specodyag' });
   });
 });
 
@@ -84,7 +84,7 @@ describe('article JSON-LD', () => {
       headline: article.title,
       datePublished: '2021-07-29',
       inLanguage: 'uk-UA',
-      mainEntityOfPage: 'https://brevi.com.ua/uk/articles/navishcho-potriben-specodyag',
+      mainEntityOfPage: 'https://brevi.com.ua/articles/navishcho-potriben-specodyag',
       publisher: { '@type': 'Organization', name: 'Brevi' },
     });
   });

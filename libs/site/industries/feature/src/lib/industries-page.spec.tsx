@@ -50,7 +50,7 @@ describe('IndustriesPage', () => {
     ].map((node) => JSON.parse(node.textContent ?? '{}'));
 
     expect(breadcrumbs['@type']).toBe('BreadcrumbList');
-    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/uk/industries');
+    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/industries');
     expect(faq['@type']).toBe('FAQPage');
     expect(faq.mainEntity.map((item: { name: string }) => item.name)).toEqual(
       dictionary.faq.items.map((item) => item.question),

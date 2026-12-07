@@ -9,10 +9,10 @@ describe('returns metadata', () => {
 
     expect(uk.title).toBe(RETURNS_SEO_TEXT.uk.title);
     expect(ru.title).toBe(RETURNS_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/returns-exchanges');
+    expect(uk.alternates?.canonical).toBe('/returns-exchanges');
     expect(ru.alternates?.canonical).toBe('/ru/returns-exchanges');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/returns-exchanges',
+      'uk-UA': '/returns-exchanges',
       'ru-UA': '/ru/returns-exchanges',
     });
   });

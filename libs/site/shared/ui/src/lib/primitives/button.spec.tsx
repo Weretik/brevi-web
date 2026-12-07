@@ -13,12 +13,12 @@ describe('Button', () => {
   it('passes styles to a child link with asChild', () => {
     render(
       <Button asChild variant="outline">
-        <a href="/uk/request">Заявка</a>
+        <a href="/request">Заявка</a>
       </Button>,
     );
 
     const link = screen.getByRole('link', { name: 'Заявка' });
-    expect(link.getAttribute('href')).toBe('/uk/request');
+    expect(link.getAttribute('href')).toBe('/request');
     expect(link.className).toContain('border');
   });
 });

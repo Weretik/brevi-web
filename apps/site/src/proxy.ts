@@ -1,24 +1,25 @@
-import { DEFAULT_LOCALE } from '@site/core/i18n';
+import { routeLocalePath } from '@site/core/i18n';
 import { NextResponse } from 'next/server';
-
-import { MOVED_PREFIX } from './proxy-paths';
 
 import type { NextRequest } from 'next/server';
 
 /**
- * Paths whose first segment is not a locale (old-site addresses such as `/specodyag-litnij`) still match
- * `[locale]`, and the root layout cannot render them. Rewriting them under the default locale to
- * `/uk/_moved/<path>` lets `[locale]/[...rest]` answer a permanent redirect from «Переадресації» or the
- * framed 404, while the address bar keeps the requested URL.
+ * Ukrainian pages have no language prefix: `/catalog/kurtky` is rewritten to the `[locale]` route with `uk` while
+ * the address bar keeps the requested URL. A path the site has no page for, such as the old-site address
+ * `/specodyag-litnij`, reaches `[locale]/[...rest]`, which answers a permanent redirect from «Переадресації» or the
+ * framed 404. The retired `/uk/...` addresses get a 301 to the same page without the prefix.
  */
 export function proxy(request: NextRequest) {
-  const url = new URL(`/${DEFAULT_LOCALE}/${MOVED_PREFIX}${request.nextUrl.pathname}`, request.url);
-  return NextResponse.rewrite(url);
+  const route = routeLocalePath(request.nextUrl.pathname);
+  if (route.kind === 'pass') return NextResponse.next();
+
+  const url = request.nextUrl.clone();
+  url.pathname = route.path;
+  return route.kind === 'redirect' ? NextResponse.redirect(url, 301) : NextResponse.rewrite(url);
 }
 
 export const config = {
-  // Static literal required by Next.js: keep the locale list in sync with LOCALES in @site/core/i18n.
-  // Skips locale paths, the root (redirected in next.config.mjs), route handlers under /api/, Next.js internals,
-  // and files with an extension.
-  matcher: ['/((?!uk(?:/|$)|ru(?:/|$)|api/|_next/|.*\\..*).+)'],
+  // Static literal required by Next.js: keep the prefixed locale list in sync with LOCALES in @site/core/i18n.
+  // Skips Russian paths, route handlers under /api/, Next.js internals, and files with an extension.
+  matcher: ['/', '/((?!ru(?:/|$)|api/|_next/|.*\\..*).+)'],
 };

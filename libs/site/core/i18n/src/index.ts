@@ -6,6 +6,8 @@ export {
   isLocale,
 } from './lib/locales';
 export type { Locale } from './lib/locales';
+export { routeLocalePath } from './lib/locale-routing';
+export type { LocaleRoute } from './lib/locale-routing';
 export { localizedPath, localizedPaths, stripLocale, switchLocalePath } from './lib/localized-path';
 export { REQUEST_PRODUCT_PARAM, requestHref, withRequestProduct } from './lib/request-path';
 export {

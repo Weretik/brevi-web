@@ -28,9 +28,9 @@ describe('catalog product blocks', () => {
       specs: true,
       description: false,
       related: false,
-      sizesHref: '/uk/sizes',
+      sizesHref: '/sizes',
     });
 
-    expect(nav.map((item) => item.href)).toEqual(['#product-specs', '/uk/sizes']);
+    expect(nav.map((item) => item.href)).toEqual(['#product-specs', '/sizes']);
   });
 });

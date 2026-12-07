@@ -4,7 +4,7 @@ import { cn } from '../primitives/cn';
 
 export type BreadcrumbItem = {
   name: string;
-  /** Localized path of the page, for example `/uk/about-company`. */
+  /** Localized path of the page, for example `/about-company` or `/ru/about-company`. */
   href: string;
 };
 

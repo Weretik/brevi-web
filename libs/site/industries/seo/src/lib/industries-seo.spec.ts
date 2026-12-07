@@ -9,10 +9,10 @@ describe('industries metadata', () => {
 
     expect(uk.title).toBe(INDUSTRIES_SEO_TEXT.uk.title);
     expect(ru.title).toBe(INDUSTRIES_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/industries');
+    expect(uk.alternates?.canonical).toBe('/industries');
     expect(ru.alternates?.canonical).toBe('/ru/industries');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/industries',
+      'uk-UA': '/industries',
       'ru-UA': '/ru/industries',
     });
   });

@@ -1,14 +1,15 @@
+import { isLocale, localizedPath } from '@site/core/i18n';
 import { redirectOrNotFound } from '@site/redirects/data-access';
-
-import { MOVED_PREFIX } from '../../../proxy-paths';
+import { notFound } from 'next/navigation';
 
 /**
  * Unknown paths: an old address known to «Контент → Переадресації» gets a permanent redirect to its new page;
  * the rest get the 404 inside the site frame from `[locale]/not-found.tsx`, so the visitor keeps the menu and
- * the phone. Paths without a locale (`/specodyag-litnij`) arrive here from the proxy under `/uk/_moved/`.
+ * the phone. Ukrainian paths have no prefix (the proxy rewrites them under `uk`), so `/specodyag-litnij` is
+ * looked up as it is, and `/ru/...` with its prefix.
  */
 export default async function UnknownPage({ params }: PageProps<'/[locale]/[...rest]'>) {
   const { locale, rest } = await params;
-  const moved = rest[0] === MOVED_PREFIX;
-  return redirectOrNotFound(moved ? `/${rest.slice(1).join('/')}` : `/${locale}/${rest.join('/')}`);
+  if (!isLocale(locale)) notFound();
+  return redirectOrNotFound(localizedPath(locale, `/${rest.join('/')}`));
 }

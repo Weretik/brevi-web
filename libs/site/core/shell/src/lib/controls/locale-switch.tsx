@@ -16,7 +16,7 @@ const LABELS: Record<Locale, string> = { uk: 'UA', ru: 'RU' };
  * Each link opens the same page in that language; the private request page stays nofollow.
  */
 export function LocaleSwitch({ locale, label }: { locale: Locale; label: string }) {
-  const pathname = usePathname() ?? `/${locale}`;
+  const pathname = usePathname() ?? localizedPath(locale);
   const privatePage = LOCALES.some(
     (supported) => pathname.replace(/\/+$/, '') === localizedPath(supported, SHELL_PATHS.request),
   );

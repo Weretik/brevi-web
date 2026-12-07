@@ -128,7 +128,7 @@ describe('CatalogRootPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     for (const node of [section, child]) {
       expect(screen.getByRole('link', { name: node.name.uk }).getAttribute('href')).toBe(
-        `/uk/catalog/${node.slug}`,
+        `/catalog/${node.slug}`,
       );
     }
     expect(screen.getByText('2 моделі')).toBeTruthy();
@@ -136,7 +136,7 @@ describe('CatalogRootPage', () => {
     const own = within(screen.getByRole('region', { name: 'Власне пошиття' }));
     expect(own.getByText('2 моделі · від 900 грн')).toBeTruthy();
     expect(screen.getByRole('search', { name: 'Пошук по каталогу' }).getAttribute('action')).toBe(
-      '/uk/search',
+      '/search',
     );
   });
 
@@ -156,7 +156,7 @@ describe('CatalogCategoryPage', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(section.name.uk);
     expect(screen.getByRole('link', { name: /^Костюми/ }).getAttribute('href')).toBe(
-      '/uk/catalog/kostyumy',
+      '/catalog/kostyumy',
     );
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(cards.length);
     expect(screen.getByText('900')).toBeTruthy();
@@ -170,7 +170,7 @@ describe('CatalogCategoryPage', () => {
 
     const tabs = within(screen.getByRole('navigation', { name: 'Підрозділи' }));
     expect(tabs.getByRole('link', { name: /^Усі/ }).getAttribute('href')).toBe(
-      '/uk/catalog/spetsodyah',
+      '/catalog/spetsodyah',
     );
     expect(tabs.getByRole('link', { name: /^Костюми/ }).getAttribute('aria-current')).toBe('page');
   });
@@ -218,7 +218,7 @@ describe('CatalogSearchPage', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Пошук по каталогу');
     expect(screen.getByRole('link', { name: 'Костюм ВЕРДЕ' }).getAttribute('href')).toBe(
-      '/uk/product/kostyum-verde',
+      '/product/kostyum-verde',
     );
     expect(screen.queryByRole('link', { name: 'Костюм ФОРТ' })).toBeNull();
     expect(screen.getByRole('combobox')).toHaveProperty('value', 'верде');

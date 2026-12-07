@@ -57,7 +57,7 @@ describe('DeliveryContact', () => {
         company={COMPANY}
         id="delivery-contact"
         dictionary={dictionary}
-        contactsHref="/uk/contacts"
+        contactsHref="/contacts"
       />,
     );
 
@@ -66,9 +66,7 @@ describe('DeliveryContact', () => {
       'tel:+380504698675',
     );
     expect(screen.queryByRole('link', { name: '0532 67 11 09' })).toBeNull();
-    expect(screen.getByRole('link', { name: /Контакти/ }).getAttribute('href')).toBe(
-      '/uk/contacts',
-    );
+    expect(screen.getByRole('link', { name: /Контакти/ }).getAttribute('href')).toBe('/contacts');
   });
 });
 
@@ -80,7 +78,7 @@ describe('DeliveryAcrossUkraine', () => {
         id="across-ukraine"
         index="06"
         dictionary={dictionary}
-        moreHref="/uk/delivery-and-payment"
+        moreHref="/delivery-and-payment"
       />,
     );
 
@@ -91,7 +89,7 @@ describe('DeliveryAcrossUkraine', () => {
     expect(screen.getByRole('img', { name: dictionary.mapLabel }).textContent).toContain('Полтава');
     expect(
       screen.getByRole('link', { name: /Умови доставки та оплати/ }).getAttribute('href'),
-    ).toBe('/uk/delivery-and-payment');
+    ).toBe('/delivery-and-payment');
     // No online order or order tracking: the site only takes calls and requests.
     expect(document.body.textContent).not.toMatch(/статус замовлення|оформити онлайн/i);
   });
