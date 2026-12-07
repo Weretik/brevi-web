@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { useRedirectsContent } from './use-redirects-content';
 
 const rows = [
-  { id: 1, fromPath: '/old-a', toPath: '/uk/a', note: null, source: 'Manual' },
-  { id: 2, fromPath: '/old-b', toPath: '/uk/b', note: 'Зі старого сайту', source: 'OldSite' },
+  { id: 1, fromPath: '/old-a', toPath: '/a', note: null, source: 'Manual' },
+  { id: 2, fromPath: '/old-b', toPath: '/b', note: 'Зі старого сайту', source: 'OldSite' },
 ];
 
 vi.mock('@admin/content/data-access', () => ({

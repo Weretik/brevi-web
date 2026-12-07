@@ -48,7 +48,7 @@ describe('WorksPage', () => {
     );
 
     expect(data['@type']).toBe('BreadcrumbList');
-    expect(data.itemListElement[1].item).toBe('https://brevi.com.ua/uk/our-work');
+    expect(data.itemListElement[1].item).toBe('https://brevi.com.ua/our-work');
   });
 
   it('shows the photos of «Контент → Наші роботи» with their Russian descriptions', async () => {

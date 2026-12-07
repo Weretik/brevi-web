@@ -7,7 +7,7 @@ export interface SiteRedirect {
   id: number;
   /** Normalized old address: lower case, no host, query or closing slash. */
   fromPath: string;
-  /** Page of the new site under /uk or /ru. */
+  /** Page of the new site: Ukrainian without a prefix (`/` for home), Russian under /ru. */
   toPath: string;
   source: SiteRedirectSource;
   note: string | null;

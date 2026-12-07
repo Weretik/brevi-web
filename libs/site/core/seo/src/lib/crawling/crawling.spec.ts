@@ -17,7 +17,7 @@ describe('robots.txt', () => {
     expect(robots.sitemap).toBe('https://brevi.com.ua/sitemap.xml');
     expect(robots.rules).toMatchObject({
       allow: '/',
-      disallow: ['/api/', '/uk/request', '/ru/request', '/*?*sort='],
+      disallow: ['/api/', '/request', '/ru/request', '/*?*sort='],
     });
   });
 });
@@ -27,22 +27,22 @@ describe('sitemap entries', () => {
     const entries = buildSitemapEntries([{ path: '/' }], production);
 
     expect(entries.map((entry) => entry.url)).toEqual([
-      'https://brevi.com.ua/uk',
+      'https://brevi.com.ua/',
       'https://brevi.com.ua/ru',
     ]);
     expect(entries[0]?.alternates?.languages).toEqual({
-      'uk-UA': 'https://brevi.com.ua/uk',
+      'uk-UA': 'https://brevi.com.ua/',
       'ru-UA': 'https://brevi.com.ua/ru',
-      'x-default': 'https://brevi.com.ua/uk',
+      'x-default': 'https://brevi.com.ua/',
     });
   });
 
   it('lists only the language versions a page has', () => {
     const entries = buildSitemapEntries([{ path: '/product/a', locales: ['uk'] }], production);
 
-    expect(entries.map((entry) => entry.url)).toEqual(['https://brevi.com.ua/uk/product/a']);
+    expect(entries.map((entry) => entry.url)).toEqual(['https://brevi.com.ua/product/a']);
     expect(entries[0]?.alternates?.languages).toEqual({
-      'uk-UA': 'https://brevi.com.ua/uk/product/a',
+      'uk-UA': 'https://brevi.com.ua/product/a',
     });
   });
 });

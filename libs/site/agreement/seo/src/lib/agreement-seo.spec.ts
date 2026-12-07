@@ -9,10 +9,10 @@ describe('agreement metadata', () => {
 
     expect(uk.title).toBe(AGREEMENT_SEO_TEXT.uk.title);
     expect(ru.title).toBe(AGREEMENT_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/agreement');
+    expect(uk.alternates?.canonical).toBe('/agreement');
     expect(ru.alternates?.canonical).toBe('/ru/agreement');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/agreement',
+      'uk-UA': '/agreement',
       'ru-UA': '/ru/agreement',
     });
   });

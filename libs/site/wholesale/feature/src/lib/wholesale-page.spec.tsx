@@ -48,7 +48,7 @@ describe('WholesalePage', () => {
     );
 
     expect(breadcrumbs['@type']).toBe('BreadcrumbList');
-    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/uk/order-in-bulk');
+    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/order-in-bulk');
     expect(container.textContent).not.toMatch(/\d+\s*грн/);
   });
 });

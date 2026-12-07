@@ -9,10 +9,10 @@ describe('certificates metadata', () => {
 
     expect(uk.title).toBe(CERTIFICATES_SEO_TEXT.uk.title);
     expect(ru.title).toBe(CERTIFICATES_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/certificates');
+    expect(uk.alternates?.canonical).toBe('/certificates');
     expect(ru.alternates?.canonical).toBe('/ru/certificates');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/certificates',
+      'uk-UA': '/certificates',
       'ru-UA': '/ru/certificates',
     });
   });

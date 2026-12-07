@@ -83,7 +83,7 @@ describe('HomeContacts', () => {
         id="zayavka"
         locale="uk"
         dictionary={dictionary}
-        contactsHref="/uk/contacts"
+        contactsHref="/contacts"
       />,
     );
 
@@ -99,7 +99,7 @@ describe('HomeContacts', () => {
       within(section)
         .getByRole('link', { name: /Як нас знайти/ })
         .getAttribute('href'),
-    ).toBe('/uk/contacts');
+    ).toBe('/contacts');
     expect(within(section).getByText(/вул\. Кагамлика, 3А/)).toBeTruthy();
   });
 });

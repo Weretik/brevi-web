@@ -1,4 +1,4 @@
-import { LOCALES, isLocale } from './locales';
+import { DEFAULT_LOCALE, LOCALES, isLocale } from './locales';
 
 import type { Locale } from './locales';
 
@@ -8,12 +8,19 @@ const normalizePath = (path: string): string => {
   return trimmed ? `/${trimmed}` : '';
 };
 
-/** Builds a site path such as `/uk/catalog/kurtky` from a locale-free path; the home page is `/uk`. */
+/**
+ * Builds a site path from a locale-free path. Ukrainian, the default language, has no prefix (`/catalog/kurtky`,
+ * home `/`); Russian is under `/ru` (`/ru/catalog/kurtky`, home `/ru`).
+ */
 export function localizedPath(locale: Locale, path = '/'): string {
-  return `/${locale}${normalizePath(path)}`;
+  const page = normalizePath(path);
+  return locale === DEFAULT_LOCALE ? page || '/' : `/${locale}${page}`;
 }
 
-/** Removes the locale prefix: `/ru/contacts` becomes `/contacts`, `/uk` becomes `/`. */
+/**
+ * Removes the locale prefix: `/ru/contacts` and the retired `/uk/contacts` become `/contacts`, `/ru` becomes `/`;
+ * a path without a prefix is already a Ukrainian page.
+ */
 export function stripLocale(pathname: string): string {
   const [first, ...rest] = normalizePath(pathname).split('/').filter(Boolean);
   const segments = first && isLocale(first) ? rest : [first, ...rest].filter(Boolean);

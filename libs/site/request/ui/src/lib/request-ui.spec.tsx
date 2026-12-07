@@ -23,8 +23,8 @@ const renderForm = (result: RequestFormState) => {
       company={COMPANY}
       dictionary={dictionary}
       action={async () => result}
-      agreementHref="/uk/agreement"
-      catalogHref="/uk/catalog"
+      agreementHref="/agreement"
+      catalogHref="/catalog"
     />,
   );
   fireEvent.submit(screen.getByRole('form'));
@@ -89,8 +89,8 @@ describe('request blocks', () => {
           ids.push(String(data.get('requestId')));
           return answer;
         }}
-        agreementHref="/uk/agreement"
-        catalogHref="/uk/catalog"
+        agreementHref="/agreement"
+        catalogHref="/catalog"
       />,
     );
 
@@ -116,8 +116,8 @@ describe('request blocks', () => {
         company={COMPANY}
         dictionary={dictionary}
         action={async () => ({ status: 'idle' })}
-        agreementHref="/uk/agreement"
-        catalogHref="/uk/catalog"
+        agreementHref="/agreement"
+        catalogHref="/catalog"
         product="Костюм «Імпульс»"
       />,
     );

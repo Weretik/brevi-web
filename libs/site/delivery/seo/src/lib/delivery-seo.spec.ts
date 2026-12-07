@@ -9,10 +9,10 @@ describe('delivery metadata', () => {
 
     expect(uk.title).toBe(DELIVERY_SEO_TEXT.uk.title);
     expect(ru.title).toBe(DELIVERY_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/delivery-and-payment');
+    expect(uk.alternates?.canonical).toBe('/delivery-and-payment');
     expect(ru.alternates?.canonical).toBe('/ru/delivery-and-payment');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/delivery-and-payment',
+      'uk-UA': '/delivery-and-payment',
       'ru-UA': '/ru/delivery-and-payment',
     });
   });

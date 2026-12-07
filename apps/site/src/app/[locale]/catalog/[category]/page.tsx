@@ -1,7 +1,7 @@
 import { getCatalogCategory, getCatalogCategorySlugs } from '@site/catalog/data-access';
 import { CatalogCategoryPage } from '@site/catalog/feature';
 import { buildCatalogCategoryMetadata } from '@site/catalog/seo';
-import { isLocale } from '@site/core/i18n';
+import { isLocale, localizedPath } from '@site/core/i18n';
 import { redirectOrNotFound } from '@site/redirects/data-access';
 import { withSiteSharePicture } from '@site/settings/data-access';
 import { notFound } from 'next/navigation';
@@ -40,7 +40,7 @@ export default async function Page({ params }: PageProps<'/[locale]/catalog/[cat
   const { locale, category: slug } = await params;
   if (!isLocale(locale)) notFound();
   const category = await getCatalogCategory(slug, locale);
-  if (!category) return redirectOrNotFound(`/${locale}/catalog/${slug}`);
+  if (!category) return redirectOrNotFound(localizedPath(locale, `/catalog/${slug}`));
 
   return <CatalogCategoryPage locale={locale} category={category} />;
 }

@@ -2,7 +2,7 @@
 
 **Status:** code exists, checked 2026-11-20. Specification: [«Регіони» page](../../specs/site/regions/001-regions/README.md).
 
-`/uk/regions` and `/ru/regions` are one page about orders from any city of Ukraine: the lead with the delivery terms (all Ukraine, shipped within 3 working days, Nova Poshta and SAT), four steps of an order from another city, the cities Brevi ships to, each of the 13 [city pages](city-pages.md) cities linking to its «Пошиття» and «Робочий одяг» pages, what a buyer in Poltava gets (pickup, courier, address), and the call to order. The footer links here with «Доставка по всій Україні», and `Organization` names Ukraine as the area served. The page is static and reads no API. «Усі міста» of the city sections of the catalog menu leads here.
+`/regions` and `/ru/regions` are one page about orders from any city of Ukraine: the lead with the delivery terms (all Ukraine, shipped within 3 working days, Nova Poshta and SAT), four steps of an order from another city, the cities Brevi ships to, each of the 13 [city pages](city-pages.md) cities linking to its «Пошиття» and «Робочий одяг» pages, what a buyer in Poltava gets (pickup, courier, address), and the call to order. The footer links here with «Доставка по всій Україні», and `Organization` names Ukraine as the area served. The page is static and reads no API. «Усі міста» of the city sections of the catalog menu leads here.
 
 ## Structure diagram
 

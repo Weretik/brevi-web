@@ -33,6 +33,6 @@ describe('ReturnsPage', () => {
     );
 
     expect(data['@type']).toBe('BreadcrumbList');
-    expect(data.itemListElement[1].item).toBe('https://brevi.com.ua/uk/returns-exchanges');
+    expect(data.itemListElement[1].item).toBe('https://brevi.com.ua/returns-exchanges');
   });
 });

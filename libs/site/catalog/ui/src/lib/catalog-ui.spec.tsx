@@ -26,7 +26,7 @@ const shape = (value: unknown): unknown =>
       : typeof value;
 
 const dictionary = getCatalogDictionary('uk');
-const href = (slug: string) => `/uk/catalog/${slug}`;
+const href = (slug: string) => `/catalog/${slug}`;
 const card = (
   slug: string,
   priceFrom: number | null,
@@ -94,11 +94,9 @@ describe('catalog blocks', () => {
 
     const own = within(screen.getByRole('region', { name: 'Власне пошиття' }));
     expect(own.getByRole('link', { name: 'Спецодяг зимовий' }).getAttribute('href')).toBe(
-      '/uk/catalog/specodyag-zymovyj',
+      '/catalog/specodyag-zymovyj',
     );
-    expect(own.getByRole('link', { name: 'Жилети' }).getAttribute('href')).toBe(
-      '/uk/catalog/zhylety',
-    );
+    expect(own.getByRole('link', { name: 'Жилети' }).getAttribute('href')).toBe('/catalog/zhylety');
     expect(own.getByText('33 моделі · від 890 грн')).toBeTruthy();
     const ppe = within(screen.getByRole('region', { name: 'Засоби захисту' }));
     expect(ppe.getByText('1 модель')).toBeTruthy();
@@ -123,13 +121,13 @@ describe('catalog blocks', () => {
       'link',
     );
     expect(links.map((link) => link.textContent)).toEqual(['Усі33', 'Куртки20', 'Жилети5']);
-    expect(links[0].getAttribute('href')).toBe('/uk/catalog/specodyag-zymovyj');
+    expect(links[0].getAttribute('href')).toBe('/catalog/specodyag-zymovyj');
     expect(links[2].getAttribute('aria-current')).toBe('page');
     expect(links[0].getAttribute('aria-current')).toBeNull();
   });
 
   it('filters a listing by price, fabric, and kind, sorts it, and keeps the choice in the address', () => {
-    window.history.replaceState(null, '', '/uk/catalog/zyma');
+    window.history.replaceState(null, '', '/catalog/zyma');
     const items = [
       card('a', 1480, 'Sewing', ['Грета', 'Саржа']),
       card('b', 890, 'Sewing', ['Саржа']),
@@ -139,13 +137,13 @@ describe('catalog blocks', () => {
       card('f', 2400),
       card('g', 650),
       card('h', 1190),
-    ].map((product) => ({ product, href: `/uk/product/${product.slug}` }));
+    ].map((product) => ({ product, href: `/product/${product.slug}` }));
     render(
       <CatalogListing
         items={items}
         products={dictionary.products}
         text={dictionary.listing}
-        requestHref="/uk/request"
+        requestHref="/request"
       />,
     );
     const shown = () =>
@@ -194,16 +192,16 @@ describe('catalog blocks', () => {
   });
 
   it('shows 24 models and adds more on «Показати ще»', () => {
-    window.history.replaceState(null, '', '/uk/catalog/lito');
+    window.history.replaceState(null, '', '/catalog/lito');
     const items = Array.from({ length: 30 }, (_, index) => card(`p${index}`, 100 + index)).map(
-      (product) => ({ product, href: `/uk/product/${product.slug}` }),
+      (product) => ({ product, href: `/product/${product.slug}` }),
     );
     render(
       <CatalogListing
         items={items}
         products={dictionary.products}
         text={dictionary.listing}
-        requestHref="/uk/request"
+        requestHref="/request"
       />,
     );
     const visible = () => screen.getAllByRole('listitem').filter((item) => !item.hidden).length;
@@ -225,7 +223,7 @@ describe('catalog blocks', () => {
             type: 'Sewing',
             image: null,
             priceFrom: 1350,
-            href: '/uk/product/kurtka-zametil',
+            href: '/product/kurtka-zametil',
           },
           {
             slug: 'zhylet-lider',
@@ -234,7 +232,7 @@ describe('catalog blocks', () => {
             type: 'Sewing',
             image: null,
             priceFrom: null,
-            href: '/uk/product/zhylet-lider',
+            href: '/product/zhylet-lider',
           },
         ],
         sections: [
@@ -243,7 +241,7 @@ describe('catalog blocks', () => {
             name: 'Куртки зимові робочі',
             parent: 'Спецодяг зимовий',
             productCount: 20,
-            href: '/uk/catalog/kurtky',
+            href: '/catalog/kurtky',
           },
         ],
       }),
@@ -251,8 +249,8 @@ describe('catalog blocks', () => {
     vi.stubGlobal('fetch', fetchIndex);
     render(
       <CatalogSearchBox
-        indexUrl="/api/catalog-search/uk"
-        action="/uk/search"
+        indexUrl="/api/catalog-search/"
+        action="/search"
         text={dictionary.search}
       />,
     );
@@ -266,7 +264,7 @@ describe('catalog blocks', () => {
     expect(list.getByRole('option', { name: /Куртки зимові робочі/ })).toBeTruthy();
     expect(list.queryByRole('option', { name: /ЛІДЕР/ })).toBeNull();
     expect(list.getByRole('link', { name: /Усі результати \(1\)/ }).getAttribute('href')).toBe(
-      '/uk/search?q=%D0%BA%D1%83%D1%80',
+      '/search?q=%D0%BA%D1%83%D1%80',
     );
     expect(fetchIndex).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
@@ -276,8 +274,8 @@ describe('catalog blocks', () => {
     render(
       <CatalogProductGrid
         dictionary={dictionary.products}
-        requestHref="/uk/request"
-        productHref={(slug) => `/uk/product/${slug}`}
+        requestHref="/request"
+        productHref={(slug) => `/product/${slug}`}
         products={[
           {
             slug: 'kostyum-verde',
@@ -325,15 +323,15 @@ describe('catalog blocks', () => {
     expect(screen.queryByRole('link', { name: 'Дізнатися ціну: Костюм ВЕРДЕ' })).toBeNull();
     // A priced product is bought through the request window, which opens with its name.
     const buy = screen.getByRole('link', { name: 'Купити: Костюм ВЕРДЕ' });
-    expect(buy.getAttribute('href')).toBe(withRequestProduct('/uk/request', 'Костюм ВЕРДЕ'));
+    expect(buy.getAttribute('href')).toBe(withRequestProduct('/request', 'Костюм ВЕРДЕ'));
     expect(buy.getAttribute('rel')).toBe('nofollow');
     expect(screen.queryByRole('link', { name: 'Купити: Модель без фото' })).toBeNull();
     // A product without a price asks to learn it from a manager.
     const link = screen.getByRole('link', { name: 'Дізнатися ціну: Модель без фото' });
-    expect(link.getAttribute('href')).toBe(withRequestProduct('/uk/request', 'Модель без фото'));
+    expect(link.getAttribute('href')).toBe(withRequestProduct('/request', 'Модель без фото'));
     expect(link.getAttribute('rel')).toBe('nofollow');
     expect(screen.getByRole('link', { name: 'Костюм ВЕРДЕ' }).getAttribute('href')).toBe(
-      '/uk/product/kostyum-verde',
+      '/product/kostyum-verde',
     );
   });
 
@@ -376,7 +374,7 @@ describe('catalog blocks', () => {
         ]}
         prices={null}
         dictionary={dictionary.product}
-        requestHref="/uk/request"
+        requestHref="/request"
       />,
     );
 
@@ -390,7 +388,7 @@ describe('catalog blocks', () => {
       prices.getByRole('row', { name: 'від 40 шт 1\u00a0250,5 Економія 250 грн/шт' }),
     ).toBeTruthy();
     expect(screen.getByText('бавовна 35 %, 210 г/м²')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Купити' }).getAttribute('href')).toBe('/uk/request');
+    expect(screen.getByRole('link', { name: 'Купити' }).getAttribute('href')).toBe('/request');
     expect(screen.getByRole('link', { name: '050 469 86 75' }).getAttribute('href')).toBe(
       'tel:+380504698675',
     );
@@ -408,12 +406,12 @@ describe('catalog blocks', () => {
         fabrics={[]}
         prices={null}
         dictionary={dictionary.product}
-        requestHref="/uk/request"
+        requestHref="/request"
       />,
     );
 
     expect(screen.getByRole('link', { name: 'Дізнатися ціну' }).getAttribute('href')).toBe(
-      '/uk/request',
+      '/request',
     );
     expect(screen.queryByText(/грн/)).toBeNull();
   });
@@ -460,13 +458,13 @@ describe('catalog blocks', () => {
         priceFrom: 1000,
         fabrics: [],
       },
-      href: `/uk/product/${slug}`,
+      href: `/product/${slug}`,
     }));
     render(
       <CatalogProductCarousel
         items={items}
         dictionary={dictionary.products}
-        requestHref="/uk/request"
+        requestHref="/request"
         labels={dictionary.carousel}
       />,
     );

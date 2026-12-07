@@ -7,8 +7,8 @@ describe('PageHeader', () => {
     render(
       <PageHeader
         breadcrumbs={[
-          { name: 'Головна', href: '/uk' },
-          { name: 'Контакти', href: '/uk/contacts' },
+          { name: 'Головна', href: '/' },
+          { name: 'Контакти', href: '/contacts' },
         ]}
         breadcrumbsLabel="Хлібні крихти"
         label="Зв’язок"
@@ -25,7 +25,7 @@ describe('PageHeader', () => {
   it('shows a note next to the heading and no stitch label when it has none', () => {
     render(
       <PageHeader
-        breadcrumbs={[{ name: 'Головна', href: '/uk' }]}
+        breadcrumbs={[{ name: 'Головна', href: '/' }]}
         breadcrumbsLabel="Хлібні крихти"
         title="Спецодяг зимовий"
         titleNote="33 моделі"

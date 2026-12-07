@@ -7,7 +7,7 @@ describe('request metadata', () => {
 
     expect(uk.title).toBe(REQUEST_SEO_TEXT.uk.title);
     expect(ru.title).toBe(REQUEST_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/request');
+    expect(uk.alternates?.canonical).toBe('/request');
     expect(ru.alternates?.canonical).toBe('/ru/request');
   });
 

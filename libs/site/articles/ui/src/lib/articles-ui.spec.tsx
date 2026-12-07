@@ -74,7 +74,7 @@ describe('ArticleCards', () => {
       <ArticleCards
         articles={[card('a')]}
         readLabel="Читати"
-        hrefFor={() => '/uk/articles/x'}
+        hrefFor={() => '/articles/x'}
         headingLevel={4}
       />,
     );
@@ -128,16 +128,16 @@ describe('ArticlesOrder', () => {
       <ArticlesOrder
         id="order"
         dictionary={dictionary}
-        discussHref="/uk#zayavka"
-        productionHref="/uk/about-company"
+        discussHref="/#zayavka"
+        productionHref="/about-company"
       />,
     );
 
     expect(screen.getByRole('link', { name: dictionary.discuss }).getAttribute('href')).toBe(
-      '/uk#zayavka',
+      '/#zayavka',
     );
     expect(screen.getByRole('link', { name: /Про виробництво/ }).getAttribute('href')).toBe(
-      '/uk/about-company',
+      '/about-company',
     );
   });
 });

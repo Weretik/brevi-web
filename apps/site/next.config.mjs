@@ -22,9 +22,6 @@ const nextConfig = {
     // their runtime prerender does not finish on Cloudflare Workers.
     useCache: true,
   },
-  async redirects() {
-    return [{ source: '/', destination: '/uk', permanent: true }];
-  },
 };
 
 export default nextConfig;

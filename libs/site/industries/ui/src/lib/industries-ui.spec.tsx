@@ -25,16 +25,16 @@ describe('industries blocks', () => {
     render(
       <IndustriesHero
         dictionary={dictionary}
-        breadcrumbs={[{ name: 'Головна', href: '/uk' }]}
-        requestHref="/uk/request"
-        catalogHref="/uk/catalog"
+        breadcrumbs={[{ name: 'Головна', href: '/' }]}
+        requestHref="/request"
+        catalogHref="/catalog"
       />,
     );
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(dictionary.title);
     expect(screen.getByText('від 5 виробів')).toBeTruthy();
     const request = screen.getByRole('link', { name: 'Залишити заявку' });
-    expect(request.getAttribute('href')).toBe('/uk/request');
+    expect(request.getAttribute('href')).toBe('/request');
     expect(request.getAttribute('rel')).toBe('nofollow');
   });
 
@@ -42,14 +42,14 @@ describe('industries blocks', () => {
     render(
       <IndustriesList
         dictionary={getIndustriesDictionary('uk').list}
-        worksHref="/uk/our-work"
-        logoHref="/uk/logo-printing"
+        worksHref="/our-work"
+        logoHref="/logo-printing"
       />,
     );
 
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(8);
     expect(screen.getByRole('link', { name: /Приклади наших робіт/ }).getAttribute('href')).toBe(
-      '/uk/our-work',
+      '/our-work',
     );
   });
 
@@ -72,9 +72,9 @@ describe('industries blocks', () => {
         index="05"
         dictionary={dictionary.order}
         requestLabel={dictionary.request}
-        requestHref="/uk/request"
-        wholesaleHref="/uk/order-in-bulk"
-        contactsHref="/uk/contacts"
+        requestHref="/request"
+        wholesaleHref="/order-in-bulk"
+        contactsHref="/contacts"
       />,
     );
 
@@ -82,7 +82,7 @@ describe('industries blocks', () => {
       'tel:+380504698675',
     );
     expect(screen.getByRole('link', { name: /Ціни для опту/ }).getAttribute('href')).toBe(
-      '/uk/order-in-bulk',
+      '/order-in-bulk',
     );
     expect(container.textContent).not.toContain('307 55 54');
   });

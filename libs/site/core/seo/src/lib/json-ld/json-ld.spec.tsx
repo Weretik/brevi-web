@@ -65,20 +65,20 @@ describe('JSON-LD', () => {
   it('lists breadcrumbs with positions and absolute URLs', () => {
     const data = buildBreadcrumbJsonLd(
       [
-        { name: 'Головна', path: '/uk' },
-        { name: 'Виробництво', path: '/uk/about-company' },
+        { name: 'Головна', path: '/' },
+        { name: 'Виробництво', path: '/about-company' },
       ],
       config,
     );
 
     expect(data['@type']).toBe('BreadcrumbList');
     expect(data['itemListElement']).toEqual([
-      { '@type': 'ListItem', position: 1, name: 'Головна', item: 'https://brevi.com.ua/uk' },
+      { '@type': 'ListItem', position: 1, name: 'Головна', item: 'https://brevi.com.ua/' },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Виробництво',
-        item: 'https://brevi.com.ua/uk/about-company',
+        item: 'https://brevi.com.ua/about-company',
       },
     ]);
   });

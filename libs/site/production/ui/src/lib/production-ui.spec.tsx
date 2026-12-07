@@ -27,22 +27,22 @@ describe('ProductionHero', () => {
       <ProductionHero
         dictionary={dictionary}
         breadcrumbs={[
-          { name: dictionary.home, href: '/uk' },
-          { name: dictionary.breadcrumb, href: '/uk/about-company' },
+          { name: dictionary.home, href: '/' },
+          { name: dictionary.breadcrumb, href: '/about-company' },
         ]}
-        discussHref="/uk#zayavka"
-        worksHref="/uk/our-work"
+        discussHref="/#zayavka"
+        worksHref="/our-work"
       />,
     );
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(dictionary.title);
-    expect(screen.getByRole('link', { name: 'Головна' }).getAttribute('href')).toBe('/uk');
+    expect(screen.getByRole('link', { name: 'Головна' }).getAttribute('href')).toBe('/');
     expect(screen.getByText(dictionary.lead[1])).toBeTruthy();
     expect(screen.getByRole('link', { name: dictionary.discuss }).getAttribute('href')).toBe(
-      '/uk#zayavka',
+      '/#zayavka',
     );
     expect(screen.getByRole('link', { name: /Переглянути наші роботи/ }).getAttribute('href')).toBe(
-      '/uk/our-work',
+      '/our-work',
     );
     expect(screen.getByRole('img', { name: dictionary.imageAlt })).toBeTruthy();
   });
