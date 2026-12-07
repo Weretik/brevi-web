@@ -23,7 +23,15 @@ const nextConfig = {
     useCache: true,
   },
   async redirects() {
-    return [{ source: '/', destination: '/uk', permanent: true }];
+    return [
+      { source: '/', destination: '/uk', permanent: true },
+      // «Регіони» is merged into «Доставка та оплата»; the old address keeps its place in search results.
+      {
+        source: '/:locale(uk|ru)/regions',
+        destination: '/:locale/delivery-and-payment',
+        permanent: true,
+      },
+    ];
   },
 };
 

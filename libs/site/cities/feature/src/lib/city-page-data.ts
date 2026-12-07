@@ -32,7 +32,7 @@ export function cityPageData(kind: CityPageKind, city: City, locale: Locale) {
     facts: city.slug === 'poltava' ? [first, second, dictionary.pickup] : [first, second, delivery],
     breadcrumbs: [
       { name: dictionary.home, href: localizedPath(locale) },
-      { name: dictionary.links.regionsCrumb, href: path('regions') },
+      { name: dictionary.links.regionsCrumb, href: path('deliveryAndPayment') },
       { name: kindText.pair(where), href: pageHref(kind, city.slug) },
     ],
     links: {
@@ -44,7 +44,7 @@ export function cityPageData(kind: CityPageKind, city: City, locale: Locale) {
         name: dictionary.kinds[PAIR[kind]].pair(where),
         href: pageHref(PAIR[kind], city.slug),
       },
-      regions: { name: dictionary.links.regions, href: path('regions') },
+      regions: { name: dictionary.links.regions, href: path('deliveryAndPayment') },
     },
     requestHref: requestHref(locale),
     path,

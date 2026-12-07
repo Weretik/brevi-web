@@ -25,7 +25,7 @@ describe('city list', () => {
 
     expect(sewing.label.uk).toBe('Пошиття');
     expect(workwear.label.uk).toBe('Робочий одяг');
-    expect(sewing.path).toBe('/regions');
+    expect(sewing.path).toBe('/delivery-and-payment');
     expect(sewing.items).toHaveLength(13);
     expect(sewing.items[0]).toMatchObject({ label: { uk: 'Київ' }, path: '/sewing/kyiv' });
     expect(workwear.items[1]).toMatchObject({ path: '/workwear/kharkiv' });

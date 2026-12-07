@@ -4,7 +4,7 @@ type CityLink = { name: string; href: string };
 
 /**
  * Links from a city page: the same kind of page in three nearby cities, the other kind of page in this city, and
- * «Регіони» for any other city.
+ * «Доставка та оплата» for any other city.
  */
 export function CityLinks({
   neighbours,

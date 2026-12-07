@@ -87,7 +87,7 @@ export const CITY_DICTIONARY_UK = {
     label: 'Поруч',
     title: 'Інші міста',
     regions: 'Доставка в інші міста',
-    regionsCrumb: 'Регіони',
+    regionsCrumb: 'Доставка та оплата',
   },
   order: {
     label: 'Замовлення',

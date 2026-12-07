@@ -2,7 +2,7 @@ import { CITIES } from '@site/cities/model';
 import { cityPagePath, localizedPath } from '@site/core/i18n';
 import Link from 'next/link';
 
-import type { RegionsDictionary } from '../i18n/regions-dictionary';
+import type { DeliveryRegionsDictionary } from '../i18n/delivery-regions-dictionary';
 import type { CityPageKind, Locale } from '@site/core/i18n';
 
 const KINDS: readonly CityPageKind[] = ['sewing', 'workwear'];
@@ -11,11 +11,11 @@ const KINDS: readonly CityPageKind[] = ['sewing', 'workwear'];
  * Cities Brevi ships to: a city with its own pages links to «Пошиття» and «Робочий одяг» there, any other city is
  * plain text; a note says the list is not a limit.
  */
-export function RegionsCities({
+export function DeliveryCities({
   dictionary,
   locale,
 }: {
-  dictionary: RegionsDictionary['cities'];
+  dictionary: DeliveryRegionsDictionary['cities'];
   locale: Locale;
 }) {
   return (

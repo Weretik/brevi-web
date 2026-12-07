@@ -14,14 +14,14 @@ const ALL_CITIES = { uk: 'Усі міста', ru: 'Все города' };
 
 /**
  * «Пошиття» and «Робочий одяг» for the catalog menu: the cities are the subsections and lead to the city
- * pages; the section itself leads to «Регіони», which links every city.
+ * pages; the section itself leads to «Доставка та оплата», which links every city.
  */
 export function citySections(): CatalogSection[] {
   return (Object.keys(CITY_PAGE_ROOTS) as CityPageKind[]).map((kind) => ({
     key: kind,
     slug: kind,
     label: SECTION_LABELS[kind],
-    path: SITE_PATHS.regions,
+    path: SITE_PATHS.deliveryAndPayment,
     allLabel: ALL_CITIES,
     items: CITIES.map((city) => ({
       key: city.slug,

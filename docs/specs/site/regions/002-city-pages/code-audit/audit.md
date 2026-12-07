@@ -19,11 +19,11 @@ The site has no numeric targets: [SEO architecture](../../../../../architecture/
 
 ## Findings
 
-| ID    | Severity | Status   | Where                                                         | Finding                                                                                                | Action                                                                  |
-| ----- | -------- | -------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| AF-01 | medium   | open     | `docs/architecture/site/platform/seo-architecture.md:115`     | No numeric Core Web Vitals targets or current values for the public site (pre-existing, whole site).   | Owner confirms the proposed targets; record them with the hosting docs. |
-| AF-02 | low      | accepted | SDD «Non-functional»                                          | SC-01 and SC-02 are proved by the manual browser check only, no E2E suite (as the SDD decided).        | Add to `stack-e2e` when the site gets its first E2E suite.              |
-| AF-03 | low      | accepted | `libs/site/regions/ui/src/lib/sections/regions-cities.tsx:26` | «Регіони» matches a city to its pages by the displayed name; a renamed city would silently lose links. | Guarded by the spec that expects 26 links; keep the names in step.      |
-| AF-04 | low      | open     | `docs/features/site/city-pages-redirects.md`                  | The 26 old addresses 404 on the new site until staff add the rows in «Контент → Переадресації».        | Owner/staff after the merge (SDD open question 3).                      |
+| ID    | Severity | Status   | Where                                                        | Finding                                                                                                           | Action                                                                  |
+| ----- | -------- | -------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| AF-01 | medium   | open     | `docs/architecture/site/platform/seo-architecture.md:115`    | No numeric Core Web Vitals targets or current values for the public site (pre-existing, whole site).              | Owner confirms the proposed targets; record them with the hosting docs. |
+| AF-02 | low      | accepted | SDD «Non-functional»                                         | SC-01 and SC-02 are proved by the manual browser check only, no E2E suite (as the SDD decided).                   | Add to `stack-e2e` when the site gets its first E2E suite.              |
+| AF-03 | low      | accepted | `libs/site/delivery/ui/src/lib/sections/delivery-cities.tsx` | «Доставка та оплата» matches a city to its pages by the displayed name; a renamed city would silently lose links. | Guarded by the spec that expects 26 links; keep the names in step.      |
+| AF-04 | low      | open     | `docs/features/site/city-pages-redirects.md`                 | The 26 old addresses 404 on the new site until staff add the rows in «Контент → Переадресації».                   | Owner/staff after the merge (SDD open question 3).                      |
 
 No open finding blocks the delivery of this feature; AF-01 and AF-04 need the owner.

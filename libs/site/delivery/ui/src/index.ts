@@ -4,3 +4,7 @@ export { DeliveryContact } from './lib/sections/delivery-contact';
 export { DeliveryOptions } from './lib/sections/delivery-options';
 export { DeliveryPayment } from './lib/sections/delivery-payment';
 export { DeliveryAcrossUkraine } from './lib/map/delivery-across-ukraine';
+export { getDeliveryRegionsDictionary } from './lib/i18n/delivery-regions-dictionary';
+export type { DeliveryRegionsDictionary } from './lib/i18n/delivery-regions-dictionary';
+export { DeliveryCities } from './lib/sections/delivery-cities';
+export { DeliverySteps } from './lib/sections/delivery-steps';

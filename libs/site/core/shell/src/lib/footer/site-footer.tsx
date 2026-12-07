@@ -82,7 +82,7 @@ export function SiteFooter({
             {dictionary.vat}
           </p>
           <Link
-            href={localizedPath(locale, SHELL_PATHS.regions)}
+            href={localizedPath(locale, SHELL_PATHS.deliveryAndPayment)}
             className="justify-self-start font-bold text-primary-foreground hover:text-brand-soft"
           >
             {dictionary.deliveryAll} <span aria-hidden>→</span>

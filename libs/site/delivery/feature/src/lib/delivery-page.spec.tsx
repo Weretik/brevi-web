@@ -1,4 +1,4 @@
-import { getDeliveryDictionary } from '@site/delivery/ui';
+import { getDeliveryDictionary, getDeliveryRegionsDictionary } from '@site/delivery/ui';
 import { render, screen } from '@testing-library/react';
 
 import { DeliveryPage } from './delivery-page';
@@ -11,13 +11,16 @@ vi.mock('@site/settings/data-access', async (importOriginal) => ({
 describe('DeliveryPage', () => {
   it('renders one h1 and the blocks in the order of the live page', async () => {
     const dictionary = getDeliveryDictionary('uk');
+    const regions = getDeliveryRegionsDictionary('uk');
     render(await DeliveryPage({ locale: 'uk' }));
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent)).toEqual([
       dictionary.delivery.title,
+      regions.steps.title,
       dictionary.payment.title,
       dictionary.acrossUkraine.title,
+      regions.cities.title,
       dictionary.contact.title,
     ]);
   });

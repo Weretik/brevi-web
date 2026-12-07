@@ -31,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: SITE_PATHS.logoPrinting },
     { path: SITE_PATHS.wholesale },
     { path: SITE_PATHS.industries },
-    { path: SITE_PATHS.regions },
     ...citySitemapPages(),
     { path: SITE_PATHS.agreement },
     { path: SITE_PATHS.catalog },

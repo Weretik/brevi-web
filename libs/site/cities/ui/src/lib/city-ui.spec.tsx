@@ -57,12 +57,12 @@ describe('city page sections', () => {
     expect(screen.getByText('Один-два дні.')).toBeTruthy();
   });
 
-  it('links to nearby cities, the pair page and «Регіони»', () => {
+  it('links to nearby cities, the pair page and «Доставка та оплата»', () => {
     render(
       <CityLinks
         neighbours={[{ name: 'Полтава', href: '/uk/sewing/poltava' }]}
         pair={{ name: 'Робочий одяг у Харкові', href: '/uk/workwear/kharkiv' }}
-        regions={{ name: 'Доставка в інші міста', href: '/uk/regions' }}
+        regions={{ name: 'Доставка в інші міста', href: '/uk/delivery-and-payment' }}
       />,
     );
     expect(screen.getByRole('link', { name: 'Полтава' }).getAttribute('href')).toBe(
@@ -72,7 +72,7 @@ describe('city page sections', () => {
       '/uk/workwear/kharkiv',
     );
     expect(screen.getByRole('link', { name: /Доставка в інші міста/ }).getAttribute('href')).toBe(
-      '/uk/regions',
+      '/uk/delivery-and-payment',
     );
   });
 

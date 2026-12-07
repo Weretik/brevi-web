@@ -57,7 +57,7 @@ describe('city pages', () => {
     );
   });
 
-  it('links to nearby cities of the same kind, the pair page and «Регіони»', async () => {
+  it('links to nearby cities of the same kind, the pair page and «Доставка та оплата»', async () => {
     render(await WorkwearCityPage({ locale: 'uk', city: KHARKIV, products: [] }));
 
     const links = screen.getByRole('region', { name: 'Інші міста' });
@@ -73,7 +73,7 @@ describe('city pages', () => {
       within(links)
         .getByRole('link', { name: /Доставка в інші міста/ })
         .getAttribute('href'),
-    ).toBe('/uk/regions');
+    ).toBe('/uk/delivery-and-payment');
   });
 
   it('leaves the models out while the catalog has none and keeps the numbering', async () => {
@@ -96,7 +96,7 @@ describe('city pages', () => {
 
     expect(breadcrumbs.itemListElement.map((item: { name: string }) => item.name)).toEqual([
       'Головна',
-      'Регіони',
+      'Доставка та оплата',
       'Робочий одяг у Харкові',
     ]);
     expect(breadcrumbs.itemListElement[2].item).toBe('https://brevi.com.ua/uk/workwear/kharkiv');

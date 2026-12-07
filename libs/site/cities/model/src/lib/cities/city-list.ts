@@ -20,7 +20,7 @@ const city = (
   neighbours: readonly string[],
 ): City => ({ slug, name, locative, neighbours });
 
-/** The 13 cities of the old `brevi.com.ua` city pages, in the order of the «Регіони» page. */
+/** The 13 cities of the old `brevi.com.ua` city pages, in the order of the «Доставка та оплата» page. */
 export const CITIES: readonly City[] = [
   city('kyiv', { uk: 'Київ', ru: 'Киев' }, { uk: 'у Києві', ru: 'в Киеве' }, [
     'bila-tserkva',

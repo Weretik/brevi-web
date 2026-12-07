@@ -5,26 +5,26 @@ This index contains SDD requirements and tasks. The [implemented feature map](..
 The Storefront currently has README files for its Nx feature libraries, but they are not SDDs: [home](../../libs/storefront/feature/home/README.md), [catalog](../../libs/storefront/feature/catalog/README.md), [contacts](../../libs/storefront/feature/contacts/README.md), [about-us](../../libs/storefront/feature/about-us/README.md), [order-in-bulk](../../libs/storefront/feature/order-in-bulk/order-in-bulk/README.md), and [regions](../../libs/storefront/feature/regions/regions/README.md). See their verified architecture map in [Storefront](../features/README.md#storefront-angular-appsstorefront).
 
 - [Site Next.js: migration plan](site/migration/README.md) — step 1 done.
-- [Site Next.js: home page (migration step 2)](site/home/001-home/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Виробництво» page](site/production/001-production/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Доставка та оплата» page](site/delivery/001-delivery/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Контакти» page](site/contacts/001-contacts/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Повернення та обмін» page](site/returns/001-returns/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Наші роботи» page](site/works/001-works/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Сертифікати» page](site/certificates/001-certificates/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Пошиття з логотипом» page](site/logo-printing/001-logo-printing/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Ціни для опту» page](site/wholesale/001-wholesale/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Галузі» page (industries hub)](site/industries/001-industries-hub/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: «Регіони» page (delivery across Ukraine)](site/regions/001-regions/README.md) — implemented and locally verified 2026-11-10.
+- [Site Next.js: home page (migration step 2)](site/home/001-home/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Виробництво» page](site/production/001-production/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Доставка та оплата» page](site/delivery/001-delivery/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Контакти» page](site/contacts/001-contacts/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Повернення та обмін» page](site/returns/001-returns/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Наші роботи» page](site/works/001-works/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Сертифікати» page](site/certificates/001-certificates/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Пошиття з логотипом» page](site/logo-printing/001-logo-printing/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Ціни для опту» page](site/wholesale/001-wholesale/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Галузі» page (industries hub)](site/industries/001-industries-hub/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: «Регіони» page (delivery across Ukraine)](site/regions/001-regions/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
 - [Site Next.js: «Заявка» page (request form)](site/request/001-request/README.md) — page and form implemented 2026-11-10; delivery of requests postponed.
 - [Site Next.js: catalog, stage 1 (catalog root and category pages)](site/catalog/001-catalog/README.md) — implemented 2026-11-10 on a snapshot of the old site; product page is next.
 - [Site Next.js: catalog, stage 2 (product page)](site/catalog/002-product-page/README.md) — implemented 2026-11-11 on the snapshot of the old site, without prices.
 - [Site Next.js: catalog, stage 3 (products from the Admin)](site/catalog/003-catalog-from-admin/README.md) — implemented 2026-11-11: the catalog reads the BreviERP public API, shows prices, and refreshes without a rebuild.
 - [Site Next.js: catalog, stage 4 (site categories from the Admin)](site/catalog/004-site-categories/README.md) — implemented 2026-11-11: the tree, category SEO and text come from «Контент → Розділи сайту».
-- [Site Next.js: «Договір» page (public offer)](site/agreement/001-agreement/README.md) — implemented and locally verified 2026-11-10.
+- [Site Next.js: «Договір» page (public offer)](site/agreement/001-agreement/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
 - [Site Next.js: header, menu, and footer redesign](site/shell/002-header-footer-redesign/README.md) — implemented 2026-11-10.
-- [Site Next.js: «Статті» pages](site/articles/001-articles/README.md) — implemented and locally verified 2026-11-10.
-- [Site Next.js: shell — layout, header, footer (migration step 1)](site/shell/001-site-shell/README.md) — implemented and locally verified 2026-11-10.
+- [Site Next.js: «Статті» pages](site/articles/001-articles/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
+- [Site Next.js: shell — layout, header, footer (migration step 1)](site/shell/001-site-shell/README.md) — implemented 2026-11-10, merged into «Доставка та оплата» 2026-12-07.
 - [Admin: product list](admin/products/README.md)
 - [Admin: template migration](admin/migration/README.md)
 - [Admin React: shell and corporate theme](admin/shell/001-react-admin-shell-theme/README.md)

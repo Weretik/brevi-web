@@ -10,7 +10,7 @@ const uk = {
   label: 'Покупцям',
   title: 'Доставка та оплата',
   lead: 'Відправляємо замовлення по всій Україні Новою Поштою та САТ. Працюємо за безготівковим розрахунком з ПДВ.',
-  /** Block «Працюємо по всій Україні» with the map: the delivery page, home, regions and city pages show it. */
+  /** Block «Працюємо по всій Україні» with the map: the delivery page, home and city pages show it. */
   acrossUkraine: {
     label: 'Доставка',
     title: 'Працюємо по всій Україні',

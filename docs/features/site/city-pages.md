@@ -9,7 +9,7 @@ Each of the 13 cities of the old site has two pages in both languages, 52 addres
 
 The intro, the three needs, the three questions, the title and the description are written for each city and kind of page (`libs/site/cities/model/src/lib/texts/`); a unit test fails when a sentence repeats on another page, when a page has fewer than 150 words of its own, when a title or description is too long or does not name the city, and on any other phone or online-order wording. The shared blocks are in the page dictionary. The Poltava pages show free pickup and the 250 грн courier instead of the delivery time.
 
-The catalog menu and the phone «Каталог» sheet end with the sections «Пошиття» and «Робочий одяг», each listing the 13 cities; «Усі міста» leads to «Регіони», which links every city to both pages. Each page links to the same kind of page in three nearby cities, to its pair in the same city, and to «Регіони». «Купити» and «Залишити заявку» open the request window; the only phone is the site phone.
+The catalog menu and the phone «Каталог» sheet end with the sections «Пошиття» and «Робочий одяг», each listing the 13 cities; «Усі міста» leads to «Доставка та оплата», which links every city to both pages. Each page links to the same kind of page in three nearby cities, to its pair in the same city, and to «Доставка та оплата». «Купити» and «Залишити заявку» open the request window; the only phone is the site phone.
 
 The pages are built ahead for the 13 cities; another slug follows «Контент → Переадресації» or answers 404. The models carousel reads the cached catalog products («Пошиття»: own sewing; «Робочий одяг»: own sewing and protective equipment in turn) and is left out while there are none. Each page has its own canonical, `hreflang`, a sitemap entry, `BreadcrumbList` (Головна › Регіони › page) and `FAQPage` of the visible questions.
 
@@ -51,6 +51,6 @@ libs/site/cities/
 - `libs/site/cities/ui/src/lib/city-ui.spec.tsx`
 - `libs/site/cities/seo/src/lib/city-metadata.spec.ts`
 - `libs/site/cities/feature/src/lib/city-pages.spec.tsx`
-- Menu: `libs/site/core/shell/src/lib/shell/site-shell.spec.tsx`; «Регіони» links: `libs/site/regions/{ui,feature}`.
+- Menu: `libs/site/core/shell/src/lib/shell/site-shell.spec.tsx`; city links on the delivery page: `libs/site/delivery/ui/src/lib/sections/delivery-cities.tsx`.
 
 Run one project: `npx nx test site-cities-model`. All site libraries: `npm run test:site`.
