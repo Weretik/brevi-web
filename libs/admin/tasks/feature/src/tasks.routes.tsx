@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import type { TaskViewer } from '@admin/tasks/model';
 import type { RouteObject } from 'react-router-dom';
@@ -14,8 +15,8 @@ export interface TasksRouteOptions {
 type TaskRoute = RouteObject & { path: string };
 
 /**
- * `admin`: «Адміністрування › Завдання менеджерам», the app puts it behind the Admin role.
- * `board`: «Менеджер сервісу › Мої завдання» for Manager, Director and Admin.
+ * `admin`: «Адміністрування › Завдання менеджерам» (page `manager-tasks`).
+ * `board`: «Менеджер сервісу › Мої завдання» (page `tasks`).
  */
 export function createTasksRoutes({ useTaskViewer }: TasksRouteOptions): {
   admin: TaskRoute[];
@@ -25,7 +26,10 @@ export function createTasksRoutes({ useTaskViewer }: TasksRouteOptions): {
     return <ManagerTasksPage viewer={useTaskViewer()} />;
   }
   function Board() {
-    return <TaskBoardPage viewer={useTaskViewer()} />;
+    const [params] = useSearchParams();
+    return (
+      <TaskBoardPage viewer={useTaskViewer()} openTaskId={Number(params.get('task')) || null} />
+    );
   }
   return {
     admin: [{ path: '/admin/tasks', element: <Admin /> }],

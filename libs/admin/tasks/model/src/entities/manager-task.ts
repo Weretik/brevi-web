@@ -8,7 +8,8 @@ export type TaskLane = 'Overdue' | 'Urgent' | 'Active' | 'Done';
 export type TaskBoardPeriod = 'Week' | 'LastWeek' | 'Month' | 'Quarter' | 'Year' | 'All';
 
 /** Filter chips of «Завдання менеджерам». */
-export type TaskListFilter = 'Open' | 'Overdue' | 'Urgent' | 'New' | 'InProgress' | 'Done';
+/** `All` is the client card: open and done tasks together. */
+export type TaskListFilter = 'All' | 'Open' | 'Overdue' | 'Urgent' | 'New' | 'InProgress' | 'Done';
 
 export type TaskEventKind =
   | 'Created'
@@ -107,7 +108,7 @@ export interface TaskAssignee {
   readonly email: string | null;
 }
 
-/** The signed-in staff member: Director and Admin manage every task (R-01, R-02). */
+/** The signed-in staff member; `isAdmin`: «Завдання менеджерам» sees every task (R-01, R-02, ACC-002). */
 export interface TaskViewer {
   readonly userId: number | null;
   readonly isAdmin: boolean;
@@ -119,6 +120,10 @@ export interface TaskListQuery {
   readonly assigneeUserId: number | null;
   readonly page: number;
   readonly pageSize: number;
+  /** The client card: this client's tasks created in the period (Kyiv days). */
+  readonly customerPublicId?: string;
+  readonly from?: string;
+  readonly to?: string;
 }
 
 /** A Crm client the task points to. */

@@ -18,12 +18,9 @@ import { productionOrdersCsv } from '../../queries/orders/production-orders-csv'
 import { parseProductionOrderImportFile } from '../../validators/production-order-import-file';
 import { validateWorkshopSettings, workshopSettingsBody } from '../settings/workshop-settings-form';
 
-import type {
-  ProductionItem,
-  ProductionOrder,
-  ProductionOrderSummary,
-  ProductionQuoteDraft,
-} from '../../entities/orders/production-order';
+import type { ProductionItem, ProductionOrder } from '../../entities/orders/production-order';
+import type { ProductionQuoteDraft } from '../../entities/orders/production-order-inputs';
+import type { ProductionOrderSummary } from '../../entities/orders/production-order-list';
 
 const norm = {
   oneColor: 1.5,
@@ -219,8 +216,26 @@ describe('production order forms', () => {
       stage: 'Cutting',
       shippedQuantity: 10,
       items: [
-        { modelName: 'Куртка', quantity: 20, stage: 'Cutting' },
-        { modelName: 'Штани', quantity: 10, stage: 'Sewing' },
+        {
+          modelCode: null,
+          fabricName: null,
+          mainColor: 'Синій',
+          additionalColors: [],
+          applications: [],
+          modelName: 'Куртка',
+          quantity: 20,
+          stage: 'Cutting',
+        },
+        {
+          modelCode: null,
+          fabricName: null,
+          mainColor: 'Синій',
+          additionalColors: [],
+          applications: [],
+          modelName: 'Штани',
+          quantity: 10,
+          stage: 'Sewing',
+        },
       ],
     };
     const csv = productionOrdersCsv([row]);
