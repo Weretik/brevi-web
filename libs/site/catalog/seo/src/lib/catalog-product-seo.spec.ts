@@ -51,7 +51,7 @@ describe('catalog product seo', () => {
     const metadata = buildCatalogProductMetadata('uk', product);
 
     expect(metadata.title).toBe('Флісова куртка');
-    expect(metadata.alternates?.canonical).toBe('/uk/product/flisova-kurtka');
+    expect(metadata.alternates?.canonical).toBe('/product/flisova-kurtka');
     expect(metadata.alternates?.languages).toMatchObject({ 'ru-UA': '/ru/product/flisova-kurtka' });
     expect(JSON.stringify(metadata.openGraph)).toContain(
       'https://media.example/flisova-kurtka/1.webp',
@@ -61,7 +61,7 @@ describe('catalog product seo', () => {
   it('names the Ukrainian page as canonical when the Russian page shows Ukrainian texts', () => {
     const metadata = buildCatalogProductMetadata('ru', product);
 
-    expect(metadata.alternates?.canonical).toBe('/uk/product/flisova-kurtka');
+    expect(metadata.alternates?.canonical).toBe('/product/flisova-kurtka');
     expect(metadata.alternates?.languages).toBeUndefined();
   });
 
@@ -73,7 +73,7 @@ describe('catalog product seo', () => {
 
     expect(data['@type']).toBe('Product');
     expect(data.sku).toBe('992');
-    expect(data.url).toBe('https://brevi.com.ua/uk/product/flisova-kurtka');
+    expect(data.url).toBe('https://brevi.com.ua/product/flisova-kurtka');
     expect(data.image).toEqual(['https://media.example/flisova-kurtka/1.webp']);
     expect(data.offers).toMatchObject({
       '@type': 'AggregateOffer',
@@ -96,14 +96,14 @@ describe('catalog product seo', () => {
 
   it('lists the products of a listing in order with absolute URLs', () => {
     const data = buildCatalogItemListJsonLd(
-      [{ name: 'Флісова куртка', path: '/uk/product/flisova-kurtka' }],
+      [{ name: 'Флісова куртка', path: '/product/flisova-kurtka' }],
       config,
     ) as { itemListElement: { position: number; url: string }[] };
 
     expect(data.itemListElement).toEqual([
       expect.objectContaining({
         position: 1,
-        url: 'https://brevi.com.ua/uk/product/flisova-kurtka',
+        url: 'https://brevi.com.ua/product/flisova-kurtka',
       }),
     ]);
   });

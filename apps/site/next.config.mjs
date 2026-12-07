@@ -23,14 +23,11 @@ const nextConfig = {
     useCache: true,
   },
   async redirects() {
+    // «Регіони» is merged into «Доставка та оплата»; the old addresses keep their place in search results.
     return [
-      { source: '/', destination: '/uk', permanent: true },
-      // «Регіони» is merged into «Доставка та оплата»; the old address keeps its place in search results.
-      {
-        source: '/:locale(uk|ru)/regions',
-        destination: '/:locale/delivery-and-payment',
-        permanent: true,
-      },
+      { source: '/regions', destination: '/delivery-and-payment', permanent: true },
+      { source: '/uk/regions', destination: '/delivery-and-payment', permanent: true },
+      { source: '/ru/regions', destination: '/ru/delivery-and-payment', permanent: true },
     ];
   },
 };

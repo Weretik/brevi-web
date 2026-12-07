@@ -31,7 +31,10 @@ export function RedirectForm({ values, errors, disabled, onChange }: Props) {
         value={values.toPath}
         disabled={disabled}
         error={Boolean(errors.toPath)}
-        helperText={errors.toPath ?? 'Сторінка нового сайту, наприклад /uk/catalog/kostyumy.'}
+        helperText={
+          errors.toPath ??
+          'Сторінка нового сайту, наприклад /catalog/kostyumy або /ru/catalog/kostyumy.'
+        }
         onChange={(event) => onChange({ ...values, toPath: event.target.value })}
       />
       <TextField

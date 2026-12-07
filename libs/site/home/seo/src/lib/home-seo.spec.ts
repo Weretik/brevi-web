@@ -9,9 +9,9 @@ describe('home metadata', () => {
 
     expect(uk.title).toBe(HOME_SEO_TEXT.uk.title);
     expect(ru.title).toBe(HOME_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk');
+    expect(uk.alternates?.canonical).toBe('/');
     expect(ru.alternates?.canonical).toBe('/ru');
-    expect(uk.alternates?.languages).toMatchObject({ 'uk-UA': '/uk', 'ru-UA': '/ru' });
+    expect(uk.alternates?.languages).toMatchObject({ 'uk-UA': '/', 'ru-UA': '/ru' });
   });
 
   it('keeps titles and descriptions within search snippet length', () => {

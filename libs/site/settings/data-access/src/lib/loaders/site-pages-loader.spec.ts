@@ -66,14 +66,14 @@ describe('withPageText', () => {
   const page = {
     title: 'Свій заголовок',
     description: 'Свій опис',
-    openGraph: { title: 'Свій заголовок', description: 'Свій опис', url: '/uk/order-in-bulk' },
+    openGraph: { title: 'Свій заголовок', description: 'Свій опис', url: '/order-in-bulk' },
   };
 
   it('puts the saved texts over the page own, also in Open Graph', () => {
     expect(withPageText(page, { title: 'Новий', description: null, text: [], faq: [] })).toEqual({
       title: 'Новий',
       description: 'Свій опис',
-      openGraph: { title: 'Новий', description: 'Свій опис', url: '/uk/order-in-bulk' },
+      openGraph: { title: 'Новий', description: 'Свій опис', url: '/order-in-bulk' },
     });
   });
 

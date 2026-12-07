@@ -9,10 +9,10 @@ describe('production metadata', () => {
 
     expect(uk.title).toBe(PRODUCTION_SEO_TEXT.uk.title);
     expect(ru.title).toBe(PRODUCTION_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/about-company');
+    expect(uk.alternates?.canonical).toBe('/about-company');
     expect(ru.alternates?.canonical).toBe('/ru/about-company');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/about-company',
+      'uk-UA': '/about-company',
       'ru-UA': '/ru/about-company',
     });
   });

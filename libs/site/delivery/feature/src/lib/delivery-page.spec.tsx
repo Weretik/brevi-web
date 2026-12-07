@@ -42,8 +42,8 @@ describe('DeliveryPage', () => {
 
     expect(data['@type']).toBe('BreadcrumbList');
     expect(data.itemListElement.map((item: { item: string }) => item.item)).toEqual([
-      'https://brevi.com.ua/uk',
-      'https://brevi.com.ua/uk/delivery-and-payment',
+      'https://brevi.com.ua/',
+      'https://brevi.com.ua/delivery-and-payment',
     ]);
   });
 });

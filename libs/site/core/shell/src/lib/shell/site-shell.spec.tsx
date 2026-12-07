@@ -106,7 +106,7 @@ describe('SiteShell', () => {
     const request = within(screen.getByRole('banner')).getByRole('link', {
       name: 'Залишити заявку',
     });
-    expect(request.getAttribute('href')).toBe('/uk/request');
+    expect(request.getAttribute('href')).toBe('/request');
     expect(request.getAttribute('rel')).toBe('nofollow');
   });
 
@@ -120,7 +120,7 @@ describe('SiteShell', () => {
     const toggle = catalogToggle();
     const panel = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
     expect(panel?.hidden).toBe(true);
-    expect(panel?.querySelectorAll('a[href^="/uk/catalog/"]').length).toBe(5);
+    expect(panel?.querySelectorAll('a[href^="/catalog/"]').length).toBe(5);
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -129,7 +129,7 @@ describe('SiteShell', () => {
     const firstItem = first.items[0];
     const secondItem = second.items[0];
     expect(within(menu).getByRole('link', { name: firstItem.label.uk }).getAttribute('href')).toBe(
-      `/uk/catalog/${firstItem.slug}`,
+      `/catalog/${firstItem.slug}`,
     );
     expect(within(menu).queryByRole('link', { name: secondItem.label.uk })).toBeNull();
 
@@ -140,7 +140,7 @@ describe('SiteShell', () => {
       within(menu)
         .getByRole('link', { name: /Дізнатися умови/ })
         .getAttribute('href'),
-    ).toBe('/uk/logo-printing');
+    ).toBe('/logo-printing');
 
     // The owner asked for no extra buttons under the sections.
     expect(within(menu).queryByRole('link', { name: /Весь каталог/ })).toBeNull();
@@ -163,12 +163,12 @@ describe('SiteShell', () => {
       within(menu)
         .getByRole('link', { name: /Весь каталог/ })
         .getAttribute('href'),
-    ).toBe('/uk/catalog');
+    ).toBe('/catalog');
     expect(
       within(screen.getByRole('contentinfo'))
         .getByRole('link', { name: 'Весь каталог' })
         .getAttribute('href'),
-    ).toBe('/uk/catalog');
+    ).toBe('/catalog');
   });
 
   it('shows the phone in the menu row once the page is scrolled', () => {
@@ -203,7 +203,7 @@ describe('SiteShell', () => {
     expect(buttons).toHaveLength(1);
     fireEvent.click(buttons[0]);
     const form = within(header).getByRole('search', { name: 'Пошук по каталогу' });
-    expect(form.getAttribute('action')).toBe('/uk/search');
+    expect(form.getAttribute('action')).toBe('/search');
     expect(within(form).getByRole('combobox')).toBeTruthy();
   });
 
@@ -234,11 +234,11 @@ describe('SiteShell', () => {
     const menu = screen.getByRole('dialog');
     expect(
       within(menu).getByRole('link', { name: 'Пошиття з логотипом' }).getAttribute('href'),
-    ).toBe('/uk/logo-printing');
+    ).toBe('/logo-printing');
     // Search, the request and the language are inside «Меню» on phones.
     expect(within(menu).getByRole('search', { name: 'Пошук по каталогу' })).toBeTruthy();
     const request = within(menu).getByRole('link', { name: 'Залишити заявку' });
-    expect(request.getAttribute('href')).toBe('/uk/request');
+    expect(request.getAttribute('href')).toBe('/request');
     expect(request.getAttribute('rel')).toBe('nofollow');
     expect(within(menu).getByRole('navigation', { name: 'Мова сайту' })).toBeTruthy();
     expect(within(menu).getByText(/Працюємо з ПДВ/)).toBeTruthy();
@@ -260,14 +260,14 @@ describe('SiteShell', () => {
     const menu = screen.getByRole('region', { name: 'Розділи каталогу' });
     fireEvent.click(within(menu).getByRole('button', { name: 'Пошиття' }));
     expect(within(menu).getByRole('link', { name: 'Харків' }).getAttribute('href')).toBe(
-      '/uk/sewing/kharkiv',
+      '/sewing/kharkiv',
     );
     expect(
       within(menu).getByRole('link', { name: 'Усі міста: Пошиття' }).getAttribute('href'),
-    ).toBe('/uk/delivery-and-payment');
+    ).toBe('/delivery-and-payment');
     fireEvent.click(within(menu).getByRole('button', { name: 'Робочий одяг' }));
     expect(within(menu).getByRole('link', { name: 'Біла Церква' }).getAttribute('href')).toBe(
-      '/uk/workwear/bila-tserkva',
+      '/workwear/bila-tserkva',
     );
     // A catalog with its own sections needs no «Весь каталог» in the menu.
     expect(within(menu).queryByRole('link', { name: /Весь каталог/ })).toBeNull();
@@ -280,13 +280,13 @@ describe('SiteShell', () => {
     fireEvent.click(catalogSheet);
     const sheet = screen.getByRole('dialog');
     expect(within(sheet).getAllByRole('link', { name: 'Усі міста' })[0].getAttribute('href')).toBe(
-      '/uk/delivery-and-payment',
+      '/delivery-and-payment',
     );
     expect(
       within(sheet)
         .getAllByRole('link', { name: 'Суми' })
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['/uk/sewing/sumy', '/uk/workwear/sumy']);
+    ).toEqual(['/sewing/sumy', '/workwear/sumy']);
   });
 
   it('switches the language on the same page', () => {
@@ -299,7 +299,7 @@ describe('SiteShell', () => {
     // The toggle is in the menu row on wide screens and inside «Меню» on phones.
     const [languages] = screen.getAllByRole('navigation', { name: 'Язык сайта' });
     const ua = within(languages).getByRole('link', { name: 'UA' });
-    expect(ua.getAttribute('href')).toBe('/uk/contacts');
+    expect(ua.getAttribute('href')).toBe('/contacts');
     expect(ua.getAttribute('hreflang')).toBe('uk-UA');
     expect(within(languages).getByRole('link', { name: 'RU' }).getAttribute('aria-current')).toBe(
       'true',

@@ -5,7 +5,7 @@ const adminUrl = 'http://localhost:4300';
 test('a request sent from the site reaches «Заявки з сайту» in the Admin', async ({ page }) => {
   const workwear = `Костюми E2E ${Date.now()}`;
 
-  await page.goto('/uk/request');
+  await page.goto('/request');
   await page.getByLabel(/Ваш телефон/).fill('0501112233');
   await page.getByLabel(/Що потрібно пошити/).fill(workwear);
   await page.getByRole('button', { name: /Отримати попередній/ }).click();

@@ -45,7 +45,7 @@ describe('CertificatesPage', () => {
     );
 
     expect(data['@type']).toBe('BreadcrumbList');
-    expect(data.itemListElement[1].item).toBe('https://brevi.com.ua/uk/certificates');
+    expect(data.itemListElement[1].item).toBe('https://brevi.com.ua/certificates');
   });
 
   it('shows the documents of «Контент → Сертифікати» in the page language', async () => {

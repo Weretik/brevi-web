@@ -2,7 +2,7 @@
 
 **Status:** code exists, checked 2026-11-20 (block «Працюємо по всій Україні» with the map). Specification: [«Доставка та оплата» page](../../specs/site/delivery/001-delivery/README.md). Since 2026-12-07 it also holds the former «Регіони» page (see below).
 
-`/uk/delivery-and-payment` and `/ru/delivery-and-payment` show how Brevi ships and how to pay: four delivery ways with their cost, the footnote about what the cost depends on, payment rules, bank details, how to order from another city (four steps), «Працюємо по всій Україні» with the map, the 14 cities Brevi ships to (each of the 13 [city pages](city-pages.md) cities links to its «Пошиття» and «Робочий одяг» pages) and the phone. The text and numbers are from the live `brevi.com.ua` page; Russian is its translation. The page is static and reads no API.
+`/delivery-and-payment` and `/ru/delivery-and-payment` show how Brevi ships and how to pay: four delivery ways with their cost, the footnote about what the cost depends on, payment rules, bank details, how to order from another city (four steps), «Працюємо по всій Україні» with the map, the 14 cities Brevi ships to (each of the 13 [city pages](city-pages.md) cities links to its «Пошиття» and «Робочий одяг» pages) and the phone. The text and numbers are from the live `brevi.com.ua` page; Russian is its translation. The page is static and reads no API.
 
 Bank details (`recipient`, `edrpou`, `iban`, `bank`) come from «Контакти та компанія» (`loadSiteCompany`). The sentence of the live page about paying by card on the site is left out: the new site has no online payment.
 
@@ -10,7 +10,7 @@ Bank details (`recipient`, `edrpou`, `iban`, `bank`) come from «Контакт�
 
 ## Former «Регіони» page
 
-`/uk/regions` and `/ru/regions` were merged into this page on 2026-12-07 because two pages said the same about delivery. The route and the `site-regions-*` libraries are gone; `next.config.mjs` answers both old addresses with a permanent redirect (308) to `/{locale}/delivery-and-payment`. The steps and cities blocks moved here; the repeated lead, the second map, the Poltava block (already in the four delivery ways) and the second call to order were dropped. The footer «Доставка по всій Україні», the catalog menu «Усі міста» and the city pages link here. The page key `regions` of «Контент → Сторінки сайту» stays in BreviERP until the backend drops it; the site no longer reads it.
+`/regions` and `/ru/regions` (and the old `/uk/regions`) were merged into this page on 2026-12-07 because two pages said the same about delivery. The route and the `site-regions-*` libraries are gone; `next.config.mjs` answers the old addresses with a permanent redirect (308) to `/delivery-and-payment` and `/ru/delivery-and-payment`. The steps and cities blocks moved here; the repeated lead, the second map, the Poltava block (already in the four delivery ways) and the second call to order were dropped. The footer «Доставка по всій Україні», the catalog menu «Усі міста» and the city pages link here. The page key `regions` of «Контент → Сторінки сайту» stays in BreviERP until the backend drops it; the site no longer reads it.
 
 ## Structure diagram
 

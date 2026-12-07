@@ -13,9 +13,15 @@ export function redirectPath(path: string): string | null {
   return parts.length === 0 ? null : `/${parts.join('/').toLowerCase()}`;
 }
 
-/** The page an old address leads to, only when it is a page of the new site. */
+/**
+ * The page an old address leads to, only when it is a path of this site (never `//host` or a full link).
+ * Ukrainian pages have no prefix; a target still kept with the retired `/uk` prefix loses it, so the site needs
+ * no second redirect while BreviERP rewrites its list.
+ */
 export function findRedirect(redirects: ReadonlyMap<string, string>, path: string): string | null {
   const key = redirectPath(path);
   const target = key === null ? undefined : redirects.get(key);
-  return target && /^\/(uk|ru)(\/|$)/.test(target) ? target : null;
+  if (!target || !/^\/(?!\/)/.test(target)) return null;
+  if (target === '/uk') return '/';
+  return target.startsWith('/uk/') ? target.slice(3) : target;
 }

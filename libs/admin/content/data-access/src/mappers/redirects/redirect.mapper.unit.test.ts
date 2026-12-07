@@ -9,7 +9,7 @@ describe('redirect mapper', () => {
         {
           id: 3,
           fromPath: '/kostyum-lider',
-          toPath: '/uk/product/kostyum-lider',
+          toPath: '/product/kostyum-lider',
           source: 'OldSite',
           note: null,
           updatedAtUtc: '2026-11-11T08:00:00Z',
@@ -27,7 +27,7 @@ describe('redirect mapper', () => {
           {
             id: 1,
             fromPath: '/a',
-            toPath: '/uk',
+            toPath: '/',
             source: 'X',
             updatedAtUtc: '2026-11-11T08:00:00Z',
             updatedBy: '',
@@ -46,7 +46,7 @@ describe('redirect mapper', () => {
       kept: 0,
       unresolved: 1,
       rows: [
-        { fromPath: '/a', toPath: '/uk/a', note: 'Розділ', result: 'Created' },
+        { fromPath: '/a', toPath: '/a', note: 'Розділ', result: 'Created' },
         { fromPath: '/b', toPath: null, note: 'Не знайдено', result: 'Unresolved' },
       ],
     });

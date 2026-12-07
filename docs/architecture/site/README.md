@@ -22,7 +22,7 @@ apps/site/src/app (thin routes, metadata exports, robots.ts, sitemap.ts)
   -> libs/site/core/seo    (metadata, alternates, robots, sitemap, JSON-LD) -> core/config, core/i18n
   -> libs/site/<domain>/{feature,seo,ui,data-access,model}
        data-access -> libs/site/shared/api-client (server-only fetch) -> generated BreviERP contract types
-apps/site/src/proxy.ts  (/ -> 308 to /uk, old brevi.com.ua URLs -> 301 by the redirect map, 404 for unknown)
+apps/site/src/proxy.ts  (Ukrainian without a prefix -> [locale=uk], /uk/... -> 301; old brevi.com.ua URLs -> 301 by the redirect map, 404 for unknown)
 ```
 
 Arrows point from the consumer to the dependency.
@@ -35,7 +35,7 @@ Built: `site`, `site-core-config`, `site-core-i18n`, `site-core-seo`, `site-core
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---- |
 | `site`                                            | Routes, metadata exports, global CSS tokens, fonts, `robots.ts`, `sitemap.ts`, `proxy.ts`                            | 1    |
 | `site-core-config`                                | `siteConfig` from the environment, `COMPANY` facts (address, phones, email, hours); the only reader of `process.env` | 1    |
-| `site-core-i18n`                                  | Locales `uk` and `ru`, language tags, localized path builders (`/uk`, `/ru` prefixes)                                | 1    |
+| `site-core-i18n`                                  | Locales `uk` and `ru`, language tags, localized path builders (Ukrainian without a prefix, `/ru`), proxy routing     | 1    |
 | `site-core-seo`                                   | Metadata, alternates, robots, sitemap, and JSON-LD builders, plus a `JsonLd` component                               | 1    |
 | `site-core-shell`                                 | Header with the catalog mega menu, footer, language switch, request counter                                          | 1    |
 | `site-shared-ui`                                  | shadcn/ui primitives in the «Строчка» theme, stitch divider, numbered callouts                                       | 1    |
@@ -65,6 +65,7 @@ Data comes only from `libs/site/shared/api-client` and the domain `data-access`.
 - [Hosting](platform/hosting.md): Cloudflare Worker `brevi-site`, build and deploy targets, cache, and environment variables.
 - [ADR-0001](adr/0001-nextjs-public-site.md): why Next.js replaces the Angular storefront.
 - [ADR-0002](adr/0002-cloudflare-workers-hosting.md): why the site runs on Cloudflare Workers through OpenNext.
+- [ADR-0003](adr/0003-ukrainian-without-prefix.md): why Ukrainian pages have no language prefix.
 - Standards: [SEO rules](../../standards/site/seo-rules.md) and [design system](../../standards/site/design-system.md).
 - [Migration plan](../../specs/site/migration/README.md) and the [page inventory with SEO analysis](../../specs/site/migration/feature-inventory.md).
 

@@ -9,10 +9,10 @@ describe('works metadata', () => {
 
     expect(uk.title).toBe(WORKS_SEO_TEXT.uk.title);
     expect(ru.title).toBe(WORKS_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/our-work');
+    expect(uk.alternates?.canonical).toBe('/our-work');
     expect(ru.alternates?.canonical).toBe('/ru/our-work');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/our-work',
+      'uk-UA': '/our-work',
       'ru-UA': '/ru/our-work',
     });
   });

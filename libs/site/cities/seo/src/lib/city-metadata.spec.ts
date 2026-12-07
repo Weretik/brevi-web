@@ -7,9 +7,9 @@ describe('city page metadata', () => {
 
     expect(uk.title).toBe('Робочий одяг в Одесі: спецодяг і ЗІЗ');
     expect(ru.title).toBe('Рабочая одежда в Одессе: спецодежда и СИЗ');
-    expect(uk.alternates?.canonical).toBe('/uk/workwear/odesa');
+    expect(uk.alternates?.canonical).toBe('/workwear/odesa');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/workwear/odesa',
+      'uk-UA': '/workwear/odesa',
       'ru-UA': '/ru/workwear/odesa',
     });
     expect(uk.description).not.toBe(buildCityMetadata('sewing', 'odesa', 'uk').description);

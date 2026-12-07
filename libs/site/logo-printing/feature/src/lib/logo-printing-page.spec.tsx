@@ -45,7 +45,7 @@ describe('LogoPrintingPage', () => {
     ].map((node) => JSON.parse(node.textContent ?? '{}'));
 
     expect(breadcrumbs['@type']).toBe('BreadcrumbList');
-    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/uk/logo-printing');
+    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/logo-printing');
     expect(service['@type']).toBe('Service');
   });
 });

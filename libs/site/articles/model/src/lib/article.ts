@@ -21,7 +21,7 @@ export type ArticleBlock =
 
 /** An article in the list, in one language. */
 export type ArticleCard = {
-  /** URL slug, the same in both languages: `/uk/articles/<slug>` and `/ru/articles/<slug>`. */
+  /** URL slug, the same in both languages: `/articles/<slug>` and `/ru/articles/<slug>`. */
   slug: string;
   /** ISO date of publication. */
   date: string;

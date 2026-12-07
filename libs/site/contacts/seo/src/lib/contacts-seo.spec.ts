@@ -9,10 +9,10 @@ describe('contacts metadata', () => {
 
     expect(uk.title).toBe(CONTACTS_SEO_TEXT.uk.title);
     expect(ru.title).toBe(CONTACTS_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/contacts');
+    expect(uk.alternates?.canonical).toBe('/contacts');
     expect(ru.alternates?.canonical).toBe('/ru/contacts');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/contacts',
+      'uk-UA': '/contacts',
       'ru-UA': '/ru/contacts',
     });
   });

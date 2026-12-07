@@ -2,7 +2,7 @@
 
 **Status:** code exists, checked 2026-11-10. Specification: [«Повернення та обмін» page](../../specs/site/returns/001-returns/README.md).
 
-`/uk/returns-exchanges` and `/ru/returns-exchanges` show the return and exchange policy: general rules (14 days, conditions, exceptions) with a link to the consumer protection law, the conditions for three cases (basic requirements, a defect or mistake by Brevi, a return started by the client), and the exchange instruction in three numbered steps. The text is the live `brevi.com.ua` page; Russian is its translation. The page is static and reads no API.
+`/returns-exchanges` and `/ru/returns-exchanges` show the return and exchange policy: general rules (14 days, conditions, exceptions) with a link to the consumer protection law, the conditions for three cases (basic requirements, a defect or mistake by Brevi, a return started by the client), and the exchange instruction in three numbered steps. The text is the live `brevi.com.ua` page; Russian is its translation. The page is static and reads no API.
 
 ## Structure diagram
 

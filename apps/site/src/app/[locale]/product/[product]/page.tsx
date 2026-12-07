@@ -1,7 +1,7 @@
 import { getCatalogProduct, getCatalogProductAddresses } from '@site/catalog/data-access';
 import { CatalogProductPage } from '@site/catalog/feature';
 import { buildCatalogProductMetadata } from '@site/catalog/seo';
-import { isLocale } from '@site/core/i18n';
+import { isLocale, localizedPath } from '@site/core/i18n';
 import { redirectOrNotFound } from '@site/redirects/data-access';
 import { withSiteSharePicture } from '@site/settings/data-access';
 import { notFound } from 'next/navigation';
@@ -34,7 +34,7 @@ export default async function Page({ params }: PageProps<'/[locale]/product/[pro
   if (!isLocale(locale)) notFound();
   const product = await getCatalogProduct(slug, locale);
   // A renamed product keeps its old address through «Переадресації».
-  if (!product) return redirectOrNotFound(`/${locale}/product/${slug}`);
+  if (!product) return redirectOrNotFound(localizedPath(locale, `/product/${slug}`));
 
   return <CatalogProductPage locale={locale} product={product} />;
 }
