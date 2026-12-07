@@ -46,8 +46,8 @@ describe('ProductionPage', () => {
 
     expect(data['@type']).toBe('BreadcrumbList');
     expect(data.itemListElement.map((item: { item: string }) => item.item)).toEqual([
-      'https://brevi.com.ua/uk',
-      'https://brevi.com.ua/uk/about-company',
+      'https://brevi.com.ua/',
+      'https://brevi.com.ua/about-company',
     ]);
   });
 });

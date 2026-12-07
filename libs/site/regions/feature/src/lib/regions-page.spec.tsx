@@ -49,9 +49,9 @@ describe('RegionsPage', () => {
       (node) => JSON.parse(node.textContent ?? '{}'),
     );
 
-    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/uk/regions');
+    expect(breadcrumbs.itemListElement[1].item).toBe('https://brevi.com.ua/regions');
     expect(screen.getByRole('link', { name: 'Пошиття у Харкові' }).getAttribute('href')).toBe(
-      '/uk/sewing/kharkiv',
+      '/sewing/kharkiv',
     );
     expect(container.querySelector('a[href*="/regions/"]')).toBeNull();
   });

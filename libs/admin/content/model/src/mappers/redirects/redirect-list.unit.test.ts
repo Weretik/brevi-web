@@ -13,7 +13,7 @@ const row = (
   ({
     id,
     fromPath,
-    toPath: '/uk/catalog/kostyumy',
+    toPath: '/catalog/kostyumy',
     source,
     note,
     updatedAtUtc: '',

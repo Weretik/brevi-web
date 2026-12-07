@@ -4,8 +4,8 @@
 
 Each of the 13 cities of the old site has two pages in both languages, 52 addresses in all:
 
-- `/uk/sewing/{city}` («Пошиття»): sewing to a company's order. Intro, what we sew for the city's work, logo methods, own sewing models, the steps of an order, the delivery map, questions, links, call to order.
-- `/uk/workwear/{city}` («Робочий одяг»): ready workwear and protective equipment from the catalog. Intro, what the city buys for work, models with protective equipment, prices by quantity, the delivery map, questions, links, call to order.
+- `/sewing/{city}` («Пошиття»): sewing to a company's order. Intro, what we sew for the city's work, logo methods, own sewing models, the steps of an order, the delivery map, questions, links, call to order.
+- `/workwear/{city}` («Робочий одяг»): ready workwear and protective equipment from the catalog. Intro, what the city buys for work, models with protective equipment, prices by quantity, the delivery map, questions, links, call to order.
 
 The intro, the three needs, the three questions, the title and the description are written for each city and kind of page (`libs/site/cities/model/src/lib/texts/`); a unit test fails when a sentence repeats on another page, when a page has fewer than 150 words of its own, when a title or description is too long or does not name the city, and on any other phone or online-order wording. The shared blocks are in the page dictionary. The Poltava pages show free pickup and the 250 грн courier instead of the delivery time.
 

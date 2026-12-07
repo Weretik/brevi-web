@@ -84,10 +84,10 @@ describe('ArticlePage', () => {
       within(region)
         .getByRole('link', { name: /Усі статті/ })
         .getAttribute('href'),
-    ).toBe('/uk/articles');
+    ).toBe('/articles');
     expect(
       screen.getByRole('link', { name: dictionary.article.order.discuss }).getAttribute('href'),
-    ).toBe('/uk/request');
+    ).toBe('/request');
   });
 
   it('leaves out «Читайте також» when there are no other articles', () => {

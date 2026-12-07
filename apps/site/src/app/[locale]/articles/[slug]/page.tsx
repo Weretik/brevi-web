@@ -2,7 +2,7 @@ import { getArticle, getArticleAddresses, getArticles } from '@site/articles/dat
 import { ArticlePage, toArticleSeoInput } from '@site/articles/feature';
 import { pickMoreArticles } from '@site/articles/model';
 import { buildArticleMetadata } from '@site/articles/seo';
-import { isLocale } from '@site/core/i18n';
+import { isLocale, localizedPath } from '@site/core/i18n';
 import { redirectOrNotFound } from '@site/redirects/data-access';
 import { withSiteSharePicture } from '@site/settings/data-access';
 import { notFound } from 'next/navigation';
@@ -34,7 +34,7 @@ export default async function Page({ params }: PageProps<'/[locale]/articles/[sl
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const [article, articles] = await Promise.all([getArticle(slug, locale), getArticles(locale)]);
-  if (!article) return redirectOrNotFound(`/${locale}/articles/${slug}`);
+  if (!article) return redirectOrNotFound(localizedPath(locale, `/articles/${slug}`));
 
   return <ArticlePage locale={locale} article={article} more={pickMoreArticles(articles, slug)} />;
 }

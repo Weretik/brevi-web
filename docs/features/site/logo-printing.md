@@ -2,7 +2,7 @@
 
 **Status:** code exists, checked 2026-11-10. Specification: [«Пошиття з логотипом» page](../../specs/site/logo-printing/001-logo-printing/README.md).
 
-`/uk/logo-printing` and `/ru/logo-printing` describe logo branding of workwear: the lead with the order terms (from 5 pieces, 2–4 weeks, delivery across Ukraine), the three methods (embroidery, heat transfer, screen printing) with their advantages, the kinds of workwear Brevi brands, custom sewing with a logo, and the four order steps with «Залишити заявку» and the phone. The text is the live `brevi.com.ua` page «Нанесення логотипу на спецодяг (брендування спецодягу)» in both languages. The page is static and reads no API.
+`/logo-printing` and `/ru/logo-printing` describe logo branding of workwear: the lead with the order terms (from 5 pieces, 2–4 weeks, delivery across Ukraine), the three methods (embroidery, heat transfer, screen printing) with their advantages, the kinds of workwear Brevi brands, custom sewing with a logo, and the four order steps with «Залишити заявку» and the phone. The text is the live `brevi.com.ua` page «Нанесення логотипу на спецодяг (брендування спецодягу)» in both languages. The page is static and reads no API.
 
 ## Structure diagram
 

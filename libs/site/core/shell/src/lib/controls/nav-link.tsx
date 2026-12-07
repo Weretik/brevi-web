@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 type NavLinkProps = {
-  /** Localized path, for example `/uk/contacts`. */
+  /** Localized path, for example `/contacts`. */
   href: string;
   className?: string;
   onNavigate?: () => void;

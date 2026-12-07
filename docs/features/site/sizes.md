@@ -2,7 +2,7 @@
 
 **Status:** code exists, checked 2026-11-11. Specification: [«Таблиця розмірів» page](../../specs/site/sizes/001-size-chart/README.md).
 
-`/uk/size-chart` and `/ru/size-chart` show a size finder (chest and height for clothing, foot length for shoes), the charts as text tables for men's and women's figures and for shoes, and the numbered measuring rules. Data and rules come from the old `brevi.com.ua` page. Every product page also has a «Таблиця розмірів» button (`SizeChartSheet`) that opens the same finder and tables in a side panel. The page is static and reads no API.
+`/size-chart` and `/ru/size-chart` show a size finder (chest and height for clothing, foot length for shoes), the charts as text tables for men's and women's figures and for shoes, and the numbered measuring rules. Data and rules come from the old `brevi.com.ua` page. Every product page also has a «Таблиця розмірів» button (`SizeChartSheet`) that opens the same finder and tables in a side panel. The page is static and reads no API.
 
 ## Code structure
 

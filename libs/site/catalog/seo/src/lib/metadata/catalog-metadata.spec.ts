@@ -11,9 +11,9 @@ describe('catalog metadata', () => {
     const uk = buildCatalogMetadata('uk');
 
     expect(uk.title).toBe(CATALOG_SEO_TEXT.uk.title);
-    expect(uk.alternates?.canonical).toBe('/uk/catalog');
+    expect(uk.alternates?.canonical).toBe('/catalog');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/catalog',
+      'uk-UA': '/catalog',
       'ru-UA': '/ru/catalog',
     });
   });
@@ -38,7 +38,7 @@ describe('catalog metadata', () => {
     expect(metadata.title).toBe('Жилеты');
     expect(metadata.description).toMatch(/^Жилеты от производителя Brevi/);
     expect(metadata.alternates?.canonical).toBe('/ru/catalog/zhylety');
-    expect(metadata.alternates?.languages).toMatchObject({ 'uk-UA': '/uk/catalog/zhylety' });
+    expect(metadata.alternates?.languages).toMatchObject({ 'uk-UA': '/catalog/zhylety' });
   });
 
   it('uses the title and description staff wrote for search', () => {
@@ -61,6 +61,6 @@ describe('catalog metadata', () => {
       textLocale: 'uk',
     });
 
-    expect(metadata.alternates).toEqual({ canonical: '/uk/catalog/zhylety' });
+    expect(metadata.alternates).toEqual({ canonical: '/catalog/zhylety' });
   });
 });

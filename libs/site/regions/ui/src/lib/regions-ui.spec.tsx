@@ -25,9 +25,9 @@ describe('regions blocks', () => {
     render(
       <RegionsHero
         dictionary={dictionary}
-        breadcrumbs={[{ name: 'Головна', href: '/uk' }]}
-        requestHref="/uk/request"
-        deliveryHref="/uk/delivery-and-payment"
+        breadcrumbs={[{ name: 'Головна', href: '/' }]}
+        requestHref="/request"
+        deliveryHref="/delivery-and-payment"
       />,
     );
 
@@ -50,10 +50,10 @@ describe('regions blocks', () => {
 
     expect(screen.getAllByRole('listitem')).toHaveLength(14);
     expect(screen.getByRole('link', { name: 'Пошиття у Харкові' }).getAttribute('href')).toBe(
-      '/uk/sewing/kharkiv',
+      '/sewing/kharkiv',
     );
     expect(screen.getByRole('link', { name: 'Робочий одяг у Харкові' }).getAttribute('href')).toBe(
-      '/uk/workwear/kharkiv',
+      '/workwear/kharkiv',
     );
     expect(screen.getAllByRole('link')).toHaveLength(26);
     // Lviv has no city pages yet: its name stays plain text.
@@ -67,15 +67,15 @@ describe('regions blocks', () => {
         company={COMPANY}
         dictionary={getRegionsDictionary('uk').local}
         locale="uk"
-        contactsHref="/uk/contacts"
-        productionHref="/uk/about-company"
+        contactsHref="/contacts"
+        productionHref="/about-company"
       />,
     );
 
     expect(container.textContent).toContain('250 грн');
     expect(container.textContent).toContain('вул. Кагамлика, 3А');
     expect(screen.getByRole('link', { name: /Адреса і контакти/ }).getAttribute('href')).toBe(
-      '/uk/contacts',
+      '/contacts',
     );
   });
 
@@ -88,17 +88,15 @@ describe('regions blocks', () => {
         index="05"
         dictionary={dictionary.order}
         requestLabel={dictionary.request}
-        requestHref="/uk/request"
-        wholesaleHref="/uk/order-in-bulk"
-        industriesHref="/uk/industries"
+        requestHref="/request"
+        wholesaleHref="/order-in-bulk"
+        industriesHref="/industries"
       />,
     );
 
     expect(screen.getByRole('link', { name: '050 469 86 75' }).getAttribute('href')).toBe(
       'tel:+380504698675',
     );
-    expect(screen.getByRole('link', { name: /Галузі/ }).getAttribute('href')).toBe(
-      '/uk/industries',
-    );
+    expect(screen.getByRole('link', { name: /Галузі/ }).getAttribute('href')).toBe('/industries');
   });
 });

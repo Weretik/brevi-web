@@ -15,9 +15,9 @@ describe('buildPageMetadata', () => {
     expect(metadata.alternates).toEqual({
       canonical: '/ru/order-in-bulk',
       languages: {
-        'uk-UA': '/uk/order-in-bulk',
+        'uk-UA': '/order-in-bulk',
         'ru-UA': '/ru/order-in-bulk',
-        'x-default': '/uk/order-in-bulk',
+        'x-default': '/order-in-bulk',
       },
     });
     expect(metadata.openGraph).toMatchObject({
@@ -41,11 +41,11 @@ describe('buildPageMetadata', () => {
     );
 
     expect(metadata.alternates).toEqual({
-      canonical: '/uk/catalog/kurtky?page=2',
+      canonical: '/catalog/kurtky?page=2',
       languages: {
-        'uk-UA': '/uk/catalog/kurtky?page=2',
+        'uk-UA': '/catalog/kurtky?page=2',
         'ru-UA': '/ru/catalog/kurtky?page=2',
-        'x-default': '/uk/catalog/kurtky?page=2',
+        'x-default': '/catalog/kurtky?page=2',
       },
     });
   });
@@ -66,7 +66,7 @@ describe('buildPageMetadata', () => {
     );
 
     expect(metadata.robots).toEqual({ index: false, follow: false });
-    expect(metadata.alternates?.canonical).toBe('/uk');
+    expect(metadata.alternates?.canonical).toBe('/');
   });
 });
 

@@ -16,20 +16,29 @@ describe('findRedirect', () => {
   const redirects = new Map(
     mapRedirects({
       items: [
-        { from: '/kostyum-lider', to: '/uk/product/kostyum-lider' },
+        { from: '/kostyum-lider', to: '/product/kostyum-lider' },
         { from: '/ru/kostyum-lider', to: '/ru/product/kostyum-lider' },
+        { from: '/staryj-lider', to: '/uk/product/kostyum-lider' },
+        { from: '/golovna', to: '/uk' },
         { from: '/bad', to: 'https://elsewhere.test/' },
+        { from: '/sneaky', to: '//elsewhere.test/' },
       ],
     }),
   );
 
   it('finds the new page of an old address', () => {
-    expect(findRedirect(redirects, '/Kostyum-Lider/')).toBe('/uk/product/kostyum-lider');
+    expect(findRedirect(redirects, '/Kostyum-Lider/')).toBe('/product/kostyum-lider');
     expect(findRedirect(redirects, '/ru/kostyum-lider')).toBe('/ru/product/kostyum-lider');
+  });
+
+  it('drops the retired /uk prefix of a target kept before the change', () => {
+    expect(findRedirect(redirects, '/staryj-lider')).toBe('/product/kostyum-lider');
+    expect(findRedirect(redirects, '/golovna')).toBe('/');
   });
 
   it('never leads off the site and knows nothing else', () => {
     expect(findRedirect(redirects, '/bad')).toBeNull();
+    expect(findRedirect(redirects, '/sneaky')).toBeNull();
     expect(findRedirect(redirects, '/nothing')).toBeNull();
   });
 

@@ -37,6 +37,6 @@ describe('ContactsPage', () => {
       'BreadcrumbList',
       'LocalBusiness',
     ]);
-    expect(data[0].itemListElement[1].item).toBe('https://brevi.com.ua/uk/contacts');
+    expect(data[0].itemListElement[1].item).toBe('https://brevi.com.ua/contacts');
   });
 });

@@ -9,10 +9,10 @@ describe('regions metadata', () => {
 
     expect(uk.title).toBe(REGIONS_SEO_TEXT.uk.title);
     expect(ru.title).toBe(REGIONS_SEO_TEXT.ru.title);
-    expect(uk.alternates?.canonical).toBe('/uk/regions');
+    expect(uk.alternates?.canonical).toBe('/regions');
     expect(ru.alternates?.canonical).toBe('/ru/regions');
     expect(uk.alternates?.languages).toMatchObject({
-      'uk-UA': '/uk/regions',
+      'uk-UA': '/regions',
       'ru-UA': '/ru/regions',
     });
   });

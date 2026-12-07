@@ -15,45 +15,46 @@ Owner decision 2026-10-30: this scheme, not a one-to-one copy of the old URLs.
 
 - Production origin: `https://brevi.com.ua` (`SITE_URL`). `metadataBase` makes canonical URLs and alternates absolute.
 - Hosting: Cloudflare (owner decision 2026-10-30). `www` and `http` get a 301 to `https://brevi.com.ua` at the Cloudflare level.
-- Trailing slash: none. `/uk/` → `/uk`, and `/` → `/uk`, are permanent (308) redirects, as on the Kedr site.
+- Trailing slash: none. A closing slash gets a permanent (308) redirect to the address without it.
+- Ukrainian without a prefix (owner and SEO decision 2026-12-07, [ADR-0003](../adr/0003-ukrainian-without-prefix.md)): the retired `/uk` and `/uk/...` addresses get a 301 to the same page without the prefix.
 - Non-production: indexing stays off unless `SITE_ENV=production` and `SITE_INDEXING=true`. Every page then has `noindex, nofollow`, and `robots.txt` is `Disallow: /`.
 
 ## Locales
 
-| Decision                    | Value                                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------------- |
-| Locales and codes           | `uk` → `uk-UA`, `ru` → `ru-UA`                                                        |
-| Default locale, `x-default` | `uk`                                                                                  |
-| URL scheme                  | path prefix `/uk` and `/ru` on every page (`app/[locale]`)                            |
-| Localized slugs             | no: one slug per product and category from BreviERP, the same in both languages       |
-| Missing translation         | do not list the missing language in alternates; never set canonical across languages  |
-| Root `/`                    | permanent redirect to `/uk`, no `Accept-Language` or IP detection                     |
-| hreflang                    | `<link rel="alternate">` in HTML and `xhtml:link` in sitemaps. The old site has none. |
+| Decision                    | Value                                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Locales and codes           | `uk` → `uk-UA`, `ru` → `ru-UA`                                                                                              |
+| Default locale, `x-default` | `uk`                                                                                                                        |
+| URL scheme                  | Ukrainian without a prefix (`/catalog/x`), Russian under `/ru`; `app/[locale]`, the proxy rewrites unprefixed paths to `uk` |
+| Localized slugs             | no: one slug per product and category from BreviERP, the same in both languages                                             |
+| Missing translation         | do not list the missing language in alternates; never set canonical across languages                                        |
+| Root `/`                    | the Ukrainian home page, no `Accept-Language` or IP detection                                                               |
+| hreflang                    | `<link rel="alternate">` in HTML and `xhtml:link` in sitemaps. The old site has none.                                       |
 
 ## URL and index policy
 
-| URL type                        | Example                                         | Index                 | Canonical                   | Sitemap   | Links                                  |
-| ------------------------------- | ----------------------------------------------- | --------------------- | --------------------------- | --------- | -------------------------------------- |
-| Home                            | `/uk`                                           | yes                   | self                        | yes       | logo, footer                           |
-| Catalog root                    | `/uk/catalog`                                   | yes                   | self                        | yes       | menu «Каталог»                         |
-| Category or subcategory         | `/uk/catalog/{categorySlug}`                    | yes                   | self (page 1 without query) | yes       | mega menu, home, breadcrumbs, footer   |
-| Category page 2+                | `?page=2`                                       | yes                   | self with `page`            | no        | pagination links                       |
-| Sort, filter combinations       | `?sort=price-asc`                               | no, `noindex, follow` | category                    | no        | `rel="nofollow"` on sort               |
-| Single-value filter landing     | whitelist only, decided per category            | whitelist             | self                        | whitelist | filter links                           |
-| Search                          | `/uk/search?q=…`                                | no, `noindex, follow` | —                           | no        | form only                              |
-| Product                         | `/uk/product/{productSlug}`                     | yes                   | self                        | yes       | listings, related products             |
-| Content (storefront `about-us`) | `/uk/about-company`, `/uk/delivery-and-payment` | yes                   | self                        | yes       | menu, footer                           |
-| Article                         | `/uk/articles/{slug}`                           | yes                   | self                        | yes       | articles list, category links          |
-| Contacts                        | `/uk/contacts`                                  | yes                   | self                        | yes       | header, footer                         |
-| Industries hub (new)            | `/uk/industries`                                | yes                   | self                        | yes       | menu «Галузі», footer                  |
-| Industry landing (new)          | `/uk/industries/{slug}`                         | yes                   | self                        | yes       | home «Галузі», industries hub          |
-| Logo landing                    | `/uk/logo-printing`                             | yes                   | self                        | yes       | menu «Пошиття з логотипом»             |
-| Wholesale prices                | `/uk/order-in-bulk`                             | yes                   | self                        | yes       | menu «Ціни для опту»                   |
-| Regions page                    | `/uk/regions`                                   | yes                   | self                        | yes       | footer «Доставка по всій Україні»      |
-| City landing «Пошиття»          | `/uk/sewing/{city}` (13 cities)                 | yes, unique text      | self                        | yes       | catalog menu, «Регіони», nearby cities |
-| City landing «Робочий одяг»     | `/uk/workwear/{city}` (13 cities)               | yes, unique text      | self                        | yes       | catalog menu, «Регіони», nearby cities |
-| Request list, form, thanks      | `/uk/request`                                   | no                    | —                           | no        | `rel="nofollow"`                       |
-| 404                             | any unknown URL                                 | no                    | —                           | no        | —                                      |
+| URL type                        | Example                                   | Index                 | Canonical                   | Sitemap   | Links                                  |
+| ------------------------------- | ----------------------------------------- | --------------------- | --------------------------- | --------- | -------------------------------------- |
+| Home                            | `/`                                       | yes                   | self                        | yes       | logo, footer                           |
+| Catalog root                    | `/catalog`                                | yes                   | self                        | yes       | menu «Каталог»                         |
+| Category or subcategory         | `/catalog/{categorySlug}`                 | yes                   | self (page 1 without query) | yes       | mega menu, home, breadcrumbs, footer   |
+| Category page 2+                | `?page=2`                                 | yes                   | self with `page`            | no        | pagination links                       |
+| Sort, filter combinations       | `?sort=price-asc`                         | no, `noindex, follow` | category                    | no        | `rel="nofollow"` on sort               |
+| Single-value filter landing     | whitelist only, decided per category      | whitelist             | self                        | whitelist | filter links                           |
+| Search                          | `/search?q=…`                             | no, `noindex, follow` | —                           | no        | form only                              |
+| Product                         | `/product/{productSlug}`                  | yes                   | self                        | yes       | listings, related products             |
+| Content (storefront `about-us`) | `/about-company`, `/delivery-and-payment` | yes                   | self                        | yes       | menu, footer                           |
+| Article                         | `/articles/{slug}`                        | yes                   | self                        | yes       | articles list, category links          |
+| Contacts                        | `/contacts`                               | yes                   | self                        | yes       | header, footer                         |
+| Industries hub (new)            | `/industries`                             | yes                   | self                        | yes       | menu «Галузі», footer                  |
+| Industry landing (new)          | `/industries/{slug}`                      | yes                   | self                        | yes       | home «Галузі», industries hub          |
+| Logo landing                    | `/logo-printing`                          | yes                   | self                        | yes       | menu «Пошиття з логотипом»             |
+| Wholesale prices                | `/order-in-bulk`                          | yes                   | self                        | yes       | menu «Ціни для опту»                   |
+| Regions page                    | `/regions`                                | yes                   | self                        | yes       | footer «Доставка по всій Україні»      |
+| City landing «Пошиття»          | `/sewing/{city}` (13 cities)              | yes, unique text      | self                        | yes       | catalog menu, «Регіони», nearby cities |
+| City landing «Робочий одяг»     | `/workwear/{city}` (13 cities)            | yes, unique text      | self                        | yes       | catalog menu, «Регіони», nearby cities |
+| Request list, form, thanks      | `/request`                                | no                    | —                           | no        | `rel="nofollow"`                       |
+| 404                             | any unknown URL                           | no                    | —                           | no        | —                                      |
 
 Content slugs follow the storefront route names (`libs/storefront/feature/*/lib.routes.ts`); the exact list is fixed in each step's SDD.
 
@@ -94,15 +95,15 @@ All JSON-LD is rendered on the server through `JsonLd`, which escapes `<`, `>`, 
 
 - A sitemap index split by type (`categories`, `products`, `content`, `landings`), each file under 50,000 URLs, with `xhtml:link` alternates.
 - `lastModified` comes from the API `updatedAt`, and is left out until the API has it.
-- `robots.txt` with indexing on: allow `/`, disallow `/api/`, `/uk/request`, `/ru/request`, and `/*?*sort=`, plus an absolute `Sitemap:` line.
+- `robots.txt` with indexing on: allow `/`, disallow `/api/`, `/request`, `/ru/request`, and `/*?*sort=`, plus an absolute `Sitemap:` line.
 
 ## Redirect map
 
 A versioned file in `apps/site` (format decided in step 9). It maps every old `brevi.com.ua` URL to one new URL:
 
 - The list of old URLs comes from the old site's sitemap and the Search Console pages report. No database export is needed.
-- Old categories and subcategories (Ukrainian at the root, Russian under `/ru/`) → the matching `/uk/catalog/…` or `/ru/catalog/…`.
-- Old products `/{category}/{product}` → `/uk/product/…` or `/ru/product/…`, matched by name or model.
+- Old categories and subcategories (Ukrainian at the root, Russian under `/ru/`) → the matching `/catalog/…` or `/ru/catalog/…`.
+- Old products `/{category}/{product}` → `/product/…` or `/ru/product/…`, matched by name or model.
 - Content pages, articles, both old region sets, and branding pages → their new pages.
 - Pages that are not rebuilt (`/ru/sravnenie/`, `/ru/magazin/`) → the catalog root.
 - OpenCart technical URLs (`index.php?route=…`) found in Search Console → the matching page.

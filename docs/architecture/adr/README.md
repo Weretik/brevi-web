@@ -20,6 +20,7 @@ A full frontend architecture audit checks this list and reports each missing or 
 | API contract and generated types                                 | workspace 0003, 0004 |
 | Public site framework and rendering                              | site 0001            |
 | Public site hosting                                              | site 0002            |
+| Public site language URLs                                        | site 0003            |
 | Server state and HTTP transport                                  | admin 0002           |
 
 Write a new ADR from the [ADR template](https://github.com/Weretik/obsidian/blob/main/Templates/frontend-documentation/templates/architecture/decision.template.md) in the same change that makes a lasting decision of this kind: a new app, framework, hosting, state or transport approach. No separate C4 diagrams are kept for the frontend; when an app is added or moved, update the container diagram in BreviERP.

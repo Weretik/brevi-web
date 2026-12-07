@@ -19,8 +19,8 @@ describe('city page sections', () => {
         title={dictionary.kinds.sewing.title('у Харкові')}
         intro={['Перший абзац.', 'Другий абзац.']}
         facts={dictionary.kinds.sewing.facts}
-        breadcrumbs={[{ name: 'Головна', href: '/uk' }]}
-        requestHref="/uk/request"
+        breadcrumbs={[{ name: 'Головна', href: '/' }]}
+        requestHref="/request"
       />,
     );
 
@@ -60,19 +60,19 @@ describe('city page sections', () => {
   it('links to nearby cities, the pair page and «Регіони»', () => {
     render(
       <CityLinks
-        neighbours={[{ name: 'Полтава', href: '/uk/sewing/poltava' }]}
-        pair={{ name: 'Робочий одяг у Харкові', href: '/uk/workwear/kharkiv' }}
-        regions={{ name: 'Доставка в інші міста', href: '/uk/regions' }}
+        neighbours={[{ name: 'Полтава', href: '/sewing/poltava' }]}
+        pair={{ name: 'Робочий одяг у Харкові', href: '/workwear/kharkiv' }}
+        regions={{ name: 'Доставка в інші міста', href: '/regions' }}
       />,
     );
     expect(screen.getByRole('link', { name: 'Полтава' }).getAttribute('href')).toBe(
-      '/uk/sewing/poltava',
+      '/sewing/poltava',
     );
     expect(screen.getByRole('link', { name: /Робочий одяг у Харкові/ }).getAttribute('href')).toBe(
-      '/uk/workwear/kharkiv',
+      '/workwear/kharkiv',
     );
     expect(screen.getByRole('link', { name: /Доставка в інші міста/ }).getAttribute('href')).toBe(
-      '/uk/regions',
+      '/regions',
     );
   });
 

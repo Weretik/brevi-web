@@ -37,16 +37,16 @@ describe('logo printing blocks', () => {
     render(
       <LogoPrintingHero
         dictionary={dictionary}
-        breadcrumbs={[{ name: 'Головна', href: '/uk' }]}
-        requestHref="/uk/request"
-        worksHref="/uk/our-work"
+        breadcrumbs={[{ name: 'Головна', href: '/' }]}
+        requestHref="/request"
+        worksHref="/our-work"
       />,
     );
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(dictionary.title);
     expect(screen.getByText('мінімальне замовлення')).toBeTruthy();
     const request = screen.getByRole('link', { name: 'Залишити заявку' });
-    expect(request.getAttribute('href')).toBe('/uk/request');
+    expect(request.getAttribute('href')).toBe('/request');
     expect(request.getAttribute('rel')).toBe('nofollow');
   });
 
@@ -72,9 +72,9 @@ describe('logo printing blocks', () => {
         index="05"
         dictionary={dictionary.order}
         requestLabel={dictionary.request}
-        requestHref="/uk/request"
-        contactsHref="/uk/contacts"
-        deliveryHref="/uk/delivery-and-payment"
+        requestHref="/request"
+        contactsHref="/contacts"
+        deliveryHref="/delivery-and-payment"
       />,
     );
 
@@ -82,11 +82,9 @@ describe('logo printing blocks', () => {
     expect(screen.getByRole('link', { name: '050 469 86 75' }).getAttribute('href')).toBe(
       'tel:+380504698675',
     );
-    expect(screen.getByRole('link', { name: /Контакти/ }).getAttribute('href')).toBe(
-      '/uk/contacts',
-    );
+    expect(screen.getByRole('link', { name: /Контакти/ }).getAttribute('href')).toBe('/contacts');
     expect(screen.getByRole('link', { name: /Доставка та оплата/ }).getAttribute('href')).toBe(
-      '/uk/delivery-and-payment',
+      '/delivery-and-payment',
     );
   });
 });

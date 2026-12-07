@@ -53,7 +53,7 @@ describe('city pages', () => {
 
     const [buy] = screen.getAllByRole('link', { name: /Купити/ });
     expect(buy.getAttribute('href')).toBe(
-      '/uk/request?product=%D0%9C%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C+kostium',
+      '/request?product=%D0%9C%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C+kostium',
     );
   });
 
@@ -62,18 +62,18 @@ describe('city pages', () => {
 
     const links = screen.getByRole('region', { name: 'Інші міста' });
     expect(within(links).getByRole('link', { name: 'Полтава' }).getAttribute('href')).toBe(
-      '/uk/workwear/poltava',
+      '/workwear/poltava',
     );
     expect(
       within(links)
         .getByRole('link', { name: /Пошиття спецодягу у Харкові/ })
         .getAttribute('href'),
-    ).toBe('/uk/sewing/kharkiv');
+    ).toBe('/sewing/kharkiv');
     expect(
       within(links)
         .getByRole('link', { name: /Доставка в інші міста/ })
         .getAttribute('href'),
-    ).toBe('/uk/regions');
+    ).toBe('/regions');
   });
 
   it('leaves the models out while the catalog has none and keeps the numbering', async () => {
@@ -99,7 +99,7 @@ describe('city pages', () => {
       'Регіони',
       'Робочий одяг у Харкові',
     ]);
-    expect(breadcrumbs.itemListElement[2].item).toBe('https://brevi.com.ua/uk/workwear/kharkiv');
+    expect(breadcrumbs.itemListElement[2].item).toBe('https://brevi.com.ua/workwear/kharkiv');
     expect(faq['@type']).toBe('FAQPage');
     for (const question of faq.mainEntity) expect(screen.getByText(question.name)).toBeTruthy();
   });

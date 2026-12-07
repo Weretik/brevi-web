@@ -2,7 +2,7 @@
 
 **Status:** code exists, checked 2026-11-11. Specification: [«Статті» pages](../../specs/site/articles/001-articles/README.md).
 
-`/uk/articles` and `/ru/articles` list the articles staff mark «Показувати на сайті» in «Контент → Статті» as cards (cover, date, title, excerpt), newest first, without pagination. `/uk/articles/{slug}` and `/ru/articles/{slug}` show one article: breadcrumbs, title, date, text with headings, lists and pictures from the CDN, a call to order, and three more articles. The slug is the same in both languages. Articles come from the BreviERP public article API through `site-articles-data-access` and are kept five minutes; a new article opens without a rebuild. An article without Russian texts shows the Ukrainian ones on the Russian page with a canonical to the Ukrainian page. A hidden or unknown slug is a 404. With no articles or no API the list says they appear later.
+`/articles` and `/ru/articles` list the articles staff mark «Показувати на сайті» in «Контент → Статті» as cards (cover, date, title, excerpt), newest first, without pagination. `/articles/{slug}` and `/ru/articles/{slug}` show one article: breadcrumbs, title, date, text with headings, lists and pictures from the CDN, a call to order, and three more articles. The slug is the same in both languages. Articles come from the BreviERP public article API through `site-articles-data-access` and are kept five minutes; a new article opens without a rebuild. An article without Russian texts shows the Ukrainian ones on the Russian page with a canonical to the Ukrainian page. A hidden or unknown slug is a 404. With no articles or no API the list says they appear later.
 
 ## Structure diagram
 
