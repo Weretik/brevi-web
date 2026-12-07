@@ -1,9 +1,9 @@
 # «Регіони» page (delivery across Ukraine)
 
-**Status:** implemented and verified locally 2026-11-10.
+**Status:** implemented 2026-11-10; **merged into «Доставка та оплата» on 2026-12-07** (the page and its libraries are removed, `/regions` redirects permanently; see the [delivery card](../../../../features/site/delivery.md)). Kept as history.
 **Variant:** `nextjs`.
 **Source:** [migration plan](../../migration/README.md); design «Строчка»; owner decision 2026-11-10 after the audit below; delivery terms from the [«Доставка та оплата» page](../../delivery/001-delivery/README.md); the cities from the live `brevi.com.ua`.
-**Feature card:** [site regions](../../../../features/site/regions.md).
+**Feature card:** [site delivery](../../../../features/site/delivery.md).
 
 ## Audit of the live region pages (2026-11-10)
 

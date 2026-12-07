@@ -12,7 +12,6 @@ export const SITE_PATHS = {
   ourWork: '/our-work',
   certificates: '/certificates',
   articles: '/articles',
-  regions: '/regions',
   deliveryAndPayment: '/delivery-and-payment',
   returnsExchanges: '/returns-exchanges',
   sizeChart: '/size-chart',

@@ -27,7 +27,6 @@ export const FOOTER_COMPANY_LINKS = links(
   'ourWork',
   'certificates',
   'articles',
-  'regions',
   'contacts',
 );
 

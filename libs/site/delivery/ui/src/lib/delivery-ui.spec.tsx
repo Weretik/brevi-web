@@ -2,10 +2,13 @@ import { COMPANY } from '@site/core/config';
 import { render, screen } from '@testing-library/react';
 
 import { getDeliveryDictionary } from './i18n/delivery-dictionary';
+import { getDeliveryRegionsDictionary } from './i18n/delivery-regions-dictionary';
 import { DeliveryAcrossUkraine } from './map/delivery-across-ukraine';
+import { DeliveryCities } from './sections/delivery-cities';
 import { DeliveryContact } from './sections/delivery-contact';
 import { DeliveryOptions } from './sections/delivery-options';
 import { DeliveryPayment } from './sections/delivery-payment';
+import { DeliverySteps } from './sections/delivery-steps';
 
 const shape = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(shape);
@@ -105,5 +108,35 @@ describe('DeliveryAcrossUkraine', () => {
 
     expect(screen.getByRole('heading', { name: 'Работаем по всей Украине' })).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+});
+
+describe('delivery regions blocks', () => {
+  it('has the same blocks and items in both languages', () => {
+    expect(shape(getDeliveryRegionsDictionary('ru'))).toEqual(
+      shape(getDeliveryRegionsDictionary('uk')),
+    );
+  });
+
+  it('explains the order from another city in four steps', () => {
+    render(<DeliverySteps dictionary={getDeliveryRegionsDictionary('ru').steps} />);
+
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
+  });
+
+  it('links every city of the city pages to both of its pages and says the list is not a limit', () => {
+    render(<DeliveryCities dictionary={getDeliveryRegionsDictionary('uk').cities} locale="uk" />);
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(14);
+    expect(screen.getByRole('link', { name: 'Пошиття у Харкові' }).getAttribute('href')).toBe(
+      '/sewing/kharkiv',
+    );
+    expect(screen.getByRole('link', { name: 'Робочий одяг у Харкові' }).getAttribute('href')).toBe(
+      '/workwear/kharkiv',
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(26);
+    // Lviv has no city pages yet: its name stays plain text.
+    expect(screen.getByText('Львів').closest('li')?.querySelector('a')).toBeNull();
+    expect(screen.getByText(/Немає вашого міста/)).toBeTruthy();
   });
 });

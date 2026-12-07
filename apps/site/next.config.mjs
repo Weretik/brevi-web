@@ -22,6 +22,14 @@ const nextConfig = {
     // their runtime prerender does not finish on Cloudflare Workers.
     useCache: true,
   },
+  async redirects() {
+    // «Регіони» is merged into «Доставка та оплата»; the old addresses keep their place in search results.
+    return [
+      { source: '/regions', destination: '/delivery-and-payment', permanent: true },
+      { source: '/uk/regions', destination: '/delivery-and-payment', permanent: true },
+      { source: '/ru/regions', destination: '/ru/delivery-and-payment', permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

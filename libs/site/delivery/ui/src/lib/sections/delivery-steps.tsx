@@ -1,7 +1,7 @@
-import type { RegionsDictionary } from '../i18n/regions-dictionary';
+import type { DeliveryRegionsDictionary } from '../i18n/delivery-regions-dictionary';
 
 /** How to order from another city: four numbered steps. */
-export function RegionsSteps({ dictionary }: { dictionary: RegionsDictionary['steps'] }) {
+export function DeliverySteps({ dictionary }: { dictionary: DeliveryRegionsDictionary['steps'] }) {
   return (
     <div className="grid gap-8">
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

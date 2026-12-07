@@ -86,7 +86,7 @@ export const CITY_DICTIONARY_RU: CityDictionary = {
     label: 'Рядом',
     title: 'Другие города',
     regions: 'Доставка в другие города',
-    regionsCrumb: 'Регионы',
+    regionsCrumb: 'Доставка и оплата',
   },
   order: {
     label: 'Заказ',

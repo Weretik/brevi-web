@@ -63,7 +63,7 @@ describe('SiteShell', () => {
       within(footer)
         .getByRole('link', { name: /Доставка по всей Украине/ })
         .getAttribute('href'),
-    ).toBe('/ru/regions');
+    ).toBe('/ru/delivery-and-payment');
     expect(
       within(footer)
         .getByRole('link', { name: /Показать на карте/ })
@@ -264,7 +264,7 @@ describe('SiteShell', () => {
     );
     expect(
       within(menu).getByRole('link', { name: 'Усі міста: Пошиття' }).getAttribute('href'),
-    ).toBe('/regions');
+    ).toBe('/delivery-and-payment');
     fireEvent.click(within(menu).getByRole('button', { name: 'Робочий одяг' }));
     expect(within(menu).getByRole('link', { name: 'Біла Церква' }).getAttribute('href')).toBe(
       '/workwear/bila-tserkva',
@@ -280,7 +280,7 @@ describe('SiteShell', () => {
     fireEvent.click(catalogSheet);
     const sheet = screen.getByRole('dialog');
     expect(within(sheet).getAllByRole('link', { name: 'Усі міста' })[0].getAttribute('href')).toBe(
-      '/regions',
+      '/delivery-and-payment',
     );
     expect(
       within(sheet)
