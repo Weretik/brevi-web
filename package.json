@@ -185,6 +185,8 @@
     "less": "4.9.1",
     "qs": "6.17.1",
     "undici": "^7.18.2",
+    "ws": "^8.23.1",
+    "cross-spawn": "^7.1.2",
     "openapi-typescript": {
       "typescript": "$typescript"
     },
