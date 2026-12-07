@@ -1,20 +1,16 @@
 import { filterSuppliers, lastSupplierKeepinSync } from '@admin/references/model';
 import {
-  ReferenceBulkDeleteButton,
   ReferenceFilterBar,
   ReferenceListAlerts,
-  ReferencePageHeader,
   ReferenceSearchBar,
   SupplierDeleteDialog,
   SuppliersGrid,
 } from '@admin/references/ui';
-import { usePageRights } from '@admin/shared/ui';
-import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
-import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
-import { Alert, Box, Button, Paper } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { Alert, Box, Paper } from '@mui/material';
+import { useState } from 'react';
 
 import { SupplierDrawer } from '../../components/suppliers/supplier-drawer';
+import { SuppliersHeader } from '../../components/suppliers/suppliers-header';
 import { useReferenceListFilters } from '../../hooks/reference-lists/use-reference-list-filters';
 import { useSupplierDeletion } from '../../hooks/suppliers/use-supplier-deletion';
 import { useSupplierKeepinSync } from '../../hooks/suppliers/use-supplier-keepin-sync';
@@ -26,24 +22,12 @@ import type { ReactNode } from 'react';
 interface Props {
   /** The page tabs shown above the header. */
   tabs?: ReactNode;
-  canSeePurchaseInvoices?: boolean;
-  /** The «Бухгалтерія» right: the viewed card gets «Фінанси». */
-  canSeeFinance?: boolean;
-  /** A supplier to open once the list is loaded («Відкрити в контрагентах»). */
-  openSupplierId?: number | null;
-  /** Called once the requested supplier is handled, so the page can drop it from the URL. */
-  onSupplierOpened?: () => void;
+  /** A row click opens the supplier card (CARD-001); without it the row opens the side panel to view. */
+  onOpenCard?: (supplier: Supplier) => void;
 }
 
-/** «Контрагенти → Постачальники». */
-export function SuppliersPage({
-  tabs,
-  canSeePurchaseInvoices = false,
-  canSeeFinance = false,
-  openSupplierId = null,
-  onSupplierOpened,
-}: Props = {}) {
-  const { canCreate, canEdit } = usePageRights();
+/** «Контрагенти → Постачальники»: a row opens the supplier card (CARD-001), «Редагувати» the side panel. */
+export function SuppliersPage({ tabs, onOpenCard }: Props = {}) {
   const { rows, loading, error, reload } = useSuppliers();
   const [active, setActive] = useState<{
     mode: SupplierDialogMode;
@@ -53,14 +37,6 @@ export function SuppliersPage({
   const filters = useReferenceListFilters(rows, filterSuppliers);
   const deletion = useSupplierDeletion(setActionMessage);
 
-  // «Відкрити в контрагентах» from a supplier card elsewhere: open that supplier once the list is here.
-  useEffect(() => {
-    if (openSupplierId == null || loading) return;
-    const supplier = rows.find((row) => row.id === openSupplierId);
-    if (supplier) setActive({ mode: 'view', supplier });
-    onSupplierOpened?.();
-  }, [openSupplierId, loading, rows, onSupplierOpened]);
-
   const nextId = rows.reduce((largest, row) => Math.max(largest, row.id), 0) + 1;
   const [syncNotice, setSyncNotice] = useState<{ text: string; ok: boolean } | null>(null);
   const { sync, syncing } = useSupplierKeepinSync((text, ok) => setSyncNotice({ text, ok }));
@@ -69,51 +45,14 @@ export function SuppliersPage({
   return (
     <Box sx={{ minWidth: 0 }}>
       {tabs}
-      <ReferencePageHeader
-        title="Постачальники"
-        subtitle={
-          lastSync ? (
-            <>
-              Картки оновлюються з KeepinCRM щодня. Останнє оновлення:{' '}
-              <Box component="span" sx={{ fontFamily: 'var(--admin-font-mono)' }}>
-                {new Date(lastSync).toLocaleString('uk-UA', {
-                  dateStyle: 'short',
-                  timeStyle: 'short',
-                })}
-              </Box>
-            </>
-          ) : (
-            'Контакти та інформація про постачальників'
-          )
-        }
-        actions={
-          <>
-            <ReferenceBulkDeleteButton
-              selectedCount={deletion.selectedIds.length}
-              disabled={deletion.deleting || loading}
-              onDelete={() => deletion.requestDelete(deletion.selectedIds)}
-            />
-            {canEdit && (
-              <Button
-                variant="outlined"
-                startIcon={<SyncOutlinedIcon />}
-                disabled={syncing}
-                onClick={() => void sync()}
-              >
-                {syncing ? 'Оновлення…' : 'Оновити з KeepinCRM'}
-              </Button>
-            )}
-            {canCreate && (
-              <Button
-                variant="contained"
-                startIcon={<AddOutlinedIcon />}
-                onClick={() => setActive({ mode: 'create', supplier: null })}
-              >
-                Додати постачальника
-              </Button>
-            )}
-          </>
-        }
+      <SuppliersHeader
+        lastSync={lastSync}
+        selectedCount={deletion.selectedIds.length}
+        deleteDisabled={deletion.deleting || loading}
+        syncing={syncing}
+        onDelete={() => deletion.requestDelete(deletion.selectedIds)}
+        onSync={() => void sync()}
+        onCreate={() => setActive({ mode: 'create', supplier: null })}
       />
       {syncNotice && (
         <Alert
@@ -155,7 +94,9 @@ export function SuppliersPage({
           unavailable={Boolean(error)}
           selection={deletion.selection}
           onSelectionChange={deletion.setSelection}
-          onView={(supplier) => setActive({ mode: 'view', supplier })}
+          onView={(supplier) =>
+            onOpenCard ? onOpenCard(supplier) : setActive({ mode: 'view', supplier })
+          }
           onEdit={(supplier) => setActive({ mode: 'edit', supplier })}
           onDelete={(id) => deletion.requestDelete([id])}
         />
@@ -166,8 +107,6 @@ export function SuppliersPage({
           mode={active.mode}
           supplier={active.supplier}
           nextId={nextId}
-          canSeePurchaseInvoices={canSeePurchaseInvoices}
-          canSeeFinance={canSeeFinance}
           onClose={() => setActive(null)}
           onSaved={() => {
             setActive(null);

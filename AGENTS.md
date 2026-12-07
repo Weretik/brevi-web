@@ -22,6 +22,10 @@ Identify the application from the request and current code. If choosing between 
 
 The axiom shared with the backend: "A folder holds at most 6 code files. When it would hold more, split it by meaning into named subfolders of at least two files each. No empty folders, no wrapper folders (a folder with no files and a single subfolder), and no new one-file folders. Only generated code is exempt." For the frontend: every folder in `apps/` and `libs/` (except the frozen Angular storefront) holds at most six production files (tests beside them and `index.ts` do not count; generated code is exempt). The seventh file splits the folder into subfolders by meaning, never one folder per file. A folder holds either files or subfolders, not both, and a folder that only wraps one subfolder is merged with it. `npm run architecture:structure` enforces this in CI; details in [code organization](docs/standards/shared/code-organization.md#nesting-and-size).
 
+## File size while writing
+
+Never let a giant file appear: plan the split before creating a file. A component stays under 150 lines and a hook, model, or other module under 200; when a file nears the limit, or a component renders several independent blocks, split it at once into one component per block, a controller hook for state and actions, and pure functions in `model/`, each with its own spec. Do not wait for CI. Before handoff run `npm run architecture:structure` and fix every new violation in the files you touched; an exception is allowed only for content that cannot be split (for example a long list of required parameters or a static dictionary), never for anything that can become several files or components, and it needs a written reason in the known deviations; never add a baseline entry for splittable code ([code organization](docs/standards/shared/code-organization.md#one-responsibility-per-file)).
+
 ## Repeated submits
 
 Every mutation has a pending lock. A mutation whose BreviERP operation takes a `requestId` (money, stock `operationId`, orders, КП and e-mails, lead calls, site requests) makes one id per attempt, reuses it on retry and renews it after a success or a change of the data ([idempotency rules](docs/standards/shared/idempotency-rules.md)).
@@ -46,7 +50,7 @@ For a new or substantially changed feature, update the [feature map](docs/featur
 | Backend contract                | `npm run contracts:sync` (from BreviERP `master`; `--ref <branch>`), `npm run contracts:check`, `npm run contracts:drift` | fast |
 | List projects and targets       | `npx nx show projects`, `npx nx show project <project> --json`                                                            | fast |
 
-Do not run `run-many`, full `npm run test:web`, coverage, production builds, or E2E (`admin-react-e2e`) unless the user asks; CI runs them. A small fix that restores documented behavior needs no SDD, file-role map, or audit: fix it, run the focused test, and describe the change briefly.
+Do not run `run-many`, full `npm run test:web`, coverage, production builds, or E2E (`stack-e2e`) unless the user asks; CI runs them. A small fix that restores documented behavior needs no SDD, file-role map, or audit: fix it, run the focused test, and describe the change briefly.
 
 ## Task routing
 
@@ -73,3 +77,11 @@ The user's direct request and this repository's rules define the scope of work. 
 During implementation, run only automated tests for the changed feature and related parts under the [testing rules](docs/standards/shared/testing-rules.md). Run general tests, the full suite, coverage, production build, E2E, or a full audit only at the user's explicit request. Determine available targets from `project.json` or `npx nx show project <name> --json`; the inventory is a snapshot, while current configuration takes precedence.
 
 Make commits, push, create a branch or PR, or take other actions that change remote state only at the user's direct request.
+
+## Branch names
+
+Every feature or fix is a new branch from `master` named `<type>/<short-kebab-description>`: types `feat`, `fix`, `hotfix`, `refactor`, `perf`, `docs`, `test`, `chore`; English, 3–6 words; for example `feat/site-order-1c-link`; the same name in every repository of one feature; no `claude`, hashes or dates. The `Branch name` workflow checks it on every pull request; details in [delivery rules](docs/standards/shared/delivery-rules.md#branch-names).
+
+**Authorship:** Commits, merge and squash commits, and pull request descriptions carry no AI attribution: no `Co-Authored-By`, no `Claude-Session`, and no "Generated with Claude Code" line. The author and committer is the repository owner only (Weretik).
+
+**Commit and PR titles:** every commit, pull request title and squash commit follows Conventional Commits `<type>(<scope>): <description>`: English, an optional lowercase scope (module or app), the description starting with a lowercase letter, no trailing period, at most 72 characters; types `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `ci`, `build`; for example `fix(catalog): keep the category filter after reload`. The squash merge takes the PR title as the commit message, and the `PR title` workflow checks it on every pull request.
