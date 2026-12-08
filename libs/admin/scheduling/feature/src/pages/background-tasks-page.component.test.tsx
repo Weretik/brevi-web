@@ -120,8 +120,19 @@ describe('BackgroundTasksPage', () => {
     const grid = await screen.findByRole('grid', { name: 'Фонові задачі' });
     expect(within(grid).getByText('Пн–Пт о 09:00')).toBeInTheDocument();
     expect(within(grid).getByText('Щохвилини')).toBeInTheDocument();
-    expect(within(grid).getAllByText('Остання спроба з помилкою')).toHaveLength(1);
+    expect(within(grid).getAllByText('Помилка')).toHaveLength(1);
+    expect(within(grid).getAllByText('Успішно')).toHaveLength(1);
+    expect(within(grid).queryByText('Google недоступний')).not.toBeInTheDocument();
     expect(screen.queryByText(/все добре/i)).not.toBeInTheDocument();
+  });
+
+  it('opens the panel with the run history from «Детальніше» of a failed task (SC-06)', async () => {
+    fixture.tasks = [outbox];
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Детальніше' }));
+    const panel = await screen.findByRole('dialog');
+    expect(within(panel).getByText('Історія запусків')).toBeInTheDocument();
   });
 
   it('opens the panel with description, results and history (SC-02)', async () => {

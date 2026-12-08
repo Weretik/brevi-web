@@ -4,7 +4,7 @@
 
 `/admin/background-tasks` («Адміністрування → Фонові задачі») is page `background-tasks` of «Права доступу» (Admin by default: view, create = «Запустити зараз», edit = «Змінити розклад»). The list of tasks lives in the backend code: the page cannot add or delete a task, only change when it runs.
 
-- Table: task name and description, schedule in words («Пн–Пт о 09:00», «Кожні 10 хв, 08:00–20:00», «Лише вручну»), next run, last success with its summary, last failure with its reason, and marks only for what needs attention («Остання спроба з помилкою», «Пропущено запуск», «Виконується», «Запуск заплановано», «Вимкнено»). The list refreshes every 30 seconds.
+- Table: task name and description, schedule in words («Пн–Пт о 09:00», «Кожні 10 хв, 08:00–20:00», «Лише вручну»), next run and one column «Остання спроба»: the date of the last run with «Успішно» in green or «Помилка» in red (or «Виконується», «Ще не було»); no texts inline. A failed run has «Детальніше», which opens the side panel (reason and run history). The marks «Пропущено запуск», «Запуск заплановано», «Вимкнено» are in the side panel. The list refreshes every 30 seconds.
 - A row opens the side panel: description, schedule, results and the last runs. «Запустити зараз» (create right) asks the backend to start the task within a minute; it is hidden while the task runs or is already requested. «Змінити розклад» (edit right) edits on/off, the kind (days and Kyiv times, interval with optional hours, or manual only) and an optional one-time next run.
 - The outbox («Повідомлення в Telegram») runs every minute with the scheduler and shows neither button.
 
@@ -20,7 +20,7 @@ libs/admin/scheduling/
 ├── data-access/src/mappers/                           # runtime response checks, response → model
 └── feature/src/
     ├── pages/background-tasks-page.tsx                # the page; tasks-summary.tsx in the header
-    ├── components/table/                              # DataGrid and the problem marks
+    ├── components/table/                              # DataGrid, the status cell and the problem marks
     ├── components/panel/                              # side panel: view, run history, schedule form
     ├── hooks/use-background-tasks.ts, use-schedule-form.ts
     └── background-tasks.routes.tsx                    # /admin/background-tasks
