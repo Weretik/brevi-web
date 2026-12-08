@@ -106,10 +106,23 @@ export function SiteFooter({
       </div>
 
       <div className="border-t border-primary-foreground/15">
-        <p className="mx-auto max-w-[77.5rem] px-4 py-4 text-[0.8125rem] text-primary-foreground/60 sm:px-6">
-          © {new Date().getFullYear()} {company.bankDetails.recipient[locale]} · {dictionary.edrpou}{' '}
-          {company.bankDetails.edrpou} · {company.address.city[locale]}
-        </p>
+        <div className="mx-auto flex max-w-[77.5rem] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-4 text-[0.8125rem] text-primary-foreground/60 sm:px-6">
+          <p>
+            © {new Date().getFullYear()} {company.bankDetails.recipient[locale]} ·{' '}
+            {dictionary.edrpou} {company.bankDetails.edrpou} · {company.address.city[locale]}
+          </p>
+          <p className="text-xs text-primary-foreground/50">
+            {dictionary.developedBy}{' '}
+            <a
+              href="https://tsiupin.dev"
+              target="_blank"
+              rel="noopener"
+              className="underline-offset-2 hover:text-brand-soft hover:underline"
+            >
+              tsiupin.dev
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
