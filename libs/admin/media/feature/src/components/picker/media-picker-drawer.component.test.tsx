@@ -19,6 +19,9 @@ const photo = (id: number, fileName: string): MediaFile => ({
   width: 1200,
   height: 800,
   createdAt: '2026-11-03T10:00:00Z',
+  kind: 'photo',
+  pageCount: null,
+  contentUrl: null,
 });
 
 const files = [photo(11, 'Фартух.jpg'), photo(12, 'Сумка.jpg'), photo(13, 'Рукавиці.jpg')];

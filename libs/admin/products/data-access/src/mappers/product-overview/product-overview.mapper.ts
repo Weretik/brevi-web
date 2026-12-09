@@ -45,6 +45,8 @@ export function mapProductOverviewItem(row: ProductOverviewItemResponse): Produc
     })),
     mainPhotoUrl: row.mainPhotoUrl ?? null,
     mainPhotoFullUrl: row.mainPhotoFullUrl ?? null,
+    // An older server sends no flag: no «Без паспорта» mark rather than a false one; PPE has no passport.
+    hasPassport: row.type === 'Ppe' || (row.hasPassport ?? true),
   };
 }
 
@@ -61,6 +63,7 @@ export function mapProductOverviewPage(value: ProductOverviewPageResponse): Prod
     })),
     withoutPrice: value.withoutPrice,
     inactive: value.inactive ?? 0,
+    withoutPassport: value.withoutPassport ?? 0,
   };
 }
 
@@ -72,6 +75,7 @@ export function productOverviewQueryParams(query: ProductOverviewListQuery) {
     ...(search ? { search } : {}),
     ...(query.section !== null ? { section: String(query.section) } : {}),
     ...(query.withoutPrice ? { withoutPrice: true } : {}),
+    ...(query.withoutPassport ? { withoutPassport: true } : {}),
     ...(query.active !== null ? { active: query.active } : {}),
     ...(query.sort !== 'code' ? { sort: query.sort } : {}),
     ...(query.direction !== 'asc' ? { direction: query.direction } : {}),

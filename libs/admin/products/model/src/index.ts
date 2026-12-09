@@ -64,3 +64,5 @@ export * from './forms/sewing-operation/sewing-operation-form';
 export * from './queries/sewing-variants/sewing-variant-rows';
 export * from './entities/product-photos/product-photos';
 export * from './mappers/ordering/move-photo';
+export * from './entities/sewing-passport/sewing-passport';
+export * from './entities/sewing-passport/passport-link-report';

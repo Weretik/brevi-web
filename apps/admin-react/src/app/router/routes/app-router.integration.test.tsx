@@ -353,7 +353,7 @@ describe('React Admin routing', () => {
     window.history.replaceState({}, '', '/references/media');
     renderApp();
 
-    expect(await screen.findByRole('heading', { name: 'Фото' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Медіатека' })).toBeVisible();
     expect(window.location.pathname).toBe('/media');
     expect(
       within(screen.getByRole('navigation', { name: 'Основна навігація' })).getByRole('link', {

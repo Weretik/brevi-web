@@ -58,3 +58,4 @@
 [017 Sewing card in one request](017-sewing-card-one-request/README.md): one card response, labour in UAH, all three prices in the header, the fabric on «Розрахунок».
 [018 Product photos and the active switch](018-product-photos/README.md): tab «Фото», main-photo preview, «Активний» switch and filter.
 [019 Full photos, cost only for Admin, supplier cards](019-photos-cost-access-suppliers/README.md): photos not cut, main photo in quick view and КП, cost and supplier price for Admin only, supplier names open the supplier card.
+[020 Model passports](020-model-passports/README.md): «Медіатека» tab «Паспорти моделей» with bulk drop and auto-link, the card tab «Паспорт», the «Без паспорта» chip and mark.
