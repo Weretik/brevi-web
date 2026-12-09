@@ -51,6 +51,7 @@ export {
   useSendWorkshopTelegramTestMutation,
   useUpdateWorkshopSettingsMutation,
 } from './api/settings/workshop-settings.api';
+export { useCachedItemWork } from './api/work/use-cached-item-work';
 export {
   useCreateProductionWorkMutation,
   useGetProductionItemWorkQuery,

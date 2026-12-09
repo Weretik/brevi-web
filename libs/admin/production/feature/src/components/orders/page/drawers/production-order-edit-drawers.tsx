@@ -1,9 +1,9 @@
 import { ProductionOrderHeaderDrawer } from './production-order-header-drawer';
-import { ProductionItemDrawer } from '../../order-items/production-item-drawer';
-import { ProductionShipmentDrawer } from '../../tracking/production-shipment-drawer';
+import { ProductionItemDrawer } from '../../../order-items/panel/production-item-drawer';
+import { ProductionShipmentDrawer } from '../../../tracking/production-shipment-drawer';
 
-import type { useProductionOrderEditor } from '../../../hooks/order-editor/use-production-order-editor';
-import type { useProductionItemTracking } from '../../../hooks/tracking/use-production-item-tracking';
+import type { useProductionOrderEditor } from '../../../../hooks/order-editor/use-production-order-editor';
+import type { useProductionItemTracking } from '../../../../hooks/tracking/use-production-item-tracking';
 import type { ProductionOrder } from '@admin/production/model';
 
 /** The side panel that changes the order: its header, one item, or a shipment of an item. */

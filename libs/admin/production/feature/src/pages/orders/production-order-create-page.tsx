@@ -4,8 +4,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Alert, Box, Button, CircularProgress, LinearProgress, Stack } from '@mui/material';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { ProductionOrderCreateHeader } from '../../components/order-create/production-order-create-header';
-import { ProductionOrderCreateLine } from '../../components/order-create/production-order-create-line';
+import { ProductionOrderCreateForm } from '../../components/order-create/form/production-order-create-form';
 import { useProductionOrderCreate } from '../../hooks/order-editor/use-production-order-create';
 
 import type { ProductionOrderActor } from '@admin/production/model';
@@ -27,7 +26,7 @@ export function ProductionOrderCreatePage({ useOrderActor }: Props) {
   );
   if (!actor.canCreate) return <Navigate to="/production/orders" replace />;
 
-  const { draft, values, errors } = create;
+  const { draft, values } = create;
 
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -77,53 +76,7 @@ export function ProductionOrderCreatePage({ useOrderActor }: Props) {
           <CircularProgress aria-label="Відкриваємо КП" />
         </Box>
       ) : (
-        <Box
-          component="form"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            void create.submit();
-          }}
-        >
-          <Stack sx={{ gap: 2 }}>
-            {create.message && <Alert severity="error">{create.message}</Alert>}
-            {errors.form && <Alert severity="error">{errors.form}</Alert>}
-            <ProductionOrderCreateHeader
-              values={values}
-              errors={errors.header}
-              disabled={create.saving}
-              onChange={create.change}
-            />
-            {draft.items.length === 0 && (
-              <Alert severity="warning">У КП немає пошиву, тож передавати в цех нічого.</Alert>
-            )}
-            {draft.items.map((item) => {
-              const line = values.lines.find((x) => x.quoteItemId === item.quoteItemId);
-              return (
-                line && (
-                  <ProductionOrderCreateLine
-                    key={item.quoteItemId}
-                    item={item}
-                    line={line}
-                    errors={errors.lines[item.quoteItemId]}
-                    disabled={create.saving}
-                    onChange={(next) => create.changeLine(item.quoteItemId, next)}
-                  />
-                )
-              );
-            })}
-            <Stack direction="row" sx={{ gap: 1, justifyContent: 'flex-end' }}>
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={create.saving || draft.items.length === 0}
-                startIcon={create.saving ? <CircularProgress size={16} /> : undefined}
-              >
-                Передати в цех
-              </Button>
-            </Stack>
-          </Stack>
-        </Box>
+        <ProductionOrderCreateForm create={create} draft={draft} values={values} />
       )}
     </Box>
   );

@@ -22,7 +22,7 @@ import type { FabricIssue } from '@admin/warehouse/model';
 
 const signed = (value: number) => `${value > 0 ? '+' : ''}${formatMeters(value)}`;
 
-/** One issue of an item: who and when, its lines, the plan and fact per colour and «Сторно видачі». */
+/** One issue of an item: who and when, its lines, the plan and fact per colour and «Скасувати видачу». */
 export function ItemFabricIssueCard({
   issue,
   busy,

@@ -1,0 +1,93 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { ProductionOrderPrint } from './production-order-print';
+
+import type { ProductionItem, ProductionOrder } from '@admin/production/model';
+
+afterEach(cleanup);
+
+const item = (id: number, extra: Partial<ProductionItem> = {}): ProductionItem =>
+  ({
+    id,
+    position: id,
+    modelCode: 'MOD-061',
+    modelName: `Штани ${id}`,
+    fabricName: 'Грета',
+    quantity: 30,
+    dueDate: '2027-01-06',
+    mainColor: 'Темно-сірий',
+    additionalColors: [],
+    sizesText: 'M — 6, L — 10',
+    technicalChanges: 'Кишеня без складки',
+    comment: null,
+    applications: [],
+    sewingRate: 94.5,
+    description: {
+      category: 'Штани',
+      season: 'Зима',
+      fabricComposition: '100% бавовна',
+      fabricDensity: '245',
+      compositionConfirmed: false,
+      composition: [
+        {
+          purpose: 'Верх',
+          materialCode: 'FAB-059',
+          materialName: null,
+          color: 'Темно-сірий',
+          normPerItem: 1.45,
+          plan: 43.5,
+          unit: 'Metre',
+        },
+      ],
+    },
+    ...extra,
+  }) as ProductionItem;
+
+const order = {
+  number: 71,
+  quoteNumber: '113-10-2026',
+  clientName: 'Фортуна',
+  managerName: 'Юлія',
+  orderDate: '2026-12-09',
+  comment: null,
+  items: [item(1), item(2)],
+} as ProductionOrder;
+
+const render_ = (mode: 'plain' | 'passport', source = () => null as never) =>
+  render(
+    <ProductionOrderPrint
+      order={order}
+      mode={mode}
+      passportPages={source}
+      printedAt={new Date(2026, 11, 9, 14, 31)}
+      today="2026-12-09"
+    />,
+  );
+
+describe('ProductionOrderPrint', () => {
+  it('prints one sheet per item with the form fields', () => {
+    render_('plain');
+    expect(document.querySelectorAll('.po-sheet')).toHaveLength(2);
+    expect(screen.getAllByText('ЗАВДАННЯ НА ВИРОБНИЦТВО')).toHaveLength(2);
+    expect(screen.getAllByText('Номер завдання: Ц-00071')).toHaveLength(2);
+    expect(screen.getAllByText('Відмітка часу: 09.12.2026 14:31')).toHaveLength(2);
+    expect(screen.getAllByText('КП 113-10-2026')).toHaveLength(2);
+    expect(screen.getAllByText('Грета · 100% бавовна · 245 г/м²')).toHaveLength(2);
+    expect(screen.getAllByText('Збережена комплектація · MOD-061')).toHaveLength(2);
+    expect(screen.getAllByText('Склад збереженого КП не підтверджено.')).toHaveLength(2);
+    expect(screen.getAllByText('94,50 грн/шт.')).toHaveLength(2);
+  });
+
+  it('adds the passport pages after the sheet of an item that has them', () => {
+    render_('passport', ((x: ProductionItem) =>
+      x.id === 1 ? [{ url: '/passport-1.png', kind: 'image' }] : null) as never);
+    expect(screen.getAllByRole('img', { hidden: true })).toHaveLength(1);
+    expect(screen.getAllByText('Паспорт моделі: на наступних сторінках')).toHaveLength(1);
+  });
+
+  it('leaves the passport out in the plain mode', () => {
+    render_('plain', (() => [{ url: '/p.png', kind: 'image' }]) as never);
+    expect(screen.queryAllByRole('img', { hidden: true })).toHaveLength(0);
+  });
+});

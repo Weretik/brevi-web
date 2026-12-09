@@ -9,9 +9,13 @@ export { FabricNormFilterChips } from './components/norms/fabric-norm-filter-chi
 export { FabricNormForm } from './forms/norms/fabric-norm-form';
 export { ProductionImportPreview } from './components/import/production-import-preview';
 export { ProductionConfirmDialog } from './dialogs/production-confirm-dialog';
-export { ProductionItemDetails } from './details/order-items/production-item-details';
+export { ProductionItemDescription } from './details/item-description/production-item-description';
+export { ItemSewnCell } from './components/order-items/item-sewn-cell';
+export { ItemFabricCell } from './components/order-items/item-fabric-cell';
+export { ProductionItemSection } from './components/order-items/production-item-section';
 export { ProductionItemsTable } from './tables/order-items/production-items-table';
 export { ProductionItemForm } from './forms/order-items/production-item-form';
+export { ProductionColorField } from './forms/colors/production-color-field';
 export type { EmbroideryPicker } from './forms/order-items/production-item-embroidery-field';
 export { ProductionOrderChips } from './components/orders/production-order-chips';
 export { ProductionOrderFilterChips } from './tables/orders/toolbar/filters/production-order-filter-chips';
@@ -26,7 +30,10 @@ export { ModelSummarySortEditor } from './components/order-summary/model-summary
 export { ProductionOrderHistory } from './details/orders/production-order-history';
 export { ProductionOrderFacts } from './details/orders/production-order-facts';
 export { ProductionOrderDueAlert } from './feedback/production-order-due-alert';
-export { ProductionOrderPrint } from './details/orders/production-order-print';
+export { ProductionOrderPrintMenu } from './components/orders/production-order-print-menu';
+export { ProductionOrderPrint } from './details/order-sheet/production-order-print';
+export type { ProductionOrderPrintMode } from './details/order-sheet/production-order-print';
+export { ProductionOrderSheet } from './details/order-sheet/production-order-sheet';
 export { ProductionOrderStatusPill } from './components/orders/production-order-status';
 export { ProductionOrdersGrid } from './tables/orders/grid/production-orders-grid';
 export { ProductionQuoteSources } from './details/orders/production-quote-sources';

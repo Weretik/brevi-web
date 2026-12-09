@@ -1,17 +1,21 @@
 import {
   createProductionItemFormValues,
+  emptyItemApplication,
   parseMoney,
   productionItemDetails,
   validateProductionItem,
 } from './production-item-form';
+import { defaultDueDate, noEditedFields } from '../order-create/order-create-bulk';
 
 import type { ProductionItemErrors, ProductionItemFormValues } from './production-item-form';
 import type { ProductionOrder, ReportPriceTier } from '../../entities/orders/production-order';
 import type {
   CreateProductionOrderBody,
+  ProductionItemDetails,
   ProductionQuoteDraft,
   UpdateProductionOrderBody,
 } from '../../entities/orders/production-order-inputs';
+import type { BulkValues, EditedFields } from '../order-create/order-create-bulk';
 
 export interface ProductionOrderHeaderValues {
   clientName: string;
@@ -27,13 +31,23 @@ export interface CreateOrderLine {
   include: boolean;
   optionId: number | null;
   values: ProductionItemFormValues;
+  /** «Готово до» and the colour the manager typed in this item by hand: «Для всіх» keeps them. */
+  edited: EditedFields;
+  /** «Розміри» files; uploaded after the order is created. */
+  sizeFiles: File[];
 }
 
 export interface CreateOrderFormValues {
   header: ProductionOrderHeaderValues;
-  priceTier: ReportPriceTier;
+  /** «Для всіх позицій». */
+  bulk: BulkValues;
   lines: CreateOrderLine[];
+  /** «Інші документи»; uploaded after the order is created. */
+  extraFiles: File[];
 }
+
+/** The КП price tier the reports use; the form does not ask for it any more, the API still does. */
+export const DEFAULT_REPORT_PRICE_TIER: ReportPriceTier = 'Wholesale';
 
 export interface CreateOrderErrors {
   header: ProductionOrderHeaderErrors;
@@ -49,24 +63,28 @@ export function createOrderFormValues(
   draft: ProductionQuoteDraft,
   today: string,
 ): CreateOrderFormValues {
+  const dueDate = defaultDueDate(today);
+  // One application by default: the first embroidery of the КП, else an empty one. The other
+  // embroideries are picked in «Розрахунок вишивки» of the item.
+  const first = draft.embroideries[0]?.calculation;
+  const application = first
+    ? {
+        ...emptyItemApplication(),
+        description: first.name,
+        embroidery: { id: first.id, number: first.number, name: first.name },
+      }
+    : emptyItemApplication();
   return {
     header: { clientName: draft.clientName, orderDate: today, comment: '' },
-    priceTier: 'Wholesale',
+    bulk: { dueDate, mainColor: '' },
+    extraFiles: [],
     lines: draft.items.map((item) => ({
       quoteItemId: item.quoteItemId,
       include: true,
       optionId: item.options.length === 1 ? item.options[0].optionId : null,
-      values: {
-        ...createProductionItemFormValues(),
-        // The КП «Вишивка» rows go to every item; the manager removes what does not apply.
-        applications: draft.embroideries.map(({ calculation }) => ({
-          kind: 'Embroidery' as const,
-          place: '',
-          description: calculation.name,
-          color: '',
-          embroidery: { id: calculation.id, number: calculation.number, name: calculation.name },
-        })),
-      },
+      values: { ...createProductionItemFormValues(null, dueDate), applications: [application] },
+      edited: noEditedFields(),
+      sizeFiles: [],
     })),
   };
 }
@@ -99,6 +117,14 @@ export const hasCreateOrderErrors = (errors: CreateOrderErrors) =>
   Object.keys(errors.header).length > 0 ||
   Object.keys(errors.lines).length > 0;
 
+/** An application nobody filled in is not sent: the form always offers one «Нанесення». */
+const withoutBlankApplications = (details: ProductionItemDetails): ProductionItemDetails => ({
+  ...details,
+  applications: details.applications.filter(
+    (x) => x.place || x.description || x.color || x.embroideryCalculationId !== null,
+  ),
+});
+
 export function createOrderBody(
   draft: ProductionQuoteDraft,
   values: CreateOrderFormValues,
@@ -110,13 +136,13 @@ export function createOrderBody(
     clientName: values.header.clientName.trim(),
     orderDate: values.header.orderDate,
     comment: values.header.comment.trim() || null,
-    priceTier: values.priceTier,
+    priceTier: DEFAULT_REPORT_PRICE_TIER,
     items: values.lines
       .filter((line) => line.include && line.optionId !== null)
       .map((line) => ({
         quoteItemId: line.quoteItemId,
         quoteOptionId: line.optionId as number,
-        details: productionItemDetails(line.values),
+        details: withoutBlankApplications(productionItemDetails(line.values)),
       })),
   };
 }

@@ -4,15 +4,19 @@ import {
   useGetProductionQuoteSourcesQuery,
 } from '@admin/production/data-access';
 import {
+  applyBulk,
   createOrderBody,
   createOrderFormValues,
+  fillProgress,
   hasCreateOrderErrors,
+  planUploads,
   todayIso,
   validateCreateOrder,
 } from '@admin/production/model';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
+import { useProductionOrderCreateUploads } from './use-production-order-create-uploads';
 import { useDebouncedValue } from '../requests/use-debounced-value';
 
 import type {
@@ -44,6 +48,7 @@ export function useProductionOrderCreate(
     skip: quoteId === null,
   });
   const [create, creation] = useCreateProductionOrderMutation();
+  const files = useProductionOrderCreateUploads();
 
   const loadedDraft: ProductionQuoteDraft | null =
     quoteId !== null && draft.data?.quoteId === quoteId ? draft.data : null;
@@ -67,21 +72,33 @@ export function useProductionOrderCreate(
     });
   }
 
+  function applyToAll() {
+    if (values) change({ ...values, lines: applyBulk(values.lines, values.bulk) });
+  }
+
   async function submit() {
-    if (!loadedDraft || !values) return;
+    // The order is already created: only its files are left (retry), never a second order.
+    if (!loadedDraft || !values || files.order) return;
     const found = validateCreateOrder(values);
     setErrors(found);
     if (hasCreateOrderErrors(found)) return;
     setMessage(null);
+    let order: ProductionOrder;
     try {
-      const order = await create(
+      order = await create(
         createOrderBody(loadedDraft, values, requestId.forPayload({ quoteId, values })),
       ).unwrap();
       requestId.renew();
-      onCreated(order);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося створити завдання.'));
+      return;
     }
+    // Files go to the existing upload endpoint once the order exists; a failure keeps the order.
+    if (await files.start(order, planUploads(values.lines, values.extraFiles))) onCreated(order);
+  }
+
+  async function retryUploads() {
+    if (files.order && (await files.retry())) onCreated(files.order);
   }
 
   return {
@@ -105,7 +122,13 @@ export function useProductionOrderCreate(
     values,
     errors,
     message,
-    saving: creation.isLoading,
+    saving: creation.isLoading || files.running,
+    progress: values ? fillProgress(values.lines) : { filled: 0, total: 0 },
+    createdOrder: files.order,
+    uploads: files.uploads,
+    retryUploads,
+    openCreated: () => files.order && onCreated(files.order),
+    applyToAll,
     change,
     changeLine,
     submit,

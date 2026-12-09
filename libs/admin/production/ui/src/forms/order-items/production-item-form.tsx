@@ -1,8 +1,9 @@
-import { formatMeters, plannedFabricMeters } from '@admin/production/model';
-import { Box, Stack, TextField, Typography } from '@mui/material';
+import { Box, Stack, TextField } from '@mui/material';
 
 import { ProductionItemApplications } from './production-item-applications';
 import { ProductionItemColors } from './production-item-colors';
+import { ProductionItemFabricBreakdown } from '../order-item-parts/production-item-fabric-breakdown';
+import { ProductionItemNotes } from '../order-item-parts/production-item-notes';
 
 import type { EmbroideryPicker } from './production-item-embroidery-field';
 import type {
@@ -10,6 +11,7 @@ import type {
   ProductionItemErrors,
   ProductionItemFormValues,
 } from '@admin/production/model';
+import type { ReactNode } from 'react';
 
 interface Props {
   /** Prefix of input ids, unique on the page. */
@@ -28,6 +30,10 @@ interface Props {
   disabled?: boolean;
   /** «Розрахунок вишивки» for an embroidery. */
   embroidery?: EmbroideryPicker;
+  /** The create form shows quantity, date and the main colour itself, in the item summary. */
+  hideSummary?: boolean;
+  /** Files of «Розміри» (create form only). */
+  sizesAttachments?: ReactNode;
   onChange: (values: ProductionItemFormValues) => void;
 }
 
@@ -41,83 +47,60 @@ export function ProductionItemForm({
   withRate,
   disabled = false,
   embroidery,
+  hideSummary = false,
+  sizesAttachments,
   onChange,
 }: Props) {
   const set = <K extends keyof ProductionItemFormValues>(
     key: K,
     value: ProductionItemFormValues[K],
   ) => onChange({ ...values, [key]: value });
-  const planned = plannedFabricMeters(norm ?? null, values);
 
   return (
     <Stack sx={{ gap: 2 }}>
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
-        <TextField
-          id={`${idPrefix}-quantity`}
-          label="Кількість, шт."
-          required
-          disabled={disabled}
-          value={values.quantity}
-          error={Boolean(errors.quantity)}
-          helperText={errors.quantity}
-          slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-          onChange={(event) => set('quantity', event.target.value)}
-        />
-        <TextField
-          id={`${idPrefix}-due`}
-          label="Готово до"
-          type="date"
-          required
-          disabled={disabled}
-          value={values.dueDate}
-          error={Boolean(errors.dueDate)}
-          helperText={errors.dueDate}
-          slotProps={{ inputLabel: { shrink: true } }}
-          onChange={(event) => set('dueDate', event.target.value)}
-        />
-      </Box>
+      {!hideSummary && (
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+          <TextField
+            id={`${idPrefix}-quantity`}
+            label="Кількість, шт."
+            required
+            disabled={disabled}
+            value={values.quantity}
+            error={Boolean(errors.quantity)}
+            helperText={errors.quantity}
+            slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+            onChange={(event) => set('quantity', event.target.value)}
+          />
+          <TextField
+            id={`${idPrefix}-due`}
+            label="Готово до"
+            type="date"
+            required
+            disabled={disabled}
+            value={values.dueDate}
+            error={Boolean(errors.dueDate)}
+            helperText={errors.dueDate}
+            slotProps={{ inputLabel: { shrink: true } }}
+            onChange={(event) => set('dueDate', event.target.value)}
+          />
+        </Box>
+      )}
       <ProductionItemColors
         idPrefix={idPrefix}
         values={values}
         error={errors.mainColor}
+        hideMain={hideSummary}
         colors={colors}
         disabled={disabled}
         onChange={onChange}
       />
-      {norm !== undefined && (
-        <Typography variant="body2" color="text.secondary">
-          {planned === null
-            ? 'Плановий розхід тканини: немає норми для цієї моделі й кількості кольорів.'
-            : `Плановий розхід тканини: ${formatMeters(planned)}`}
-        </Typography>
-      )}
-      <TextField
-        id={`${idPrefix}-sizes`}
-        label="Розміри"
-        multiline
-        minRows={2}
+      {norm !== undefined && <ProductionItemFabricBreakdown norm={norm} values={values} />}
+      <ProductionItemNotes
+        idPrefix={idPrefix}
+        values={values}
         disabled={disabled}
-        value={values.sizesText}
-        helperText="Наприклад: M — 3, L — 2 або ПІБ і розмір"
-        onChange={(event) => set('sizesText', event.target.value)}
-      />
-      <TextField
-        id={`${idPrefix}-changes`}
-        label="Технічні зміни"
-        multiline
-        minRows={2}
-        disabled={disabled}
-        value={values.technicalChanges}
-        onChange={(event) => set('technicalChanges', event.target.value)}
-      />
-      <TextField
-        id={`${idPrefix}-comment`}
-        label="Коментар до позиції"
-        multiline
-        minRows={1}
-        disabled={disabled}
-        value={values.comment}
-        onChange={(event) => set('comment', event.target.value)}
+        sizesAttachments={sizesAttachments}
+        onChange={onChange}
       />
       <ProductionItemApplications
         idPrefix={idPrefix}

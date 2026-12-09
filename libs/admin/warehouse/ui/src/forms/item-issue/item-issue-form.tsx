@@ -1,4 +1,10 @@
-import { FABRIC_ISSUE_MAX_LINES, issueLineFor, planPartKey } from '@admin/warehouse/model';
+import {
+  FABRIC_ISSUE_MAX_LINES,
+  issueLineFor,
+  issueShortages,
+  planPartKey,
+  shortageText,
+} from '@admin/warehouse/model';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Alert, Button, Stack, TextField } from '@mui/material';
 
@@ -42,6 +48,7 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
     });
   }
 
+  const shortages = issueShortages(values, fabrics);
   return (
     <Stack sx={{ gap: 2 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 2 }}>
@@ -76,23 +83,28 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
         onChange={(event) => onChange({ ...values, note: event.target.value })}
       />
       {errors.lines && <Alert severity="error">{errors.lines}</Alert>}
-      {values.lines.map((line, index) => (
-        <ItemIssueLine
-          key={line.key}
-          line={line}
-          index={index}
-          errors={errors.line[line.key] ?? {}}
-          card={card}
-          fabrics={fabrics}
-          disabled={disabled}
-          canRemove={values.lines.length > 1}
-          onChange={(patch) => setLine(line.key, patch)}
-          onChoosePart={(partKey) => choosePart(line, partKey)}
-          onRemove={() =>
-            onChange({ ...values, lines: values.lines.filter((x) => x.key !== line.key) })
-          }
-        />
-      ))}
+      {values.lines.map((line, index) => {
+        const shortage = shortages.find((x) => x.lineKeys[0] === line.key);
+        return (
+          <Stack key={line.key} sx={{ gap: 1 }}>
+            <ItemIssueLine
+              line={line}
+              index={index}
+              errors={errors.line[line.key] ?? {}}
+              card={card}
+              fabrics={fabrics}
+              disabled={disabled}
+              canRemove={values.lines.length > 1}
+              onChange={(patch) => setLine(line.key, patch)}
+              onChoosePart={(partKey) => choosePart(line, partKey)}
+              onRemove={() =>
+                onChange({ ...values, lines: values.lines.filter((x) => x.key !== line.key) })
+              }
+            />
+            {shortage && <Alert severity="error">{shortageText(shortage)}</Alert>}
+          </Stack>
+        );
+      })}
       <Button
         startIcon={<AddOutlinedIcon />}
         disabled={disabled || values.lines.length >= FABRIC_ISSUE_MAX_LINES}

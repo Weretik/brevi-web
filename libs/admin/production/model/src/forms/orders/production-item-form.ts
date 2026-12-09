@@ -1,6 +1,5 @@
 import { PRODUCTION_ORDER_MAX_ADDITIONAL_COLORS } from '../../entities/orders/production-order-applications';
 
-import type { FabricNormValues } from '../../entities/norms/fabric-norm';
 import type { ProductionItem } from '../../entities/orders/production-order';
 import type { ItemApplicationKind } from '../../entities/orders/production-order-applications';
 import type { ProductionItemDetails } from '../../entities/orders/production-order-inputs';
@@ -15,6 +14,8 @@ export interface ItemEmbroideryLink {
 export interface ItemApplicationFormValues {
   kind: ItemApplicationKind;
   place: string;
+  /** «Місце» is «Інше»: the text field stays even while it is empty. */
+  placeOther?: boolean;
   description: string;
   color: string;
   /** «Розрахунок вишивки»; only for an embroidery. */
@@ -127,26 +128,4 @@ export function productionItemDetails(values: ProductionItemFormValues): Product
       embroideryCalculationId: x.kind === 'Embroidery' ? (x.embroidery?.id ?? null) : null,
     })),
   };
-}
-
-/**
- * Planned fabric as the server counts it: the norm for 1, 2 or 3 colours times the quantity,
- * rounded to 0.01 m. Null without a norm for that number of colours.
- */
-export function plannedFabricMeters(
-  norm: FabricNormValues | null,
-  values: Pick<ProductionItemFormValues, 'quantity' | 'additionalColors'>,
-): number | null {
-  const quantity = parseQuantity(values.quantity);
-  if (!norm || quantity === null) return null;
-  const colors = Math.min(3, 1 + values.additionalColors.filter((x) => x.trim()).length);
-  const sum = (...parts: (number | null)[]) =>
-    parts.every((x) => x === null) ? null : parts.reduce<number>((a, b) => a + (b ?? 0), 0);
-  const perItem =
-    colors === 1
-      ? norm.oneColor
-      : colors === 2
-        ? sum(norm.twoColorsMain, norm.twoColorsAdditional)
-        : sum(norm.threeColorsMain, norm.threeColorsAdditional1, norm.threeColorsAdditional2);
-  return perItem === null ? null : Math.round(perItem * quantity * 100) / 100;
 }

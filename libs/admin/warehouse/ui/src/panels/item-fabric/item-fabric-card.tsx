@@ -27,6 +27,12 @@ interface Props {
   onReverse?: (issue: FabricIssue) => void;
 }
 
+/** Fact minus plan; «—» before the first issue. */
+const deviation = (part: FabricPlanPart) =>
+  part.issued === 0
+    ? '—'
+    : `${part.issued > part.planned ? '+' : ''}${formatMeters(Math.round((part.issued - part.planned) * 100) / 100)}`;
+
 const short = (part: FabricPlanPart) =>
   part.reserved > 0 && part.stockAvailable < 0
     ? `На складі не вистачає ${formatMeters(-part.stockAvailable)}`
@@ -80,9 +86,10 @@ export function ItemFabricCard({ fabric, busy = false, onIssue, onRefreshPlan, o
               <TableRow>
                 <TableCell>Тканина й колір</TableCell>
                 <TableCell align="right">План</TableCell>
-                <TableCell align="right">Покрито</TableCell>
+                <TableCell align="right">Списано (факт)</TableCell>
+                <TableCell align="right">Відхилення</TableCell>
                 <TableCell align="right">Ще розкроїти</TableCell>
-                <TableCell align="right">Видано</TableCell>
+                <TableCell align="right">Склад</TableCell>
                 <TableCell align="right">Бронь</TableCell>
                 <TableCell align="right">Доступно</TableCell>
               </TableRow>
@@ -97,9 +104,12 @@ export function ItemFabricCard({ fabric, busy = false, onIssue, onRefreshPlan, o
                       {part.layer !== 'Upper' ? ` (${fabricLayerLabels[part.layer]})` : ''}
                     </TableCell>
                     <TableCell align="right">{formatMeters(part.planned)}</TableCell>
-                    <TableCell align="right">{formatMeters(part.covered)}</TableCell>
-                    <TableCell align="right">{formatMeters(part.missing)}</TableCell>
                     <TableCell align="right">{formatMeters(part.issued)}</TableCell>
+                    <TableCell align="right">{deviation(part)}</TableCell>
+                    <TableCell align="right">{formatMeters(part.missing)}</TableCell>
+                    <TableCell align="right">
+                      {part.stockId === null ? '—' : formatMeters(part.stockMeters)}
+                    </TableCell>
                     <TableCell align="right">{formatMeters(part.reserved)}</TableCell>
                     <TableCell
                       align="right"
@@ -116,6 +126,12 @@ export function ItemFabricCard({ fabric, busy = false, onIssue, onRefreshPlan, o
             </TableBody>
           </Table>
         </TableContainer>
+      )}
+      {fabric.canIssue && (
+        <Typography variant="caption" color="text.secondary">
+          Списання не може перевищити залишок складу й потрапляє в «Рух тканини» як «На завдання Ц-
+          {fabric.orderNumber}».
+        </Typography>
       )}
       {fabric.issues.map((issue) => (
         <ItemFabricIssueCard key={issue.id} issue={issue} busy={busy} onReverse={onReverse} />

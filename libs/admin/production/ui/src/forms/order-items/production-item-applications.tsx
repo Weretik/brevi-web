@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 
 import { ProductionItemEmbroideryField } from './production-item-embroidery-field';
+import { ProductionItemPlaceField } from '../order-item-parts/production-item-place-field';
 
 import type { EmbroideryPicker } from './production-item-embroidery-field';
 import type { ItemApplicationFormValues, ItemApplicationKind } from '@admin/production/model';
@@ -94,14 +95,11 @@ export function ProductionItemApplications({
                 onChange={(next) => setApplication(index, next)}
               />
             )}
-            <TextField
+            <ProductionItemPlaceField
               id={`${idPrefix}-application-${index}-place`}
-              label="Місце"
+              application={application}
               disabled={disabled}
-              value={application.place}
-              onChange={(event) =>
-                setApplication(index, { ...application, place: event.target.value })
-              }
+              onChange={(next) => setApplication(index, next)}
             />
             <TextField
               id={`${idPrefix}-application-${index}-description`}

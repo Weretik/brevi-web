@@ -3,8 +3,8 @@ import { ProductionItemForm } from '@admin/production/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Stack, Typography } from '@mui/material';
 
-import { useEmbroideryPicker } from '../../hooks/order-items/use-embroidery-picker';
-import { useProductionColors } from '../../hooks/order-items/use-production-colors';
+import { useEmbroideryPicker } from '../../../hooks/order-items/use-embroidery-picker';
+import { useProductionColors } from '../../../hooks/order-items/use-production-colors';
 
 import type {
   ProductionItem,
