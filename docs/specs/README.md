@@ -32,6 +32,7 @@ The Storefront currently has README files for its Nx feature libraries, but they
 - [Admin React: menu migration and header](admin/navigation/001-legacy-menu/README.md)
 - [Admin: «Робочий стіл» by role (DESK-001)](admin/dashboard/001-role-desks/README.md) — stage 1 implemented 2026-11-11.
 - [Admin React: six reference tables](admin/references/README.md)
+- [Admin React: «Контрагенти» in «Менеджер сервісу», own feature libraries](admin/counterparties/001-service-manager-page/README.md) — implemented 2026-12-09; the switch to `/api/counterparties/*` waits for the contract sync.
 - [Admin React: new product table and actions](admin/products/001-products-table/README.md)
 - [Admin React: complete administrative product scenario](admin/products/002-admin-product-scenario/README.md)
 - [Admin React: product table and separate pages](admin/products/003-products-table-pages/README.md)

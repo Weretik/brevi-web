@@ -48,14 +48,6 @@ export {
   useUpdateProductSectionMutation,
 } from './api/product-sections/product-sections.api';
 export {
-  useCreateSupplierMutation,
-  useDeleteSupplierMutation,
-  useListSuppliersQuery,
-  useSyncSuppliersFromKeepinCrmMutation,
-  useUpdateSupplierBreviFieldsMutation,
-  useUpdateSupplierMutation,
-} from './api/suppliers/suppliers.api';
-export {
   useImportPriceFilesMutation,
   useListPriceSourcesQuery,
   useRefreshPriceSourceMutation,

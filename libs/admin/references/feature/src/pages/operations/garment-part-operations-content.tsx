@@ -8,6 +8,7 @@ import {
   ReferencePageHeader,
   ReferenceSearchBar,
   ReferenceSupplierFilter,
+  useReferenceListFilters,
 } from '@admin/references/ui';
 import { usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -18,7 +19,6 @@ import { GarmentPartOperationDrawer } from '../../components/garment-part-operat
 import { useGarmentPartOperationDeletion } from '../../hooks/garment-part-operations/use-garment-part-operation-deletion';
 import { useGarmentPartOperations } from '../../hooks/garment-part-operations/use-garment-part-operations';
 import { useOperationLabourRates } from '../../hooks/garment-part-operations/use-operation-labour-rates';
-import { useReferenceListFilters } from '../../hooks/reference-lists/use-reference-list-filters';
 
 import type { GarmentPartOperationEditorMode } from '../../hooks/garment-part-operations/use-garment-part-operation-editor';
 import type { GarmentPartOperation } from '@admin/references/model';

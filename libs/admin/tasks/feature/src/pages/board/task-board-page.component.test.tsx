@@ -54,7 +54,7 @@ vi.mock('@admin/tasks/data-access', () => ({
   useDeleteTaskMutation: idle,
 }));
 
-vi.mock('@admin/clients/data-access', () => ({
+vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: () => ({ data: undefined }),
 }));
 

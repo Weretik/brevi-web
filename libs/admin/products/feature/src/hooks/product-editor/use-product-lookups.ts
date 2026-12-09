@@ -1,3 +1,4 @@
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import {
   useListProductCategoriesQuery,
   useListProductMediaQuery,
@@ -7,7 +8,6 @@ import {
   useListFabricsQuery,
   useListGarmentAccessoriesQuery,
   useListGarmentPartOperationsQuery,
-  useListSuppliersQuery,
 } from '@admin/references/data-access';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 

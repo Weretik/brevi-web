@@ -52,8 +52,8 @@ export function FinanceCounterpartiesPage() {
   function openParty(party: FinanceParty) {
     navigate(
       party.kind === 'Client'
-        ? `/crm/clients/${encodeURIComponent(party.id)}`
-        : '/references/counterparties',
+        ? `/crm/counterparties/clients/${encodeURIComponent(party.id)}`
+        : '/crm/counterparties?tab=suppliers',
     );
   }
 

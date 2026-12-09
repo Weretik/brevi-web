@@ -1,6 +1,7 @@
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import { useGetPpeSupplierOfferQuery, useGetProductAccessQuery } from '@admin/products/data-access';
 import { ppeBlockerReasons } from '@admin/products/model';
-import { useListPpeMarkupRulesQuery, useListSuppliersQuery } from '@admin/references/data-access';
+import { useListPpeMarkupRulesQuery } from '@admin/references/data-access';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { usePageRights } from '@admin/shared/ui';
 import { useMemo } from 'react';

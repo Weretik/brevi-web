@@ -9,14 +9,14 @@
 - **Side panel:** a row opens the deal read only in the view-only `ReferenceEditorDrawer` (no form, only «Закрити»): every field, the lines (назва, артикул, кількість, ціна, сума) and the comment.
 - **«Оновити з KeepinCRM»:** only with «Редагувати»; locked while running; then the line «Отримано N: додано N, оновлено N, без змін N, клієнта не знайдено N.» (with «Пропущено N: » and the first three reasons, the rest as «і ще N», when deals were skipped) and the list refreshes. On 409 (another import runs) or 503 (KeepinCRM failed, nothing changed) the server's text is shown.
 - **Empty:** before the first import the page says where deals come from and shows the import button to those who may press it.
-- **Client card:** the tab «Угоди» (with «Бачить» on `deals`) lists the client's deals for all time, 20 per page; a row opens the deal on this page. See [clients](clients.md).
+- **Client card:** the tab «Угоди» (with «Бачить» on `deals`) lists the client's deals for all time, 20 per page; a row opens the deal on this page. See [clients](counterparties/clients.md).
 
 ## Structure diagram
 
 ```mermaid
 flowchart LR
   App[admin-react: menu, route in RequirePageAccess] --> Feature[deals feature: page, side panel, import]
-  Clients[clients feature: card tab «Угоди»] --> Feature
+  Clients[counterparties feature: client card tab «Угоди»] --> Feature
   Feature --> Model[deals model: query, stages, formats]
   Feature --> DA[deals data-access: RTK Query]
   DA --> Backend[BreviERP /api/deals]
@@ -50,4 +50,4 @@ apps/admin-react/src/app/slots/counterparties/use-counterparty-card-access.ts   
 - `feature/src/pages/use-deals-page.unit.test.tsx` (URL ↔ query, search pause) and `feature/src/components/import/use-deals-import.unit.test.ts` (one import at a time, result line, server text on 409/503).
 - `feature/src/components/list/customer-deals.component.test.tsx`: the client card tab.
 - `data-access/src/deals-response.unit.test.ts`, `model/src/deal-query.test.ts`, `model/src/deal-format.test.ts`.
-- `libs/admin/clients/feature/src/pages/detail/customer-detail-page.component.test.tsx` and `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts`: the tab and the menu item.
+- `libs/admin/counterparties/feature/src/pages/customers/customer-detail-page.component.test.tsx` and `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts`: the tab and the menu item.

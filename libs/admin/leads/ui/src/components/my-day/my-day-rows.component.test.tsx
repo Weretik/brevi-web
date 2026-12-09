@@ -60,7 +60,7 @@ describe('«Мій день» rows', () => {
         busy={false}
         onDone={onDone}
         onOpenLead={onOpenLead}
-        clientHref={(id) => `/crm/clients/${id}`}
+        clientHref={(id) => `/crm/counterparties/clients/${id}`}
       />,
     );
     expect(screen.getByText('Лід')).toBeVisible();
@@ -78,12 +78,12 @@ describe('«Мій день» rows', () => {
         busy={false}
         onDone={vi.fn()}
         onOpenLead={vi.fn()}
-        clientHref={(id) => `/crm/clients/${id}`}
+        clientHref={(id) => `/crm/counterparties/clients/${id}`}
       />,
     );
     expect(screen.getByRole('link', { name: 'ТОВ Клієнт' })).toHaveAttribute(
       'href',
-      '/crm/clients/c-1',
+      '/crm/counterparties/clients/c-1',
     );
   });
 
