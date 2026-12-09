@@ -3,6 +3,12 @@ import { Stack } from '@mui/material';
 
 import type { ProductSectionCount, ProductSectionFilter } from '@admin/products/model';
 
+interface ProblemFilter {
+  count: number;
+  selected: boolean;
+  onToggle: () => void;
+}
+
 interface Props {
   counts: ProductSectionCount[];
   sectionNames: ReadonlyMap<number, string>;
@@ -10,12 +16,17 @@ interface Props {
   value: ProductSectionFilter;
   onChange: (value: ProductSectionFilter) => void;
   /** «Без ціни» (CAT-011): combines with the section chip. */
-  withoutPrice?: { count: number; selected: boolean; onToggle: () => void };
+  withoutPrice?: ProblemFilter;
+  /** «Без паспорта» (CAT-020), sewing only: combines with the other chips. */
+  withoutPassport?: ProblemFilter;
   /** «Активні» / «Вимкнені» (CAT-018): a second click on the chosen chip shows both again. */
   activity?: { value: boolean | null; inactive: number; onChange: (value: boolean | null) => void };
 }
 
-/** «Усі», one chip per section in use, «Без розділу», «Активні»/«Вимкнені» and «Без ціни», with counts. */
+/**
+ * «Усі», one chip per section in use, «Без розділу», «Активні»/«Вимкнені», «Без ціни» and «Без паспорта», with
+ * counts. A problem chip shows only while there is such a row, or while it is chosen.
+ */
 export function ProductOverviewSectionChips({
   counts,
   sectionNames,
@@ -23,6 +34,7 @@ export function ProductOverviewSectionChips({
   value,
   onChange,
   withoutPrice,
+  withoutPassport,
   activity,
 }: Props) {
   return (
@@ -76,6 +88,14 @@ export function ProductOverviewSectionChips({
           count={withoutPrice.count}
           selected={withoutPrice.selected}
           onClick={withoutPrice.onToggle}
+        />
+      )}
+      {withoutPassport && (withoutPassport.count > 0 || withoutPassport.selected) && (
+        <ReferenceFilterChip
+          label="Без паспорта"
+          count={withoutPassport.count}
+          selected={withoutPassport.selected}
+          onClick={withoutPassport.onToggle}
         />
       )}
     </Stack>

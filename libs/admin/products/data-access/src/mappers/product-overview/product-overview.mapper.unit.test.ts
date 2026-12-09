@@ -34,6 +34,7 @@ const row = {
   variants: [variant],
   mainPhotoUrl: 'https://cdn.example.test/thumbs/7.webp',
   mainPhotoFullUrl: 'https://cdn.example.test/library/7.jpg',
+  hasPassport: true,
 };
 
 const page = {
@@ -45,11 +46,25 @@ const page = {
   sections: [{ sectionId: null, count: 3 }],
   withoutPrice: 0,
   inactive: 5,
+  withoutPassport: 4,
 };
 
 describe('product overview response', () => {
   it('maps a valid page', () => {
     expect(mapProductOverviewPage(parseProductOverviewPage(page))).toEqual(page);
+  });
+
+  it('reads an old page without passport fields as none missing (CAT-020)', () => {
+    const oldPage: Record<string, unknown> = { ...page };
+    const oldRow: Record<string, unknown> = { ...row };
+    delete oldPage['withoutPassport'];
+    delete oldRow['hasPassport'];
+    const mapped = mapProductOverviewPage(
+      parseProductOverviewPage({ ...oldPage, items: [oldRow] }),
+    );
+    expect(mapped.withoutPassport).toBe(0);
+    expect(mapped.items[0]?.hasPassport).toBe(true);
+    expect(() => parseProductOverviewPage({ ...page, withoutPassport: -1 })).toThrow();
   });
 
   it('rejects an unknown season or type and a broken variant', () => {
@@ -67,6 +82,7 @@ describe('product overview response', () => {
         search: '  602 ',
         section: 'none',
         withoutPrice: true,
+        withoutPassport: true,
         active: false,
         sort: 'price',
         direction: 'desc',
@@ -78,6 +94,7 @@ describe('product overview response', () => {
       search: '602',
       section: 'none',
       withoutPrice: true,
+      withoutPassport: true,
       active: false,
       sort: 'price',
       direction: 'desc',
@@ -90,6 +107,7 @@ describe('product overview response', () => {
         search: '',
         section: null,
         withoutPrice: false,
+        withoutPassport: false,
         active: null,
         sort: 'code',
         direction: 'asc',

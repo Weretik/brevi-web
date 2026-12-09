@@ -48,6 +48,7 @@ The Storefront currently has README files for its Nx feature libraries, but they
 - [Admin React: Telegram reminders](admin/reminders/001-telegram-reminders/README.md) — implemented and locally verified 2026-11-01.
 - [Admin React: «Фонові задачі»](admin/scheduling/001-background-tasks/README.md) — implemented 2026-11-14 (backend BreviERP SCH-001).
 - [Admin React: «Журнал дій»](admin/activity-log/001-staff-activity-log/README.md) — implemented 2026-11-16 (backend BreviERP ACT-001).
+- [Admin React: «Угоди»](admin/deals/001-deals-page/README.md) — implemented 2026-12-09 (backend BreviERP DEAL-001).
 - [Admin React: «Швейний цех» stage 1](admin/production/001-workshop-references/README.md) — implemented 2026-11-04.
 - [Admin React: «Швейний цех» stage 2, «Виробничі завдання»](admin/production/002-production-orders/README.md) — implemented 2026-11-04.
 - [Admin React: «Швейний цех» stage 3, stages, shipments, files, Telegram](admin/production/003-order-tracking/README.md) — implemented 2026-11-04.
@@ -68,6 +69,7 @@ The Storefront currently has README files for its Nx feature libraries, but they
 - [Admin React: «Контент → Розділи», categories of the site catalog](admin/content/002-site-categories/README.md) — implemented and locally verified 2026-11-11.
 - [Admin React: «Контент → Статті», articles of the site](admin/content/003-articles/README.md) — implemented and locally verified 2026-11-11.
 - [Admin React: photo library with folders](admin/media/001-photo-library/README.md) — implemented and locally verified 2026-11-03; replaces 007-media.
+- [Admin React: model passports «Паспорти моделей»](admin/products/020-model-passports/README.md) — implemented 2026-12-09 (backend BreviERP CAT-020).
 - [Admin React: «КП» commercial proposals](admin/quotes/001-quotes/README.md) — stages 1–3 (list, «Товари та ціни» editor, «Налаштування КП», PDF, Gmail sending) implemented 2026-11-04; stages 4–6 planned.
 - [Admin React: manager tasks and the «Мої завдання» board](admin/tasks/001-manager-tasks/README.md) — implemented 2026-11-04.
 - [Admin React: «Ціна вишивки»](admin/embroidery/001-embroidery-price/README.md) — stage 1 implemented 2026-11-04.

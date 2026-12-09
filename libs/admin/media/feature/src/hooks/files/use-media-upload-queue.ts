@@ -10,12 +10,20 @@ export interface MediaUploadResult {
   total: number;
   uploaded: number;
   failures: MediaUploadFailure[];
-  /** Photos the backend accepted, in upload order. */
+  /** Files the backend accepted, in upload order. */
   files: MediaFile[];
 }
 
-/** Uploads several photos one after another into a folder and reports what did not go through. */
-export function useMediaUploadQueue() {
+type UploadCheck = (file: Pick<File, 'type' | 'size'>) => string | null;
+
+/**
+ * Uploads several files one after another into a folder and reports what did not go through. Photos by default;
+ * passports pass the PDF check (CAT-020 D-04). A file that fails the check is not sent.
+ */
+export function useMediaUploadQueue(
+  check: UploadCheck = validateMediaUpload,
+  failure = 'Не вдалося завантажити фото.',
+) {
   const [uploadMediaFile] = useUploadMediaFileMutation();
   const [progress, setProgress] = useState({ total: 0, done: 0, active: false });
 
@@ -28,7 +36,7 @@ export function useMediaUploadQueue() {
     const failures: MediaUploadFailure[] = [];
     const uploaded: MediaFile[] = [];
     for (const file of files) {
-      const invalid = validateMediaUpload(file);
+      const invalid = check(file);
       if (invalid) failures.push({ fileName: file.name, message: invalid });
       else {
         try {
@@ -36,7 +44,7 @@ export function useMediaUploadQueue() {
         } catch (cause) {
           failures.push({
             fileName: file.name,
-            message: adminApiErrorMessage(cause, 'Не вдалося завантажити фото.'),
+            message: adminApiErrorMessage(cause, failure),
           });
         }
       }

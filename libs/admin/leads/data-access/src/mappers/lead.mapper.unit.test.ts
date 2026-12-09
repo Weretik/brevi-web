@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toRecordLeadCallInput, toSaveLeadCallResultInput } from './lead-input.mapper';
-import { mapLeadCallResults } from './lead.mapper';
+import { mapLeadCallResults } from './lead-stats.mapper';
 
 describe('lead mappers', () => {
   it('sorts call results by position', () => {

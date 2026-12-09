@@ -12,6 +12,7 @@ import { ProductPhotosTab } from '../product-photos/product-photos-tab';
 import { SewingLabourTab } from '../sewing-model/tabs/sewing-labour-tab';
 import { SewingMaterialsTab } from '../sewing-model/tabs/sewing-materials-tab';
 import { SewingVariantsTab } from '../sewing-model/tabs/sewing-variants-tab';
+import { SewingPassportTab } from '../sewing-passport/sewing-passport-tab';
 
 import type { ProductDetail } from '@admin/products/model';
 
@@ -22,7 +23,8 @@ interface Props {
 
 /**
  * Card of one sewing model (CAT-007, CAT-015): the sheet tabs «Прайс на сайт» (one row per fabric),
- * «Комплектація виробів» and «Трудовитрати виробів» in one place. Every change saves at once.
+ * «Комплектація виробів» and «Трудовитрати виробів» in one place, then «Фото» and «Паспорт» (CAT-020).
+ * Every change saves at once.
  */
 export function SewingProductCard({ product, onDeleted }: Props) {
   const {
@@ -113,6 +115,7 @@ export function SewingProductCard({ product, onDeleted }: Props) {
       {tab === 'photos' && (
         <ProductPhotosTab productId={product.id} productName={card.row?.name ?? product.name} />
       )}
+      {tab === 'passport' && <SewingPassportTab productId={product.id} />}
       {editing && card.row && (
         <ProductOverviewDrawer
           mode="edit"

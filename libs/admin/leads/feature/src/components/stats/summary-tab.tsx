@@ -71,7 +71,7 @@ export function SummaryTab({ state }: { state: LeadStatsState }) {
               }}
             >
               <LeadIndustriesTable stats={stats} />
-              <LeadSyncCard sync={stats.sync} />
+              <LeadSyncCard sync={stats.sync} keepin={stats.keepinSync} />
             </Box>
           </>
         )

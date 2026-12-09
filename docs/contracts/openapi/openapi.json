@@ -2548,7 +2548,8 @@
         "tags": [
           "MediaFiles"
         ],
-        "summary": "Photos by name and/or folder, newest first, one page at a time",
+        "summary": "Photos or documents by name and/or folder, newest first, one page at a time",
+        "description": "kind=photo (default, the «Фото» page) or kind=document (PDF, the tab «Паспорти моделей», CAT-020).",
         "operationId": "searchMediaFiles",
         "parameters": [
           {
@@ -2591,6 +2592,13 @@
               "format": "int32",
               "default": 48
             }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2603,6 +2611,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -2610,8 +2628,8 @@
         "tags": [
           "MediaFiles"
         ],
-        "summary": "Upload one photo into a folder",
-        "description": "The file is stored on the CDN first; the library row is created only after the CDN accepted it. Upload several photos with several requests.",
+        "summary": "Upload one photo or PDF document into a folder",
+        "description": "JPG, PNG, WebP or PDF (CAT-020). The file is stored on the CDN first; the library row is created only after the CDN accepted it. A PDF becomes kind=document with its page count and no preview; without folderId it goes to the folder «Паспорти моделей». Upload several files with several requests.",
         "operationId": "uploadMediaFile",
         "requestBody": {
           "content": {
@@ -2760,6 +2778,43 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/media/files/{id}/content": {
+      "get": {
+        "tags": [
+          "MediaFiles"
+        ],
+        "summary": "The bytes of a PDF document of the library",
+        "description": "Only documents (kind=document); a photo or a missing file is 404. Streams the file from the CDN through the API, so pdf.js on the Admin origin can read it. Up to 20 MB, so the Upload rate limit applies.",
+        "operationId": "getMediaFileContent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -4570,180 +4625,6 @@
                 "schema": {
                   "type": "integer",
                   "format": "int64"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/reference/suppliers": {
-      "get": {
-        "tags": [
-          "Suppliers"
-        ],
-        "summary": "List suppliers",
-        "operationId": "getSuppliers",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SupplierRowDTO"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Suppliers"
-        ],
-        "summary": "Create a supplier with a client supplied ID",
-        "operationId": "createSupplier",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateSupplierRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/reference/suppliers/{id}": {
-      "put": {
-        "tags": [
-          "Suppliers"
-        ],
-        "summary": "Update a supplier",
-        "description": "Manual suppliers only. For a KeepinCRM supplier (keepinCrmId set) it returns 400; use updateSupplierBreviFields.",
-        "operationId": "updateSupplier",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSupplierRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Suppliers"
-        ],
-        "summary": "Delete a supplier",
-        "operationId": "deleteSupplier",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/reference/suppliers/{id}/brevi-fields": {
-      "put": {
-        "tags": [
-          "Suppliers"
-        ],
-        "summary": "Change the fields Brevi always owns",
-        "description": "isActive («Використовувати в проєкті») and notes, for any supplier including a KeepinCRM one.",
-        "operationId": "updateSupplierBreviFields",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSupplierBreviFieldsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/reference/suppliers/keepin-sync": {
-      "post": {
-        "tags": [
-          "Suppliers"
-        ],
-        "summary": "Refresh suppliers from KeepinCRM",
-        "description": "Reads GET /v1/suppliers from KeepinCRM page by page. A linked supplier is refreshed by keepinCrmId, an unlinked supplier with the same name (ignoring case, punctuation and ТОВ/ФОП) is linked, the rest are created. isActive and notes are never changed; nothing is deleted. Safe to repeat. The daily Cloud Run job runs the same use case.",
-        "operationId": "syncSuppliersFromKeepinCrm",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KeepinCrmSupplierSyncResult"
                 }
               }
             }
@@ -9612,342 +9493,6 @@
         }
       }
     },
-    "/api/crm/customers/{customerId}/contacts": {
-      "post": {
-        "tags": [
-          "CustomerContacts"
-        ],
-        "summary": "Create CRM customer contact",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
-        "operationId": "createCrmCustomerContact",
-        "parameters": [
-          {
-            "name": "customerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveCustomerContactRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/crm/customers/{customerId}/contacts/{contactId}": {
-      "put": {
-        "tags": [
-          "CustomerContacts"
-        ],
-        "summary": "Revise CRM customer contact",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
-        "operationId": "reviseCrmCustomerContact",
-        "parameters": [
-          {
-            "name": "customerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveCustomerContactRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/crm/customers": {
-      "get": {
-        "tags": [
-          "Customers"
-        ],
-        "summary": "List CRM customers in the owner scope",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
-        "operationId": "getCrmCustomers",
-        "parameters": [
-          {
-            "name": "search",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "active",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 25
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CrmCustomerPageResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Customers"
-        ],
-        "summary": "Create CRM customer",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
-        "operationId": "createCrmCustomer",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCustomerRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/crm/customers/{customerId}": {
-      "get": {
-        "tags": [
-          "Customers"
-        ],
-        "summary": "Get CRM customer",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
-        "operationId": "getCrmCustomer",
-        "parameters": [
-          {
-            "name": "customerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDetail"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Customers"
-        ],
-        "summary": "Revise CRM customer",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
-        "operationId": "reviseCrmCustomer",
-        "parameters": [
-          {
-            "name": "customerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReviseCustomerRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/crm/customers/{customerId}/merge": {
-      "post": {
-        "tags": [
-          "Customers"
-        ],
-        "summary": "Merge CRM customers",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
-        "operationId": "mergeCrmCustomers",
-        "parameters": [
-          {
-            "name": "customerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MergeCustomersRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/crm/customers/keepin-sync": {
-      "post": {
-        "tags": [
-          "Customers"
-        ],
-        "summary": "Sync CRM customers from KeepinCRM CRM",
-        "description": "Admin or Manager. Reads every KeepinCRM client (GET /clients, q[lead_false]=true) and brings Brevi clients in line, matched only by the external identity keepincrm/client/id. dryRun (default true) saves nothing. removeUnlinked is Admin-only and is for the one-time transfer - Brevi clients without a KeepinCRM link are deleted, those used by quotes or custom sewing are hidden. The daily brevierp-sync step keepin-clients runs the same use case with dryRun false and removeUnlinked false.",
-        "operationId": "syncCrmCustomersFromKeepinCrm",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "oneOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "$ref": "#/components/schemas/SyncKeepinCrmClientsRequest"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KeepinCrmClientSyncResult"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/crm/embroidery/form": {
       "get": {
         "tags": [
@@ -10536,7 +10081,7 @@
           "Leads"
         ],
         "summary": "Get CRM leads",
-        "description": "Requires access:leads (view). A page of «Усі ліди»: leads still in the sheet first, newest added first. Search matches the number, company, region, industry, contacts and owner. Chip counts follow search, category and stage but not the scope.",
+        "description": "Requires access:leads (view). A page of the «Ліди» table: leads gone from the sheet last, the rest newest added first; `source` filters by where the lead came from. Search matches the number, company, region, industry, contacts and owner. Chip counts follow search, category and stage but not the scope.",
         "operationId": "getCrmLeads",
         "parameters": [
           {
@@ -10584,6 +10129,13 @@
               "format": "int32",
               "default": 25
             }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10593,6 +10145,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LeadPageResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Leads"
+        ],
+        "summary": "Create CRM lead",
+        "description": "Requires access:leads (edit). «Додати лід»: a lead with source `Manual`; company and phone are required, `takeForMe` takes it at once. A company that already has a lead (case, quotes and spaces ignored) answers 409 naming it. `requestId` is new for every form: a repeat returns the first lead (200), the same id with other data answers 409.",
+        "operationId": "createCrmLead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeadInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDetailResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDetailResponse"
                 }
               }
             }
@@ -10639,6 +10231,31 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/LeadCallResultResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crm/leads/managers": {
+      "get": {
+        "tags": [
+          "Leads"
+        ],
+        "summary": "Get CRM lead managers",
+        "description": "Requires access:leads (view). Active (not blocked) users with the Manager role, by name: the choice of «Менеджер» in the leads table.",
+        "operationId": "getCrmLeadManagers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LeadManagerResponse"
                   }
                 }
               }
@@ -10783,6 +10400,50 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RecordLeadCallInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crm/leads/{id}/owner": {
+      "put": {
+        "tags": [
+          "Leads"
+        ],
+        "summary": "Assign CRM lead owner",
+        "description": "Requires access:leads (edit). Sets the manager of a lead; `ownerUserId` null frees it. A Manager takes only a free lead for himself (403 otherwise, 409 with the owner's name when taken) and frees only his own; Admin and the director give any open lead to any active Manager or free it. A change of owner deletes the open «Подзвонити» task. `version` as loaded; 409 when stale.",
+        "operationId": "assignCrmLeadOwner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignLeadOwnerInput"
               }
             }
           },
@@ -12657,13 +12318,747 @@
         }
       }
     },
+    "/api/crm/my-day": {
+      "get": {
+        "tags": [
+          "MyDay"
+        ],
+        "summary": "Get CRM my day",
+        "description": "Requires access:my-day (view). «Мій день» of the signed-in user: own open leads never called or due before the end of the Kyiv day (overdue first), own open tasks due before the end of the day or urgent (overdue first, then urgent) with their group `FromManager`, `Crm` or `Own`, and the counts of free leads, overdue items and today's calls.",
+        "operationId": "getCrmMyDay",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crm/my-day/tasks": {
+      "post": {
+        "tags": [
+          "MyDay"
+        ],
+        "summary": "Create CRM my day task",
+        "description": "Requires access:my-day (edit). «Моє завдання»: a task whose author and assignee are the signed-in user; it shows in «Мої завдання» and in «Мій день» as `Own`. Giving tasks to others stays «Завдання менеджерам».",
+        "operationId": "createCrmMyDayTask",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOwnTaskInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers/{customerId}/contacts": {
+      "post": {
+        "tags": [
+          "CustomerContacts"
+        ],
+        "summary": "Create customer contact",
+        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "operationId": "createCounterpartyCustomerContact",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCustomerContactRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers/{customerId}/contacts/{contactId}": {
+      "put": {
+        "tags": [
+          "CustomerContacts"
+        ],
+        "summary": "Revise customer contact",
+        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "operationId": "reviseCounterpartyCustomerContact",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCustomerContactRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers": {
+      "get": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "List customers in the owner scope",
+        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "operationId": "getCounterpartyCustomers",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmCustomerPageResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "Create customer",
+        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "operationId": "createCounterpartyCustomer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers/{customerId}": {
+      "get": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "Get customer",
+        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "operationId": "getCounterpartyCustomer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "Revise customer",
+        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "operationId": "reviseCounterpartyCustomer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviseCustomerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers/{customerId}/merge": {
+      "post": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "Merge customers",
+        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "operationId": "mergeCounterpartyCustomers",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeCustomersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers/keepin-sync": {
+      "post": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "Sync customers from KeepinCRM",
+        "description": "Admin or Manager. Reads every KeepinCRM client (GET /clients, q[lead_false]=true) and brings Brevi clients in line, matched only by the external identity keepincrm/client/id. dryRun (default true) saves nothing. removeUnlinked is Admin-only and is for the one-time transfer - Brevi clients without a KeepinCRM link are deleted, those used by quotes or custom sewing are hidden. The daily brevierp-sync step keepin-clients runs the same use case with dryRun false and removeUnlinked false.",
+        "operationId": "syncCounterpartyCustomersFromKeepinCrm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SyncKeepinCrmClientsRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeepinCrmClientSyncResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/suppliers": {
+      "get": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "List suppliers",
+        "operationId": "getCounterpartySuppliers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupplierRowDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Create a supplier with a client supplied ID",
+        "operationId": "createCounterpartySupplier",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupplierRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/suppliers/{id}": {
+      "put": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Update a supplier",
+        "description": "Manual suppliers only. For a KeepinCRM supplier (keepinCrmId set) it returns 400; use updateCounterpartySupplierBreviFields.",
+        "operationId": "updateCounterpartySupplier",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Delete a supplier",
+        "description": "409 while a fabric or accessory names the supplier (CP-001); switch it off instead.",
+        "operationId": "deleteCounterpartySupplier",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/counterparties/suppliers/{id}/brevi-fields": {
+      "put": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Change the fields Brevi always owns",
+        "description": "isActive («Використовувати в проєкті») and notes, for any supplier including a KeepinCRM one.",
+        "operationId": "updateCounterpartySupplierBreviFields",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierBreviFieldsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/counterparties/suppliers/keepin-sync": {
+      "post": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Refresh suppliers from KeepinCRM",
+        "description": "Reads GET /v1/suppliers from KeepinCRM page by page. A linked supplier is refreshed by keepinCrmId, an unlinked supplier with the same name (ignoring case, punctuation and ТОВ/ФОП) is linked, the rest are created. isActive and notes are never changed; nothing is deleted. Safe to repeat. The daily Cloud Run job runs the same use case.",
+        "operationId": "syncCounterpartySuppliersFromKeepinCrm",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeepinCrmSupplierSyncResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/deals": {
+      "get": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "A page of deals, newest opened first",
+        "description": "«Угоди» (DEAL-001), page access:deals. Filters combine: words of the deal title or client name (search), the stage exactly as KeepinCRM names it (stage) and the public id of a client of «Клієнти» (customerId). Read-only: deals come from KeepinCRM.",
+        "operationId": "getDeals",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealsPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/deals/{id}": {
+      "get": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "One deal with its lines",
+        "description": "«Угоди» (DEAL-001), page access:deals. Every field of the deal and its lines in order; 404 when there is no such deal.",
+        "operationId": "getDeal",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/deals/keepincrm-import": {
+      "post": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "Import deals from KeepinCRM",
+        "description": "Page access:deals, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM agreement, archived ones too (GET /agreements, 25 a page, paced under KeepinCRM's 100 requests a minute), and adds or refreshes the deals by the agreement id in one save: a repeat adds nothing and leaves unchanged deals untouched. Clients are matched by their KeepinCRM id in «Клієнти»; deals without a match keep the client's name only. 409 while another import runs; 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.",
+        "operationId": "importDealsFromKeepinCrm",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDealsFromKeepinCrmResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/products/overview": {
       "get": {
         "tags": [
           "ProductOverview"
         ],
         "summary": "One page of a «Товари» tab (CAT-013)",
-        "description": "CatalogRead. The server searches, filters, sorts and pages the rows of one type and returns them with their prices, so the list needs this single request. Prices are read, never recalculated: sewing prices are the stored published prices of each fabric variant (automatic publication keeps them current, CAT-012); PPE prices come from the current offer and rule. prices is the lowest price of each tier among the active variants. problems lists the reasons a price is missing (of the row or of an active variant) and is empty when everything is priced. sections and withoutPrice count every row of the type, for the filter chips.",
+        "description": "CatalogRead. The server searches, filters, sorts and pages the rows of one type and returns them with their prices, so the list needs this single request. Prices are read, never recalculated: sewing prices are the stored published prices of each fabric variant (automatic publication keeps them current, CAT-012); PPE prices come from the current offer and rule. prices is the lowest price of each tier among the active variants. problems lists the reasons a price is missing (of the row or of an active variant) and is empty when everything is priced. sections and withoutPrice count every row of the type, for the filter chips. withoutPassport=true shows only sewing models without a PDF passport, counted in withoutPassport; hasPassport marks a row with one (CAT-020).",
         "operationId": "getProductOverview",
         "parameters": [
           {
@@ -12732,6 +13127,14 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "withoutPassport",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -14383,6 +14786,206 @@
                   "items": {
                     "$ref": "#/components/schemas/SewingPublishedProductPrices"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{id}/passport": {
+      "get": {
+        "tags": [
+          "ProductPassport"
+        ],
+        "summary": "The PDF passport of a sewing model",
+        "description": "Needs «Товари» view. mediaFileId is null when the model has no passport; missing is true when the library file is gone. contentUrl streams the PDF from the API for pdf.js (needs «Фото» view); publicUrl is the CDN address.",
+        "operationId": "getSewingPassport",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SewingPassportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ProductPassport"
+        ],
+        "summary": "Attaches or replaces the PDF passport of a sewing model",
+        "description": "Needs «Товари» edit. The file must be a PDF document of the library (400 otherwise; 409 when it is not in the library). Only a sewing model has a passport (409 for PPE). Repeating it with the same file changes nothing.",
+        "operationId": "attachSewingPassport",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachSewingPassportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SewingPassportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ProductPassport"
+        ],
+        "summary": "Removes the passport from a sewing model; the PDF stays in the library",
+        "description": "Needs «Товари» delete. Removing a missing passport succeeds and changes nothing.",
+        "operationId": "removeSewingPassport",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SewingPassportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/passports/auto-link": {
+      "post": {
+        "tags": [
+          "ProductPassport"
+        ],
+        "summary": "Links PDF passports to sewing models by the article numbers in their names",
+        "description": "Needs «Товари» edit. Every run of 3–6 digits in a file name is a site article (sale SKU of a fabric variant), so «ВЕРДЕ 246-247 — паспорт моделі.pdf» finds the model selling 246 and 247. Per file: status linked, alreadyLinked or notMatched with reason noArticleNumbers, articlesNotFound, articlesOfDifferentModels, modelHasOtherPassport, notADocument or fileNotFound. Without replaceExisting a model with another passport keeps it; two files for one model: the first wins. A repeat changes nothing.",
+        "operationId": "autoLinkSewingPassports",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoLinkSewingPassportsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassportLinkReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -17164,6 +17767,26 @@
           }
         }
       },
+      "AssignLeadOwnerInput": {
+        "required": [
+          "ownerUserId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "ownerUserId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "AssignReminderChatRequest": {
         "required": [
           "chatId",
@@ -17180,6 +17803,18 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "AttachSewingPassportRequest": {
+        "required": [
+          "mediaFileId"
+        ],
+        "type": "object",
+        "properties": {
+          "mediaFileId": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -17210,6 +17845,40 @@
           "Transfer",
           "Counterparty"
         ]
+      },
+      "AutoLinkSewingPassportFile": {
+        "required": [
+          "mediaFileId",
+          "fileName"
+        ],
+        "type": "object",
+        "properties": {
+          "mediaFileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fileName": {
+            "type": "string"
+          }
+        }
+      },
+      "AutoLinkSewingPassportsRequest": {
+        "required": [
+          "files",
+          "replaceExisting"
+        ],
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutoLinkSewingPassportFile"
+            }
+          },
+          "replaceExisting": {
+            "type": "boolean"
+          }
+        }
       },
       "AvatarResponse": {
         "required": [
@@ -18970,6 +19639,91 @@
           }
         }
       },
+      "CreateLeadInput": {
+        "required": [
+          "requestId",
+          "company",
+          "phone",
+          "email",
+          "region",
+          "industry",
+          "whomToCall",
+          "comment",
+          "takeForMe"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "company": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "region": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "industry": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "whomToCall": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "takeForMe": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateOwnTaskInput": {
+        "required": [
+          "title",
+          "dueAt",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CreatePayrollAdjustmentInput": {
         "required": [
           "employeeId",
@@ -20108,6 +20862,283 @@
             "items": {
               "$ref": "#/components/schemas/DashboardOrderResponse"
             }
+          }
+        }
+      },
+      "DealDetailDto": {
+        "required": [
+          "id",
+          "title",
+          "customerId",
+          "customerName",
+          "responsibleName",
+          "funnelName",
+          "stageName",
+          "total",
+          "currency",
+          "comment",
+          "result",
+          "openedAt",
+          "closedAt",
+          "keepinCrmAgreementId",
+          "keepinCrmUpdatedAt",
+          "createdAt",
+          "updatedAt",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "responsibleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "funnelName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "result": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "keepinCrmAgreementId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "keepinCrmUpdatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DealLineDto"
+            }
+          }
+        }
+      },
+      "DealLineDto": {
+        "required": [
+          "position",
+          "title",
+          "sku",
+          "quantity",
+          "price",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "DealsPageDto": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DealSummaryDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DealSummaryDto": {
+        "required": [
+          "id",
+          "title",
+          "customerId",
+          "customerName",
+          "responsibleName",
+          "funnelName",
+          "stageName",
+          "total",
+          "currency",
+          "result",
+          "openedAt",
+          "closedAt",
+          "keepinCrmAgreementId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "responsibleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "funnelName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "result": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "keepinCrmAgreementId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -26329,6 +27360,45 @@
           "$ref": "#/components/schemas/IFormFile"
         }
       },
+      "ImportDealsFromKeepinCrmResponse": {
+        "required": [
+          "received",
+          "added",
+          "updated",
+          "unchanged",
+          "customerNotFound",
+          "skipped"
+        ],
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "added": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unchanged": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customerNotFound": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ImportEventInput": {
         "required": [
           "kind",
@@ -27567,7 +28637,12 @@
           "callCount",
           "openTaskId",
           "calls",
-          "version"
+          "version",
+          "source",
+          "keepinCrmClientId",
+          "note",
+          "lastOutcome",
+          "lastComment"
         ],
         "type": "object",
         "properties": {
@@ -27576,7 +28651,10 @@
             "format": "int64"
           },
           "sourceId": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "company": {
@@ -27770,6 +28848,34 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "source": {
+            "type": "string"
+          },
+          "keepinCrmClientId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastOutcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastComment": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -27793,6 +28899,68 @@
           "total": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "LeadKeepinSyncResponse": {
+        "required": [
+          "received",
+          "added",
+          "linked",
+          "updated",
+          "skipped",
+          "warning",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "added": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "linked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "warning": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LeadManagerResponse": {
+        "required": [
+          "userId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -27953,7 +29121,8 @@
           "results",
           "industries",
           "categories",
-          "sync"
+          "sync",
+          "keepinSync"
         ],
         "type": "object",
         "properties": {
@@ -28034,6 +29203,16 @@
                 "$ref": "#/components/schemas/LeadSyncStateResponse"
               }
             ]
+          },
+          "keepinSync": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LeadSyncStateResponse"
+              }
+            ]
           }
         }
       },
@@ -28055,7 +29234,13 @@
           "callCount",
           "addedOn",
           "inSheet",
-          "version"
+          "version",
+          "source",
+          "lastOutcome",
+          "lastComment",
+          "contacts",
+          "email",
+          "whomToCall"
         ],
         "type": "object",
         "properties": {
@@ -28064,7 +29249,10 @@
             "format": "int64"
           },
           "sourceId": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "company": {
@@ -28147,6 +29335,39 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "source": {
+            "type": "string"
+          },
+          "lastOutcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastComment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contacts": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "whomToCall": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -28159,9 +29380,8 @@
           "skipped",
           "at",
           "duplicates",
-          "assigned",
-          "calls",
-          "warning"
+          "warning",
+          "keepin"
         ],
         "type": "object",
         "properties": {
@@ -28193,18 +29413,20 @@
             "type": "integer",
             "format": "int32"
           },
-          "assigned": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "calls": {
-            "type": "integer",
-            "format": "int32"
-          },
           "warning": {
             "type": [
               "null",
               "string"
+            ]
+          },
+          "keepin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LeadKeepinSyncResponse"
+              }
             ]
           }
         }
@@ -28652,7 +29874,10 @@
           "sizeInBytes",
           "width",
           "height",
-          "createdAt"
+          "createdAt",
+          "kind",
+          "pageCount",
+          "contentUrl"
         ],
         "type": "object",
         "properties": {
@@ -28709,6 +29934,22 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "pageCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "contentUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -29002,6 +30243,141 @@
                 "type": "string"
               }
             }
+          }
+        }
+      },
+      "MyDayResponse": {
+        "required": [
+          "leads",
+          "tasks",
+          "freeLeads",
+          "overdue",
+          "callsToday",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "leads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadSummaryResponse"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyDayTaskResponse"
+            }
+          },
+          "freeLeads": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "callsToday": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MyDayTaskResponse": {
+        "required": [
+          "id",
+          "number",
+          "title",
+          "description",
+          "status",
+          "lane",
+          "group",
+          "isUrgent",
+          "isOverdue",
+          "dueAt",
+          "author",
+          "customerPublicId",
+          "customerName",
+          "leadId",
+          "stepsTotal",
+          "stepsDone",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "lane": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "isUrgent": {
+            "type": "boolean"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "author": {
+            "$ref": "#/components/schemas/TaskPersonResponse"
+          },
+          "customerPublicId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "leadId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "stepsTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stepsDone": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -29832,6 +31208,84 @@
           "totalRecords": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "PassportLinkReport": {
+        "required": [
+          "files",
+          "linked",
+          "alreadyLinked",
+          "notMatched"
+        ],
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PassportLinkResult"
+            }
+          },
+          "linked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "alreadyLinked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notMatched": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PassportLinkResult": {
+        "required": [
+          "mediaFileId",
+          "fileName",
+          "status",
+          "reason",
+          "productId",
+          "modelCode",
+          "modelName"
+        ],
+        "type": "object",
+        "properties": {
+          "mediaFileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "productId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "modelCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "modelName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -34310,7 +35764,8 @@
           "problems",
           "variants",
           "mainPhotoUrl",
-          "mainPhotoFullUrl"
+          "mainPhotoFullUrl",
+          "hasPassport"
         ],
         "type": "object",
         "properties": {
@@ -34402,6 +35857,10 @@
               "null",
               "string"
             ]
+          },
+          "hasPassport": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -34414,7 +35873,8 @@
           "all",
           "sections",
           "withoutPrice",
-          "inactive"
+          "inactive",
+          "withoutPassport"
         ],
         "type": "object",
         "properties": {
@@ -34451,6 +35911,11 @@
             "format": "int32"
           },
           "inactive": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "withoutPassport": {
             "type": "integer",
             "format": "int32",
             "default": 0
@@ -42978,6 +44443,59 @@
           }
         }
       },
+      "SewingPassportResponse": {
+        "required": [
+          "productId",
+          "mediaFileId",
+          "fileName",
+          "publicUrl",
+          "contentUrl",
+          "pageCount",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mediaFileId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "publicUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contentUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pageCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "missing": {
+            "type": "boolean"
+          }
+        }
+      },
       "SewingPriceRange": {
         "required": [
           "minPrice",
@@ -47989,9 +49507,6 @@
       "name": "OtherCostPricing"
     },
     {
-      "name": "Suppliers"
-    },
-    {
       "name": "WorkshopArchive"
     },
     {
@@ -48067,12 +49582,6 @@
       "name": "FinanceTransfers"
     },
     {
-      "name": "CustomerContacts"
-    },
-    {
-      "name": "Customers"
-    },
-    {
       "name": "Embroidery"
     },
     {
@@ -48110,6 +49619,21 @@
     },
     {
       "name": "ManagerTasks"
+    },
+    {
+      "name": "MyDay"
+    },
+    {
+      "name": "CustomerContacts"
+    },
+    {
+      "name": "Customers"
+    },
+    {
+      "name": "Suppliers"
+    },
+    {
+      "name": "Deals"
     },
     {
       "name": "ProductOverview"
@@ -48155,6 +49679,9 @@
     },
     {
       "name": "SewingPublishedProducts"
+    },
+    {
+      "name": "ProductPassport"
     },
     {
       "name": "ContentArticles"

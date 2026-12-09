@@ -5,10 +5,19 @@ import { Button } from '@mui/material';
 interface Props {
   disabled: boolean;
   onFiles: (files: File[]) => void;
+  /** «Завантажити фото» by default. */
+  label?: string;
+  /** File types the picker offers; photos by default. */
+  accept?: readonly string[];
 }
 
-/** The page's one orange action: choose one or many photos. */
-export function MediaUploadButton({ disabled, onFiles }: Props) {
+/** The page's one orange action: choose one or many files. */
+export function MediaUploadButton({
+  disabled,
+  onFiles,
+  label = 'Завантажити фото',
+  accept = MEDIA_ALLOWED_TYPES,
+}: Props) {
   return (
     <Button
       component="label"
@@ -16,12 +25,12 @@ export function MediaUploadButton({ disabled, onFiles }: Props) {
       startIcon={<FileUploadOutlinedIcon />}
       disabled={disabled}
     >
-      Завантажити фото
+      {label}
       <input
         hidden
         multiple
         type="file"
-        accept={MEDIA_ALLOWED_TYPES.join(',')}
+        accept={accept.join(',')}
         onChange={(event) => {
           const files = Array.from(event.target.files ?? []);
           event.target.value = '';

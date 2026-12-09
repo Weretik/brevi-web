@@ -39,6 +39,7 @@ const stats: LeadStats = {
     error: 'Немає доступу до таблиці',
     warning: null,
   },
+  keepinSync: null,
 };
 
 const statsQuery = vi.hoisted(() => vi.fn());

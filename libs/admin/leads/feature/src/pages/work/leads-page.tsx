@@ -1,91 +1,51 @@
 import { ReferencePageHeader } from '@admin/references/ui';
-import { Tab, Tabs } from '@mui/material';
-import { useSearchParams } from 'react-router-dom';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import { Button } from '@mui/material';
 
-import { AllLeadsTab } from '../../components/all/all-leads-tab';
-import { LeadDrawer } from '../../components/all/lead-drawer';
-import { MyDayTab } from '../../components/my-day/my-day-tab';
+import { LeadCardDrawer } from '../../components/leads/lead-card-drawer';
+import { LeadsList } from '../../components/leads/leads-list';
+import { NewLeadDrawer } from '../../components/leads/new-lead-drawer';
 import { LeadNotice } from '../../components/notice/lead-notice';
-import { useAllLeads } from '../../hooks/all/use-all-leads';
-import { useLeadPanel } from '../../hooks/all/use-lead-panel';
-import { useMyDay } from '../../hooks/my-day/use-my-day';
+import { useLeadCard } from '../../hooks/leads/use-lead-card';
+import { useLeadOwner } from '../../hooks/leads/use-lead-owner';
+import { useLeadParam } from '../../hooks/leads/use-lead-param';
+import { useLeadsList } from '../../hooks/leads/use-leads-list';
+import { useNewLead } from '../../hooks/leads/use-new-lead';
 import { useLeadNotice } from '../../hooks/notice/use-lead-notice';
 
 import type { LeadViewer } from '@admin/leads/model';
 
-type LeadsTab = 'day' | 'all';
-
-export const leadsTabOf = (value: string | null): LeadsTab => (value === 'all' ? 'all' : 'day');
-
 /**
- * «Менеджер сервісу › Ліди» (LEAD-001): «Мій день» is the calling mode of one manager (concept C),
- * «Усі ліди» is where managers take free leads for themselves. `?lead=` opens a lead in «Мій день».
+ * «Менеджер сервісу › Ліди» (LEAD-001): every lead from the sheet, KeepinCRM and «Додати ліда» in one table. The
+ * «Менеджер» select takes, gives or frees a lead; a row opens the lead card (`?lead=<id>`) to call and record.
  */
 export default function LeadsPage({ viewer }: { viewer: LeadViewer }) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tab = leadsTabOf(searchParams.get('tab'));
-  const focus = Number(searchParams.get('lead')) || null;
   const notice = useLeadNotice();
-  const myDay = useMyDay(notice.notify, focus);
-  const list = useAllLeads(viewer.canEdit ? 'Free' : 'All');
-  const panel = useLeadPanel(viewer, notice.notify);
-
-  const show = (next: LeadsTab, lead?: number) =>
-    setSearchParams(
-      (current) => {
-        const params = new URLSearchParams(current);
-        if (next === 'all') params.set('tab', 'all');
-        else params.delete('tab');
-        if (lead) params.set('lead', String(lead));
-        else params.delete('lead');
-        return params;
-      },
-      { replace: true },
-    );
+  const param = useLeadParam();
+  const list = useLeadsList(viewer.canEdit ? 'Free' : 'All');
+  const owner = useLeadOwner(notice.notify);
+  const card = useLeadCard(param.leadId, notice.notify);
+  const newLead = useNewLead(viewer, notice.notify, param.open);
 
   return (
     <>
       <ReferencePageHeader
-        overline="Менеджер сервісу · обдзвін"
-        title={tab === 'day' ? 'Мій день' : 'Усі ліди'}
-        subtitle={
-          tab === 'day'
-            ? myDay.day
-              ? `У плані ${myDay.day.plannedToday} дзвінків, зроблено ${myDay.day.callsToday}`
-              : 'Ваша черга дзвінків на сьогодні'
-            : 'Ліди з таблиці «Лиды Brevi»: візьміть вільні собі, і вони з’являться в «Мій день»'
+        overline="Менеджер сервісу"
+        title="Ліди"
+        subtitle="З таблиці «Лиды Brevi», з KeepinCRM і додані вручну: візьміть вільні собі, і вони з’являться в «Мій день»"
+        actions={
+          viewer.canEdit && (
+            <Button variant="contained" startIcon={<AddOutlinedIcon />} onClick={newLead.open}>
+              Додати ліда
+            </Button>
+          )
         }
-        actions={null}
       />
-      <Tabs
-        value={tab}
-        onChange={(_event, value: LeadsTab) => show(value)}
-        aria-label="Розділи лідів"
-        sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
-      >
-        <Tab value="day" label="Мій день" />
-        <Tab value="all" label="Усі ліди" />
-      </Tabs>
-      {tab === 'day' ? (
-        <MyDayTab
-          myDay={myDay}
-          canEdit={viewer.canEdit}
-          onFindMore={() => {
-            list.setScope('Free');
-            show('all');
-          }}
-        />
-      ) : (
-        <AllLeadsTab list={list} onOpen={panel.open} />
+      <LeadsList list={list} owner={owner} viewer={viewer} onOpen={param.open} />
+      {param.leadId !== null && (
+        <LeadCardDrawer card={card} owner={owner} viewer={viewer} onClose={param.close} />
       )}
-      <LeadDrawer
-        panel={panel}
-        onCall={(id) => {
-          panel.close();
-          myDay.select(id);
-          show('day', id);
-        }}
-      />
+      {newLead.isOpen && <NewLeadDrawer form={newLead} />}
       <LeadNotice message={notice.message} onClose={notice.close} />
     </>
   );

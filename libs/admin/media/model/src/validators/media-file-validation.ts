@@ -2,7 +2,9 @@ import { normalizeMediaName } from './media-folder-validation';
 import {
   MEDIA_ALLOWED_TYPES,
   MEDIA_ALT_MAX_LENGTH,
+  MEDIA_DOCUMENT_TYPES,
   MEDIA_FILE_NAME_MAX_LENGTH,
+  MEDIA_MAX_DOCUMENT_SIZE_BYTES,
   MEDIA_MAX_FILE_SIZE_BYTES,
 } from '../entities/media-file';
 
@@ -13,6 +15,14 @@ export function validateMediaUpload(file: Pick<File, 'type' | 'size'>): string |
     return 'Підтримуються лише JPEG, PNG і WebP.';
   if (file.size === 0) return 'Файл порожній.';
   if (file.size > MEDIA_MAX_FILE_SIZE_BYTES) return 'Розмір фото не повинен перевищувати 15 МБ.';
+  return null;
+}
+
+/** A passport is a PDF up to 20 MB (CAT-020 R-01). */
+export function validateMediaDocumentUpload(file: Pick<File, 'type' | 'size'>): string | null {
+  if (!(MEDIA_DOCUMENT_TYPES as readonly string[]).includes(file.type)) return 'Файл не PDF.';
+  if (file.size === 0) return 'Файл порожній.';
+  if (file.size > MEDIA_MAX_DOCUMENT_SIZE_BYTES) return 'Розмір PDF не повинен перевищувати 20 МБ.';
   return null;
 }
 

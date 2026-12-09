@@ -90,6 +90,7 @@ export function ProductOverviewContent({ type, tabs }: Props) {
             value={list.section}
             onChange={list.setSection}
             withoutPrice={list.withoutPrice}
+            withoutPassport={sewing ? list.withoutPassport : undefined}
             activity={list.activity}
           />
         }

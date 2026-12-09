@@ -97,7 +97,15 @@ describe('React Admin routing', () => {
     const sections = [
       [
         'Менеджер сервісу',
-        ['Ліди', 'Заявки з сайту', 'Комерційні пропозиції', 'Ціна вишивки', 'Мої завдання'],
+        [
+          'Мій день',
+          'Ліди',
+          'Заявки з сайту',
+          'Комерційні пропозиції',
+          'Ціна вишивки',
+          'Мої завдання',
+          'Угоди',
+        ],
       ],
       ['Швейний цех', ['Виробничі завдання', 'Прогноз пошиття', 'Архів цеху']],
       ['Склад тканин', ['Залишки', 'Рух тканини', 'Що замовити']],
@@ -130,7 +138,7 @@ describe('React Admin routing', () => {
         section === 'Загальні довідники'
           ? 7
           : section === 'Менеджер сервісу'
-            ? 5
+            ? 7
             : section === 'Швейний цех'
               ? 3
               : section === 'Склад тканин'
@@ -346,7 +354,7 @@ describe('React Admin routing', () => {
     window.history.replaceState({}, '', '/references/media');
     renderApp();
 
-    expect(await screen.findByRole('heading', { name: 'Фото' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Медіатека' })).toBeVisible();
     expect(window.location.pathname).toBe('/media');
     expect(
       within(screen.getByRole('navigation', { name: 'Основна навігація' })).getByRole('link', {

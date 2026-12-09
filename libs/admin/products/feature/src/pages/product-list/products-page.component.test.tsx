@@ -50,6 +50,7 @@ const row = (
   updatedAtUtc: '2026-11-03T10:00:00Z',
   mainPhotoUrl: null,
   mainPhotoFullUrl: null,
+  hasPassport: true,
   prices: null,
   pricesUpdatedAt: null,
   problems: [],
@@ -64,7 +65,10 @@ const data: Record<ProductOverviewType, ProductOverview[]> = {
       pricesUpdatedAt: '2026-11-03T10:00:00Z',
       variants: [variant(602, 'Тканина «Грета»', 1372.85), variant(603, null, 1364.17)],
     }),
-    row(2, 'Sewing', 'MOD-026', 'Халат', null, { problems: ['MissingOperations'] }),
+    row(2, 'Sewing', 'MOD-026', 'Халат', null, {
+      problems: ['MissingOperations'],
+      hasPassport: false,
+    }),
   ],
   Ppe: [
     row(3, 'Ppe', '17', 'Рукавиці', 9, {
@@ -86,6 +90,7 @@ function serverPage(query: ProductOverviewListQuery) {
       (query.section === null ||
         (query.section === 'none' ? item.sectionId === null : item.sectionId === query.section)) &&
       (!query.withoutPrice || item.prices === null) &&
+      (!query.withoutPassport || !item.hasPassport) &&
       (!search ||
         [item.code, item.name, ...item.variants.map((v) => v.saleSku)].some((value) =>
           value?.toLocaleLowerCase('uk').includes(search),
@@ -103,6 +108,8 @@ function serverPage(query: ProductOverviewListQuery) {
     all: all.length,
     sections,
     withoutPrice: all.filter((item) => item.prices === null).length,
+    inactive: 0,
+    withoutPassport: all.filter((item) => !item.hasPassport).length,
   };
 }
 
@@ -207,6 +214,21 @@ describe('ProductsPage', () => {
     expect(queries.at(-1)).toMatchObject({ withoutPrice: true });
     expect(within(grid).queryByText('MOD-025')).not.toBeInTheDocument();
     expect(within(grid).getByText('Халат')).toBeInTheDocument();
+  });
+
+  it('filters models without a passport and marks only them (CAT-020 R-08)', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const grid = screen.getByRole('grid', { name: 'Швейна продукція' });
+    expect(within(grid).getAllByText('Без паспорта')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Без паспорта 1' }));
+    expect(queries.at(-1)).toMatchObject({ withoutPassport: true });
+    expect(within(grid).queryByText('MOD-025')).not.toBeInTheDocument();
+    expect(within(grid).getByText('Халат')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Без паспорта 1' }));
+    expect(queries.at(-1)).toMatchObject({ withoutPassport: false });
   });
 
   it('switches to the PPE table with its prices', async () => {

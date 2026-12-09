@@ -49,7 +49,8 @@ function validItem(value: unknown): boolean {
     isCodes(row['problems']) &&
     entries(row['variants'], validVariant) &&
     (row['mainPhotoUrl'] === undefined || isText(row['mainPhotoUrl'])) &&
-    (row['mainPhotoFullUrl'] === undefined || isText(row['mainPhotoFullUrl']))
+    (row['mainPhotoFullUrl'] === undefined || isText(row['mainPhotoFullUrl'])) &&
+    (row['hasPassport'] === undefined || typeof row['hasPassport'] === 'boolean')
   );
 }
 
@@ -68,6 +69,7 @@ export function parseProductOverviewPage(value: unknown): ProductOverviewPageRes
     !isCount(page['all']) ||
     !isCount(page['withoutPrice']) ||
     (page['inactive'] !== undefined && !isCount(page['inactive'])) ||
+    (page['withoutPassport'] !== undefined && !isCount(page['withoutPassport'])) ||
     !entries(page['sections'], (item) => {
       const count = record(item);
       return isSectionId(count['sectionId']) && isCount(count['count']);

@@ -58,6 +58,8 @@ export interface ProductOverview {
   mainPhotoUrl: string | null;
   /** The same main photo in full size, for quick view (CAT-019). */
   mainPhotoFullUrl: string | null;
+  /** The sewing model has a PDF passport (CAT-020); always true for PPE, which has none. */
+  hasPassport: boolean;
 }
 
 /** One page of a «Товари» tab from the server. */
@@ -75,6 +77,8 @@ export interface ProductOverviewPage {
   withoutPrice: number;
   /** Switched-off rows of the type. */
   inactive: number;
+  /** Sewing models without a passport, for the chip «Без паспорта» (CAT-020). */
+  withoutPassport: number;
 }
 
 export type ProductOverviewSort = 'code' | 'name' | 'price' | 'updated';
@@ -85,6 +89,8 @@ export interface ProductOverviewListQuery {
   search: string;
   section: number | 'none' | null;
   withoutPrice: boolean;
+  /** Only sewing models without a passport (CAT-020). */
+  withoutPassport: boolean;
   /** true: only active rows, false: only switched-off rows, null: both. */
   active: boolean | null;
   sort: ProductOverviewSort;

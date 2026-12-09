@@ -2,11 +2,27 @@ import { useDeleteMediaFileMutation } from '@admin/media/data-access';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
+interface DeletionTexts {
+  one: string;
+  /** Followed by «: N.». */
+  many: string;
+  failure: string;
+}
+
+const photoTexts: DeletionTexts = {
+  one: 'Фото видалено.',
+  many: 'Видалено фото',
+  failure: 'Не вдалося видалити фото.',
+};
+
 /**
- * Deletes the chosen photos one by one. A used photo is refused by the server with the place that
- * uses it; such photos stay and their messages are shown.
+ * Deletes the chosen files one by one. A used photo or passport is refused by the server with the place that
+ * uses it; such files stay and their messages are shown.
  */
-export function useMediaFileDeletion(onDone: (message: string) => void) {
+export function useMediaFileDeletion(
+  onDone: (message: string) => void,
+  texts: DeletionTexts = photoTexts,
+) {
   const [deleteMediaFile] = useDeleteMediaFileMutation();
   const [target, setTarget] = useState<readonly number[] | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -23,7 +39,7 @@ export function useMediaFileDeletion(onDone: (message: string) => void) {
         await deleteMediaFile(id).unwrap();
         deleted.push(id);
       } catch (cause) {
-        messages.push(adminApiErrorMessage(cause, 'Не вдалося видалити фото.'));
+        messages.push(adminApiErrorMessage(cause, texts.failure));
       }
     }
     setDeleting(false);
@@ -36,7 +52,7 @@ export function useMediaFileDeletion(onDone: (message: string) => void) {
       );
     } else {
       setTarget(null);
-      onDone(deleted.length === 1 ? 'Фото видалено.' : `Видалено фото: ${deleted.length}.`);
+      onDone(deleted.length === 1 ? texts.one : `${texts.many}: ${deleted.length}.`);
     }
     return deleted;
   }
