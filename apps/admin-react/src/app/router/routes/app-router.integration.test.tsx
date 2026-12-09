@@ -138,7 +138,7 @@ describe('React Admin routing', () => {
         section === 'Загальні довідники'
           ? 7
           : section === 'Менеджер сервісу'
-            ? 6
+            ? 7
             : section === 'Швейний цех'
               ? 3
               : section === 'Склад тканин'

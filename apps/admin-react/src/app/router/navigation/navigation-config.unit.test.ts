@@ -52,8 +52,8 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([6, 6, 3, 4, 7, 1, 11, 2, 9]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(49);
+    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 7, 1, 11, 2, 9]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(50);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
