@@ -280,13 +280,18 @@ describe('ProductionOrderPage print', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     api.current = api.order(false);
     renderPage();
+    expect(document.querySelector('.production-order-print')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Роздрукувати/ }));
     expect(
       screen.getByRole('menuitem', { name: /З паспортом моделі/ }).getAttribute('aria-disabled'),
     ).toBe('true');
     expect(screen.getByText('Для моделі немає паспорта')).toBeTruthy();
+    print.mockImplementation(() => {
+      expect(document.querySelector('.production-order-print')).not.toBeNull();
+    });
     fireEvent.click(screen.getByRole('menuitem', { name: 'Без паспорта' }));
     expect(print).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.production-order-print')).toBeNull();
     print.mockRestore();
   });
 });

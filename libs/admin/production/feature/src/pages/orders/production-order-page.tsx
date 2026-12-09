@@ -135,13 +135,15 @@ export function ProductionOrderPage() {
         />
       )}
       <ProductionOrderEditDrawers order={order} editor={editor} tracking={tracking} />
-      <ProductionOrderPrint
-        order={order}
-        mode={printing.mode}
-        passportPages={passportPages}
-        printedAt={printing.printedAt}
-        today={printing.today}
-      />
+      {printing.active && (
+        <ProductionOrderPrint
+          order={order}
+          mode={printing.mode}
+          passportPages={passportPages}
+          printedAt={printing.printedAt}
+          today={printing.today}
+        />
+      )}
     </Box>
   );
 }

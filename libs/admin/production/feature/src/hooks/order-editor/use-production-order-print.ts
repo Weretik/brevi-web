@@ -14,19 +14,21 @@ export function useProductionOrderPrint() {
   const [state, setState] = useState<{
     mode: ProductionOrderPrintMode;
     at: Date;
-    pending: boolean;
-  }>(() => ({ mode: 'plain', at: new Date(), pending: false }));
+    active: boolean;
+  }>(() => ({ mode: 'plain', at: new Date(), active: false }));
 
+  // The sheets exist in the page only while the print dialog is open.
   useEffect(() => {
-    if (!state.pending) return;
-    setState((current) => ({ ...current, pending: false }));
+    if (!state.active) return;
     window.print();
-  }, [state.pending]);
+    setState((current) => ({ ...current, active: false }));
+  }, [state.active]);
 
   return {
+    active: state.active,
     mode: state.mode,
     printedAt: state.at,
     today: localDay(state.at),
-    print: (mode: ProductionOrderPrintMode) => setState({ mode, at: new Date(), pending: true }),
+    print: (mode: ProductionOrderPrintMode) => setState({ mode, at: new Date(), active: true }),
   };
 }
