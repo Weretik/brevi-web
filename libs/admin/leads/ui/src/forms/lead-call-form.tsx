@@ -16,6 +16,8 @@ interface Props {
   now: Date;
   onChange: (values: LeadCallFormValues) => void;
   onSubmit: () => void;
+  /** «Зберегти» by default. */
+  submitLabel?: string;
 }
 
 /** «Чим закінчився дзвінок?»: one button per result of «Довідники», a date when it needs one, a comment. */
@@ -29,6 +31,7 @@ export function LeadCallForm({
   now,
   onChange,
   onSubmit,
+  submitLabel = 'Зберегти',
 }: Props) {
   const selected = results.find((x) => x.id === values.resultId);
   const takesDate = leadResultTakesDate(selected);
@@ -58,7 +61,7 @@ export function LeadCallForm({
           display: 'grid',
           gridTemplateColumns: {
             xs: '1fr',
-            md: takesDate ? '240px minmax(0, 1fr) auto' : 'minmax(0, 1fr) auto',
+            sm: takesDate ? '220px minmax(0, 1fr) auto' : 'minmax(0, 1fr) auto',
           },
           gap: 1.25,
           alignItems: 'start',
@@ -94,13 +97,13 @@ export function LeadCallForm({
           disabled={saving}
           sx={{ height: 56, px: 2.5, whiteSpace: 'nowrap' }}
         >
-          {saving ? 'Зберігаю…' : 'Зберегти → наступний'}
+          {saving ? 'Зберігаю…' : submitLabel}
         </Button>
       </Box>
       {takesDate && (
         <Typography variant="caption" color="text.secondary">
           Наступний контакт стане задачею «Подзвонити: {company}» у «Мої завдання», і лід
-          повернеться у вашу чергу того дня.
+          повернеться у «Мій день» того дня.
         </Typography>
       )}
     </Box>

@@ -2,6 +2,7 @@ import { activityLogRoutes } from '@admin/activity-log/feature';
 import { createContentRoutes } from '@admin/content/feature';
 import { createCounterpartiesRoutes } from '@admin/counterparties/feature';
 import { createDashboardRoutes } from '@admin/dashboard/feature';
+import { dealsRoutes } from '@admin/deals/feature';
 import { createEmbroideryRoutes } from '@admin/embroidery/feature';
 import { createLeadsRoutes } from '@admin/leads/feature';
 import { mediaRoutes } from '@admin/media/feature';
@@ -58,6 +59,7 @@ export const adminRouteDefinitions = [
     workshopCard: QuoteProductionOrders,
   }),
   ...createLeadsRoutes({ useLeadViewer, useLeadStatsViewer, useSiteRequestViewer }),
+  ...dealsRoutes,
   ...productsRoutes,
   ...remindersRoutes,
   ...mediaRoutes,

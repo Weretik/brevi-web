@@ -2,7 +2,10 @@ import { canAccess, useAdminSession } from '@admin/core/auth';
 
 import type { LeadStatsViewer, LeadViewer, SiteRequestViewer } from '@admin/leads/model';
 
-/** «Ліди»: edit = take and call; Admin (the director holds it) may give back anybody's lead (LEAD-001 R-04). */
+/**
+ * «Ліди» and the lead card of «Мій день»: edit = take, call and add; Admin (the director holds it) gives any lead to
+ * any manager or frees it (LEAD-001 R-04).
+ */
 export function useLeadViewer(): LeadViewer {
   const session = useAdminSession();
   if (session.status !== 'authenticated') return { userId: null, isAdmin: false, canEdit: false };

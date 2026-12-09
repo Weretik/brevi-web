@@ -22,4 +22,12 @@ describe('toLeadApiError', () => {
     );
     expect(toLeadApiError(apiError(500, 'boom')).message).toBe(leadErrors.fallback);
   });
+
+  it('shows why the server refused a new owner', () => {
+    const text = 'Менеджер може взяти собі лише вільний лід.';
+    expect(toLeadApiError(apiError(403, text)).message).toBe(text);
+    expect(toLeadApiError(apiError(403, 'Request failed with status code 403')).message).toBe(
+      leadErrors.unauthorized,
+    );
+  });
 });

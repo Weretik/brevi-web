@@ -1,4 +1,5 @@
 import { CounterpartyFinance } from '@admin/accounting/feature';
+import { CustomerDeals } from '@admin/deals/feature';
 import { CustomerEmbroidery } from '@admin/embroidery/feature';
 import { CustomerProductionOrders } from '@admin/production/feature';
 import { CustomerQuotes } from '@admin/quotes/feature';
@@ -26,6 +27,7 @@ const noAccess: CustomerCardAccess = {
   tasks: false,
   embroidery: false,
   finance: false,
+  deals: false,
 };
 
 /**
@@ -77,9 +79,11 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
               Клієнта збережено.
             </Alert>
           )}
-          {tab === 'finance' ? (
+          {tab === 'finance' || tab === 'deals' ? (
             <Typography variant="body2" color="text.secondary">
-              «Фінанси» мають свій період у фільтрах нижче.
+              {tab === 'deals'
+                ? '«Угоди» показано за весь час.'
+                : '«Фінанси» мають свій період у фільтрах нижче.'}
             </Typography>
           ) : (
             <CardPeriodFilter value={period} onChange={setPeriod} />
@@ -108,6 +112,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
           {tab === 'embroidery' && (
             <CustomerEmbroidery customerPublicId={customer.publicId} from={from} to={to} />
           )}
+          {tab === 'deals' && <CustomerDeals customerPublicId={customer.publicId} />}
           {tab === 'finance' && <CounterpartyFinance kind="Client" id={customer.publicId} />}
         </Stack>
       )}

@@ -64,7 +64,7 @@ describe('LeadCallForm', () => {
 
   it('saves and moves on', () => {
     const { onSubmit } = renderForm({ resultId: 3, nextContactAt: '', comment: '' });
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти → наступний' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(onSubmit).toHaveBeenCalled();
   });
 });

@@ -88,6 +88,11 @@ vi.mock('@admin/quotes/feature', () => ({
 }));
 vi.mock('@admin/production/feature', () => ({ CustomerProductionOrders: () => <p>Цех</p> }));
 vi.mock('@admin/tasks/feature', () => ({ CustomerTasks: () => <p>Завдання</p> }));
+vi.mock('@admin/deals/feature', () => ({
+  CustomerDeals: ({ customerPublicId }: { customerPublicId: string }) => (
+    <p>Угоди клієнта {customerPublicId}</p>
+  ),
+}));
 vi.mock('@admin/embroidery/feature', () => ({ CustomerEmbroidery: () => <p>Вишивка</p> }));
 vi.mock('@admin/accounting/feature', () => ({
   CounterpartyFinance: ({ kind, id }: { kind: string; id: string }) => (
@@ -103,6 +108,7 @@ const all: CustomerCardAccess = {
   tasks: true,
   embroidery: true,
   finance: true,
+  deals: true,
 };
 
 function Where() {
@@ -164,7 +170,8 @@ describe('client card (CARD-001)', () => {
   });
 
   it('shows only the tabs the user may open, even from a link', () => {
-    openCard({ ...all, finance: false, tasks: false }, '?tab=finance');
+    openCard({ ...all, finance: false, tasks: false, deals: false }, '?tab=finance');
+    expect(screen.queryByRole('tab', { name: 'Угоди' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Фінанси' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Завдання менеджерам' })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Огляд' })).toHaveAttribute('aria-selected', 'true');
@@ -173,6 +180,14 @@ describe('client card (CARD-001)', () => {
   it('opens «Фінанси» with its own period', () => {
     openCard(all, '?tab=finance');
     expect(screen.getByText(`Фінанси Client ${fixture.customer.publicId}`)).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Період' })).not.toBeInTheDocument();
+  });
+
+  it('opens «Угоди» of this client for all time', () => {
+    openCard(all, '?tab=deals');
+    expect(screen.getByRole('tab', { name: 'Угоди' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(`Угоди клієнта ${fixture.customer.publicId}`)).toBeInTheDocument();
+    expect(screen.getByText('«Угоди» показано за весь час.')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Період' })).not.toBeInTheDocument();
   });
 

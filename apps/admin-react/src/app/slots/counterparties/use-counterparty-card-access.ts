@@ -12,6 +12,7 @@ export function useCustomerCardAccess(): CustomerCardAccess {
     tasks: can('tasks'),
     embroidery: can('embroidery'),
     finance: can('accounting'),
+    deals: can('deals'),
   };
 }
 

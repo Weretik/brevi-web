@@ -52,8 +52,8 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([6, 6, 3, 4, 6, 1, 11, 2, 9]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(48);
+    expect(groups.map((group) => group.items.length)).toEqual([8, 6, 3, 4, 6, 1, 11, 2, 9]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(50);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
@@ -138,8 +138,11 @@ describe('legacy Admin navigation', () => {
     const manager = groups.find((group) => group.id === 'service-manager');
     const references = groups.find((group) => group.id === 'references');
 
-    expect(manager?.items.map((item) => item.id).slice(-2)).toEqual(['tasks', 'counterparties']);
-    expect(manager?.items.at(-1)).toMatchObject({
+    const ids = manager?.items.map((item) => item.id) ?? [];
+    const at = ids.indexOf('counterparties');
+
+    expect(ids.slice(at - 1, at + 1)).toEqual(['tasks', 'counterparties']);
+    expect(manager?.items[at]).toMatchObject({
       label: 'Контрагенти',
       to: '/crm/counterparties',
     });
@@ -178,17 +181,39 @@ describe('legacy Admin navigation', () => {
     ).toBe(false);
   });
 
-  it('shows «Ліди» to Manager and Admin and «Статистика лідів» to Admin by default', () => {
-    const paths = new Set(['/crm/leads', '/admin/leads']);
+  it('shows «Мій день» and «Ліди» to Manager and Admin and «Статистика лідів» to Admin by default', () => {
+    const paths = new Set(['/crm/my-day', '/crm/leads', '/admin/leads']);
     const item = (roles: string[], group: string, id: string) =>
       createNavigation(paths, as(...roles))
         .find((x) => x.id === group)
         ?.items.find((x) => x.id === id);
 
     expect(item(['Manager'], 'service-manager', 'leads')?.to).toBe('/crm/leads');
+    expect(item(['Manager'], 'service-manager', 'my-day')?.to).toBe('/crm/my-day');
+    expect(item(['Admin'], 'service-manager', 'my-day')?.to).toBe('/crm/my-day');
+    expect(item(['Accountant'], 'service-manager', 'my-day')).toBeUndefined();
+    expect(
+      createNavigation(paths, as('Manager'))
+        .find((x) => x.id === 'service-manager')
+        ?.items.map((x) => x.id)
+        .slice(0, 2),
+    ).toEqual(['my-day', 'leads']);
     expect(item(['Admin'], 'administration', 'lead-stats')?.to).toBe('/admin/leads');
     expect(item(['Manager'], 'administration', 'lead-stats')).toBeUndefined();
     expect(item(['Accountant'], 'service-manager', 'leads')).toBeUndefined();
+  });
+
+  it('shows «Угоди» to Manager and Admin and hides it from other roles by default', () => {
+    const paths = new Set(['/crm/deals']);
+    const deals = (roles: string[]) =>
+      createNavigation(paths, as(...roles))
+        .find((group) => group.id === 'service-manager')
+        ?.items.find((item) => item.id === 'deals');
+
+    expect(deals(['Manager'])?.to).toBe('/crm/deals');
+    expect(deals(['Admin'])?.label).toBe('Угоди');
+    expect(deals(['Accountant'])).toBeUndefined();
+    expect(deals(['WorkshopChief'])).toBeUndefined();
   });
 
   it('shows the «Швейний цех» pages to the head of the workshop and Admin only', () => {

@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const none = { quotes: false, productionOrders: false, tasks: false, embroidery: false };
 const options = {
-  useCustomerCardAccess: () => ({ ...none, finance: false }),
+  useCustomerCardAccess: () => ({ ...none, finance: false, deals: false }),
   useSupplierCardAccess: () => ({
     materials: false,
     products: false,

@@ -1,4 +1,4 @@
-import type { LeadCallResult } from '../entities/lead';
+import type { LeadCallResult } from '../entities/lead-stats';
 import type { LeadCallFormValues } from '../forms/call-form';
 import type { LeadCallResultFormValues } from '../forms/call-result-form';
 

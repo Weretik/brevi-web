@@ -77,7 +77,7 @@ describe('TaskDetails', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('link', { name: 'Відкрити в «Ліди › Мій день»' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Відкрити картку ліда' })).toHaveAttribute(
       'href',
       '/crm/leads?lead=42',
     );

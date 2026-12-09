@@ -29,6 +29,8 @@ export interface CustomerCardAccess {
   readonly embroidery: boolean;
   /** «Бухгалтерія»: the tab «Фінанси». */
   readonly finance: boolean;
+  /** «Угоди»: the tab «Угоди» (deals from KeepinCRM). */
+  readonly deals: boolean;
 }
 
 /** The pages of «Права доступу» a supplier card's tabs follow (CARD-001). */
