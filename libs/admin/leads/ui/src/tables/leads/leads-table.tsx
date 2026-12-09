@@ -1,3 +1,4 @@
+import { useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
@@ -48,12 +49,12 @@ export function LeadsTable({
           paginationModel={paginationModel}
           onPaginationModelChange={onPaginationModelChange}
           onRowClick={({ row }) => onOpen(row.id)}
-          localeText={{
+          localeText={useGridLocaleText({
             noRowsLabel: narrowed
               ? 'Нічого не знайдено'
               : 'Лідів ще немає: таблиця і KeepinCRM синхронізуються щоранку',
             paginationRowsPerPage: 'Рядків на сторінці',
-          }}
+          })}
           sx={{
             border: 0,
             '& .MuiDataGrid-row': { cursor: 'pointer' },

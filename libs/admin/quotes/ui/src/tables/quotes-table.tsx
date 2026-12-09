@@ -1,3 +1,4 @@
+import { useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
@@ -59,14 +60,14 @@ export function QuotesTable({
           paginationModel={paginationModel}
           onPaginationModelChange={onPaginationModelChange}
           onRowClick={({ row }) => onOpen(row)}
-          localeText={{
+          localeText={useGridLocaleText({
             noRowsLabel: emptyLabel
               ? emptyLabel
               : searching
                 ? 'Нічого не знайдено'
                 : 'Ще немає жодної КП',
             paginationRowsPerPage: 'Рядків на сторінці',
-          }}
+          })}
           sx={{
             border: 0,
             '& .MuiDataGrid-row': { cursor: 'pointer' },

@@ -1,4 +1,5 @@
 import { counterpartyKindLabels } from '@admin/accounting/model';
+import { useGridLocaleText } from '@admin/shared/ui';
 import { Paper, Stack, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useMemo } from 'react';
@@ -92,13 +93,13 @@ export function FinancePartiesGrid({
         disableColumnMenu
         disableRowSelectionOnClick
         onRowClick={({ row }) => onOpen(row)}
-        localeText={{
+        localeText={useGridLocaleText({
           noRowsLabel: unavailable
             ? 'Не вдалося завантажити список'
             : searching
               ? 'Нічого не знайдено'
               : 'Список порожній',
-        }}
+        })}
         sx={{
           border: 0,
           '& .MuiDataGrid-row': { cursor: 'pointer' },
