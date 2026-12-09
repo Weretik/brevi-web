@@ -55,3 +55,14 @@ export function fabricBreakdown(
     total: known.length === 0 ? null : round(known.reduce((a, b) => a + b, 0) * quantity),
   };
 }
+
+/**
+ * Planned fabric as the server counts it: the total of the breakdown, rounded to 0.01 m.
+ * Null without a norm for that number of colours.
+ */
+export function plannedFabricMeters(
+  norm: FabricNormValues | null,
+  values: Pick<ProductionItemFormValues, 'quantity' | 'additionalColors'>,
+): number | null {
+  return fabricBreakdown(norm, { ...values, mainColor: '' })?.total ?? null;
+}

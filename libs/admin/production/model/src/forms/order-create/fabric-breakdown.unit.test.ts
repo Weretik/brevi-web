@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fabricBreakdown } from './fabric-breakdown';
-import { plannedFabricMeters } from '../orders/production-item-form';
+import { fabricBreakdown, plannedFabricMeters } from './fabric-breakdown';
 
 const norm = {
   oneColor: 1.5,

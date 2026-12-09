@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createProductionItemFormValues, plannedFabricMeters } from './production-item-form';
+import { createProductionItemFormValues } from './production-item-form';
 import {
   createOrderBody,
   createOrderFormValues,
@@ -16,6 +16,7 @@ import {
 import { toggleStage } from '../../entities/orders/production-tracking';
 import { productionOrdersCsv } from '../../queries/orders/production-orders-csv';
 import { parseProductionOrderImportFile } from '../../validators/production-order-import-file';
+import { plannedFabricMeters } from '../order-create/fabric-breakdown';
 import { validateWorkshopSettings, workshopSettingsBody } from '../settings/workshop-settings-form';
 
 import type { ProductionItem, ProductionOrder } from '../../entities/orders/production-order';

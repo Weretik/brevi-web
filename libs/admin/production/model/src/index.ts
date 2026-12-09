@@ -157,7 +157,6 @@ export {
   emptyItemApplication,
   parseMoney,
   parseQuantity,
-  plannedFabricMeters,
   productionItemDetails,
   validateProductionItem,
 } from './forms/orders/production-item-form';
@@ -175,7 +174,7 @@ export {
   placeChoice,
 } from './forms/order-create/application-place';
 export type { PlaceFormState } from './forms/order-create/application-place';
-export { fabricBreakdown } from './forms/order-create/fabric-breakdown';
+export { fabricBreakdown, plannedFabricMeters } from './forms/order-create/fabric-breakdown';
 export type { FabricBreakdown, FabricBreakdownRow } from './forms/order-create/fabric-breakdown';
 export {
   DEFAULT_DUE_DAYS,
