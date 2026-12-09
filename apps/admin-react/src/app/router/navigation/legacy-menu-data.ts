@@ -32,12 +32,6 @@ export const dataGroups: readonly LegacyNavigationGroup[] = [
         access: 'operations',
       },
       {
-        id: 'counterparties',
-        label: 'Контрагенти',
-        path: '/references/counterparties',
-        access: 'counterparties',
-      },
-      {
         id: 'pricing-parameters',
         label: 'Параметри ціноутворення',
         path: '/references/pricing-parameters',

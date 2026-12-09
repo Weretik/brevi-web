@@ -27,6 +27,12 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
         access: 'embroidery',
       },
       { id: 'tasks', label: 'Мої завдання', path: '/crm/tasks', access: 'tasks' },
+      {
+        id: 'counterparties',
+        label: 'Контрагенти',
+        path: '/crm/counterparties',
+        access: 'counterparties',
+      },
     ],
   },
   {

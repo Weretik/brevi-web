@@ -40,7 +40,7 @@ export function SalesDesk({ viewer, today }: SalesDeskProps) {
         {sees.clients && (
           <Button
             component={RouterLink}
-            to="/references/counterparties?tab=clients"
+            to="/crm/counterparties"
             variant="outlined"
           >
             Клієнти
