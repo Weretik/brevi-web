@@ -102,6 +102,27 @@ describe('production order mappers', () => {
     expect(mapped.isTransferred).toBe(true);
   });
 
+  it('maps the item description and leaves it null for an old item', () => {
+    const mapped = mapProductionOrder({
+      ...order,
+      items: [
+        {
+          ...order.items[0],
+          description: {
+            category: 'Куртки',
+            season: null,
+            fabricComposition: null,
+            fabricDensity: null,
+            compositionConfirmed: true,
+            composition: [],
+          },
+        },
+      ],
+    });
+    expect(mapped.items[0].description).toMatchObject({ category: 'Куртки', composition: [] });
+    expect(mapProductionOrder(order).items[0].description).toBeNull();
+  });
+
   it('maps a linked embroidery calculation and one that was removed', () => {
     const embroidery = {
       id: 42,

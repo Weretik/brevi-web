@@ -1,4 +1,5 @@
 import { mapApplication } from './production-application.mapper';
+import { mapItemDescription } from './production-item-description.mapper';
 import {
   mapOrderFile,
   mapShipment,
@@ -65,6 +66,7 @@ function mapItem(value: unknown): ProductionItem {
     currentStage: stage(row['currentStage'], 'поточний етап'),
     shippedQuantity: integer(row['shippedQuantity'], 'відвантажено'),
     shipments: list(row['shipments'], 'відвантаження').map(mapShipment),
+    description: mapItemDescription(row['description']),
   };
 }
 

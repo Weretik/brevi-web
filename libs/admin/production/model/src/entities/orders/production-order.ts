@@ -37,6 +37,30 @@ export interface ProductionOrderPermissions {
   canSendTelegram: boolean;
 }
 
+/** A row of «Збережена комплектація» of an item: purpose, material, norm per piece and plan. */
+export interface ItemCompositionRow {
+  /** «Верх», «Утеплювач», «Підкладка»; as the backend names it. */
+  purpose: string;
+  materialCode: string | null;
+  materialName: string | null;
+  color: string | null;
+  normPerItem: number | null;
+  plan: number | null;
+  /** «м», «шт.». */
+  unit: string;
+}
+
+/** What the manager's task form shows above the saved composition; null for an old item without it. */
+export interface ItemDescription {
+  category: string;
+  season: string | null;
+  fabricComposition: string | null;
+  fabricDensity: string | null;
+  /** False: the quote's composition was not confirmed, so the rows may differ from the quote. */
+  compositionConfirmed: boolean;
+  composition: ItemCompositionRow[];
+}
+
 export interface ProductionItem {
   id: number;
   position: number;
@@ -63,6 +87,7 @@ export interface ProductionItem {
   currentStage: ProductionStage;
   shippedQuantity: number;
   shipments: ProductionShipment[];
+  description: ItemDescription | null;
 }
 
 export interface ProductionOrder {
