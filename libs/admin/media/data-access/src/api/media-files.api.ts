@@ -2,7 +2,12 @@ import { apiCall, apiClient, formDataBody } from '@admin/shared/api-client';
 
 import { mediaBaseApi } from './media-base-api';
 import { mediaFileErrors, toMediaApiError } from '../errors/media-api-error';
-import { mapMediaFile, mapMediaFileDetail, mapMediaFilePage } from '../mappers/media-file.mapper';
+import {
+  mapMediaFile,
+  mapMediaFileDetail,
+  mapMediaFilePage,
+  mapUploadedMediaFile,
+} from '../mappers/media-file.mapper';
 
 import type {
   MediaFile,
@@ -10,6 +15,7 @@ import type {
   MediaFileDraft,
   MediaFilePage,
   MediaFileQuery,
+  UploadedMediaFile,
 } from '@admin/media/model';
 import type { components } from '@admin/shared/contracts';
 
@@ -73,11 +79,11 @@ export const mediaFilesApi = mediaBaseApi.injectEndpoints({
         ),
       providesTags: (_result, _error, id) => [{ type: 'MediaFile', id }],
     }),
-    uploadMediaFile: build.mutation<MediaFile, UploadMediaFileRequest>({
+    uploadMediaFile: build.mutation<UploadedMediaFile, UploadMediaFileRequest>({
       queryFn: ({ file, folderId }, { signal }) =>
         apiCall(
           apiClient.POST('/api/media/files', { ...formDataBody({ file, folderId }), signal }),
-          mapMediaFile,
+          mapUploadedMediaFile,
           (response) => toMediaApiError(response, mediaFileErrors),
         ),
       invalidatesTags: (_result, error) => (error ? [] : afterChange),

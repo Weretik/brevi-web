@@ -7,6 +7,7 @@ export type ApiErrorCode =
   | 'NotFound'
   | 'Conflict'
   | 'Validation'
+  | 'TooManyRequests'
   | 'Server';
 
 export interface ApiError {
@@ -15,6 +16,8 @@ export interface ApiError {
   readonly message: string;
   readonly fieldErrors: Record<string, string>;
   readonly traceId?: string;
+  /** Seconds the server asks to wait after a 429 (its Retry-After), when it sent a number. */
+  readonly retryAfterSeconds?: number;
 }
 
 export interface ApiErrorMessages {
@@ -22,6 +25,7 @@ export interface ApiErrorMessages {
   readonly notFound?: string;
   readonly conflict?: string;
   readonly badRequest?: string;
+  readonly tooManyRequests?: string;
   readonly fallback?: string;
 }
 

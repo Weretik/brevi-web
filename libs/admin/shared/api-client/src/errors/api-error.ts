@@ -7,12 +7,13 @@ type ProblemDetails = {
   traceId?: string;
 };
 
-/** A response outside 2xx: its status, its parsed body, and the status text. */
+/** A response outside 2xx: its status, its parsed body, the status text and its Retry-After header. */
 export class HttpError extends Error {
   constructor(
     readonly status: number,
     readonly body: unknown,
     statusText = '',
+    readonly retryAfter: string | null = null,
   ) {
     super(statusText || `Request failed with status ${status}`);
     this.name = 'HttpError';
@@ -20,6 +21,11 @@ export class HttpError extends Error {
 }
 
 const fallbackMessage = 'Не вдалося виконати запит. Спробуйте ще раз.';
+const tooManyRequestsMessage = 'Забагато запитів поспіль. Зачекайте хвилину й спробуйте ще раз.';
+
+/** Retry-After in seconds; the HTTP-date form is not sent by BreviERP and stays unknown. */
+const retryAfterSeconds = (value: string | null): number | undefined =>
+  value !== null && /^\d+$/.test(value.trim()) ? Number(value.trim()) : undefined;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -96,6 +102,7 @@ const errorCode = (status: number, fieldErrors: Record<string, string>): ApiErro
   if (status === 403) return 'Forbidden';
   if (status === 404) return 'NotFound';
   if (status === 409) return 'Conflict';
+  if (status === 429) return 'TooManyRequests';
   if (Object.keys(fieldErrors).length > 0 && status >= 400 && status < 500) return 'Validation';
   if (status >= 500) return 'Server';
   return 'Unknown';
@@ -145,7 +152,16 @@ export function toApiError(error: unknown): ApiError {
     error.message ||
     fallbackMessage;
 
-  return { code, fieldErrors, message, status, traceId: problemDetails?.traceId };
+  const wait = status === 429 ? retryAfterSeconds(error.retryAfter) : undefined;
+
+  return {
+    code,
+    fieldErrors,
+    message,
+    status,
+    traceId: problemDetails?.traceId,
+    ...(wait === undefined ? {} : { retryAfterSeconds: wait }),
+  };
 }
 
 export function toAdminApiError(error: unknown, messages: ApiErrorMessages = {}): ApiError {
@@ -158,6 +174,8 @@ export function toAdminApiError(error: unknown, messages: ApiErrorMessages = {})
   } else if (normalized.status === 409) {
     const backendMessage = error instanceof HttpError ? responseMessage(error.body) : undefined;
     message = backendMessage ?? messages.conflict ?? message;
+  } else if (normalized.status === 429) {
+    message = messages.tooManyRequests ?? tooManyRequestsMessage;
   } else if (normalized.status === 400) {
     message = messages.badRequest ?? 'Перевірте введені дані.';
   }

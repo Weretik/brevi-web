@@ -31,6 +31,11 @@ export interface MediaFile {
   contentUrl: string | null;
 }
 
+/** The answer to an upload: a PDF uploaded again under a name already in its folder replaced that document (R-14). */
+export interface UploadedMediaFile extends MediaFile {
+  replaced: boolean;
+}
+
 export interface MediaFilePage {
   items: MediaFile[];
   total: number;

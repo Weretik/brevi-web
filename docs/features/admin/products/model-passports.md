@@ -2,7 +2,7 @@
 
 **Status:** implemented 2026-12-09. [SDD 020](../../../specs/admin/products/020-model-passports/README.md), backend BreviERP CAT-020.
 
-Every sewing model has one PDF passport (drawings, measurements, sewing instructions). The PDFs live in the library: `/media?tab=passports` («Медіатека → Паспорти моделей») lists them (`kind=document`, search, 50 per page) next to the tab «Фото» (`kind=photo`). A row opens the side panel with the PDF in the browser's viewer (bytes from `GET /api/media/files/{id}/content` with the session, shown from an object URL), «Завантажити PDF», pages, size, date and the model using it; «Видалити» asks first and the server refuses a used passport. «Завантажити паспорти» or a drop of many PDFs uploads them one by one without a folder (the server puts them into «Паспорти моделей»), then auto-links them by the site article numbers in their names (at most 200 per request) and opens «Результат завантаження»: counts, files that did not upload, not linked files with the reason in plain Ukrainian and a model picker to link by hand (`PUT …/passport`), and linked files with their model to check. The pencil of a row links a PDF to a model the same way.
+Every sewing model has one PDF passport (drawings, measurements, sewing instructions). The PDFs live in the library: `/media?tab=passports` («Медіатека → Паспорти моделей») lists them (`kind=document`, search, 50 per page) next to the tab «Фото» (`kind=photo`). A row opens the side panel with the PDF in the browser's viewer (bytes from `GET /api/media/files/{id}/content` with the session, shown from an object URL), «Завантажити PDF», pages, size, date and the model using it; «Видалити» asks first and the server refuses a used passport. «Завантажити паспорти» or a drop of many PDFs uploads them one by one without a folder (the server puts them into «Паспорти моделей»), then auto-links them by the site article numbers in their names (at most 200 per request) and opens «Результат завантаження»: counts, files that did not upload, files that replaced a passport of the same name («Замінено»: the server kept its id and link, so auto-link reports them as already linked), not linked files with the reason in plain Ukrainian and a model picker to link by hand (`PUT …/passport`), and linked files with their model to check. The pencil of a row links a PDF to a model the same way. A drop larger than the API's `Upload` limit (60 per minute) does not fail: the queue waits for the window and shows «Завантажено N з M, чекаємо ліміт сервера…», then goes on with the same file.
 
 The sewing card has the tab «Паспорт» after «Фото» (`?tab=passport`): name and pages, «Переглянути» (the PDF in the tab), «Завантажити паспорт» or «Замінити файл» (upload, then attach), «Видалити» (removes the link only, after a confirmation), and a warning when the library file is gone. «Товари», tab «Швейна продукція», has the chip «Без паспорта N» (`withoutPassport=true`) and a small «Без паспорта» mark in the name cell of a model without one.
 
@@ -43,6 +43,7 @@ libs/admin/media/
   feature/src/hooks/passports/                     # page controller, list, bulk upload, panel, manual link, model options
   feature/src/hooks/files/use-media-document-content.ts  # blob → object URL, download
   feature/src/model/passport-link-batches.ts       # batches of 200, merged report
+  feature/src/model/upload-rate-limit.ts           # 429 check and wait time; the queue in hooks/files retries the file
 libs/admin/products/
   model/src/entities/sewing-passport/              # SewingPassport, link report, reason texts
   data-access/src/{api,contracts,validators,mappers}/sewing-passport/  # four endpoints
@@ -55,7 +56,8 @@ libs/admin/products/
 
 ## Tests
 
-- `libs/admin/media/feature/src/components/passports/media-passports-content.component.test.tsx` — tabs, `kind`, panel with the PDF, row link, bulk upload with auto-link and report, manual link, no right to link.
+- `libs/admin/media/feature/src/components/passports/media-passports-content.component.test.tsx` — tabs, `kind`, panel with the PDF, row link, bulk upload with auto-link and report, wait for the upload limit (429), other errors, «Замінено», manual link, no right to link.
+- `libs/admin/media/feature/src/model/upload-rate-limit.unit.test.ts`; `libs/admin/shared/api-client/src/errors/api-error.unit.test.ts` and `client/api-client.integration.test.ts` — 429 with `Retry-After`.
 - `libs/admin/media/feature/src/hooks/files/use-media-document-content.unit.test.ts`, `model/passport-link-batches.unit.test.ts`
 - `libs/admin/media/ui/src/tables/media-document-table.component.test.tsx`
 - `libs/admin/media/data-access/src/mappers/media-file.mapper.test.ts`, `libs/admin/media/model/src/validators/media-validation.test.ts`

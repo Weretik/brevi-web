@@ -28,7 +28,12 @@ export function MediaPhotosContent({ tabs }: { tabs: ReactNode }) {
         actions={<MediaLibraryActions page={page} />}
       />
       {tabs}
-      <MediaUploadStatus total={upload.total} done={upload.done} active={upload.active} />
+      <MediaUploadStatus
+        total={upload.total}
+        done={upload.done}
+        active={upload.active}
+        waiting={upload.waiting}
+      />
 
       <Box
         sx={{

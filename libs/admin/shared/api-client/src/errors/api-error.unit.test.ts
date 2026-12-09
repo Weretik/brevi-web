@@ -56,6 +56,29 @@ describe('API error normalization', () => {
   });
 });
 
+describe('rate limit', () => {
+  it('reads a 429 with its Retry-After seconds and shows a clear message', () => {
+    const error = new HttpError(429, null, 'Too Many Requests', '17');
+
+    expect(toAdminApiError(error, { fallback: 'Не вдалося.' })).toEqual({
+      code: 'TooManyRequests',
+      fieldErrors: {},
+      message: 'Забагато запитів поспіль. Зачекайте хвилину й спробуйте ще раз.',
+      retryAfterSeconds: 17,
+      status: 429,
+      traceId: undefined,
+    });
+  });
+
+  it('leaves the wait unknown when the header is missing or not a number of seconds', () => {
+    expect(toApiError(new HttpError(429, null)).retryAfterSeconds).toBeUndefined();
+    expect(toApiError(new HttpError(429, null, '', 'soon')).retryAfterSeconds).toBeUndefined();
+    expect(toAdminApiError(new HttpError(429, null), { tooManyRequests: 'Ліміт.' }).message).toBe(
+      'Ліміт.',
+    );
+  });
+});
+
 describe('transport failures', () => {
   it('maps a failed connection, a timeout and an unknown value', () => {
     expect(toApiError(new TypeError('Failed to fetch'))).toMatchObject({ code: 'Network' });
