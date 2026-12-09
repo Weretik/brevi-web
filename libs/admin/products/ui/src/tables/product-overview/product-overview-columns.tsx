@@ -7,6 +7,7 @@ import {
   photoColumn,
   siteLinkColumn,
 } from './product-overview-cell-columns';
+import { ProductNameCell } from './product-name-cell';
 import { ProductModelPriceCell, ProductVariantPriceCell } from './product-price-cells';
 
 import type { ActiveSwitch } from './product-overview-cell-columns';
@@ -74,18 +75,7 @@ export function productOverviewColumns(
       minWidth: 220,
       cellClassName: 'reference-strong',
       renderCell: ({ row }) =>
-        row.kind === 'model' ? (
-          <Box
-            component="span"
-            sx={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              color: row.product.isActive ? undefined : 'text.secondary',
-            }}
-          >
-            {row.name}
-          </Box>
-        ) : null,
+        row.kind === 'model' ? <ProductNameCell product={row.product} name={row.name} /> : null,
     },
     {
       field: 'sectionId',

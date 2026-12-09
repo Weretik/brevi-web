@@ -17,13 +17,14 @@ import type { GridPaginationModel, GridSortModel } from '@mui/x-data-grid';
 const firstPage: GridPaginationModel = { page: 0, pageSize: 25 };
 
 /**
- * One «Товари» tab (CAT-013): search, section, «Активні»/«Вимкнені» (CAT-018), «Без ціни», page and sort go to the server, which
+ * One «Товари» tab (CAT-013): search, section, «Активні»/«Вимкнені» (CAT-018), «Без ціни», «Без паспорта» (CAT-020), page and sort go to the server, which
  * returns the page with published prices and fabric variants in one request.
  */
 export function useProductOverview(type: ProductOverviewType) {
   const [search, setSearchText] = useState('');
   const [section, setSectionFilter] = useState<ProductSectionFilter>(null);
   const [withoutPrice, setWithoutPrice] = useState(false);
+  const [withoutPassport, setWithoutPassport] = useState(false);
   const [active, setActiveFilter] = useState<boolean | null>(null);
   const [pagination, setPagination] = useState<GridPaginationModel>(firstPage);
   const [sortModel, setSort] = useState<GridSortModel>([]);
@@ -36,6 +37,7 @@ export function useProductOverview(type: ProductOverviewType) {
     search: debouncedSearch,
     section,
     withoutPrice,
+    withoutPassport,
     active,
     sort: (sort && productSortFields[sort.field]) ?? 'code',
     direction: sort?.sort === 'desc' ? 'desc' : 'asc',
@@ -95,6 +97,15 @@ export function useProductOverview(type: ProductOverviewType) {
       selected: withoutPrice,
       onToggle: () => {
         setWithoutPrice((value) => !value);
+        toFirstPage();
+      },
+    },
+    /** «Без паспорта» (CAT-020): sewing models without a PDF passport. */
+    withoutPassport: {
+      count: list.data?.withoutPassport ?? 0,
+      selected: withoutPassport,
+      onToggle: () => {
+        setWithoutPassport((value) => !value);
         toFirstPage();
       },
     },
