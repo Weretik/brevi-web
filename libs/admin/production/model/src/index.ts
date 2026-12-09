@@ -433,6 +433,13 @@ export {
   reportPeriodLabel,
   reportPeriodProblem,
 } from './forms/reports/workshop-report-period';
+export { productionTaskFileTypeLabels } from './entities/reports/production-task-files';
+export type {
+  ProductionTaskFile,
+  ProductionTaskFilePage,
+  ProductionTaskFileQuery,
+  ProductionTaskFileType,
+} from './entities/reports/production-task-files';
 export { workshopArchiveKindLabels } from './entities/reports/workshop-archive';
 export type {
   WorkshopArchiveImportRow,

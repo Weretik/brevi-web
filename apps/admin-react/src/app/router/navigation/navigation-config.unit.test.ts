@@ -47,13 +47,13 @@ describe('legacy Admin navigation', () => {
       'Склад тканин',
       'Нагадування',
       'Загальні довідники',
-      'Фото',
+      'Медіатека',
       'Контент',
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 6, 1, 11, 2, 9]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(49);
+    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 6, 3, 11, 2, 9]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(51);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
@@ -68,19 +68,29 @@ describe('legacy Admin navigation', () => {
     expect(manager[0].items.find((item) => item.id === 'quotes')?.to).toBe('/crm/quotes');
   });
 
-  it('shows the photo library as its own group with its registered route', () => {
-    const groups = createNavigation(new Set(['/', '/media']), as('Manager'));
+  it('shows «Медіатека» with photos, passports and task files as their own items', () => {
+    const paths = new Set(['/', '/media', '/media/passports', '/media/production-files']);
+    const groups = createNavigation(paths, as('Manager'));
     const media = groups.find((group) => group.id === 'media');
 
-    expect(media).toMatchObject({ label: 'Фото', section: 'Дані' });
-    expect(media?.items[0]).toMatchObject({
-      id: 'media-library',
-      label: 'Бібліотека фото',
-      to: '/media',
-    });
+    expect(media).toMatchObject({ label: 'Медіатека', section: 'Дані' });
+    expect(media?.items.map(({ id, label, to }) => ({ id, label, to }))).toEqual([
+      { id: 'media-library', label: 'Бібліотека фото', to: '/media' },
+      { id: 'model-passports', label: 'Паспорти моделей', to: '/media/passports' },
+      { id: 'production-files', label: 'Файли виробничих завдань', to: '/media/production-files' },
+    ]);
     expect(
       groups.find((group) => group.id === 'references')?.items.some((item) => item.id === 'media'),
     ).toBe(false);
+  });
+
+  it('shows the workshop head passports and task files but not the photo library', () => {
+    const paths = new Set(['/', '/media', '/media/passports', '/media/production-files']);
+    const media = createNavigation(paths, as('WorkshopChief')).find(
+      (group) => group.id === 'media',
+    );
+
+    expect(media?.items.map((item) => item.id)).toEqual(['model-passports', 'production-files']);
   });
 
   it('shows «Товари сайту», «Розділи сайту» and «Статті» to roles that may see them', () => {

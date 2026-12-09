@@ -1,17 +1,7 @@
-import { useSearchParams } from 'react-router-dom';
+/** The old tabs of «Медіатека» are menu items now (CAT-020, 2026-12-09). */
+export const MEDIA_PASSPORTS_PATH = '/media/passports';
 
-export type MediaLibraryTab = 'photos' | 'passports';
-
-export const mediaLibraryTabLabels: Record<MediaLibraryTab, string> = {
-  photos: 'Фото',
-  passports: 'Паспорти моделей',
-};
-
-/** The tab of «Медіатека» in `?tab=passports` (CAT-020 R-01); «Фото» has no parameter. Switching starts clean. */
-export function useMediaLibraryTab() {
-  const [params, setParams] = useSearchParams();
-  const tab: MediaLibraryTab = params.get('tab') === 'passports' ? 'passports' : 'photos';
-  const setTab = (next: MediaLibraryTab) =>
-    setParams(next === 'photos' ? {} : { tab: next }, { replace: true });
-  return { tab, setTab };
+/** Where an old `/media?tab=passports` link goes; null for the photo library itself. */
+export function oldMediaTabTarget(search: string): string | null {
+  return new URLSearchParams(search).get('tab') === 'passports' ? MEDIA_PASSPORTS_PATH : null;
 }

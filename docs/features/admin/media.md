@@ -1,16 +1,16 @@
 # Admin: photo library «Фото»
 
-**Model passports (2026-12-09):** `/media` is «Медіатека» with two tabs, «Фото» (this card; the list, the picker and the product editor ask for `kind=photo`) and «Паспорти моделей» (`?tab=passports`, PDF documents), described in [model passports](products/model-passports.md). The page body of «Фото» is now `pages/media-photos-content.tsx`; `pages/media-library-page.tsx` holds the tabs.
+**Menu «Медіатека» (2026-12-09, BreviERP CAT-020 R-14):** the sidebar group «Фото» became «Медіатека» (it holds photos and files) with three menu items instead of tabs: «Бібліотека фото» (`/media`, page `media`, this card; the list, the picker and the product editor ask for `kind=photo`), «Паспорти моделей» (`/media/passports`, page `model-passports`, [model passports](products/model-passports.md); the old `/media?tab=passports` redirects there) and «Файли виробничих завдань» (`/media/production-files`, page `production-files`, a Production read in [«Швейний цех»](production.md#файли-виробничих-завдань)). Each item has its own page key because the director grants them separately (the workshop head gets passports and task files, not the photo library). The page body is `pages/media-photos-content.tsx`; `pages/media-library-page.tsx` only redirects the old tab link.
 
 **Status:** implementation exists, checked 2026-11-03. [SDD](../../specs/admin/media/001-photo-library/README.md), [consumer contract](../../specs/admin/media/001-photo-library/contracts/api-contract.md).
 
-The sidebar group «Фото» opens `/media` (the old `/references/media` redirects there). The left column is the folder tree with «Усі фото» and photo counts; the right side has the search row, the chips «З підпапками» / «Лише ця папка», and a grid of photo cards with selection and pages of 48. «Завантажити фото» or dropping files anywhere on the page uploads several photos into the open folder (a full-screen drop overlay names the target folder). The queue sends one file at a time; when the API's `Upload` limit (60 per minute) answers 429, it waits (the `Retry-After` seconds plus one, or 15, 30, 60 s when unreadable), shows «Завантажено N з M, чекаємо ліміт сервера…» and sends the same file again; any other error fails the file with its reason. A single upload that hits the limit shows «Забагато запитів поспіль. Зачекайте хвилину й спробуйте ще раз.» Results and errors show as toasts in the top right corner: green for success, yellow for warnings, red for errors; they hide by themselves. Grid cards load the small WebP preview (`thumbnailUrl`) and fall back to the original, and show the size in pixels when known. A photo opens in the side panel with its usages and «Редагувати» (name, alt, folder); selected photos can be moved or deleted. The folder menu creates subfolders, renames, moves and deletes empty folders. Data comes from the BreviERP Media API; folders are virtual and never change CDN URLs.
+The sidebar group «Медіатека» (former «Фото») opens `/media` (the old `/references/media` redirects there). The left column is the folder tree with «Усі фото» and photo counts; the right side has the search row, the chips «З підпапками» / «Лише ця папка», and a grid of photo cards with selection and pages of 48. «Завантажити фото» or dropping files anywhere on the page uploads several photos into the open folder (a full-screen drop overlay names the target folder). The queue sends one file at a time; when the API's `Upload` limit (60 per minute) answers 429, it waits (the `Retry-After` seconds plus one, or 15, 30, 60 s when unreadable), shows «Завантажено N з M, чекаємо ліміт сервера…» and sends the same file again; any other error fails the file with its reason. A single upload that hits the limit shows «Забагато запитів поспіль. Зачекайте хвилину й спробуйте ще раз.» Results and errors show as toasts in the top right corner: green for success, yellow for warnings, red for errors; they hide by themselves. Grid cards load the small WebP preview (`thumbnailUrl`) and fall back to the original, and show the size in pixels when known. A photo opens in the side panel with its usages and «Редагувати» (name, alt, folder); selected photos can be moved or deleted. The folder menu creates subfolders, renames, moves and deletes empty folders. Data comes from the BreviERP Media API; folders are virtual and never change CDN URLs.
 
 ## Structure diagram
 
 ```mermaid
 flowchart LR
-  Menu["legacy-menu.ts: group Фото"] --> Routes["feature: media.routes.tsx"]
+  Menu["legacy-menu-data.ts: group Медіатека"] --> Routes["feature: media.routes.tsx"]
   Routes --> Page["feature/pages/library: media-library-page"]
   Page --> State["feature/state: folder, search, scope, page in URL"]
   Page --> Hooks["feature/hooks: folders, search, upload, move, delete, editors"]
@@ -42,9 +42,10 @@ libs/admin/media/
     components/gallery/                            # photo grid, preview with broken-image state
     forms/  details/  dialogs/  feedback/          # folder/photo forms, folder select, details, confirm, upload progress, toasts, drop overlay
   feature/src/
-    media.routes.tsx                               # /media and the old /references/media redirect
-    pages/media-library-page.tsx                   # tabs «Фото» / «Паспорти моделей»
-    pages/media-photos-content.tsx                 # composes «Фото»
+    media.routes.tsx                               # /media, /media/passports and the old /references/media redirect
+    pages/media-library-page.tsx                   # «Бібліотека фото»; old ?tab=passports → /media/passports
+    pages/media-passports-page.tsx                 # «Паспорти моделей»
+    pages/media-photos-content.tsx                 # composes «Бібліотека фото»
     state/media-library-url-state.ts               # ?folder=&q=&sub=0&page=
     hooks/{library,folders,files}/                 # search, selection, toasts, tree state, editors, upload queue, file drop, move, delete
     hooks/picker/use-media-picker.ts               # picker state: own folder/search, ticks across pages, upload → ticked

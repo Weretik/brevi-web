@@ -10,13 +10,15 @@ import { useMediaFileDeletion } from '../files/use-media-file-deletion';
 import { useMediaToasts } from '../library/use-media-toasts';
 
 /**
- * Tab «Паспорти моделей» (CAT-020): the PDF list in the URL (`?q=`, `?page=`), the side panel, the bulk drop with
- * auto-link and its report, and deletion. Rights: upload is `media` create, delete `media` delete, any link `products`
- * edit (R-09).
+ * «Паспорти моделей» (CAT-020): the PDF list in the URL (`?q=`, `?page=`), the side panel, the bulk drop with
+ * auto-link and its report, and deletion. The page itself is `model-passports` (view only); upload is `media` create,
+ * delete `media` delete, any link `products` edit (R-09, R-15).
  */
 export function useMediaPassportsPage() {
   const { state, update } = useMediaLibraryUrlState();
-  const { can, canCreate, canDelete } = usePageRights();
+  const { can } = usePageRights();
+  const canCreate = can('create', 'media');
+  const canDelete = can('delete', 'media');
   const canLink = can('edit', 'products');
   const toasts = useMediaToasts();
   const list = usePassportList(state);

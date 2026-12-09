@@ -14,20 +14,18 @@ import { useMediaPassportsPage } from '../../hooks/passports/use-media-passports
 import { MediaUploadButton } from '../library/media-upload-button';
 import { PassportLinkReportDrawer } from '../passport-link/passport-link-report-drawer';
 
-import type { ReactNode } from 'react';
-
 /**
- * Tab «Паспорти моделей» (CAT-020): PDF passports of sewing models with search, the side panel, a bulk drop that
- * links the files by the article numbers in their names, and its report.
+ * «Паспорти моделей» (CAT-020): PDF passports of sewing models with search, the side panel, a bulk drop that links the
+ * files by the article numbers in their names, and its report.
  */
-export function MediaPassportsContent({ tabs }: { tabs: ReactNode }) {
+export function MediaPassportsContent() {
   const page = useMediaPassportsPage();
   const { list, bulk, drawer, deletion, toasts } = page;
   return (
     <Box sx={{ p: { xs: 2, sm: 3, lg: 3.5 }, minWidth: 0 }}>
       <ReferencePageHeader
-        overline="Дані"
-        title="Медіатека"
+        overline="Медіатека"
+        title="Паспорти моделей"
         subtitle="PDF-паспорти швейних моделей. Файл прив’язується до моделі за артикулами сайту в назві"
         actions={
           page.canCreate && (
@@ -40,7 +38,6 @@ export function MediaPassportsContent({ tabs }: { tabs: ReactNode }) {
           )
         }
       />
-      {tabs}
       <MediaUploadStatus
         total={bulk.total}
         done={bulk.done}

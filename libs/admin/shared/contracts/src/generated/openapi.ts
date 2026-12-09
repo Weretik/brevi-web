@@ -1154,7 +1154,7 @@ export interface paths {
         };
         /**
          * Photos or documents by name and/or folder, newest first, one page at a time
-         * @description kind=photo (default, the «Фото» page) or kind=document (PDF, the tab «Паспорти моделей», CAT-020).
+         * @description kind=photo (default, «Бібліотека фото», page media) or kind=document (PDF, «Паспорти моделей», page media or model-passports, CAT-020).
          */
         get: operations["searchMediaFiles"];
         put?: never;
@@ -1176,7 +1176,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One photo and the places that use it */
+        /**
+         * One photo and the places that use it
+         * @description A document needs page media or model-passports; a photo needs page media.
+         */
         get: operations["getMediaFile"];
         /** Rename the photo, change its default alt text or folder; the CDN URL stays the same */
         put: operations["updateMediaFile"];
@@ -3056,6 +3059,46 @@ export interface paths {
         put?: never;
         /** Moves the work log of the old «Цех» (Admin); nothing is saved unless every row is fine */
         post: operations["importProductionWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/production/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Files of every production task, newest first, found by file name or task number
+         * @description Page production-files («Файли виробничих завдань»). type=image (pictures) or type=document (everything else); search words match the file name, a word like «Ц-00012» or «12» also matches the task number. Read-only.
+         */
+        get: operations["getProductionFiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/production/files/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bytes of a production task's PDF or picture
+         * @description Page production-files or production-orders. Only a PDF or a JPEG, PNG, WebP or GIF picture; any other file, a deleted one or an old Google Drive link is 404 and opens by its link. Streams the file from the CDN through the API, up to 20 MB, so the Upload rate limit applies.
+         */
+        get: operations["getProductionFileContent"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11486,6 +11529,40 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ProductionFileRowResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            orderId: number;
+            /** Format: int32 */
+            orderNumber: number;
+            /** Format: int32 */
+            itemId: null | number;
+            /** Format: int32 */
+            itemPosition: null | number;
+            itemName: null | string;
+            kind: string;
+            name: string;
+            contentType: string;
+            /** Format: int64 */
+            bytes: number;
+            url: string;
+            isImage: boolean;
+            isViewable: boolean;
+            isOldLink: boolean;
+            createdByName: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProductionFilesPageResponse: {
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+            items: components["schemas"]["ProductionFileRowResponse"][];
+        };
         ProductionFilterOption: {
             code: string;
             name: string;
@@ -17139,6 +17216,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     uploadMediaFile: {
@@ -17197,6 +17283,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaFileDetailResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -20210,6 +20305,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionWorkImportResult"];
+                };
+            };
+        };
+    };
+    getProductionFiles: {
+        parameters: {
+            query?: {
+                search?: string;
+                type?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionFilesPageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getProductionFileContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

@@ -21,4 +21,10 @@ describe('accessPagesOf', () => {
   it('leaves «Бухгалтерія → Контрагенти» on «Бухгалтерія»', () => {
     expect(accessPagesOf('/accounting/counterparties')).toEqual(['accounting']);
   });
+
+  it('gives each «Медіатека» item its own page (CAT-020)', () => {
+    expect(accessPagesOf('/media')).toEqual(['media']);
+    expect(accessPagesOf('/media/passports')).toEqual(['model-passports']);
+    expect(accessPagesOf('/media/production-files')).toEqual(['production-files']);
+  });
 });

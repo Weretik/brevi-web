@@ -10,6 +10,7 @@ import {
   createProductionOrderRoutes,
   createProductionReportRoutes,
   createProductionRoutes,
+  productionFileRoutes,
   QuoteProductionOrders,
 } from '@admin/production/feature';
 import { productsRoutes } from '@admin/products/feature';
@@ -88,6 +89,7 @@ export const adminRouteDefinitions = [
   ...productsRoutes,
   ...remindersRoutes,
   ...mediaRoutes,
+  ...productionFileRoutes,
   ...createContentRoutes({
     useContentProductsViewer,
     useSiteCategoriesViewer,

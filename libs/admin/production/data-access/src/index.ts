@@ -88,3 +88,7 @@ export {
   useGetWorkshopArchiveQuery,
   useImportWorkshopArchiveMutation,
 } from './api/reports/workshop-archive.api';
+export {
+  fetchProductionTaskFileContent,
+  useGetProductionTaskFilesQuery,
+} from './api/reports/production-task-files.api';

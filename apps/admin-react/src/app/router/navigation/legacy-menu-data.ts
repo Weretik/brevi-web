@@ -49,8 +49,23 @@ export const dataGroups: readonly LegacyNavigationGroup[] = [
     id: 'media',
     icon: PhotoLibraryOutlinedIcon,
     section: 'Дані',
-    label: 'Фото',
-    items: [{ id: 'media-library', label: 'Бібліотека фото', path: '/media', access: 'media' }],
+    label: 'Медіатека',
+    // Photos and files: «Паспорти моделей» and the task files are their own pages (CAT-020, 2026-12-09).
+    items: [
+      { id: 'media-library', label: 'Бібліотека фото', path: '/media', access: 'media' },
+      {
+        id: 'model-passports',
+        label: 'Паспорти моделей',
+        path: '/media/passports',
+        access: 'model-passports',
+      },
+      {
+        id: 'production-files',
+        label: 'Файли виробничих завдань',
+        path: '/media/production-files',
+        access: 'production-files',
+      },
+    ],
   },
   {
     id: 'content',
