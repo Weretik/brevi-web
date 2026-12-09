@@ -11,7 +11,7 @@ import {
 import { anyPassport, noPassportPages } from './sheet-passport';
 import { applicationRows, compositionRows, sheetRemarks } from './sheet-rows';
 
-import type { ProductionItem } from '../entities/orders/production-order';
+import type { ItemDescription, ProductionItem } from '../entities/orders/production-order';
 
 const item = (extra: Partial<ProductionItem> = {}): ProductionItem =>
   ({
@@ -75,7 +75,11 @@ describe('print sheet formatting', () => {
   it('joins fabric name, composition and density, leaving out what is missing', () => {
     expect(formatSheetFabric(item())).toBe('Грета · 100% бавовна · 245 г/м²');
     const bare = item();
-    bare.description = { ...bare.description, fabricComposition: null, fabricDensity: null };
+    bare.description = {
+      ...(bare.description as ItemDescription),
+      fabricComposition: null,
+      fabricDensity: null,
+    };
     expect(formatSheetFabric(bare)).toBe('Грета');
   });
 });
@@ -96,7 +100,10 @@ describe('print sheet rows', () => {
     expect(sheetRemarks(item(), '2026-12-09')).toEqual([]);
     expect(sheetRemarks(item(), '2027-02-01')).toEqual(['Термін виконання минув.']);
     const unconfirmed = item();
-    unconfirmed.description = { ...unconfirmed.description, compositionConfirmed: false };
+    unconfirmed.description = {
+      ...(unconfirmed.description as ItemDescription),
+      compositionConfirmed: false,
+    };
     expect(sheetRemarks(unconfirmed, '2026-12-09')).toEqual([
       'Склад збереженого КП не підтверджено.',
     ]);

@@ -144,7 +144,12 @@ describe('ProductionOrderCreatePage', () => {
   });
 
   it('applies «Для всіх позицій» to every item except what was edited by hand', async () => {
-    const second = { ...api.draft.items[0], quoteItemId: 12, name: 'Жилет', modelCode: null };
+    const second = {
+      ...api.draft.items[0],
+      quoteItemId: 12,
+      name: 'Жилет',
+      modelCode: null,
+    } as unknown as (typeof api.draft.items)[number];
     api.draft.items.push(second);
     try {
       renderPage(true, '/production/orders/new?quote=7');
