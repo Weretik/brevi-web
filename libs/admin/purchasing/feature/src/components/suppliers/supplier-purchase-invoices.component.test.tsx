@@ -59,8 +59,8 @@ afterEach(() => {
 
 function renderTab() {
   const router = createMemoryRouter(
-    [{ path: '/references/counterparties', element: <SupplierPurchaseInvoices supplierId={7} /> }],
-    { initialEntries: ['/references/counterparties'] },
+    [{ path: '/crm/counterparties/suppliers/7', element: <SupplierPurchaseInvoices supplierId={7} /> }],
+    { initialEntries: ['/crm/counterparties/suppliers/7'] },
   );
   render(<RouterProvider router={router} />);
   return router;

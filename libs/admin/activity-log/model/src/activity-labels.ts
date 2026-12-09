@@ -39,7 +39,7 @@ export function activityRoleLabel(role: string): string {
 const subjectPaths: Readonly<Record<string, (id: string) => string>> = {
   quote: (id) => `/crm/quotes/${id}`,
   'production-order': (id) => `/production/orders/${id}`,
-  customer: (id) => `/crm/clients/${id}`,
+  customer: (id) => `/crm/counterparties/clients/${id}`,
   product: (id) => `/references/products/${id}`,
 };
 

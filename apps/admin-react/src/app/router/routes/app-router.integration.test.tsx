@@ -104,6 +104,7 @@ describe('React Admin routing', () => {
           'Комерційні пропозиції',
           'Ціна вишивки',
           'Мої завдання',
+          'Контрагенти',
           'Угоди',
         ],
       ],
@@ -116,7 +117,6 @@ describe('React Admin routing', () => {
           'Типи і розділи',
           'Тканини та фурнітура',
           'Операції',
-          'Контрагенти',
           'Параметри ціноутворення',
           'Імпорт цін',
         ],
@@ -136,9 +136,9 @@ describe('React Admin routing', () => {
       ).toEqual(entries);
       expect(within(list).queryAllByRole('link')).toHaveLength(
         section === 'Загальні довідники'
-          ? 7
+          ? 6
           : section === 'Менеджер сервісу'
-            ? 7
+            ? 8
             : section === 'Швейний цех'
               ? 3
               : section === 'Склад тканин'
@@ -185,7 +185,7 @@ describe('React Admin routing', () => {
   });
 
   // Includes the first lazy-loaded reference module and grid on a cold worker.
-  it('sends the old suppliers URL to «Контрагенти» inside the Brevi shell', async () => {
+  it('sends the old suppliers URL to «Менеджер сервісу → Контрагенти» inside the Brevi shell', async () => {
     // A new body per request: the shell also asks for the task overview of «Робочий стіл».
     vi.stubGlobal(
       'fetch',
@@ -202,12 +202,13 @@ describe('React Admin routing', () => {
     renderApp();
     await vi.dynamicImportSettled();
     expect(await screen.findByRole('heading', { name: 'Постачальники' })).toBeVisible();
-    expect(window.location.pathname).toBe('/references/counterparties');
+    expect(window.location.pathname).toBe('/crm/counterparties');
+    expect(window.location.search).toBe('?tab=suppliers');
     expect(screen.getByRole('tab', { name: 'Клієнти' })).toBeVisible();
     const navigation = screen.getByRole('navigation', { name: 'Основна навігація' });
     expect(within(navigation).getByRole('link', { name: 'Контрагенти' })).toHaveAttribute(
       'href',
-      '/references/counterparties',
+      '/crm/counterparties',
     );
     expect(within(navigation).queryByRole('link', { name: 'Клієнти' })).not.toBeInTheDocument();
     expect(await screen.findByText('Постачальників поки немає')).toBeVisible();

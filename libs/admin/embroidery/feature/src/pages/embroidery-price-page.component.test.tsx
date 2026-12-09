@@ -89,7 +89,7 @@ vi.mock('@admin/quotes/data-access', () => ({
   useAddQuoteEmbroideryMutation: () => [addToQuote, { isLoading: false }],
 }));
 
-vi.mock('@admin/clients/data-access', () => ({
+vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: () => ({ data: undefined }),
 }));
 

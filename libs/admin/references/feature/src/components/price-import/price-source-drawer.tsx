@@ -4,13 +4,12 @@ import {
   PriceSourceDiscountForm,
   ReferenceEditorDrawer,
 } from '@admin/references/ui';
-import { usePageRights } from '@admin/shared/ui';
+import { useOpenSupplierCard, usePageRights } from '@admin/shared/ui';
 import { Alert, Stack } from '@mui/material';
 
 import { PriceFileUpload } from './price-file-upload';
 import { PriceRefresh } from './price-refresh';
 import { usePriceSourceDiscount } from '../../hooks/price-import/use-price-source-discount';
-import { useSupplierPreview } from '../suppliers/supplier-preview';
 
 import type { PriceImportResult, PriceSource } from '@admin/references/model';
 
@@ -31,7 +30,7 @@ export function PriceSourceDrawer({
   onApplied,
 }: Props) {
   const rights = usePageRights();
-  const supplierPreview = useSupplierPreview();
+  const openSupplier = useOpenSupplierCard();
   const discount = usePriceSourceDiscount(source, onDiscountSaved);
   const readOnly = !discount.editing;
   const upload = source.fileKind !== 'None' && Boolean(source.supplierName);
@@ -73,11 +72,12 @@ export function PriceSourceDrawer({
         )}
         <PriceSourceDetails
           source={source}
-          onOpenSupplier={() =>
-            supplierPreview.open({ id: source.supplierId, name: source.supplierName })
+          onOpenSupplier={
+            openSupplier
+              ? () => openSupplier({ id: source.supplierId, name: source.supplierName })
+              : undefined
           }
         />
-        {supplierPreview.element}
       </Stack>
     </ReferenceEditorDrawer>
   );

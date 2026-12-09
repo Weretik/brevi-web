@@ -1,3 +1,4 @@
+import { SupplierCardProvider } from '@admin/shared/ui';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -75,11 +76,14 @@ function cardData(update: Partial<PpeSupplierOffer> = {}, canManage = true) {
   };
 }
 
-function renderCard() {
-  render(
+function renderCard(openSupplier?: (target: { id?: number | null }) => void) {
+  const card = (
     <MemoryRouter>
       <PpeProductCard product={product} onDeleted={vi.fn()} />
-    </MemoryRouter>,
+    </MemoryRouter>
+  );
+  render(
+    openSupplier ? <SupplierCardProvider open={openSupplier}>{card}</SupplierCardProvider> : card,
   );
 }
 
@@ -92,6 +96,23 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('PpeProductCard', () => {
+  it('opens the supplier through the app supplier card (CAT-019)', async () => {
+    const openSupplier = vi.fn();
+    renderCard(openSupplier);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Переглянути постачальника' }));
+
+    expect(openSupplier).toHaveBeenCalledWith({ id: 5 });
+  });
+
+  it('shows no supplier link where the app gives no supplier card', () => {
+    renderCard();
+
+    expect(
+      screen.queryByRole('button', { name: 'Переглянути постачальника' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('shows the sheet row, the three prices and the rule note', () => {
     renderCard();
 

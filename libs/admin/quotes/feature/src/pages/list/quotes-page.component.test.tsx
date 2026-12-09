@@ -45,7 +45,7 @@ vi.mock('@admin/quotes/data-access', () => ({
   useDeleteQuoteMutation: () => [deleteQuote, { isLoading: false }],
 }));
 
-vi.mock('@admin/clients/data-access', () => ({
+vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: (_query: unknown, options: { skip: boolean }) => ({
     data: options.skip
       ? undefined

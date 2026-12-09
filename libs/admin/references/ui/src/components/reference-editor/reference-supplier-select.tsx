@@ -1,6 +1,6 @@
 import { Alert, Button, MenuItem, Skeleton, TextField } from '@mui/material';
 
-import type { Supplier } from '@admin/references/model';
+import type { Supplier } from '@admin/counterparties/model';
 
 interface Props {
   value: string;

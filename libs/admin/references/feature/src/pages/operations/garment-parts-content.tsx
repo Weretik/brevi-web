@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { GarmentPartDrawer } from '../../components/garment-parts/garment-part-drawer';
 import { useGarmentPartDeletion } from '../../hooks/garment-parts/use-garment-part-deletion';
 import { useGarmentParts } from '../../hooks/garment-parts/use-garment-parts';
-import { useReferenceRowSelection } from '../../hooks/garment-parts/use-reference-row-selection';
+import { useReferenceRowSelection } from '../../hooks/reference-lists/use-reference-row-selection';
 
 import type { GarmentPartActionResult } from '../../hooks/garment-parts/use-garment-part-deletion';
 import type { GarmentPartEditorMode } from '../../hooks/garment-parts/use-garment-part-editor';
