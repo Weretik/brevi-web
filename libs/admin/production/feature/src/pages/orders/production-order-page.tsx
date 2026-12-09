@@ -1,15 +1,15 @@
 import { anyPassport, noPassportPages } from '@admin/production/model';
-import { ProductionOrderPrint } from '@admin/production/ui';
 import { ReferenceListAlerts, ReferencePageHeader } from '@admin/references/ui';
 import { Alert, Box, CircularProgress } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { ProductionOrderContent } from './production-order-content';
-import { ProductionOrderActions } from '../../components/orders/page/production-order-actions';
-import { ProductionOrderDialogs } from '../../components/orders/page/production-order-dialogs';
-import { ProductionOrderEditDrawers } from '../../components/orders/page/production-order-edit-drawers';
-import { ProductionOrderHistoryDrawer } from '../../components/orders/page/production-order-history-drawer';
+import { ProductionOrderActions } from '../../components/orders/page/actions/production-order-actions';
+import { ProductionOrderDialogs } from '../../components/orders/page/actions/production-order-dialogs';
+import { ProductionOrderPrintSheets } from '../../components/orders/page/actions/production-order-print-sheets';
+import { ProductionOrderEditDrawers } from '../../components/orders/page/drawers/production-order-edit-drawers';
+import { ProductionOrderHistoryDrawer } from '../../components/orders/page/drawers/production-order-history-drawer';
 import { useProductionOrderFiles } from '../../hooks/files/use-production-order-files';
 import { useProductionOrder } from '../../hooks/order-editor/use-production-order';
 import { useProductionOrderActions } from '../../hooks/order-editor/use-production-order-actions';
@@ -135,15 +135,7 @@ export function ProductionOrderPage() {
         />
       )}
       <ProductionOrderEditDrawers order={order} editor={editor} tracking={tracking} />
-      {printing.active && (
-        <ProductionOrderPrint
-          order={order}
-          mode={printing.mode}
-          passportPages={passportPages}
-          printedAt={printing.printedAt}
-          today={printing.today}
-        />
-      )}
+      <ProductionOrderPrintSheets order={order} printing={printing} passportPages={passportPages} />
     </Box>
   );
 }

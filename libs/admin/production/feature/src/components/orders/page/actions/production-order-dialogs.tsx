@@ -1,11 +1,11 @@
 import { productionStageLabels } from '@admin/production/model';
 import { ProductionCancelDialog, ProductionConfirmDialog } from '@admin/production/ui';
 
-import type { useProductionOrderFiles } from '../../../hooks/files/use-production-order-files';
-import type { useProductionOrderActions } from '../../../hooks/order-editor/use-production-order-actions';
-import type { useProductionItemPanel } from '../../../hooks/order-items/use-production-item-panel';
-import type { useProductionItemTracking } from '../../../hooks/tracking/use-production-item-tracking';
-import type { useProductionOrderStatus } from '../../../hooks/tracking/use-production-order-status';
+import type { useProductionOrderFiles } from '../../../../hooks/files/use-production-order-files';
+import type { useProductionOrderActions } from '../../../../hooks/order-editor/use-production-order-actions';
+import type { useProductionItemPanel } from '../../../../hooks/order-items/use-production-item-panel';
+import type { useProductionItemTracking } from '../../../../hooks/tracking/use-production-item-tracking';
+import type { useProductionOrderStatus } from '../../../../hooks/tracking/use-production-order-status';
 import type { ProductionOrder } from '@admin/production/model';
 
 /** The confirmations of the order page: next stage, cancelling the order, deleting a file or the order. */
