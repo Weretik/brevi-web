@@ -52,7 +52,7 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 7, 1, 11, 2, 9]);
+    expect(groups.map((group) => group.items.length)).toEqual([8, 6, 3, 4, 6, 1, 11, 2, 9]);
     expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(50);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
@@ -119,16 +119,34 @@ describe('legacy Admin navigation', () => {
     expect(item('Accountant', 'site-works')).toBeUndefined();
   });
 
-  it('enables a legacy URL only when the React route is registered', () => {
-    const legacyPath = '/references/counterparties';
+  it('enables a menu URL only when the React route is registered', () => {
+    const counterpartiesPath = '/crm/counterparties';
     const unavailable = createNavigation(new Set(['/']), as('Manager'));
-    const available = createNavigation(new Set(['/', legacyPath]), as('Manager'));
+    const available = createNavigation(new Set(['/', counterpartiesPath]), as('Manager'));
 
-    const references = (groups: typeof available) =>
-      groups.find((group) => group.id === 'references')?.items[4];
-    expect(references(unavailable)?.to).toBeUndefined();
-    expect(references(available)?.to).toBe(legacyPath);
+    const counterparties = (groups: typeof available) =>
+      groups
+        .find((group) => group.id === 'service-manager')
+        ?.items.find((item) => item.id === 'counterparties');
+    expect(counterparties(unavailable)?.to).toBeUndefined();
+    expect(counterparties(available)?.to).toBe(counterpartiesPath);
     expect(available[0].items[2].to).toBeUndefined();
+  });
+
+  it('shows «Контрагенти» in «Менеджер сервісу» right after «Мої завдання», not in references', () => {
+    const groups = createNavigation(new Set(['/', '/crm/counterparties']), as('Manager'));
+    const manager = groups.find((group) => group.id === 'service-manager');
+    const references = groups.find((group) => group.id === 'references');
+
+    const ids = manager?.items.map((item) => item.id) ?? [];
+    const at = ids.indexOf('counterparties');
+
+    expect(ids.slice(at - 1, at + 1)).toEqual(['tasks', 'counterparties']);
+    expect(manager?.items[at]).toMatchObject({
+      label: 'Контрагенти',
+      to: '/crm/counterparties',
+    });
+    expect(references?.items.some((item) => item.id === 'counterparties')).toBe(false);
   });
 
   it('shows «Користувачі», «Налаштування ШІ» and «Права доступу» only to Admin and «Завдання менеджерам» by its right', () => {

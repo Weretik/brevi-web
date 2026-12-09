@@ -52,7 +52,7 @@ afterEach(() => {
 describe('CustomerDeals', () => {
   it("asks for the client's deals without the client column and opens a deal on «Угоди»", async () => {
     render(
-      <MemoryRouter initialEntries={['/crm/clients/c-1?tab=deals']}>
+      <MemoryRouter initialEntries={['/crm/counterparties/clients/c-1?tab=deals']}>
         <CustomerDeals customerPublicId="c-1" />
         <Location />
       </MemoryRouter>,

@@ -101,7 +101,7 @@ describe('DealsPage', () => {
     expect(within(grid).getByText('№ 1042')).toBeInTheDocument();
     expect(within(grid).getByRole('link', { name: 'ТОВ «Мрія»' })).toHaveAttribute(
       'href',
-      '/crm/clients/c-1',
+      '/crm/counterparties/clients/c-1',
     );
     expect(within(grid).getAllByText('клієнта не знайдено в Brevi')).toHaveLength(1);
     expect(within(grid).getAllByText(/12\s500,00 ₴/)).toHaveLength(2);

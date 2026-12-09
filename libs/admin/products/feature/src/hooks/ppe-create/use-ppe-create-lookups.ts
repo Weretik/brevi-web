@@ -1,7 +1,7 @@
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import {
   useListPpeMarkupRulesQuery,
   useListProductSectionsQuery,
-  useListSuppliersQuery,
 } from '@admin/references/data-access';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useMemo } from 'react';

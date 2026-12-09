@@ -31,7 +31,7 @@ setup('signs in and adds the reference rows the tests need', async ({ page }) =>
     wholesaleMarkup: 0.3,
     largeWholesaleMarkup: 0.2,
   });
-  await post('/api/crm/customers', {
+  await post('/api/counterparties/customers', {
     requestId: crypto.randomUUID(),
     input: {
       kind: 'organization',

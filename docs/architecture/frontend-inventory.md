@@ -17,7 +17,7 @@ applications, package managers, or test targets change.
 ## Code boundaries
 
 - Angular Storefront uses Nx `shared` and `storefront` libraries.
-- React Admin composes the application in `apps/admin-react/src/app/`, has its shell in `libs/admin/core/shell`, and domain libraries for `products`, `references`, and `clients`.
+- React Admin composes the application in `apps/admin-react/src/app/`, has its shell in `libs/admin/core/shell`, and domain libraries for `products`, `references`, and `counterparties`.
 - The mobile application is outside this repository's scope.
 
 ## Package manager and scripts
@@ -45,4 +45,4 @@ tests. Add a new tool through a separate `EN-*` task before including it.
 
 ## Client slice — 2026-10-26
 
-`admin-clients-{model,data-access,ui,feature}` and `admin-quotes-{model,data-access,ui,feature}` add scoped Vitest/lint/typecheck targets under `libs/admin/clients` and `libs/admin/quotes`; tags are scope:admin/domain:<clients|quotes>/type:<layer>. See [clients](../features/admin/clients.md) and [«КП»](../features/admin/quotes.md).
+`admin-counterparties-{model,data-access,ui,feature}` and `admin-quotes-{model,data-access,ui,feature}` add scoped Vitest/lint/typecheck targets under `libs/admin/counterparties` and `libs/admin/quotes`; tags are scope:admin/domain:<counterparties|quotes>/type:<layer>. See [«Контрагенти»](../features/admin/counterparties/README.md) and [«КП»](../features/admin/quotes.md).

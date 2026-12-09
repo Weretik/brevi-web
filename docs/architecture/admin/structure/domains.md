@@ -9,7 +9,7 @@ libs/admin/
 ├── references/{feature,data-access,model,ui}/
 ├── products/{feature,data-access,model,ui}/
 ├── orders/{feature,data-access,model,ui}/
-├── clients/{feature,data-access,model,ui}/
+├── counterparties/{feature,data-access,model,ui}/
 └── dashboard/{feature,data-access,ui}/
 ```
 

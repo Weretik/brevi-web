@@ -15,7 +15,7 @@ export function DealCustomerCell({ customerId, customerName }: Props) {
     return (
       <Link
         component={RouterLink}
-        to={`/crm/clients/${encodeURIComponent(customerId)}`}
+        to={`/crm/counterparties/clients/${encodeURIComponent(customerId)}`}
         variant="body2"
         color="primary.dark"
         onClick={(event) => event.stopPropagation()}

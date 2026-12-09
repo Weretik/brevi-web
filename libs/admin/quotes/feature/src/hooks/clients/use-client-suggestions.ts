@@ -1,4 +1,4 @@
-import { useListCustomersQuery } from '@admin/clients/data-access';
+import { useListCustomersQuery } from '@admin/counterparties/data-access';
 import { useDeferredValue, useState } from 'react';
 
 import type { QuoteClientSuggestion } from '@admin/quotes/model';

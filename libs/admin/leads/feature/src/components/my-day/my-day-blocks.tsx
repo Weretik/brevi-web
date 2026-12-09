@@ -17,7 +17,8 @@ interface Props {
   onOpenLead: (id: number) => void;
 }
 
-const clientHref = (publicId: string) => `/crm/clients/${encodeURIComponent(publicId)}`;
+const clientHref = (publicId: string) =>
+  `/crm/counterparties/clients/${encodeURIComponent(publicId)}`;
 
 /** The four blocks of «Мій день» in two columns (one on a narrow screen). */
 export function MyDayBlocks({ day, state, ownTask, now, canDone, canAdd, onOpenLead }: Props) {

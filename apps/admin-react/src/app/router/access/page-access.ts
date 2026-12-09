@@ -8,6 +8,7 @@ const innerPages: readonly (readonly [string, string | readonly string[]])[] = [
   ['/references/fabric', 'materials'],
   ['/references/garment-accessory', 'materials'],
   ['/references/supplier', 'counterparties'],
+  ['/references/counterparties', 'counterparties'],
   ['/references/media', 'media'],
   ['/accounting', 'accounting'],
 ];

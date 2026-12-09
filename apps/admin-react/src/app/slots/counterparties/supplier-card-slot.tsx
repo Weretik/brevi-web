@@ -1,5 +1,5 @@
 import { canAccess, useAdminSession } from '@admin/core/auth';
-import { useSupplierPreview } from '@admin/references/feature';
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import { SupplierCardProvider } from '@admin/shared/ui';
 
 import type { ReactNode } from 'react';
