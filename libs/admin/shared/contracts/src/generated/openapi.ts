@@ -1152,12 +1152,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Photos by name and/or folder, newest first, one page at a time */
+        /**
+         * Photos or documents by name and/or folder, newest first, one page at a time
+         * @description kind=photo (default, the «Фото» page) or kind=document (PDF, the tab «Паспорти моделей», CAT-020).
+         */
         get: operations["searchMediaFiles"];
         put?: never;
         /**
-         * Upload one photo into a folder
-         * @description The file is stored on the CDN first; the library row is created only after the CDN accepted it. Upload several photos with several requests.
+         * Upload one photo or PDF document into a folder
+         * @description JPG, PNG, WebP or PDF (CAT-020). The file is stored on the CDN first; the library row is created only after the CDN accepted it. A PDF becomes kind=document with its page count and no preview; without folderId it goes to the folder «Паспорти моделей». Upload several files with several requests.
          */
         post: operations["uploadMediaFile"];
         delete?: never;
@@ -1180,6 +1183,26 @@ export interface paths {
         post?: never;
         /** Delete an unused photo from the CDN and the library */
         delete: operations["deleteMediaFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/files/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bytes of a PDF document of the library
+         * @description Only documents (kind=document); a photo or a missing file is 404. Streams the file from the CDN through the API, so pdf.js on the Admin origin can read it. Up to 20 MB, so the Upload rate limit applies.
+         */
+        get: operations["getMediaFileContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4344,11 +4367,15 @@ export interface paths {
         };
         /**
          * Get CRM leads
-         * @description Requires access:leads (view). A page of «Усі ліди»: leads still in the sheet first, newest added first. Search matches the number, company, region, industry, contacts and owner. Chip counts follow search, category and stage but not the scope.
+         * @description Requires access:leads (view). A page of the «Ліди» table: leads gone from the sheet last, the rest newest added first; `source` filters by where the lead came from. Search matches the number, company, region, industry, contacts and owner. Chip counts follow search, category and stage but not the scope.
          */
         get: operations["getCrmLeads"];
         put?: never;
-        post?: never;
+        /**
+         * Create CRM lead
+         * @description Requires access:leads (edit). «Додати лід»: a lead with source `Manual`; company and phone are required, `takeForMe` takes it at once. A company that already has a lead (case, quotes and spaces ignored) answers 409 naming it. `requestId` is new for every form: a repeat returns the first lead (200), the same id with other data answers 409.
+         */
+        post: operations["createCrmLead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4387,6 +4414,26 @@ export interface paths {
          * @description Requires access:leads (view). The active call result buttons, in order.
          */
         get: operations["getCrmLeadCallResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/leads/managers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get CRM lead managers
+         * @description Requires access:leads (view). Active (not blocked) users with the Manager role, by name: the choice of «Менеджер» in the leads table.
+         */
+        get: operations["getCrmLeadManagers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4469,6 +4516,26 @@ export interface paths {
          * @description Requires access:leads (edit). Records a call by the owner (a free lead is taken first). The lead moves to the result's stage; its open «Подзвонити» task is done; a next contact makes a new task for the actor. A retry without a date is planned the result's `retryDays` later; callback, talking and offer need a date; client and closed results end the work and ignore the date.
          */
         post: operations["recordCrmLeadCall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/leads/{id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign CRM lead owner
+         * @description Requires access:leads (edit). Sets the manager of a lead; `ownerUserId` null frees it. A Manager takes only a free lead for himself (403 otherwise, 409 with the owner's name when taken) and frees only his own; Admin and the director give any open lead to any active Manager or free it. A change of owner deletes the open «Подзвонити» task. `version` as loaded; 409 when stale.
+         */
+        put: operations["assignCrmLeadOwner"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5257,6 +5324,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crm/my-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get CRM my day
+         * @description Requires access:my-day (view). «Мій день» of the signed-in user: own open leads never called or due before the end of the Kyiv day (overdue first), own open tasks due before the end of the day or urgent (overdue first, then urgent) with their group `FromManager`, `Crm` or `Own`, and the counts of free leads, overdue items and today's calls.
+         */
+        get: operations["getCrmMyDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/my-day/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create CRM my day task
+         * @description Requires access:my-day (edit). «Моє завдання»: a task whose author and assignee are the signed-in user; it shows in «Мої завдання» and in «Мій день» as `Own`. Giving tasks to others stays «Завдання менеджерам».
+         */
+        post: operations["createCrmMyDayTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/overview": {
         parameters: {
             query?: never;
@@ -5266,7 +5373,7 @@ export interface paths {
         };
         /**
          * One page of a «Товари» tab (CAT-013)
-         * @description CatalogRead. The server searches, filters, sorts and pages the rows of one type and returns them with their prices, so the list needs this single request. Prices are read, never recalculated: sewing prices are the stored published prices of each fabric variant (automatic publication keeps them current, CAT-012); PPE prices come from the current offer and rule. prices is the lowest price of each tier among the active variants. problems lists the reasons a price is missing (of the row or of an active variant) and is empty when everything is priced. sections and withoutPrice count every row of the type, for the filter chips.
+         * @description CatalogRead. The server searches, filters, sorts and pages the rows of one type and returns them with their prices, so the list needs this single request. Prices are read, never recalculated: sewing prices are the stored published prices of each fabric variant (automatic publication keeps them current, CAT-012); PPE prices come from the current offer and rule. prices is the lowest price of each tier among the active variants. problems lists the reasons a price is missing (of the row or of an active variant) and is empty when everything is priced. sections and withoutPrice count every row of the type, for the filter chips. withoutPassport=true shows only sewing models without a PDF passport, counted in withoutPassport; hasPassport marks a row with one (CAT-020).
          */
         get: operations["getProductOverview"];
         put?: never;
@@ -5925,6 +6032,54 @@ export interface paths {
         get: operations["getPublishedSewingProducts"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/passport": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The PDF passport of a sewing model
+         * @description Needs «Товари» view. mediaFileId is null when the model has no passport; missing is true when the library file is gone. contentUrl streams the PDF from the API for pdf.js (needs «Фото» view); publicUrl is the CDN address.
+         */
+        get: operations["getSewingPassport"];
+        /**
+         * Attaches or replaces the PDF passport of a sewing model
+         * @description Needs «Товари» edit. The file must be a PDF document of the library (400 otherwise; 409 when it is not in the library). Only a sewing model has a passport (409 for PPE). Repeating it with the same file changes nothing.
+         */
+        put: operations["attachSewingPassport"];
+        post?: never;
+        /**
+         * Removes the passport from a sewing model; the PDF stays in the library
+         * @description Needs «Товари» delete. Removing a missing passport succeeds and changes nothing.
+         */
+        delete: operations["removeSewingPassport"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/passports/auto-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Links PDF passports to sewing models by the article numbers in their names
+         * @description Needs «Товари» edit. Every run of 3–6 digits in a file name is a site article (sale SKU of a fabric variant), so «ВЕРДЕ 246-247 — паспорт моделі.pdf» finds the model selling 246 and 247. Per file: status linked, alreadyLinked or notMatched with reason noArticleNumbers, articlesNotFound, articlesOfDifferentModels, modelHasOtherPassport, notADocument or fileNotFound. Without replaceExisting a model with another passport keeps it; two files for one model: the first wins. A repeat changes nothing.
+         */
+        post: operations["autoLinkSewingPassports"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6995,15 +7150,34 @@ export interface components {
             /** Format: int32 */
             revision: number;
         };
+        AssignLeadOwnerInput: {
+            /** Format: int32 */
+            ownerUserId: null | number;
+            /** Format: int32 */
+            version: number;
+        };
         AssignReminderChatRequest: {
             /** Format: int64 */
             chatId: number;
             organizations: string[];
         };
+        AttachSewingPassportRequest: {
+            /** Format: int32 */
+            mediaFileId: number;
+        };
         /** @enum {unknown} */
         AuditAction: "Create" | "Update" | "Archive" | "Restore" | "Delete" | "CutoverConfirm" | "CutoverReset" | "Void" | "Deactivate" | "Verify" | "Merge" | "Review" | "Promote" | "AttachmentAdd" | "AttachmentDelete";
         /** @enum {unknown} */
         AuditEntity: "Account" | "Category" | "Transaction" | "Transfer" | "Counterparty";
+        AutoLinkSewingPassportFile: {
+            /** Format: int32 */
+            mediaFileId: number;
+            fileName: string;
+        };
+        AutoLinkSewingPassportsRequest: {
+            files: components["schemas"]["AutoLinkSewingPassportFile"][];
+            replaceExisting: boolean;
+        };
         AvatarResponse: {
             avatarUrl: string;
         };
@@ -7451,6 +7625,24 @@ export interface components {
             /** Format: int32 */
             id: number;
             name: string;
+        };
+        CreateLeadInput: {
+            /** Format: uuid */
+            requestId: null | string;
+            company: string;
+            phone: string;
+            email: null | string;
+            region: null | string;
+            industry: null | string;
+            whomToCall: null | string;
+            comment: null | string;
+            takeForMe: boolean;
+        };
+        CreateOwnTaskInput: {
+            title: string;
+            /** Format: date-time */
+            dueAt: string;
+            description: null | string;
         };
         CreatePayrollAdjustmentInput: {
             /** Format: int32 */
@@ -9763,7 +9955,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** Format: int32 */
-            sourceId: number;
+            sourceId: null | number;
             company: string;
             category: null | string;
             categoryDescription: null | string;
@@ -9805,12 +9997,37 @@ export interface components {
             calls: components["schemas"]["LeadCallResponse"][];
             /** Format: int32 */
             version: number;
+            source: string;
+            /** Format: int64 */
+            keepinCrmClientId: null | number;
+            note: null | string;
+            lastOutcome: null | string;
+            lastComment: null | string;
         };
         LeadIndustryStatsResponse: {
             industry: string;
             categories: components["schemas"]["LeadCountResponse"][];
             /** Format: int32 */
             total: number;
+        };
+        LeadKeepinSyncResponse: {
+            /** Format: int32 */
+            received: number;
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            linked: number;
+            /** Format: int32 */
+            updated: number;
+            /** Format: int32 */
+            skipped: number;
+            warning: null | string;
+            error: null | string;
+        };
+        LeadManagerResponse: {
+            /** Format: int32 */
+            userId: number;
+            name: string;
         };
         LeadManagerStatsResponse: {
             manager: components["schemas"]["LeadPersonResponse"];
@@ -9885,12 +10102,13 @@ export interface components {
             industries: components["schemas"]["LeadIndustryStatsResponse"][];
             categories: string[];
             sync: null | components["schemas"]["LeadSyncStateResponse"];
+            keepinSync: null | components["schemas"]["LeadSyncStateResponse"];
         };
         LeadSummaryResponse: {
             /** Format: int64 */
             id: number;
             /** Format: int32 */
-            sourceId: number;
+            sourceId: null | number;
             company: string;
             category: null | string;
             region: null | string;
@@ -9911,6 +10129,12 @@ export interface components {
             inSheet: boolean;
             /** Format: int32 */
             version: number;
+            source: string;
+            lastOutcome: null | string;
+            lastComment: null | string;
+            contacts: null | string;
+            email: null | string;
+            whomToCall: null | string;
         };
         LeadSyncResponse: {
             /** Format: int32 */
@@ -9927,11 +10151,8 @@ export interface components {
             at: string;
             /** Format: int32 */
             duplicates: number;
-            /** Format: int32 */
-            assigned: number;
-            /** Format: int32 */
-            calls: number;
             warning: null | string;
+            keepin: null | components["schemas"]["LeadKeepinSyncResponse"];
         };
         LeadSyncStateResponse: {
             /** Format: date-time */
@@ -10073,6 +10294,10 @@ export interface components {
             height: null | number;
             /** Format: date-time */
             createdAt: string;
+            kind: string;
+            /** Format: int32 */
+            pageCount: null | number;
+            contentUrl: null | string;
         };
         MediaFolderInput: {
             name: string;
@@ -10148,6 +10373,44 @@ export interface components {
             grants: {
                 [key: string]: string[];
             };
+        };
+        MyDayResponse: {
+            leads: components["schemas"]["LeadSummaryResponse"][];
+            tasks: components["schemas"]["MyDayTaskResponse"][];
+            /** Format: int32 */
+            freeLeads: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            callsToday: number;
+            /** Format: date-time */
+            at: string;
+        };
+        MyDayTaskResponse: {
+            /** Format: int64 */
+            id: number;
+            number: string;
+            title: string;
+            description: null | string;
+            status: string;
+            lane: string;
+            group: string;
+            isUrgent: boolean;
+            isOverdue: boolean;
+            /** Format: date-time */
+            dueAt: string;
+            author: components["schemas"]["TaskPersonResponse"];
+            /** Format: uuid */
+            customerPublicId: null | string;
+            customerName: null | string;
+            /** Format: int64 */
+            leadId: null | number;
+            /** Format: int32 */
+            stepsTotal: number;
+            /** Format: int32 */
+            stepsDone: number;
+            /** Format: int32 */
+            version: number;
         };
         NamedReferenceAdminDetail: {
             /** Format: int32 */
@@ -10361,6 +10624,26 @@ export interface components {
             totalPages: number;
             /** Format: int64 */
             totalRecords: number;
+        };
+        PassportLinkReport: {
+            files: components["schemas"]["PassportLinkResult"][];
+            /** Format: int32 */
+            linked: number;
+            /** Format: int32 */
+            alreadyLinked: number;
+            /** Format: int32 */
+            notMatched: number;
+        };
+        PassportLinkResult: {
+            /** Format: int32 */
+            mediaFileId: number;
+            fileName: string;
+            status: string;
+            reason: null | string;
+            /** Format: int32 */
+            productId: null | number;
+            modelCode: null | string;
+            modelName: null | string;
         };
         PayrollAdjustmentResponse: {
             /** Format: int32 */
@@ -11548,6 +11831,8 @@ export interface components {
             variants: components["schemas"]["ProductOverviewVariant"][];
             mainPhotoUrl: null | string;
             mainPhotoFullUrl: null | string;
+            /** @default false */
+            hasPassport: boolean;
         };
         ProductOverviewPage: {
             items: components["schemas"]["ProductOverviewItem"][];
@@ -11567,6 +11852,11 @@ export interface components {
              * @default 0
              */
             inactive: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            withoutPassport: number;
         };
         ProductOverviewVariant: {
             /** Format: int64 */
@@ -13638,6 +13928,18 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
             comment: null | string;
+        };
+        SewingPassportResponse: {
+            /** Format: int32 */
+            productId: number;
+            /** Format: int32 */
+            mediaFileId: null | number;
+            fileName: null | string;
+            publicUrl: null | string;
+            contentUrl: null | string;
+            /** Format: int32 */
+            pageCount: null | number;
+            missing: boolean;
         };
         SewingPriceRange: {
             /** Format: double */
@@ -16576,6 +16878,7 @@ export interface operations {
                 includeSubfolders?: boolean;
                 page?: number;
                 pageSize?: number;
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -16590,6 +16893,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaFilePage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -16697,6 +17009,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getMediaFileContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
@@ -21639,6 +21980,7 @@ export interface operations {
                 stage?: string;
                 page?: number;
                 pageSize?: number;
+                source?: string;
             };
             header?: never;
             path?: never;
@@ -21653,6 +21995,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeadPageResponse"];
+                };
+            };
+        };
+    };
+    createCrmLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLeadInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponse"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponse"];
                 };
             };
         };
@@ -21693,6 +22068,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeadCallResultResponse"][];
+                };
+            };
+        };
+    };
+    getCrmLeadManagers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadManagerResponse"][];
                 };
             };
         };
@@ -21777,6 +22172,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RecordLeadCallInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponse"];
+                };
+            };
+        };
+    };
+    assignCrmLeadOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignLeadOwnerInput"];
             };
         };
         responses: {
@@ -22945,6 +23366,50 @@ export interface operations {
             };
         };
     };
+    getCrmMyDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDayResponse"];
+                };
+            };
+        };
+    };
+    createCrmMyDayTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOwnTaskInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetailResponse"];
+                };
+            };
+        };
+    };
     getProductOverview: {
         parameters: {
             query?: {
@@ -22957,6 +23422,7 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 active?: boolean;
+                withoutPassport?: boolean;
             };
             header?: never;
             path?: never;
@@ -23986,6 +24452,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SewingPublishedProductPrices"][];
+                };
+            };
+        };
+    };
+    getSewingPassport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SewingPassportResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    attachSewingPassport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachSewingPassportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SewingPassportResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    removeSewingPassport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SewingPassportResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    autoLinkSewingPassports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoLinkSewingPassportsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassportLinkReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
