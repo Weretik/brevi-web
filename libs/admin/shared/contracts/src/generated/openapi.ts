@@ -5324,6 +5324,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crm/tasks/keepincrm-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import manager tasks from KeepinCRM
+         * @description Page access:manager-tasks, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM task (GET /tasks, 25 a page, paced under KeepinCRM's 100 requests a minute) and adds or refreshes manager tasks by the KeepinCRM task id in one save: open tasks and tasks completed in the last 90 days; older completed ones are skipped. A task changed in Brevi since its import is left as it is. The KeepinCRM client links the task to a client of «Клієнти», else to a lead; the responsible and the creator are matched to Brevi managers by e-mail, then by name, else they are whoever pressed the button. 409 while another import runs; 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.
+         */
+        post: operations["importManagerTasksFromKeepinCrm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crm/my-day": {
         parameters: {
             query?: never;
@@ -9981,6 +10001,26 @@ export interface components {
             dryRun: boolean;
             /** @default false */
             deleteMissing: boolean;
+        };
+        ImportTasksFromKeepinCrmResponse: {
+            /** Format: int32 */
+            received: number;
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            updated: number;
+            /** Format: int32 */
+            unchanged: number;
+            /** Format: int32 */
+            changedInBrevi: number;
+            /** Format: int32 */
+            oldCompletedSkipped: number;
+            /** Format: int32 */
+            assigneeNotFound: number;
+            /** Format: int32 */
+            linkedToCustomer: number;
+            /** Format: int32 */
+            linkedToLead: number;
         };
         InformationBlockAdminDetail: {
             titleUk: string;
@@ -14708,6 +14748,8 @@ export interface components {
             version: number;
             /** Format: int64 */
             leadId: null | number;
+            /** @default false */
+            isFromKeepinCrm: boolean;
         };
         TaskEventResponse: {
             kind: string;
@@ -14803,6 +14845,7 @@ export interface components {
             version: number;
             /** Format: date-time */
             createdAt: string;
+            isFromKeepinCrm: boolean;
         };
         TimesheetChangeResponse: {
             /** Format: int32 */
@@ -23526,6 +23569,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskDetailResponse"];
+                };
+            };
+        };
+    };
+    importManagerTasksFromKeepinCrm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportTasksFromKeepinCrmResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
