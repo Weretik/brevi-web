@@ -19,7 +19,7 @@ describe('mapItemDescription', () => {
             color: 'сірий',
             normPerItem: 2.4,
             plan: 12,
-            unit: 'м',
+            unit: 'Metre',
           },
           {
             purpose: 'Блискавка',
@@ -28,7 +28,7 @@ describe('mapItemDescription', () => {
             color: null,
             normPerItem: null,
             plan: null,
-            unit: 'шт.',
+            unit: 'Piece',
           },
         ],
       }),
@@ -46,7 +46,7 @@ describe('mapItemDescription', () => {
           color: 'сірий',
           normPerItem: 2.4,
           plan: 12,
-          unit: 'м',
+          unit: 'Metre',
         },
         {
           purpose: 'Блискавка',
@@ -55,7 +55,7 @@ describe('mapItemDescription', () => {
           color: null,
           normPerItem: null,
           plan: null,
-          unit: 'шт.',
+          unit: 'Piece',
         },
       ],
     });
@@ -74,7 +74,7 @@ describe('mapItemDescription', () => {
         fabricComposition: null,
         fabricDensity: null,
         compositionConfirmed: true,
-        composition: [{ purpose: '', unit: 'м' }],
+        composition: [{ purpose: '', unit: 'Metre' }],
       }),
     ).toThrow();
   });

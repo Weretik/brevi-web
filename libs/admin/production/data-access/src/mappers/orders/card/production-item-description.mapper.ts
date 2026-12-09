@@ -4,11 +4,14 @@ import {
   nonEmptyText,
   nullableNumber,
   nullableText,
+  oneOf,
   record,
   text,
 } from '../../../validators/production-response';
 
 import type { ItemCompositionRow, ItemDescription } from '@admin/production/model';
+
+const units = ['Metre', 'Piece', 'Service', 'Kilogram'] as const;
 
 function mapCompositionRow(value: unknown): ItemCompositionRow {
   const row = record(value, 'рядок комплектації');
@@ -19,7 +22,7 @@ function mapCompositionRow(value: unknown): ItemCompositionRow {
     color: nullableText(row['color'], 'колір матеріалу'),
     normPerItem: nullableNumber(row['normPerItem'], 'норма на одиницю'),
     plan: nullableNumber(row['plan'], 'план матеріалу'),
-    unit: text(row['unit'], 'одиниця'),
+    unit: oneOf(row['unit'], units, 'одиниця'),
   };
 }
 

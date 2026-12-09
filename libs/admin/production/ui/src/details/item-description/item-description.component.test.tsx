@@ -16,7 +16,7 @@ const row = {
   color: 'сірий',
   normPerItem: 2.4,
   plan: 12,
-  unit: 'м',
+  unit: 'Metre',
 };
 
 const item = {

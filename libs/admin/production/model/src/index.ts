@@ -451,3 +451,17 @@ export { fabricDeviation } from './queries/order-items/production-item-fabric';
 export type { FabricDeviation } from './queries/order-items/production-item-fabric';
 export { orderSewnTotals } from './queries/order-items/production-order-sewn';
 export type { SewnProgress } from './queries/order-items/production-order-sewn';
+export {
+  formatSheetAmount,
+  formatSheetDay,
+  formatSheetFabric,
+  formatSheetQuantity,
+  formatSheetQuote,
+  formatSheetRate,
+  formatSheetTimestamp,
+  formatTaskNumber,
+} from './mappers/sheet-format';
+export { applicationRows, compositionRows, sheetRemarks } from './mappers/sheet-rows';
+export type { SheetApplicationRow, SheetCompositionRow } from './mappers/sheet-rows';
+export { anyPassport, noPassportPages } from './mappers/sheet-passport';
+export type { PassportPage, PassportPagesSource } from './mappers/sheet-passport';

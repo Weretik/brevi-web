@@ -71,6 +71,24 @@ const order = {
       technicalChanges: null,
       comment: null,
       applications: [{ kind: 'Embroidery', place: 'груди', description: null, color: null }],
+      description: {
+        category: 'Куртка',
+        season: 'Зима',
+        fabricComposition: '100% бавовна',
+        fabricDensity: '245',
+        compositionConfirmed: false,
+        composition: [
+          {
+            purpose: 'Верх',
+            materialCode: 'FAB-1',
+            materialName: null,
+            color: 'чорний',
+            normPerItem: 1.7,
+            plan: 17,
+            unit: 'Metre',
+          },
+        ],
+      },
       plannedFabricMeters: 17,
       sewingRate: null,
       reportUnitPrice: null,
@@ -120,7 +138,20 @@ describe('production order mappers', () => {
       ],
     });
     expect(mapped.items[0].description).toMatchObject({ category: 'Куртки', composition: [] });
-    expect(mapProductionOrder(order).items[0].description).toBeNull();
+    expect(
+      mapProductionOrder({ ...order, items: [{ ...order.items[0], description: null }] }).items[0]
+        .description,
+    ).toBeNull();
+  });
+
+  it('maps the item description of the print form', () => {
+    const { description } = mapProductionOrder(order).items[0];
+    expect(description).toMatchObject({
+      category: 'Куртка',
+      season: 'Зима',
+      compositionConfirmed: false,
+      composition: [{ purpose: 'Верх', normPerItem: 1.7, plan: 17, unit: 'Metre' }],
+    });
   });
 
   it('maps a linked embroidery calculation and one that was removed', () => {

@@ -18,7 +18,7 @@ interface Props {
 
 /** Planned fabric per colour from the saved composition, in metres. */
 function fabricByColor(item: ProductionItem) {
-  return (item.description?.composition ?? []).filter((x) => x.unit === 'м' && x.plan !== null);
+  return (item.description?.composition ?? []).filter((x) => x.unit === 'Metre' && x.plan !== null);
 }
 
 /**

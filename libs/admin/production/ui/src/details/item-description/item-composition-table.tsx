@@ -1,4 +1,4 @@
-import { formatMeters } from '@admin/production/model';
+import { formatSheetAmount } from '@admin/production/model';
 import {
   Alert,
   Paper,
@@ -20,9 +20,7 @@ interface Props {
 
 const mono = { fontFamily: 'var(--admin-font-mono)', whiteSpace: 'nowrap' } as const;
 
-const amount = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
-const quantity = (value: number | null, unit: string) =>
-  value === null ? '—' : unit === 'м' ? formatMeters(value) : `${amount.format(value)} ${unit}`;
+const quantity = formatSheetAmount;
 
 const material = (row: ItemCompositionRow) =>
   [[row.materialCode, row.materialName].filter(Boolean).join(' · '), row.color]

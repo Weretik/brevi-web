@@ -37,26 +37,28 @@ export interface ProductionOrderPermissions {
   canSendTelegram: boolean;
 }
 
-/** A row of «Збережена комплектація» of an item: purpose, material, norm per piece and plan. */
+/** A row of «Збережена комплектація» of the print form. */
 export interface ItemCompositionRow {
-  /** «Верх», «Утеплювач», «Підкладка»; as the backend names it. */
+  /** Верх, Підкладка, Утеплювач, Фліс. */
   purpose: string;
   materialCode: string | null;
   materialName: string | null;
+  /** The colour of the fabric of «Верх»; null for the other layers. */
   color: string | null;
+  /** Per garment; null when the norm is not set. */
   normPerItem: number | null;
+  /** The norm × the quantity; null when the norm is not set. */
   plan: number | null;
-  /** «м», «шт.». */
-  unit: string;
+  unit: 'Metre' | 'Piece' | 'Service' | 'Kilogram';
 }
 
-/** What the manager's task form shows above the saved composition; null for an old item without it. */
+/** «Опис» of an item as the form «Завдання на виробництво» lays it out; the manager types none of it. */
 export interface ItemDescription {
   category: string;
   season: string | null;
   fabricComposition: string | null;
   fabricDensity: string | null;
-  /** False: the quote's composition was not confirmed, so the rows may differ from the quote. */
+  /** False: «Склад збереженого КП не підтверджено»; the rows are only what is known. */
   compositionConfirmed: boolean;
   composition: ItemCompositionRow[];
 }
