@@ -1,5 +1,0 @@
-{
-  "extends": "../../../../tsconfig.base.json",
-  "compilerOptions": { "moduleResolution": "bundler", "strict": true },
-  "clients": [{ "path": "./tsconfig.lib.json" }, { "path": "./tsconfig.spec.json" }]
-}

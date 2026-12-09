@@ -1,5 +1,5 @@
 import { activityLogRoutes } from '@admin/activity-log/feature';
-import { createClientsRoutes } from '@admin/clients/feature';
+import { createClientsRoutes } from '@admin/counterparties/feature';
 import { createContentRoutes } from '@admin/content/feature';
 import { createDashboardRoutes } from '@admin/dashboard/feature';
 import { createEmbroideryRoutes } from '@admin/embroidery/feature';
