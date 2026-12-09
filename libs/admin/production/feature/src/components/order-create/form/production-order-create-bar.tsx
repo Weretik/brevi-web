@@ -26,10 +26,7 @@ export function ProductionOrderCreateBar({ filled, total, saving, created, noIte
         gap: 2,
       }}
     >
-      <Typography
-        aria-live="polite"
-        color={filled === total && total > 0 ? 'success.main' : undefined}
-      >
+      <Typography aria-live="polite">
         Заповнено {filled} з {total}
       </Typography>
       <Button

@@ -2,7 +2,7 @@ import { formatDay } from '@admin/production/model';
 import { ProductionItemDescription } from '@admin/production/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { ItemFabricSection } from '@admin/warehouse/feature';
-import { Tab, Tabs } from '@mui/material';
+import { Box, Tab, Tabs } from '@mui/material';
 
 import { ProductionItemFilesTab } from './production-item-files-tab';
 import { ProductionItemNav } from './production-item-nav';
@@ -61,6 +61,7 @@ export function ProductionItemPanel({
   onMessage,
 }: Props) {
   const seesWork = order.permissions.seesSewingRate;
+  const shownTab = tab === 'work' && !seesWork ? 'description' : tab;
   const files = order.files.filter((file) => file.itemId === item.id);
   const fabric = [item.fabricCode, [item.mainColor, ...item.additionalColors].join(' + ')]
     .filter(Boolean)
@@ -82,52 +83,67 @@ export function ProductionItemPanel({
       onSubmit={onClose}
     >
       <Tabs
-        value={tab === 'work' && !seesWork ? 'description' : tab}
+        value={shownTab}
+        aria-label="Розділи позиції"
         onChange={(_event, value: ProductionItemTab) => onTab(value)}
         variant="scrollable"
         allowScrollButtonsMobile
         sx={{ mt: -2, mb: 2, borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab value="description" label="Опис" />
-        {seesWork && <Tab value="work" label="Робота" />}
-        <Tab value="fabric" label="Тканина" />
-        <Tab value="files" label={files.length ? `Файли ${files.length}` : 'Файли'} />
-        <Tab value="stages" label="Стадії" />
+        <Tab
+          value="description"
+          label="Опис"
+          id={`item-tab-description`}
+          aria-controls="item-tabpanel"
+        />
+        {seesWork && (
+          <Tab value="work" label="Робота" id={`item-tab-work`} aria-controls="item-tabpanel" />
+        )}
+        <Tab value="fabric" label="Тканина" id={`item-tab-fabric`} aria-controls="item-tabpanel" />
+        <Tab
+          value="files"
+          label={files.length ? `Файли ${files.length}` : 'Файли'}
+          id="item-tab-files"
+          aria-controls="item-tabpanel"
+        />
+        <Tab value="stages" label="Стадії" id={`item-tab-stages`} aria-controls="item-tabpanel" />
       </Tabs>
-      {(tab === 'description' || (tab === 'work' && !seesWork)) && (
-        <ProductionItemDescription order={order} item={item} files={files} />
-      )}
-      {tab === 'work' && seesWork && (
-        <ProductionItemWorkSection order={order} item={item} onMessage={onMessage} />
-      )}
-      {tab === 'fabric' && (
-        <ItemFabricSection
-          orderId={order.id}
-          itemId={item.id}
-          scope="orders"
-          onMessage={onMessage}
-        />
-      )}
-      {tab === 'files' && (
-        <ProductionItemFilesTab
-          order={order}
-          item={item}
-          busy={busy}
-          onUpload={onUpload}
-          onUploadOrder={onUploadOrder}
-          onDelete={onDeleteFile}
-        />
-      )}
-      {tab === 'stages' && (
-        <ProductionItemStagesTab
-          order={order}
-          item={item}
-          busy={busy}
-          onAskStage={onAskStage}
-          onShip={onShip}
-          onCancelShipment={onCancelShipment}
-        />
-      )}
+      <Box id="item-tabpanel" role="tabpanel" aria-labelledby={`item-tab-${shownTab}`}>
+        {(tab === 'description' || (tab === 'work' && !seesWork)) && (
+          <ProductionItemDescription order={order} item={item} files={files} />
+        )}
+        {tab === 'work' && seesWork && (
+          <ProductionItemWorkSection order={order} item={item} onMessage={onMessage} />
+        )}
+        {tab === 'fabric' && (
+          <ItemFabricSection
+            orderId={order.id}
+            itemId={item.id}
+            scope="orders"
+            onMessage={onMessage}
+          />
+        )}
+        {tab === 'files' && (
+          <ProductionItemFilesTab
+            order={order}
+            item={item}
+            busy={busy}
+            onUpload={onUpload}
+            onUploadOrder={onUploadOrder}
+            onDelete={onDeleteFile}
+          />
+        )}
+        {tab === 'stages' && (
+          <ProductionItemStagesTab
+            order={order}
+            item={item}
+            busy={busy}
+            onAskStage={onAskStage}
+            onShip={onShip}
+            onCancelShipment={onCancelShipment}
+          />
+        )}
+      </Box>
     </ReferenceEditorDrawer>
   );
 }
