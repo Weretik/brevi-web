@@ -185,6 +185,19 @@ describe('legacy Admin navigation', () => {
     expect(item(['Accountant'], 'service-manager', 'leads')).toBeUndefined();
   });
 
+  it('shows «Угоди» to Manager and Admin and hides it from other roles by default', () => {
+    const paths = new Set(['/crm/deals']);
+    const deals = (roles: string[]) =>
+      createNavigation(paths, as(...roles))
+        .find((group) => group.id === 'service-manager')
+        ?.items.find((item) => item.id === 'deals');
+
+    expect(deals(['Manager'])?.to).toBe('/crm/deals');
+    expect(deals(['Admin'])?.label).toBe('Угоди');
+    expect(deals(['Accountant'])).toBeUndefined();
+    expect(deals(['WorkshopChief'])).toBeUndefined();
+  });
+
   it('shows the «Швейний цех» pages to the head of the workshop and Admin only', () => {
     const paths = new Set([
       '/production/orders',
