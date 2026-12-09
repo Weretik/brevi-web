@@ -12,7 +12,7 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
     section: 'Робота',
     label: 'Менеджер сервісу',
     items: [
-      { id: 'my-day', label: 'Мій день', path: '/crm/my-day', access: 'my-day' },
+      { id: 'my-day', label: 'Мій день', path: '/crm/my-day', access: ['my-day', 'tasks'] },
       { id: 'leads', label: 'Ліди', path: '/crm/leads', access: 'leads' },
       {
         id: 'site-requests',
@@ -27,7 +27,6 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
         path: '/crm/embroidery',
         access: 'embroidery',
       },
-      { id: 'tasks', label: 'Мої завдання', path: '/crm/tasks', access: 'tasks' },
       {
         id: 'counterparties',
         label: 'Контрагенти',

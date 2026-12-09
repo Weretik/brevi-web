@@ -17,7 +17,7 @@ import { useTaskNotice } from '../../hooks/notice/use-task-notice';
 import type { TaskViewer } from '@admin/tasks/model';
 
 /**
- * «Менеджер сервісу › Мої завдання» (K2). A Manager sees own cards; Director and Admin see
+ * «Мій день › Усі завдання» (K2, formerly «Мої завдання»). A Manager sees own cards; Director and Admin see
  * everyone's, filter by manager and manage tasks right here in the same side panel.
  */
 export default function TaskBoardPage({
@@ -39,8 +39,8 @@ export default function TaskBoardPage({
   return (
     <Box>
       <ReferencePageHeader
-        overline="Менеджер сервісу"
-        title="Мої завдання"
+        overline="Мій день"
+        title="Усі завдання"
         subtitle={
           viewer.isAdmin
             ? 'Дошка завдань усіх менеджерів'

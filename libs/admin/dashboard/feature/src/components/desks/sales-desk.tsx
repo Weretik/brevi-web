@@ -38,11 +38,7 @@ export function SalesDesk({ viewer, today }: SalesDeskProps) {
     <Stack spacing={2}>
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.25 }}>
         {sees.clients && (
-          <Button
-            component={RouterLink}
-            to="/crm/counterparties"
-            variant="outlined"
-          >
+          <Button component={RouterLink} to="/crm/counterparties" variant="outlined">
             Клієнти
           </Button>
         )}
@@ -82,7 +78,7 @@ export function SalesDesk({ viewer, today }: SalesDeskProps) {
         {desk.burning && desk.burning.rows.length > 0 && (
           <DeskListCard
             id="burning-tasks"
-            link={{ label: 'Мої завдання', to: '/crm/tasks' }}
+            link={{ label: 'Усі завдання', to: '/crm/my-day?tab=tasks' }}
             list={desk.burning}
             moreText={(more) => `І ще ${more} — у «Мої завдання».`}
             title="Завдання, що горять"

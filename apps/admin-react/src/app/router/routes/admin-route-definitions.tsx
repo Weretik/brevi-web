@@ -4,7 +4,7 @@ import { createCounterpartiesRoutes } from '@admin/counterparties/feature';
 import { createDashboardRoutes } from '@admin/dashboard/feature';
 import { dealsRoutes } from '@admin/deals/feature';
 import { createEmbroideryRoutes } from '@admin/embroidery/feature';
-import { createLeadsRoutes } from '@admin/leads/feature';
+import { createLeadsRoutes, myDayPath } from '@admin/leads/feature';
 import { mediaRoutes } from '@admin/media/feature';
 import {
   createProductionOrderRoutes,
@@ -42,12 +42,37 @@ import {
   useLeadViewer,
   useSiteRequestViewer,
 } from '../../slots/leads/use-lead-viewer';
+import { MyDayWorkspace } from '../../slots/my-day/my-day-workspace';
+import { TasksRedirect } from '../../slots/my-day/tasks-redirect';
 import { useProductionOrderActor } from '../../slots/production/use-production-order-actor';
 import { useWorkshopPeopleAccess } from '../../slots/production/use-workshop-people-access';
 import { useQuoteActor } from '../../slots/quotes/use-quote-actor';
 import { useQuoteSupplierCard } from '../../slots/quotes/use-quote-supplier-card';
 import { useTaskViewer } from '../../slots/tasks/use-task-viewer';
 import { useWarehouseAccess } from '../../slots/warehouse/use-warehouse-access';
+
+/** Task pages need a role check, so the router wraps them instead of listing them above. */
+export const tasksRoutes = createTasksRoutes({ useTaskViewer });
+
+/** «Мій день» holds «Сьогодні» (leads) and «Усі завдання» (the task board); `/crm/tasks` leads there. */
+const leadsRoutes = createLeadsRoutes({
+  useLeadViewer,
+  useLeadStatsViewer,
+  useSiteRequestViewer,
+}).map((route) =>
+  route.path === myDayPath
+    ? {
+        ...route,
+        element: <MyDayWorkspace today={route.element} tasks={tasksRoutes.board[0]?.element} />,
+      }
+    : route,
+);
+
+/** The old «Мої завдання» address. */
+export const tasksBoardRedirect = tasksRoutes.board.map((route) => ({
+  path: route.path,
+  element: <TasksRedirect myDayPath={myDayPath} />,
+}));
 
 export const adminRouteDefinitions = [
   ...createDashboardRoutes({ useViewer: useDashboardViewer }),
@@ -58,7 +83,7 @@ export const adminRouteDefinitions = [
     useSupplierCard: useQuoteSupplierCard,
     workshopCard: QuoteProductionOrders,
   }),
-  ...createLeadsRoutes({ useLeadViewer, useLeadStatsViewer, useSiteRequestViewer }),
+  ...leadsRoutes,
   ...dealsRoutes,
   ...productsRoutes,
   ...remindersRoutes,
@@ -78,9 +103,6 @@ export const adminRouteDefinitions = [
   ...backgroundTasksRoutes,
   ...activityLogRoutes,
 ];
-
-/** Task pages need a role check, so the router wraps them instead of listing them above. */
-export const tasksRoutes = createTasksRoutes({ useTaskViewer });
 
 /** «Ціна вишивки» is for Admin and Manager, so the router wraps it too. */
 export const embroideryRoutes = createEmbroideryRoutes({ useEmbroideryViewer });

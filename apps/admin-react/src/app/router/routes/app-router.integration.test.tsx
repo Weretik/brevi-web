@@ -103,7 +103,6 @@ describe('React Admin routing', () => {
           'Заявки з сайту',
           'Комерційні пропозиції',
           'Ціна вишивки',
-          'Мої завдання',
           'Контрагенти',
           'Угоди',
         ],
@@ -138,7 +137,7 @@ describe('React Admin routing', () => {
         section === 'Загальні довідники'
           ? 6
           : section === 'Менеджер сервісу'
-            ? 8
+            ? 7
             : section === 'Швейний цех'
               ? 3
               : section === 'Склад тканин'
@@ -185,6 +184,58 @@ describe('React Admin routing', () => {
   });
 
   // Includes the first lazy-loaded reference module and grid on a cold worker.
+  it('sends the old «Мої завдання» URL to «Мій день › Усі завдання» and switches to «Сьогодні»', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/crm/tasks');
+    renderApp();
+    await vi.dynamicImportSettled();
+    expect(await screen.findByRole('heading', { name: 'Усі завдання' })).toBeVisible();
+    expect(window.location.pathname).toBe('/crm/my-day');
+    expect(window.location.search).toBe('?tab=tasks');
+    const navigation = screen.getByRole('navigation', { name: 'Основна навігація' });
+    expect(within(navigation).getByRole('link', { name: /Мій день/ })).toHaveAttribute(
+      'href',
+      '/crm/my-day',
+    );
+    await user.click(screen.getByRole('tab', { name: 'Сьогодні' }));
+    await vi.dynamicImportSettled();
+    expect(await screen.findByRole('heading', { name: 'Мій день' })).toBeVisible();
+    expect(window.location.search).toBe('');
+  }, 15_000);
+
+  it('keeps the task of an old «Мої завдання» link', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        ),
+      ),
+    );
+    window.history.replaceState({}, '', '/crm/tasks?task=5');
+    renderApp();
+    await vi.dynamicImportSettled();
+    expect(
+      await screen.findByRole('heading', { name: 'Усі завдання', hidden: true }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/crm/my-day');
+    expect(window.location.search).toBe('?tab=tasks&task=5');
+  }, 15_000);
+
   it('sends the old suppliers URL to «Менеджер сервісу → Контрагенти» inside the Brevi shell', async () => {
     // A new body per request: the shell also asks for the task overview of «Робочий стіл».
     vi.stubGlobal(

@@ -48,7 +48,7 @@ export function CustomerTasks({ customerPublicId, from, to }: Props) {
         narrowed={Boolean(from || to)}
         paginationModel={pagination}
         onPaginationModelChange={setPagination}
-        onOpen={(id) => navigate(`/crm/tasks?task=${id}`)}
+        onOpen={(id) => navigate(`/crm/my-day?tab=tasks&task=${id}`)}
       />
     </Stack>
   );

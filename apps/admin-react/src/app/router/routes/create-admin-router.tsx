@@ -19,6 +19,7 @@ import {
   productionOrderRoutes,
   productionReportRoutes,
   productionRoutes,
+  tasksBoardRedirect,
   tasksRoutes,
 } from './admin-route-definitions';
 import { AdminRouteLayout } from './admin-route-layout';
@@ -55,7 +56,7 @@ export function createAdminRouter() {
           children: [
             ...adminRouteDefinitions,
             ...tasksRoutes.admin,
-            ...tasksRoutes.board,
+            ...tasksBoardRedirect,
             ...embroideryRoutes,
             ...productionRoutes,
             ...productionReportRoutes,

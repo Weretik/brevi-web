@@ -3,6 +3,7 @@ import { legacyGroups } from '../navigation/legacy-menu';
 /** Pages reached from inside another page, not from the menu. */
 const innerPages: readonly (readonly [string, string | readonly string[]])[] = [
   ['/crm/clients', 'counterparties'],
+  ['/crm/tasks', 'tasks'],
   ['/crm/quote-introductions', 'quotes'],
   ['/crm/quote-settings', 'quote-settings'],
   ['/references/fabric', 'materials'],

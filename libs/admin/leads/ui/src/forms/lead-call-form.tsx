@@ -102,8 +102,8 @@ export function LeadCallForm({
       </Box>
       {takesDate && (
         <Typography variant="caption" color="text.secondary">
-          Наступний контакт стане задачею «Подзвонити: {company}» у «Мої завдання», і лід
-          повернеться у «Мій день» того дня.
+          Наступний контакт стане задачею «Подзвонити: {company}» у «Мій день», і лід повернеться у
+          «Мій день» того дня.
         </Typography>
       )}
     </Box>
