@@ -1,5 +1,7 @@
 # Admin: photo library «Фото»
 
+**Model passports (2026-12-09):** `/media` is «Медіатека» with two tabs, «Фото» (this card; the list, the picker and the product editor ask for `kind=photo`) and «Паспорти моделей» (`?tab=passports`, PDF documents), described in [model passports](products/model-passports.md). The page body of «Фото» is now `pages/media-photos-content.tsx`; `pages/media-library-page.tsx` holds the tabs.
+
 **Status:** implementation exists, checked 2026-11-03. [SDD](../../specs/admin/media/001-photo-library/README.md), [consumer contract](../../specs/admin/media/001-photo-library/contracts/api-contract.md).
 
 The sidebar group «Фото» opens `/media` (the old `/references/media` redirects there). The left column is the folder tree with «Усі фото» and photo counts; the right side has the search row, the chips «З підпапками» / «Лише ця папка», and a grid of photo cards with selection and pages of 48. «Завантажити фото» or dropping files anywhere on the page uploads several photos into the open folder (a full-screen drop overlay names the target folder). Results and errors show as toasts in the top right corner: green for success, yellow for warnings, red for errors; they hide by themselves. Grid cards load the small WebP preview (`thumbnailUrl`) and fall back to the original, and show the size in pixels when known. A photo opens in the side panel with its usages and «Редагувати» (name, alt, folder); selected photos can be moved or deleted. The folder menu creates subfolders, renames, moves and deletes empty folders. Data comes from the BreviERP Media API; folders are virtual and never change CDN URLs.
@@ -41,7 +43,8 @@ libs/admin/media/
     forms/  details/  dialogs/  feedback/          # folder/photo forms, folder select, details, confirm, upload progress, toasts, drop overlay
   feature/src/
     media.routes.tsx                               # /media and the old /references/media redirect
-    pages/library/media-library-page.tsx           # composes the page
+    pages/media-library-page.tsx                   # tabs «Фото» / «Паспорти моделей»
+    pages/media-photos-content.tsx                 # composes «Фото»
     state/media-library-url-state.ts               # ?folder=&q=&sub=0&page=
     hooks/{library,folders,files}/                 # search, selection, toasts, tree state, editors, upload queue, file drop, move, delete
     hooks/picker/use-media-picker.ts               # picker state: own folder/search, ticks across pages, upload → ticked

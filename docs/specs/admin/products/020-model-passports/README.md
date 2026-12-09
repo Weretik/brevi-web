@@ -1,6 +1,6 @@
 # 020 — Model passports («Паспорти моделей»)
 
-**Status:** implemented 2026-12-09 (Admin, stage 2). **Backend:** BreviERP CAT-020 (`docs/sdd/specs/catalog/020-model-passports`, branch `feat/model-passports-media`, PR Weretik/BreviERP#239); contract synced with `npm run contracts:sync -- --ref feat/model-passports-media` (see [SOURCE.md](../../../../contracts/openapi/SOURCE.md)). **Client:** Admin React. **Domains:** `libs/admin/media`, `libs/admin/products`.
+**Status:** implemented 2026-12-09 (Admin, stage 2); [final audit](code-audit/audit.md). **Backend:** BreviERP CAT-020 (`docs/sdd/specs/catalog/020-model-passports`, branch `feat/model-passports-media`, PR Weretik/BreviERP#239); contract synced with `npm run contracts:sync -- --ref feat/model-passports-media` (see [SOURCE.md](../../../../contracts/openapi/SOURCE.md)). **Client:** Admin React. **Domains:** `libs/admin/media`, `libs/admin/products`.
 
 Every sewing model has one PDF passport (drawings, measurements, sewing instructions). The owner approved the plan on 2026-12-09: the PDFs live in the library («Фото» → tab «Паспорти моделей»), the model keeps a reference to its file, staff drop all 124 PDFs at once and the backend links them by the site article numbers in the names. The print from «Виробничі завдання» is a later Production feature (stage 3).
 
@@ -38,7 +38,7 @@ Every sewing model has one PDF passport (drawings, measurements, sewing instruct
 
 **Contract:** `searchMediaFiles` (`kind`), `uploadMediaFile`, `getMediaFileContent`, `deleteMediaFile`, `getMediaFile` (usages); `getSewingPassport`, `attachSewingPassport`, `removeSewingPassport`, `autoLinkSewingPassports`; `getProductOverview` (`withoutPassport`, `hasPassport`). Generated types in `@admin/shared/contracts`; responses are runtime-checked and mapped in `data-access`; `status`/`reason`/`kind` strings are narrowed to model unions in the mappers.
 
-**Idempotency and locks ([rules](../../../standards/shared/idempotency-rules.md)):** no operation takes a `requestId` (backend CAT-020: attach and remove set a target value, auto-link is idempotent by state, upload creates a file like photos). Every control has a pending lock: the upload button and drop while the queue or auto-link runs; «Прив’язати» per row and in the panel while its PUT runs; the card buttons while upload, attach or remove runs; «Видалити» in the confirmation while deleting. RTK Query does not retry mutations.
+**Idempotency and locks ([rules](../../../../standards/shared/idempotency-rules.md)):** no operation takes a `requestId` (backend CAT-020: attach and remove set a target value, auto-link is idempotent by state, upload creates a file like photos). Every control has a pending lock: the upload button and drop while the queue or auto-link runs; «Прив’язати» per row and in the panel while its PUT runs; the card buttons while upload, attach or remove runs; «Видалити» in the confirmation while deleting. RTK Query does not retry mutations.
 
 **Non-functional:** 124 PDFs of 1–3 MB, one bulk drop; sequential upload keeps the API's `Upload` limit and memory low; list pages of 50; system default targets otherwise (the quality targets live in BreviERP `docs/sdd/architecture/overview/quality-targets.md`). No personal data is logged. E2E: ➖ the main path needs the CDN and real PDFs; covered by component tests.
 
