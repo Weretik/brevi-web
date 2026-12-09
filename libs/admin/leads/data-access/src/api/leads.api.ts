@@ -2,13 +2,10 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { leadsBaseApi } from './leads-base-api';
 import { toLeadApiError } from '../errors/lead-api-error';
-import { toRecordLeadCallInput } from '../mappers/lead-input.mapper';
-import {
-  mapLeadCallResults,
-  mapLeadDetail,
-  mapLeadMyDay,
-  mapLeadPage,
-} from '../mappers/lead.mapper';
+import { toCreateLeadInput, toRecordLeadCallInput } from '../mappers/lead-input.mapper';
+import { mapLeadCallResults } from '../mappers/lead-stats.mapper';
+import { mapLeadDetail, mapLeadPage } from '../mappers/lead.mapper';
+import { mapLeadMyDay } from '../mappers/my-day.mapper';
 
 import type {
   LeadCallFormValues,
@@ -17,13 +14,14 @@ import type {
   LeadListQuery,
   LeadMyDay,
   LeadPage,
+  NewLeadFormValues,
 } from '@admin/leads/model';
 
 const list = [{ type: 'LeadList' as const, id: 'LIST' }];
 const references = [{ type: 'LeadReference' as const, id: 'LIST' }];
 
-/** Taking, giving back and a call refresh the lists, the lead and «Мої завдання». */
-const changed = (error: unknown, id: number) =>
+/** A new owner and a call refresh the lists, «Мій день», the lead and «Мої завдання». */
+export const leadChanged = (error: unknown, id: number) =>
   error
     ? []
     : [...list, { type: 'Lead' as const, id }, { type: 'ManagerTaskList' as const, id: 'LIST' }];
@@ -38,6 +36,7 @@ export const leadsApi = leadsBaseApi.injectEndpoints({
               query: {
                 search: query.search.trim() || undefined,
                 scope: query.scope,
+                source: query.source ?? undefined,
                 category: query.category ?? undefined,
                 page: query.page,
                 pageSize: query.pageSize,
@@ -50,6 +49,7 @@ export const leadsApi = leadsBaseApi.injectEndpoints({
         ),
       providesTags: list,
     }),
+    /** The call queue of the manager desk; the «Мій день» page reads `getMyDay`. */
     getLeadMyDay: build.query<LeadMyDay, void>({
       queryFn: (_arg, { signal }) =>
         apiCall(apiClient.GET('/api/crm/leads/my-day', { signal }), mapLeadMyDay, toLeadApiError),
@@ -73,27 +73,6 @@ export const leadsApi = leadsBaseApi.injectEndpoints({
         ),
       providesTags: (_result, _error, id) => [{ type: 'Lead', id }],
     }),
-    takeLead: build.mutation<LeadDetail, number>({
-      queryFn: (id, { signal }) =>
-        apiCall(
-          apiClient.POST('/api/crm/leads/{id}/take', { params: { path: { id: id } }, signal }),
-          mapLeadDetail,
-          toLeadApiError,
-        ),
-      invalidatesTags: (_result, error, id) => changed(error, id),
-    }),
-    releaseLead: build.mutation<LeadDetail, { id: number; version: number }>({
-      queryFn: ({ id, version }, { signal }) =>
-        apiCall(
-          apiClient.POST('/api/crm/leads/{id}/release', {
-            params: { path: { id: id }, query: { version } },
-            signal,
-          }),
-          mapLeadDetail,
-          toLeadApiError,
-        ),
-      invalidatesTags: (_result, error, { id }) => changed(error, id),
-    }),
     /** `requestId` is one per attempt: a repeated press returns the lead without a second call. */
     recordLeadCall: build.mutation<
       LeadDetail,
@@ -109,7 +88,17 @@ export const leadsApi = leadsBaseApi.injectEndpoints({
           mapLeadDetail,
           toLeadApiError,
         ),
-      invalidatesTags: (_result, error, { id }) => changed(error, id),
+      invalidatesTags: (_result, error, { id }) => leadChanged(error, id),
+    }),
+    /** «Додати ліда»: a repeat with the same `requestId` returns the first lead (409 for another company twin). */
+    createLead: build.mutation<LeadDetail, { values: NewLeadFormValues; requestId: string }>({
+      queryFn: ({ values, requestId }, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/crm/leads', { body: toCreateLeadInput(values, requestId), signal }),
+          mapLeadDetail,
+          toLeadApiError,
+        ),
+      invalidatesTags: (_result, error) => (error ? [] : list),
     }),
   }),
 });
@@ -119,7 +108,6 @@ export const {
   useGetLeadMyDayQuery,
   useGetLeadQuery,
   useListLeadsQuery,
+  useCreateLeadMutation,
   useRecordLeadCallMutation,
-  useReleaseLeadMutation,
-  useTakeLeadMutation,
 } = leadsApi;

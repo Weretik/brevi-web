@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { validateLeadCallForm, validateLeadCallResultForm } from './call-form-validation';
 
-import type { LeadCallResult } from '../entities/lead';
+import type { LeadCallResult } from '../entities/lead-stats';
 
 const results: LeadCallResult[] = [
   { id: 1, name: 'Не дозвонились', outcome: 'Retry', retryDays: 1, isActive: true, position: 0 },

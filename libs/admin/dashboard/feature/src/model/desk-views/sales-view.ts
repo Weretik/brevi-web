@@ -17,7 +17,7 @@ export function callQueue(day: LeadMyDay): DeskList {
     day.queue.map<DeskListRow>((lead) => ({
       key: String(lead.id),
       name: lead.company,
-      href: '/crm/leads',
+      href: `/crm/leads?lead=${lead.id}`,
       ...(lead.isOverdue
         ? { mark: { text: 'прострочено', tone: 'error' as const } }
         : lead.nextContactAt

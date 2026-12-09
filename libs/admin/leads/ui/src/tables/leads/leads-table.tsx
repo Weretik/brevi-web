@@ -3,11 +3,12 @@ import { DataGrid } from '@mui/x-data-grid';
 
 import { leadColumns as columns } from './leads-table.columns';
 
+import type { LeadOwnerColumn } from './leads-table.columns';
 import type { LeadSummary } from '@admin/leads/model';
 import type { GridPaginationModel } from '@mui/x-data-grid';
 import type {} from '@mui/x-data-grid/themeAugmentation';
 
-interface Props {
+interface Props extends LeadOwnerColumn {
   rows: readonly LeadSummary[];
   rowCount: number;
   loading: boolean;
@@ -17,7 +18,7 @@ interface Props {
   onOpen: (id: number) => void;
 }
 
-/** «Усі ліди»: one server page, overdue first; a row opens the side panel. */
+/** «Ліди»: one server page; a row opens the lead card, the «Менеджер» select changes the owner in place. */
 export function LeadsTable({
   rows,
   rowCount,
@@ -26,6 +27,7 @@ export function LeadsTable({
   paginationModel,
   onPaginationModelChange,
   onOpen,
+  ...owner
 }: Props) {
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
@@ -33,10 +35,10 @@ export function LeadsTable({
         <DataGrid
           aria-label="Ліди"
           rows={rows as LeadSummary[]}
-          columns={columns(new Date())}
+          columns={columns(owner)}
           loading={loading}
           rowCount={rowCount}
-          rowHeight={52}
+          rowHeight={56}
           paginationMode="server"
           sortingMode="server"
           disableColumnSorting
@@ -49,7 +51,7 @@ export function LeadsTable({
           localeText={{
             noRowsLabel: narrowed
               ? 'Нічого не знайдено'
-              : 'Лідів ще немає: таблиця синхронізується щоранку',
+              : 'Лідів ще немає: таблиця і KeepinCRM синхронізуються щоранку',
             paginationRowsPerPage: 'Рядків на сторінці',
           }}
           sx={{

@@ -4,15 +4,17 @@ import type { LeadStatsViewer, LeadViewer, SiteRequestViewer } from '@admin/lead
 import type { RouteObject } from 'react-router-dom';
 
 const LeadsPage = lazy(() => import('./pages/work/leads-page'));
+const MyDayPage = lazy(() => import('./pages/work/my-day-page'));
 const LeadStatsPage = lazy(() => import('./pages/stats/lead-stats-page'));
 const SiteRequestsPage = lazy(() => import('./pages/site-requests/site-requests-page'));
 
+export const myDayPath = '/crm/my-day';
 export const leadsPath = '/crm/leads';
 export const leadStatsPath = '/admin/leads';
 export const siteRequestsPath = '/crm/site-requests';
 
 export interface LeadsRouteOptions {
-  /** The signed-in staff member and their rights on «Ліди»; the app reads them from the session. */
+  /** The signed-in staff member and their rights on «Ліди» (also for the lead card of «Мій день»). */
   useLeadViewer: () => LeadViewer;
   /** Rights on «Адміністрування › Ліди». */
   useLeadStatsViewer: () => LeadStatsViewer;
@@ -22,12 +24,15 @@ export interface LeadsRouteOptions {
 
 type LeadRoute = RouteObject & { path: string };
 
-/** The pages sit behind «Права доступу»: `leads`, `lead-stats` and `site-requests`. */
+/** The pages sit behind «Права доступу»: `my-day`, `leads`, `lead-stats` and `site-requests`. */
 export function createLeadsRoutes({
   useLeadViewer,
   useLeadStatsViewer,
   useSiteRequestViewer,
 }: LeadsRouteOptions): LeadRoute[] {
+  function MyDay() {
+    return <MyDayPage viewer={useLeadViewer()} freeLeadsPath={`${leadsPath}?scope=free`} />;
+  }
   function Work() {
     return <LeadsPage viewer={useLeadViewer()} />;
   }
@@ -38,6 +43,7 @@ export function createLeadsRoutes({
     return <SiteRequestsPage viewer={useSiteRequestViewer()} />;
   }
   return [
+    { path: myDayPath, element: <MyDay /> },
     { path: leadsPath, element: <Work /> },
     { path: leadStatsPath, element: <Stats /> },
     { path: siteRequestsPath, element: <SiteRequests /> },
