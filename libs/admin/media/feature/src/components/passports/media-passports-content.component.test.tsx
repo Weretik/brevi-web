@@ -165,6 +165,19 @@ describe('«Паспорти моделей» tab (CAT-020)', () => {
     expect(api.content).toHaveBeenCalledWith(77);
   });
 
+  it('links a library PDF to a model from its row (R-06)', async () => {
+    api.attach.mockResolvedValue({});
+    renderPage();
+    fireEvent.click(
+      screen.getByRole('button', { name: `Прив’язати «${verde.fileName}» до моделі` }),
+    );
+    const panel = await screen.findByRole('dialog', { name: 'Прив’язати до моделі' });
+    fireEvent.mouseDown(within(panel).getByRole('combobox', { name: 'Модель' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'MOD-026 · Халат' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Прив’язати' }));
+    await waitFor(() => expect(api.attach).toHaveBeenCalledWith({ productId: 2, mediaFileId: 77 }));
+  });
+
   it('uploads PDFs, links them and reports the reasons (SC-03)', async () => {
     api.upload.mockImplementation(({ file }: { file: File }) =>
       Promise.resolve(file.name === verde.fileName ? verde : apron),

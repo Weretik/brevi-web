@@ -69,6 +69,7 @@ export function MediaPassportsContent({ tabs }: { tabs: ReactNode }) {
           pagination={page.pagination}
           onPaginationChange={(model) => page.setPage(model.page)}
           onOpen={drawer.open}
+          onLink={page.canLink ? drawer.openLinking : undefined}
         />
       </Paper>
       <MediaPassportDrawer

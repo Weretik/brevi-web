@@ -1,8 +1,12 @@
 import { formatMediaDate, formatMediaFileSize } from '@admin/media/model';
+import { useTheme } from '@mui/material/styles';
 import { DataGrid } from '@mui/x-data-grid';
+
+import { mediaDocumentActionsColumn } from './media-document-actions-column';
 
 import type { MediaFile } from '@admin/media/model';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
+import type {} from '@mui/x-data-grid/themeAugmentation';
 
 interface Props {
   files: MediaFile[];
@@ -14,6 +18,8 @@ interface Props {
   pagination: GridPaginationModel;
   onPaginationChange: (model: GridPaginationModel) => void;
   onOpen: (file: MediaFile) => void;
+  /** «Прив’язати до моделі»; the pencil is hidden without it. */
+  onLink?: (file: MediaFile) => void;
 }
 
 const columns: GridColDef<MediaFile>[] = [
@@ -60,12 +66,14 @@ export function MediaDocumentTable({
   pagination,
   onPaginationChange,
   onOpen,
+  onLink,
 }: Props) {
+  const theme = useTheme();
   return (
     <DataGrid
       aria-label="Паспорти моделей"
       rows={files}
-      columns={columns}
+      columns={[...columns, mediaDocumentActionsColumn(onOpen, onLink)]}
       loading={loading}
       rowCount={total}
       paginationMode="server"
@@ -77,6 +85,7 @@ export function MediaDocumentTable({
       rowHeight={44}
       columnHeaderHeight={44}
       localeText={{
+        ...theme.components?.MuiDataGrid?.defaultProps?.localeText,
         noRowsLabel: unavailable ? 'Список недоступний.' : emptyText,
       }}
       onRowClick={({ row }) => onOpen(row)}

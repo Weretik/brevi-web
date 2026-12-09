@@ -40,6 +40,12 @@ export function usePassportDrawer(onLinked: (message: string) => void) {
       setLinking(false);
       setModel(null);
     },
+    /** The pencil of a row: the panel opens on the model picker. */
+    openLinking: (next: MediaFile) => {
+      setFile(next);
+      setLinking(true);
+      setModel(null);
+    },
     startLinking: () => setLinking(true),
     stopLinking: () => setLinking(false),
     close: () => setFile(null),
