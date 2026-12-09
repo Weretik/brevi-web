@@ -1,4 +1,5 @@
-import type { LeadCallResult, LeadOutcome } from '../entities/lead';
+import type { LeadOutcome } from '../entities/lead';
+import type { LeadCallResult } from '../entities/lead-stats';
 
 /** The «Результат дзвінка» drawer of «Довідники». Numbers stay text while typing. */
 export interface LeadCallResultFormValues {

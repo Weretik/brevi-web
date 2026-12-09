@@ -12,6 +12,7 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
     section: 'Робота',
     label: 'Менеджер сервісу',
     items: [
+      { id: 'my-day', label: 'Мій день', path: '/crm/my-day', access: 'my-day' },
       { id: 'leads', label: 'Ліди', path: '/crm/leads', access: 'leads' },
       {
         id: 'site-requests',

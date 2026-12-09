@@ -1,16 +1,20 @@
 export type LeadStage = 'New' | 'InWork' | 'Talking' | 'Offer' | 'Client' | 'Closed';
 export type LeadOutcome = 'Retry' | 'Callback' | 'Talking' | 'Offer' | 'Client' | 'Closed';
 export type LeadScope = 'All' | 'Mine' | 'Free';
+/** Where the lead came from: the Google Sheet, KeepinCRM or «Додати ліда». */
+export type LeadSource = 'Sheet' | 'KeepinCrm' | 'Manual';
 
 export interface LeadPerson {
   readonly userId: number;
   readonly name: string;
 }
 
-/** A row of «Усі ліди» and of the «Мій день» queue. */
+/** A row of «Ліди» and of «Мій день». */
 export interface LeadSummary {
   readonly id: number;
-  readonly sourceId: number;
+  /** № of the sheet row; null for a lead from KeepinCRM or added by hand. */
+  readonly sourceId: number | null;
+  readonly source: LeadSource;
   readonly company: string;
   readonly category: string | null;
   readonly region: string | null;
@@ -19,12 +23,17 @@ export interface LeadSummary {
   readonly stage: LeadStage;
   readonly owner: LeadPerson | null;
   readonly lastResultName: string | null;
+  readonly lastOutcome: LeadOutcome | null;
+  readonly lastComment: string | null;
   readonly lastCallAt: string | null;
   readonly nextContactAt: string | null;
   readonly isOverdue: boolean;
   readonly callCount: number;
   readonly addedOn: string | null;
   readonly inSheet: boolean;
+  readonly contacts: string | null;
+  readonly email: string | null;
+  readonly whomToCall: string | null;
   readonly version: number;
 }
 
@@ -56,113 +65,26 @@ export interface LeadDetail extends LeadSummary {
   readonly volumeReason: string | null;
   readonly offer: string | null;
   readonly website: string | null;
-  readonly contacts: string | null;
-  readonly whomToCall: string | null;
   readonly tenderCheck: string | null;
   readonly reliability: string | null;
-  readonly email: string | null;
   readonly sheetNotes: string | null;
+  /** The comment written in «Додати ліда». */
+  readonly note: string | null;
   readonly takenAt: string | null;
   readonly openTaskId: number | null;
   readonly calls: readonly LeadCall[];
 }
 
-export interface LeadMyDay {
-  readonly queue: readonly LeadSummary[];
-  readonly later: readonly LeadSummary[];
-  readonly callsToday: number;
-  readonly plannedToday: number;
-  readonly free: number;
-}
-
-export interface LeadCallResult {
-  readonly id: number;
-  readonly name: string;
-  readonly outcome: LeadOutcome;
-  readonly retryDays: number | null;
-  readonly isActive: boolean;
-  readonly position: number;
-}
-
-export interface LeadCategory {
-  readonly code: string;
-  readonly description: string | null;
-  readonly leads: number;
-}
-
 export interface LeadListQuery {
   readonly search: string;
   readonly scope: LeadScope;
+  readonly source: LeadSource | null;
   readonly category: string | null;
   readonly page: number;
   readonly pageSize: number;
 }
 
-export interface LeadSyncResult {
-  readonly rows: number;
-  readonly added: number;
-  readonly updated: number;
-  readonly gone: number;
-  readonly skipped: number;
-  /** Rows left out because their company is already on an earlier row (rows match by company name). */
-  readonly duplicates: number;
-  /** Free leads taken for the manager named in «Кто взял в работу». */
-  readonly assigned: number;
-  /** Calls brought into the history from «Результат звонка» of the sheet. */
-  readonly calls: number;
-  readonly warning: string | null;
-}
-
-export interface LeadSyncState {
-  readonly lastRunAt: string | null;
-  readonly lastSuccessAt: string | null;
-  readonly rows: number;
-  readonly error: string | null;
-  /** What the last successful run left out, such as a company written twice. */
-  readonly warning: string | null;
-}
-
-export interface LeadManagerStats {
-  readonly manager: LeadPerson;
-  readonly inWork: number;
-  readonly calls: number;
-  readonly reachedPercent: number | null;
-  readonly offers: number;
-  readonly clients: number;
-  readonly overdue: number;
-}
-
-export interface LeadCount {
-  readonly name: string;
-  readonly count: number;
-}
-
-export interface LeadIndustryStats {
-  readonly industry: string;
-  readonly categories: readonly LeadCount[];
-  readonly total: number;
-}
-
-export interface LeadStats {
-  readonly from: string;
-  readonly to: string;
-  readonly total: number;
-  readonly free: number;
-  readonly inWork: number;
-  readonly offer: number;
-  readonly clients: number;
-  readonly closed: number;
-  readonly overdue: number;
-  readonly callsInPeriod: number;
-  readonly addedInPeriod: number;
-  readonly managers: readonly LeadManagerStats[];
-  readonly results: readonly LeadCount[];
-  readonly industries: readonly LeadIndustryStats[];
-  readonly categories: readonly string[];
-  readonly sync: LeadSyncState | null;
-}
-
-/** The signed-in person on «Ліди»: edit = take and call; Director/Admin may give back anybody's lead. */
+/** The signed-in person on «Ліди»: edit = take, call and add; Admin gives any lead to any manager. */
 export interface LeadViewer {
   readonly userId: number | null;
   readonly isAdmin: boolean;

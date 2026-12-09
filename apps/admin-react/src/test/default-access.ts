@@ -13,6 +13,7 @@ const defaults: Readonly<Record<string, Readonly<Record<string, readonly AccessA
     'desk-sales': V,
     'desk-workshop': V,
     'desk-seo': V,
+    'my-day': VE,
     leads: VE,
     'site-requests': VE,
     'lead-stats': VCE,
@@ -61,6 +62,7 @@ const defaults: Readonly<Record<string, Readonly<Record<string, readonly AccessA
   },
   Manager: {
     'desk-sales': V,
+    'my-day': VE,
     leads: VE,
     'site-requests': VE,
     quotes: VCE,

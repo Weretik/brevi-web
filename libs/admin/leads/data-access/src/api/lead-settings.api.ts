@@ -10,7 +10,7 @@ import {
   mapLeadCategory,
   mapLeadStats,
   mapLeadSync,
-} from '../mappers/lead.mapper';
+} from '../mappers/lead-stats.mapper';
 
 import type {
   LeadCallResult,

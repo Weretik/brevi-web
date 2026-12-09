@@ -1,5 +1,5 @@
 import { useGetLeadStatsQuery, useSyncLeadsMutation } from '@admin/leads/data-access';
-import { leadStatsRange } from '@admin/leads/model';
+import { leadStatsRange, leadSyncSummary } from '@admin/leads/model';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useMemo, useState } from 'react';
 
@@ -29,14 +29,7 @@ export function useLeadStats(notify: (message: string) => void) {
       setSyncError(null);
       try {
         const result = await sync().unwrap();
-        notify(
-          `Таблицю прочитано: рядків ${result.rows}, нових ${result.added}, оновлено ${result.updated}` +
-            (result.gone ? `, зникло ${result.gone}` : '') +
-            (result.skipped ? `, пропущено ${result.skipped}` : '') +
-            (result.duplicates ? `, повторів підприємств ${result.duplicates}` : '') +
-            (result.assigned ? `, закріплено за менеджерами ${result.assigned}` : '') +
-            (result.calls ? `, перенесено дзвінків ${result.calls}` : ''),
-        );
+        notify(leadSyncSummary(result));
       } catch (error) {
         setSyncError(adminApiErrorMessage(error, 'Не вдалося синхронізувати таблицю.'));
       }
