@@ -22,6 +22,10 @@ After «Передати в цех» every item has «Етапи» (the head of 
 
 «Архів цеху» (`/production/archive`, the same people as «Виробничі завдання») reads the old «Графік роботи 2017–2026» and «Старі заявки» with «Пошук» and «Від» / «До», opens a line read only with its other fields and links, and lists the closed Brevi orders on «Закриті завдання». Admin has «Імпорт» of workshop-archive.json; a repeated import skips what is already there.
 
+## Файли виробничих завдань
+
+**2026-12-09, BreviERP CAT-020 R-17, R-18.** «Медіатека → Файли виробничих завдань» (`/media/production-files`, page `production-files`, view only; defaults Admin, Manager and «Начальник цеху»; a saved role that saw «Виробничі завдання» gets it on deploy) lists every file and picture staff added to production tasks, the last added first, 50 a page: a preview (a picture's own image, a PDF, document or old-link icon), name, the task block («Розміри», «Нанесення», «Інші документи», «Фото»), size, date and who added it, the task number «Ц-00012» (opens `/production/orders/:id`) and the item («1. Куртка утеплена», or «Усе завдання»). Search finds file name words or a task number («Ц-00012», «12»); the chips «Усі» / «Фото» / «Документи» filter pictures apart from other files. A row opens a read-only side panel: a PDF in the browser's viewer and a picture as it is, both read through `GET /api/production/files/{id}/content` with the session (the CDN sends no CORS headers; object URL, «Завантажити»), any other file or an old Google Drive link by «Відкрити або завантажити» (its CDN or Drive address), the facts and «Відкрити завдання Ц-…». Adding and deleting files stay in the task. Files are Production's own rows (not Media library files), so the page is a Production read routed under `/media`.
+
 ## Structure diagram
 
 ```mermaid
@@ -43,19 +47,20 @@ flowchart LR
 ```text
 libs/admin/production/
   model/src/
-    entities/                     # worker, fabric norm, model composition (layers, lines, units), import result, production order, tracking (stages, files, Telegram, settings), item fabric and issues, work, sewing forecast, timesheet, payroll, workshop report and overview, workshop archive
+    entities/                     # worker, fabric norm, model composition (layers, lines, units), import result, production order, tracking (stages, files, Telegram, settings), item fabric and issues, work, sewing forecast, timesheet, payroll, workshop report and overview, workshop archive, task files of «Медіатека»
     forms/                        # worker, norm, order item and order forms, shipment and cancel reason, workshop settings, receipt, correction, issue, work (and months), timesheet hours, payment and adjustment, report period
     queries/                      # list filters, chip counts, order row (due mark, models, stage spread), order overview (pieces, due range, late items), composition search and quantities, orders and payroll CSV
     validators/                   # reads workshop-staff.json, fabric-norms.json, production-orders.json, production-progress.json, production-work.json, workshop-archive.json
     mappers/format-production.ts  # metres, parameter values, dates
     mappers/format-application.ts # application text, linked embroidery details and link
   data-access/src/
-    api/{workshop-staff,fabric-norms,production-orders,production-tracking,workshop-settings,production-work,payroll,workshop-reports,workshop-archive}.api.ts # endpoints (fabric-norms also reads model compositions); production-base-api.ts adds tags
+    api/{workshop-staff,fabric-norms,production-orders,production-tracking,workshop-settings,production-work,payroll,workshop-reports,workshop-archive,production-task-files}.api.ts # endpoints (fabric-norms also reads model compositions); production-base-api.ts adds tags
     mappers/                      # runtime-checked response → model
     validators/production-response.ts
     errors/production-api-error.ts
   ui/src/
     staff/  import/  dialogs/
+    tables/files/, details/files/ # «Файли виробничих завдань»: grid with preview and task link, read-only viewer (PDF frame from @admin/media/ui, picture, link) and facts
     norms/                        # model list, variant card («Основна» / «Додаткова»), model work card, chips, form
     orders/                       # grid, stage «конвеєр», order facts strip and due strip, filter side panel and chips, «⋯» menu, status chips, status, item form, items table and details, applications with «Розрахунок вишивки», embroidery block, history, КП list, print (`order-sheet/`: the A4 sheet «ЗАВДАННЯ НА ВИРОБНИЦТВО» and passport pages; `components/orders/production-order-print-menu`; model: `mappers/sheet-*.ts` number/time/composition/remark formatting and the passport port; hook `use-production-order-print`)
     tracking/                     # stage pill, stage bar and toggles, shipments, files, Telegram block, shipment form
@@ -78,11 +83,13 @@ libs/admin/production/
     pages/timesheet/              # «Робочий час»
     pages/reports/                # «Звіти цеху»
     pages/archive/                # «Архів цеху»
+    pages/files/                  # «Файли виробничих завдань»: page, search/chips/grid, read-only side panel (`productionFileRoutes`, /media/production-files)
     hooks/{staff,norms,import,payroll}/
     hooks/orders/                 # list, export, create, card, editor, copy and delete, «Розрахунок вишивки» search
     hooks/requests/               # debounce, request id against duplicates
     hooks/tracking/               # stages and shipments, close/cancel/reopen
-    hooks/files/  hooks/telegram/  hooks/settings/
+    hooks/files/                  # order files, CSV download, task files page state, task file bytes → object URL
+    hooks/telegram/  hooks/settings/
     hooks/stock/                  # «Сторно» reason dialog state (work, payroll)
     hooks/work/                   # «Додати роботу» editor
     hooks/timesheet/              # a day: typed hours, changes, save
@@ -108,6 +115,7 @@ libs/admin/core/auth/src/session/store/session-user.ts # WorkshopChief, canManag
 - `libs/admin/production/ui/src/tables/forecast/sewing-forecast-table.component.test.tsx`, `libs/admin/production/ui/src/tables/timesheet/timesheet-day-table.component.test.tsx`, `libs/admin/production/ui/src/tables/payroll/payroll-month-table.component.test.tsx`, `libs/admin/production/ui/src/components/reports/report-totals.component.test.tsx`
 - `libs/admin/production/feature/src/pages/staff/workshop-staff-page.component.test.tsx`, `libs/admin/production/feature/src/pages/people/workshop-people-page.component.test.tsx`, `libs/admin/production/feature/src/pages/norms/fabric-norms-page.component.test.tsx`, `libs/admin/production/feature/src/pages/archive/workshop-archive-page.component.test.tsx`
 - `libs/admin/production/feature/src/pages/orders/production-order-create-page.component.test.tsx`, `libs/admin/production/feature/src/pages/orders/production-order-page.component.test.tsx`
-- `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts` (who sees the items)
+- `libs/admin/production/feature/src/pages/files/production-task-files-page.component.test.tsx` (list, search and type, PDF viewer through the API, a spreadsheet by its link, the task link), `libs/admin/production/data-access/src/mappers/reports/production-task-file.mapper.unit.test.ts`
+- `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts` (who sees the items), `apps/admin-react/src/app/router/access/page-access.unit.test.ts` (the «Медіатека» pages)
 
 Focused run: `npx nx run-many -t test -p admin-production-model admin-production-data-access admin-production-ui admin-production-feature`.
