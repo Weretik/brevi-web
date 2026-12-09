@@ -24,6 +24,9 @@ const photo = (id: number, folderId: number | null, fileName: string): MediaFile
   width: null,
   height: null,
   createdAt: '2026-11-03T10:00:00Z',
+  kind: 'photo',
+  pageCount: null,
+  contentUrl: null,
 });
 
 const files = [photo(11, 1, 'Фартух.jpg'), photo(12, 2, 'Сумка.jpg')];
@@ -100,7 +103,12 @@ describe('MediaLibraryPage', () => {
     fireEvent.click(within(tree).getByRole('button', { name: /^Товари/ }));
 
     expect(screen.getByTestId('location')).toHaveTextContent('?folder=1');
-    expect(api.queries.at(-1)).toMatchObject({ folderId: 1, includeSubfolders: true, page: 1 });
+    expect(api.queries.at(-1)).toMatchObject({
+      kind: 'photo',
+      folderId: 1,
+      includeSubfolders: true,
+      page: 1,
+    });
     expect(within(tree).getByRole('button', { name: /^Сумки/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Лише ця папка 2' })).toBeInTheDocument();
   });

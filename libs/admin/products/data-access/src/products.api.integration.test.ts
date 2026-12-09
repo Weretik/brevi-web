@@ -101,7 +101,7 @@ describe('productsApi', () => {
 
     expect(media).toHaveLength(101);
     expect(media[100]).toMatchObject({ id: 101, originalFileName: '101.webp', status: 'Ready' });
-    expect((fetcher.mock.calls[1]?.[0] as Request).url).toContain('page=2&pageSize=100');
+    expect((fetcher.mock.calls[1]?.[0] as Request).url).toContain('kind=photo&page=2&pageSize=100');
   });
 });
 

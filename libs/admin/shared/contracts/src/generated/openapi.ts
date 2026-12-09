@@ -1152,12 +1152,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Photos by name and/or folder, newest first, one page at a time */
+        /**
+         * Photos or documents by name and/or folder, newest first, one page at a time
+         * @description kind=photo (default, the «Фото» page) or kind=document (PDF, the tab «Паспорти моделей», CAT-020).
+         */
         get: operations["searchMediaFiles"];
         put?: never;
         /**
-         * Upload one photo into a folder
-         * @description The file is stored on the CDN first; the library row is created only after the CDN accepted it. Upload several photos with several requests.
+         * Upload one photo or PDF document into a folder
+         * @description JPG, PNG, WebP or PDF (CAT-020). The file is stored on the CDN first; the library row is created only after the CDN accepted it. A PDF becomes kind=document with its page count and no preview; without folderId it goes to the folder «Паспорти моделей». Upload several files with several requests.
          */
         post: operations["uploadMediaFile"];
         delete?: never;
@@ -1180,6 +1183,26 @@ export interface paths {
         post?: never;
         /** Delete an unused photo from the CDN and the library */
         delete: operations["deleteMediaFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/files/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bytes of a PDF document of the library
+         * @description Only documents (kind=document); a photo or a missing file is 404. Streams the file from the CDN through the API, so pdf.js on the Admin origin can read it. Up to 20 MB, so the Upload rate limit applies.
+         */
+        get: operations["getMediaFileContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5266,7 +5289,7 @@ export interface paths {
         };
         /**
          * One page of a «Товари» tab (CAT-013)
-         * @description CatalogRead. The server searches, filters, sorts and pages the rows of one type and returns them with their prices, so the list needs this single request. Prices are read, never recalculated: sewing prices are the stored published prices of each fabric variant (automatic publication keeps them current, CAT-012); PPE prices come from the current offer and rule. prices is the lowest price of each tier among the active variants. problems lists the reasons a price is missing (of the row or of an active variant) and is empty when everything is priced. sections and withoutPrice count every row of the type, for the filter chips.
+         * @description CatalogRead. The server searches, filters, sorts and pages the rows of one type and returns them with their prices, so the list needs this single request. Prices are read, never recalculated: sewing prices are the stored published prices of each fabric variant (automatic publication keeps them current, CAT-012); PPE prices come from the current offer and rule. prices is the lowest price of each tier among the active variants. problems lists the reasons a price is missing (of the row or of an active variant) and is empty when everything is priced. sections and withoutPrice count every row of the type, for the filter chips. withoutPassport=true shows only sewing models without a PDF passport, counted in withoutPassport; hasPassport marks a row with one (CAT-020).
          */
         get: operations["getProductOverview"];
         put?: never;
@@ -5925,6 +5948,54 @@ export interface paths {
         get: operations["getPublishedSewingProducts"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/passport": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The PDF passport of a sewing model
+         * @description Needs «Товари» view. mediaFileId is null when the model has no passport; missing is true when the library file is gone. contentUrl streams the PDF from the API for pdf.js (needs «Фото» view); publicUrl is the CDN address.
+         */
+        get: operations["getSewingPassport"];
+        /**
+         * Attaches or replaces the PDF passport of a sewing model
+         * @description Needs «Товари» edit. The file must be a PDF document of the library (400 otherwise; 409 when it is not in the library). Only a sewing model has a passport (409 for PPE). Repeating it with the same file changes nothing.
+         */
+        put: operations["attachSewingPassport"];
+        post?: never;
+        /**
+         * Removes the passport from a sewing model; the PDF stays in the library
+         * @description Needs «Товари» delete. Removing a missing passport succeeds and changes nothing.
+         */
+        delete: operations["removeSewingPassport"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/passports/auto-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Links PDF passports to sewing models by the article numbers in their names
+         * @description Needs «Товари» edit. Every run of 3–6 digits in a file name is a site article (sale SKU of a fabric variant), so «ВЕРДЕ 246-247 — паспорт моделі.pdf» finds the model selling 246 and 247. Per file: status linked, alreadyLinked or notMatched with reason noArticleNumbers, articlesNotFound, articlesOfDifferentModels, modelHasOtherPassport, notADocument or fileNotFound. Without replaceExisting a model with another passport keeps it; two files for one model: the first wins. A repeat changes nothing.
+         */
+        post: operations["autoLinkSewingPassports"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7000,10 +7071,23 @@ export interface components {
             chatId: number;
             organizations: string[];
         };
+        AttachSewingPassportRequest: {
+            /** Format: int32 */
+            mediaFileId: number;
+        };
         /** @enum {unknown} */
         AuditAction: "Create" | "Update" | "Archive" | "Restore" | "Delete" | "CutoverConfirm" | "CutoverReset" | "Void" | "Deactivate" | "Verify" | "Merge" | "Review" | "Promote" | "AttachmentAdd" | "AttachmentDelete";
         /** @enum {unknown} */
         AuditEntity: "Account" | "Category" | "Transaction" | "Transfer" | "Counterparty";
+        AutoLinkSewingPassportFile: {
+            /** Format: int32 */
+            mediaFileId: number;
+            fileName: string;
+        };
+        AutoLinkSewingPassportsRequest: {
+            files: components["schemas"]["AutoLinkSewingPassportFile"][];
+            replaceExisting: boolean;
+        };
         AvatarResponse: {
             avatarUrl: string;
         };
@@ -10073,6 +10157,10 @@ export interface components {
             height: null | number;
             /** Format: date-time */
             createdAt: string;
+            kind: string;
+            /** Format: int32 */
+            pageCount: null | number;
+            contentUrl: null | string;
         };
         MediaFolderInput: {
             name: string;
@@ -10361,6 +10449,26 @@ export interface components {
             totalPages: number;
             /** Format: int64 */
             totalRecords: number;
+        };
+        PassportLinkReport: {
+            files: components["schemas"]["PassportLinkResult"][];
+            /** Format: int32 */
+            linked: number;
+            /** Format: int32 */
+            alreadyLinked: number;
+            /** Format: int32 */
+            notMatched: number;
+        };
+        PassportLinkResult: {
+            /** Format: int32 */
+            mediaFileId: number;
+            fileName: string;
+            status: string;
+            reason: null | string;
+            /** Format: int32 */
+            productId: null | number;
+            modelCode: null | string;
+            modelName: null | string;
         };
         PayrollAdjustmentResponse: {
             /** Format: int32 */
@@ -11548,6 +11656,8 @@ export interface components {
             variants: components["schemas"]["ProductOverviewVariant"][];
             mainPhotoUrl: null | string;
             mainPhotoFullUrl: null | string;
+            /** @default false */
+            hasPassport: boolean;
         };
         ProductOverviewPage: {
             items: components["schemas"]["ProductOverviewItem"][];
@@ -11567,6 +11677,11 @@ export interface components {
              * @default 0
              */
             inactive: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            withoutPassport: number;
         };
         ProductOverviewVariant: {
             /** Format: int64 */
@@ -13638,6 +13753,18 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
             comment: null | string;
+        };
+        SewingPassportResponse: {
+            /** Format: int32 */
+            productId: number;
+            /** Format: int32 */
+            mediaFileId: null | number;
+            fileName: null | string;
+            publicUrl: null | string;
+            contentUrl: null | string;
+            /** Format: int32 */
+            pageCount: null | number;
+            missing: boolean;
         };
         SewingPriceRange: {
             /** Format: double */
@@ -16576,6 +16703,7 @@ export interface operations {
                 includeSubfolders?: boolean;
                 page?: number;
                 pageSize?: number;
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -16590,6 +16718,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaFilePage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -16697,6 +16834,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getMediaFileContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
@@ -22957,6 +23123,7 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 active?: boolean;
+                withoutPassport?: boolean;
             };
             header?: never;
             path?: never;
@@ -23986,6 +24153,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SewingPublishedProductPrices"][];
+                };
+            };
+        };
+    };
+    getSewingPassport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SewingPassportResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    attachSewingPassport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachSewingPassportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SewingPassportResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    removeSewingPassport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SewingPassportResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    autoLinkSewingPassports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoLinkSewingPassportsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassportLinkReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

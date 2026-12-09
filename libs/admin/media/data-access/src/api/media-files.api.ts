@@ -21,10 +21,11 @@ export interface UploadMediaFileRequest {
   folderId: number | null;
 }
 
-/** The folder filter goes only with a folder, and an empty search is not sent. */
+/** The kind always goes (CAT-020); the folder filter only with a folder; an empty search is not sent. */
 export function mediaFileQueryParams(query: MediaFileQuery) {
   const search = query.search.trim();
   return {
+    kind: query.kind,
     ...(query.folderId !== null
       ? { folderId: query.folderId, includeSubfolders: query.includeSubfolders }
       : {}),

@@ -54,3 +54,10 @@ export {
   useSetProductPhotosMutation,
   productPhotosApi,
 } from './api/product-photos/product-photos.api';
+export {
+  sewingPassportApi,
+  useAttachSewingPassportMutation,
+  useAutoLinkSewingPassportsMutation,
+  useGetSewingPassportQuery,
+  useRemoveSewingPassportMutation,
+} from './api/sewing-passport/sewing-passport.api';
