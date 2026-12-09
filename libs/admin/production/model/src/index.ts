@@ -126,6 +126,8 @@ export type {
   ItemApplicationKind,
 } from './entities/orders/production-order-applications';
 export type {
+  ItemCompositionRow,
+  ItemDescription,
   ProductionItem,
   ProductionOrder,
   ProductionOrderChange,
@@ -443,3 +445,17 @@ export type {
 export { parseWorkshopArchiveImportFile } from './validators/workshop-archive-import-file';
 export type { WorkshopPeopleAccess } from './entities/people/workshop-people-access';
 export { workLogOrderOptions } from './queries/work/work-log-orders';
+export {
+  formatSheetAmount,
+  formatSheetDay,
+  formatSheetFabric,
+  formatSheetQuantity,
+  formatSheetQuote,
+  formatSheetRate,
+  formatSheetTimestamp,
+  formatTaskNumber,
+} from './mappers/sheet-format';
+export { applicationRows, compositionRows, sheetRemarks } from './mappers/sheet-rows';
+export type { SheetApplicationRow, SheetCompositionRow } from './mappers/sheet-rows';
+export { anyPassport, noPassportPages } from './mappers/sheet-passport';
+export type { PassportPage, PassportPagesSource } from './mappers/sheet-passport';
