@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import MediaLibraryPage from './media-library-page';
@@ -75,7 +75,11 @@ vi.mock('@admin/media/data-access', () => ({
 
 function Location() {
   const location = useLocation();
-  return <span data-testid="location">{location.search}</span>;
+  return (
+    <span data-testid="location" data-path={location.pathname}>
+      {location.search}
+    </span>
+  );
 }
 
 function renderPage(url = '/media') {
@@ -95,6 +99,25 @@ afterEach(() => {
 });
 
 describe('MediaLibraryPage', () => {
+  it('is «Бібліотека фото» of «Медіатека» without tabs', () => {
+    renderPage();
+    expect(screen.getByRole('heading', { name: 'Бібліотека фото' })).toBeVisible();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  it('sends an old passports tab link to its own menu item', () => {
+    render(
+      <MemoryRouter initialEntries={['/media?tab=passports']}>
+        <Routes>
+          <Route path="/media" element={<MediaLibraryPage />} />
+          <Route path="/media/passports" element={<Location />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('location')).toHaveAttribute('data-path', '/media/passports');
+    expect(screen.getByTestId('location')).toHaveTextContent(/^$/);
+  });
+
   it('shows the folder tree and opens a folder with its subfolders', () => {
     renderPage();
     const tree = screen.getByRole('navigation', { name: 'Папки фото' });

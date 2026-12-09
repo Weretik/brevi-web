@@ -120,7 +120,7 @@ describe('React Admin routing', () => {
           'Імпорт цін',
         ],
       ],
-      ['Фото', ['Бібліотека фото']],
+      ['Медіатека', ['Бібліотека фото', 'Паспорти моделей', 'Файли виробничих завдань']],
       ['Загальні звіти', ['Звіти складу']],
     ] as const;
 
@@ -142,9 +142,11 @@ describe('React Admin routing', () => {
               ? 3
               : section === 'Склад тканин'
                 ? 3
-                : section === 'Фото' || section === 'Загальні звіти'
-                  ? 1
-                  : 0,
+                : section === 'Медіатека'
+                  ? 3
+                  : section === 'Загальні звіти'
+                    ? 1
+                    : 0,
       );
     }
   });
@@ -406,7 +408,7 @@ describe('React Admin routing', () => {
     window.history.replaceState({}, '', '/references/media');
     renderApp();
 
-    expect(await screen.findByRole('heading', { name: 'Медіатека' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Бібліотека фото' })).toBeVisible();
     expect(window.location.pathname).toBe('/media');
     expect(
       within(screen.getByRole('navigation', { name: 'Основна навігація' })).getByRole('link', {
@@ -414,6 +416,26 @@ describe('React Admin routing', () => {
       }),
     ).toHaveAttribute('href', '/media');
     expect(await screen.findByText(/^Бібліотека поки порожня\./)).toBeVisible();
+  });
+
+  it('moves the old passports tab to its own menu item', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ items: [], total: 0, page: 1, pageSize: 25 }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        ),
+      ),
+    );
+    window.history.replaceState({}, '', '/media?tab=passports');
+    renderApp();
+
+    expect(await screen.findByRole('heading', { name: 'Паспорти моделей' })).toBeVisible();
+    expect(window.location.pathname).toBe('/media/passports');
+    expect(window.location.search).toBe('');
   });
 
   it('persists the selected color mode', async () => {

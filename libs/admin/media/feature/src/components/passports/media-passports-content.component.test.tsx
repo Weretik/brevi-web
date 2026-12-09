@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import MediaLibraryPage from '../../pages/media-library-page';
+import MediaPassportsPage from '../../pages/media-passports-page';
 
 import type { MediaFile, MediaFileQuery } from '@admin/media/model';
 import type { CanDo } from '@admin/shared/ui';
@@ -87,8 +87,8 @@ vi.mock('@admin/products/data-access', () => ({
 
 function renderPage(can?: CanDo) {
   const page = (
-    <MemoryRouter initialEntries={['/media?tab=passports']}>
-      <MediaLibraryPage />
+    <MemoryRouter initialEntries={['/media/passports']}>
+      <MediaPassportsPage />
     </MemoryRouter>
   );
   return render(can ? <PageRightsProvider can={can}>{page}</PageRightsProvider> : page);
@@ -139,19 +139,22 @@ afterEach(() => {
     fn.mockReset();
 });
 
-describe('«Паспорти моделей» tab (CAT-020)', () => {
+describe('«Паспорти моделей» page (CAT-020)', () => {
   it('lists PDF documents only (SC-01)', () => {
     renderPage();
-    expect(screen.getByRole('tab', { name: 'Паспорти моделей', selected: true })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Паспорти моделей' })).toBeVisible();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     expect(api.queries.at(-1)).toMatchObject({ kind: 'document', folderId: null, page: 1 });
     expect(screen.getByText(verde.fileName)).toBeInTheDocument();
   });
 
-  it('switches back to «Фото», which asks for photos only', () => {
-    renderPage();
-    fireEvent.click(screen.getByRole('tab', { name: 'Фото' }));
-    expect(screen.getByRole('tab', { name: 'Фото', selected: true })).toBeVisible();
-    expect(api.queries.at(-1)).toMatchObject({ kind: 'photo' });
+  it('lets a viewer of passports only open them, not upload or delete (R-15)', async () => {
+    renderPage((_action, page) => page !== 'media' && page !== 'products');
+    expect(screen.queryByRole('button', { name: 'Завантажити паспорти' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText(verde.fileName));
+    const panel = await screen.findByRole('dialog');
+    await waitFor(() => expect(api.content).toHaveBeenCalledWith(verde.id));
+    expect(within(panel).queryByRole('button', { name: /Видалити/ })).not.toBeInTheDocument();
   });
 
   it('opens a PDF with the model that uses it (SC-02)', async () => {
