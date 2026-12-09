@@ -1,22 +1,21 @@
-import { filterSuppliers, lastSupplierKeepinSync } from '@admin/references/model';
+import { filterSuppliers, lastSupplierKeepinSync } from '@admin/counterparties/model';
+import { SupplierDeleteDialog, SuppliersGrid } from '@admin/counterparties/ui';
 import {
   ReferenceFilterBar,
   ReferenceListAlerts,
   ReferenceSearchBar,
-  SupplierDeleteDialog,
-  SuppliersGrid,
+  useReferenceListFilters,
 } from '@admin/references/ui';
 import { Alert, Box, Paper } from '@mui/material';
 import { useState } from 'react';
 
 import { SupplierDrawer } from '../../components/suppliers/supplier-drawer';
 import { SuppliersHeader } from '../../components/suppliers/suppliers-header';
-import { useReferenceListFilters } from '../../hooks/reference-lists/use-reference-list-filters';
 import { useSupplierDeletion } from '../../hooks/suppliers/use-supplier-deletion';
 import { useSupplierKeepinSync } from '../../hooks/suppliers/use-supplier-keepin-sync';
 import { useSuppliers } from '../../hooks/suppliers/use-suppliers';
 
-import type { Supplier, SupplierDialogMode } from '@admin/references/model';
+import type { Supplier, SupplierDialogMode } from '@admin/counterparties/model';
 import type { ReactNode } from 'react';
 
 interface Props {

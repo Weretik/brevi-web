@@ -68,11 +68,11 @@ describe('CustomerProductionOrders', () => {
     const router = createMemoryRouter(
       [
         {
-          path: '/crm/clients/:id',
+          path: '/crm/counterparties/clients/:id',
           element: <CustomerProductionOrders customerPublicId="c-40" from="2026-11-01" />,
         },
       ],
-      { initialEntries: ['/crm/clients/40'] },
+      { initialEntries: ['/crm/counterparties/clients/40'] },
     );
     render(<RouterProvider router={router} />);
 

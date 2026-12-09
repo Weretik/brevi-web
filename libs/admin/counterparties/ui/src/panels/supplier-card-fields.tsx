@@ -1,4 +1,4 @@
-import { keepinCrmOwnedSupplierFields, supplierLinkHref } from '@admin/references/model';
+import { keepinCrmOwnedSupplierFields, supplierLinkHref } from '@admin/counterparties/model';
 import { Alert, FormControlLabel, Link, Stack, Switch, TextField } from '@mui/material';
 
 import type {
@@ -6,7 +6,7 @@ import type {
   SupplierDraft,
   SupplierField,
   SupplierFieldErrors,
-} from '@admin/references/model';
+} from '@admin/counterparties/model';
 import type { KeyboardEvent } from 'react';
 
 interface Props {

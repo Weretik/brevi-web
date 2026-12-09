@@ -1,4 +1,4 @@
-import { supplierLinkHref } from '@admin/references/model';
+import { supplierLinkHref } from '@admin/counterparties/model';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import { Link } from '@mui/material';
 

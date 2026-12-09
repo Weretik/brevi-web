@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 
-import type { SupplierCardAccess } from '../../references.routes';
+import type { SupplierCardAccess } from '../../counterparties.routes';
 
 export type SupplierTab =
   'overview' | 'fabrics' | 'accessories' | 'products' | 'receipts' | 'invoices' | 'finance';

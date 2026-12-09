@@ -1,13 +1,13 @@
-import { useListSuppliersQuery } from '@admin/references/data-access';
-import { SupplierViewPanel } from '@admin/references/ui';
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
+import { SupplierViewPanel } from '@admin/counterparties/ui';
 import { Alert, Snackbar } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { supplierCardPath } from './supplier-card-path';
+import { supplierCardPath } from '../../model/counterparty-paths';
 
-import type { Supplier } from '@admin/references/model';
-import type { SupplierViewRelatedRow } from '@admin/references/ui';
+import type { Supplier } from '@admin/counterparties/model';
+import type { SupplierViewRelatedRow } from '@admin/counterparties/ui';
 
 /** A supplier named in a table or a card: by its ID when known, else by its name. */
 export interface SupplierRef {

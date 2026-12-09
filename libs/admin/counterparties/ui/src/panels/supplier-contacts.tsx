@@ -1,4 +1,4 @@
-import { supplierLinkHref } from '@admin/references/model';
+import { supplierLinkHref } from '@admin/counterparties/model';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
@@ -7,7 +7,7 @@ import { Stack, Typography } from '@mui/material';
 
 import { SupplierContactRow as ContactRow, telHref } from './supplier-contact-row';
 
-import type { Supplier } from '@admin/references/model';
+import type { Supplier } from '@admin/counterparties/model';
 
 /** The small uppercase title of a supplier card section. */
 export const supplierSectionTitle = {

@@ -8,16 +8,17 @@ import { CustomerTasks } from '@admin/tasks/feature';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import { CustomerCardDialogs } from '../../components/card/customer-card-dialogs';
-import { CustomerCardHeader } from '../../components/card/customer-card-header';
-import { CustomerCardTabs } from '../../components/card/customer-card-tabs';
-import { CustomerOverview } from '../../components/card/customer-overview';
 import { UnsavedClientDialog } from '../../components/changes/unsaved-client-dialog';
+import { CustomerCardDialogs } from '../../components/customer-card/customer-card-dialogs';
+import { CustomerCardHeader } from '../../components/customer-card/customer-card-header';
+import { CustomerCardTabs } from '../../components/customer-card/customer-card-tabs';
+import { CustomerOverview } from '../../components/customer-card/customer-overview';
 import { customerError } from '../../errors/customer-error';
-import { useCustomerTab } from '../../hooks/card/use-customer-tab';
+import { useCustomerTab } from '../../hooks/customer-card/use-customer-tab';
 import { useCustomerDetail } from '../../hooks/customers/use-customer-detail';
+import { counterpartiesTabPath } from '../../model/counterparty-paths';
 
-import type { CustomerCardAccess } from '../../clients.routes';
+import type { CustomerCardAccess } from '../../counterparties.routes';
 
 const noAccess: CustomerCardAccess = {
   quotes: false,
@@ -55,7 +56,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
             customer={customer}
             canCreateQuote={access.quotes}
             busy={busy}
-            onBack={() => navigate('/references/counterparties?tab=clients')}
+            onBack={() => navigate(counterpartiesTabPath('clients'))}
             onEdit={() => setEditing(true)}
             onMerge={() => detail.setMerge(true)}
             onNewQuote={() =>

@@ -31,17 +31,21 @@ vi.mock('@admin/products/data-access', async (importOriginal) => ({
 
 const list = <T,>(data: T[]) => ({ data, isLoading: false, error: undefined, refetch: vi.fn() });
 
+vi.mock('@admin/counterparties/data-access', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@admin/counterparties/data-access')>()),
+  useListSuppliersQuery: () =>
+    list([
+      { id: 5, name: 'АВ-Центр', isActive: true },
+      { id: 6, name: 'Старий постачальник', isActive: false },
+    ]),
+}));
+
 vi.mock('@admin/references/data-access', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@admin/references/data-access')>()),
   useListProductSectionsQuery: () =>
     list([
       { id: 1, type: 'Sewing', name: 'Одяг ЛІТО', isActive: true, comment: null, sortOrder: 1 },
       { id: 9, type: 'Ppe', name: 'Захист рук', isActive: true, comment: null, sortOrder: 2 },
-    ]),
-  useListSuppliersQuery: () =>
-    list([
-      { id: 5, name: 'АВ-Центр', isActive: true },
-      { id: 6, name: 'Старий постачальник', isActive: false },
     ]),
   useListPpeMarkupRulesQuery: () =>
     list([

@@ -1,12 +1,12 @@
-import { SupplierContacts } from '@admin/references/ui';
+import { SupplierContacts } from '@admin/counterparties/ui';
 import { CardMetricStrip, CardSection } from '@admin/shared/ui';
 import { Box, Stack, Typography } from '@mui/material';
 
 import { useSupplierOverview } from '../../hooks/supplier-card/use-supplier-overview';
 
+import type { SupplierCardAccess } from '../../counterparties.routes';
 import type { SupplierTab } from '../../hooks/supplier-card/use-supplier-tab';
-import type { SupplierCardAccess } from '../../references.routes';
-import type { Supplier } from '@admin/references/model';
+import type { Supplier } from '@admin/counterparties/model';
 import type { CardMetric } from '@admin/shared/ui';
 
 interface Props {

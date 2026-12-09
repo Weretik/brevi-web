@@ -3,6 +3,7 @@ import { Alert, Button, List, ListItem, ListItemText, Stack } from '@mui/materia
 import { useNavigate } from 'react-router-dom';
 
 import { customerError } from '../../errors/customer-error';
+import { customerCardPath } from '../../model/counterparty-paths';
 
 export function DuplicateCandidates({ term, currentId }: { term: string; currentId?: string }) {
   const result = useListCustomersQuery({ page: 1, pageSize: 10, search: term });
@@ -31,7 +32,7 @@ export function DuplicateCandidates({ term, currentId }: { term: string; current
           <ListItem
             key={row.publicId}
             secondaryAction={
-              <Button onClick={() => navigate(`/crm/clients/${row.publicId}`)}>Відкрити</Button>
+              <Button onClick={() => navigate(customerCardPath(row.publicId))}>Відкрити</Button>
             }
           >
             <ListItemText

@@ -1,4 +1,4 @@
-import { useSupplierPreview } from '@admin/references/feature';
+import { useSupplierPreview } from '@admin/counterparties/feature';
 
 import type { QuoteSupplierCard } from '@admin/quotes/feature';
 

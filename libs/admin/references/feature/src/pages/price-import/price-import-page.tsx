@@ -1,3 +1,4 @@
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import { useListPriceSourcesQuery } from '@admin/references/data-access';
 import { PriceSourcesTable, ReferenceListAlerts, ReferencePageHeader } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
@@ -5,7 +6,6 @@ import { Box } from '@mui/material';
 import { useState } from 'react';
 
 import { PriceSourceDrawer } from '../../components/price-import/price-source-drawer';
-import { useSupplierPreview } from '../../components/suppliers/supplier-preview';
 
 /** «Імпорт цін»: how PPE supplier prices reach Brevi, their discounts and file updates (CAT-017). */
 export function PriceImportPage() {

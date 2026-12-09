@@ -1,4 +1,4 @@
-import type { SupplierKeepinSyncResponse } from '../../contracts/suppliers/supplier-keepin-sync-response';
+import type { SupplierKeepinSyncResponse } from '../contracts/supplier-keepin-sync-response';
 
 export function parseSupplierKeepinSyncResponse(value: unknown): SupplierKeepinSyncResponse {
   const row = value as Record<string, unknown> | null;

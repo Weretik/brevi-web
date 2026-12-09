@@ -3,7 +3,7 @@ import { useGetPurchaseInvoicesQuery } from '@admin/purchasing/data-access';
 import { useGetFabricMovementsQuery } from '@admin/warehouse/data-access';
 import { defaultFabricMovementQuery } from '@admin/warehouse/model';
 
-import type { SupplierCardAccess } from '../../references.routes';
+import type { SupplierCardAccess } from '../../counterparties.routes';
 
 interface Args {
   supplierId: number;

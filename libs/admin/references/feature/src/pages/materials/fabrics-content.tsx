@@ -1,3 +1,4 @@
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import { filterFabrics, listReferenceSuppliers } from '@admin/references/model';
 import {
   FabricDeleteDialog,
@@ -8,6 +9,7 @@ import {
   ReferencePageHeader,
   ReferenceSearchBar,
   ReferenceSupplierFilter,
+  useReferenceListFilters,
 } from '@admin/references/ui';
 import { usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -15,10 +17,8 @@ import { Box, Button, Paper } from '@mui/material';
 import { useMemo, useState } from 'react';
 
 import { FabricDrawer } from '../../components/fabrics/fabric-drawer';
-import { useSupplierPreview } from '../../components/suppliers/supplier-preview';
 import { useFabricDeletion } from '../../hooks/fabrics/use-fabric-deletion';
 import { useFabrics } from '../../hooks/fabrics/use-fabrics';
-import { useReferenceListFilters } from '../../hooks/reference-lists/use-reference-list-filters';
 
 import type { FabricEditorMode } from '../../hooks/fabrics/use-fabric-editor';
 import type { Fabric } from '@admin/references/model';

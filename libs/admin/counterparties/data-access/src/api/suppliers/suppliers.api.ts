@@ -1,11 +1,11 @@
 import { adminApi, apiCall, apiClient, toAdminApiError } from '@admin/shared/api-client';
 
-import { referenceErrorMessages } from '../../errors/reference-error-messages';
-import { mapSuppliers } from '../../mappers/suppliers/suppliers.mapper';
-import { parseSupplierKeepinSyncResponse } from '../../validators/suppliers/supplier-keepin-sync-response';
-import { parseSuppliersResponse } from '../../validators/suppliers/suppliers-response';
+import { supplierErrorMessages } from '../../errors/supplier-error-messages';
+import { mapSuppliers } from '../../mappers/suppliers.mapper';
+import { parseSupplierKeepinSyncResponse } from '../../validators/supplier-keepin-sync-response';
+import { parseSuppliersResponse } from '../../validators/suppliers-response';
 
-import type { SupplierDraft, SupplierKeepinSyncResult } from '@admin/references/model';
+import type { SupplierDraft, SupplierKeepinSyncResult } from '@admin/counterparties/model';
 import type { operations } from '@admin/shared/contracts';
 
 type CreateSupplierBody =
@@ -16,7 +16,7 @@ type UpdateSupplierBreviFieldsBody =
   operations['updateSupplierBreviFields']['requestBody']['content']['application/json'];
 
 const keepinSyncErrorMessages = {
-  ...referenceErrorMessages,
+  ...supplierErrorMessages,
   fallback: 'KeepinCRM недоступний або не налаштований. Дані в Brevi не змінено.',
 };
 
@@ -44,7 +44,7 @@ export const suppliersApi = adminApi.injectEndpoints({
         apiCall(
           apiClient.GET('/api/reference/suppliers', { signal }),
           (value: unknown) => mapSuppliers(parseSuppliersResponse(value)),
-          (error) => toAdminApiError(error, referenceErrorMessages),
+          (error) => toAdminApiError(error, supplierErrorMessages),
         ),
       providesTags: (result) => [
         { type: 'Supplier', id: 'LIST' },
@@ -59,7 +59,7 @@ export const suppliersApi = adminApi.injectEndpoints({
             signal,
           }),
           () => undefined,
-          (error) => toAdminApiError(error, referenceErrorMessages),
+          (error) => toAdminApiError(error, supplierErrorMessages),
         ),
       invalidatesTags: (_result, error) => (error ? [] : [{ type: 'Supplier', id: 'LIST' }]),
     }),
@@ -72,7 +72,7 @@ export const suppliersApi = adminApi.injectEndpoints({
             signal,
           }),
           undefined,
-          (error) => toAdminApiError(error, referenceErrorMessages),
+          (error) => toAdminApiError(error, supplierErrorMessages),
         ),
       invalidatesTags: (_result, error, { id }) =>
         error
@@ -95,7 +95,7 @@ export const suppliersApi = adminApi.injectEndpoints({
             signal,
           }),
           undefined,
-          (error) => toAdminApiError(error, referenceErrorMessages),
+          (error) => toAdminApiError(error, supplierErrorMessages),
         ),
       invalidatesTags: (_result, error, { id }) =>
         error
@@ -122,7 +122,7 @@ export const suppliersApi = adminApi.injectEndpoints({
             signal,
           }),
           undefined,
-          (error) => toAdminApiError(error, referenceErrorMessages),
+          (error) => toAdminApiError(error, supplierErrorMessages),
         ),
       invalidatesTags: (_result, error, id) =>
         error

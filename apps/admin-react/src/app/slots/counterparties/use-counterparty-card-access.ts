@@ -1,7 +1,6 @@
 import { canAccess, canUsePurchaseInvoices, useAdminSession } from '@admin/core/auth';
 
-import type { CustomerCardAccess } from '@admin/counterparties/feature';
-import type { SupplierCardAccess } from '@admin/references/feature';
+import type { CustomerCardAccess, SupplierCardAccess } from '@admin/counterparties/feature';
 
 /** Client card tabs (CARD-001): each follows the «Права доступу» page of its list. */
 export function useCustomerCardAccess(): CustomerCardAccess {

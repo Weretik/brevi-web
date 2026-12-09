@@ -1,9 +1,8 @@
+import { useSuppliers } from '@admin/counterparties/feature';
 import { useCreateFabricMutation, useUpdateFabricMutation } from '@admin/references/data-access';
 import { createFabricFormValues, validateFabric } from '@admin/references/model';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
-
-import { useSuppliers } from '../suppliers/use-suppliers';
 
 import type {
   Fabric,

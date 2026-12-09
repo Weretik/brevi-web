@@ -1,10 +1,10 @@
 import { CounterpartyFinance } from '@admin/accounting/feature';
+import { SupplierEditorDrawer } from '@admin/counterparties/ui';
 import { SupplierPurchaseInvoices } from '@admin/purchasing/feature';
-import { SupplierEditorDrawer } from '@admin/references/ui';
 
 import { useSupplierEditor } from '../../hooks/suppliers/use-supplier-editor';
 
-import type { Supplier, SupplierDialogMode } from '@admin/references/model';
+import type { Supplier, SupplierDialogMode } from '@admin/counterparties/model';
 
 interface Props {
   mode: SupplierDialogMode;

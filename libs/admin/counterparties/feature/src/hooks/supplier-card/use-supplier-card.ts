@@ -1,7 +1,7 @@
-import { useListSuppliersQuery } from '@admin/references/data-access';
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import { useParams } from 'react-router-dom';
 
-/** The supplier of `/references/counterparties/suppliers/:supplierId` from the suppliers list. */
+/** The supplier of `/crm/counterparties/suppliers/:supplierId` from the suppliers list. */
 export function useSupplierCard() {
   const { supplierId = '' } = useParams();
   const id = Number(supplierId);

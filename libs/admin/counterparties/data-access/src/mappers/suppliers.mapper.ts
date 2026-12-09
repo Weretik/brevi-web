@@ -1,5 +1,5 @@
-import type { SuppliersResponse } from '../../contracts/suppliers/suppliers-response';
-import type { Supplier } from '@admin/references/model';
+import type { SuppliersResponse } from '../contracts/suppliers-response';
+import type { Supplier } from '@admin/counterparties/model';
 
 export function mapSuppliers(value: SuppliersResponse): Supplier[] {
   return value.map((row) => ({

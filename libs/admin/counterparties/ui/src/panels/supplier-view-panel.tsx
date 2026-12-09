@@ -6,7 +6,7 @@ import { SupplierContacts, supplierSectionTitle as sectionTitle } from './suppli
 import { SupplierRelatedList } from './supplier-related-list';
 
 import type { SupplierViewRelatedRow } from './supplier-related-list';
-import type { Supplier } from '@admin/references/model';
+import type { Supplier } from '@admin/counterparties/model';
 
 export type { SupplierViewRelatedRow } from './supplier-related-list';
 

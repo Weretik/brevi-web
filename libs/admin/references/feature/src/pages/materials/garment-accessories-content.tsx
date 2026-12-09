@@ -1,3 +1,4 @@
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import { filterGarmentAccessories, listReferenceSuppliers } from '@admin/references/model';
 import {
   GarmentAccessoryDeleteDialog,
@@ -8,6 +9,7 @@ import {
   ReferencePageHeader,
   ReferenceSearchBar,
   ReferenceSupplierFilter,
+  useReferenceListFilters,
 } from '@admin/references/ui';
 import { usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -15,10 +17,8 @@ import { Box, Button, Paper } from '@mui/material';
 import { useMemo, useState } from 'react';
 
 import { GarmentAccessoryDrawer } from '../../components/garment-accessories/garment-accessory-drawer';
-import { useSupplierPreview } from '../../components/suppliers/supplier-preview';
 import { useGarmentAccessories } from '../../hooks/garment-accessories/use-garment-accessories';
 import { useGarmentAccessoryDeletion } from '../../hooks/garment-accessories/use-garment-accessory-deletion';
-import { useReferenceListFilters } from '../../hooks/reference-lists/use-reference-list-filters';
 
 import type { GarmentAccessoryEditorMode } from '../../hooks/garment-accessories/use-garment-accessory-editor';
 import type { GarmentAccessory } from '@admin/references/model';

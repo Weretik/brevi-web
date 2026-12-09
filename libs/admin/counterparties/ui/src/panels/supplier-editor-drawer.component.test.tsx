@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SupplierEditorDrawer } from './supplier-editor-drawer';
 
-import type { SupplierDraft } from '@admin/references/model';
+import type { SupplierDraft } from '@admin/counterparties/model';
 
 const draft: SupplierDraft = {
   id: 101,

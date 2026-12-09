@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import SupplierCardPage from './supplier-card-page';
 
-import type { SupplierCardAccess } from '../../references.routes';
+import type { SupplierCardAccess } from '../../counterparties.routes';
 
 const fixture = vi.hoisted(() => ({
   receipts: [] as unknown[],
@@ -23,13 +23,15 @@ const fixture = vi.hoisted(() => ({
     keepinSyncedAt: null,
   },
 }));
-vi.mock('@admin/references/data-access', () => ({
+vi.mock('@admin/counterparties/data-access', () => ({
   useListSuppliersQuery: () => ({
     data: [fixture.supplier],
     isLoading: false,
     isError: false,
     isSuccess: true,
   }),
+}));
+vi.mock('@admin/references/data-access', () => ({
   useListFabricsQuery: () => ({
     data: [
       {
@@ -122,12 +124,12 @@ function openCard(access: SupplierCardAccess = all, query = '') {
   const router = createMemoryRouter(
     [
       {
-        path: '/references/counterparties/suppliers/:supplierId',
+        path: '/crm/counterparties/suppliers/:supplierId',
         element: <SupplierCardPage access={access} />,
       },
-      { path: '/references/counterparties', element: <p>Список постачальників</p> },
+      { path: '/crm/counterparties', element: <p>Список постачальників</p> },
     ],
-    { initialEntries: [`/references/counterparties/suppliers/7${query}`] },
+    { initialEntries: [`/crm/counterparties/suppliers/7${query}`] },
   );
   render(<RouterProvider router={router} />);
 }

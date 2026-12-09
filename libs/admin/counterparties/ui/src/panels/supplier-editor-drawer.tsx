@@ -1,15 +1,15 @@
+import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 
 import { SupplierCardFields } from './supplier-card-fields';
-import { ReferenceEditorDrawer } from '../reference-editor/reference-editor-drawer';
 
 import type {
   SupplierDialogMode,
   SupplierDraft,
   SupplierField,
   SupplierFieldErrors,
-} from '@admin/references/model';
+} from '@admin/counterparties/model';
 import type { ReactNode } from 'react';
 
 interface Props {

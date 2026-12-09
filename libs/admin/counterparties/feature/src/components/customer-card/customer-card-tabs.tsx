@@ -1,6 +1,6 @@
 import { Tab, Tabs } from '@mui/material';
 
-import type { CustomerTab } from '../../hooks/card/use-customer-tab';
+import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
 
 const labels: Readonly<Record<CustomerTab, string>> = {
   overview: 'Огляд',

@@ -1,6 +1,6 @@
 import { useListFabricsQuery, useListGarmentAccessoriesQuery } from '@admin/references/data-access';
 
-import type { Supplier } from '@admin/references/model';
+import type { Supplier } from '@admin/counterparties/model';
 
 const same = (a: string | null | undefined, b: string) =>
   (a ?? '').trim().toLocaleLowerCase('uk') === b.trim().toLocaleLowerCase('uk');

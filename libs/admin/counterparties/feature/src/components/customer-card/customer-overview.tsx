@@ -5,10 +5,10 @@ import { useNavigate } from 'react-router-dom';
 
 import { CustomerRecentQuotes } from './customer-recent-quotes';
 import { CustomerRequisites } from './customer-requisites';
-import { useCustomerOverview } from '../../hooks/card/use-customer-overview';
+import { useCustomerOverview } from '../../hooks/customer-card/use-customer-overview';
 
-import type { CustomerCardAccess } from '../../clients.routes';
-import type { CustomerTab } from '../../hooks/card/use-customer-tab';
+import type { CustomerCardAccess } from '../../counterparties.routes';
+import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
 import type { CustomerContact, CustomerDetail } from '@admin/counterparties/model';
 import type { CardMetric } from '@admin/shared/ui';
 

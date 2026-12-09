@@ -1,3 +1,4 @@
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import { canRefreshPriceSource } from '@admin/references/model';
 import {
   PriceSourceDetails,
@@ -10,7 +11,6 @@ import { Alert, Stack } from '@mui/material';
 import { PriceFileUpload } from './price-file-upload';
 import { PriceRefresh } from './price-refresh';
 import { usePriceSourceDiscount } from '../../hooks/price-import/use-price-source-discount';
-import { useSupplierPreview } from '../suppliers/supplier-preview';
 
 import type { PriceImportResult, PriceSource } from '@admin/references/model';
 

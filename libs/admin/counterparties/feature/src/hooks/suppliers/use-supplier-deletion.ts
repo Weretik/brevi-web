@@ -1,4 +1,4 @@
-import { useDeleteSupplierMutation } from '@admin/references/data-access';
+import { useDeleteSupplierMutation } from '@admin/counterparties/data-access';
 import { useState } from 'react';
 
 import type { GridRowSelectionModel } from '@mui/x-data-grid';

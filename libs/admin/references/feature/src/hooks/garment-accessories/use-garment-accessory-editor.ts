@@ -1,3 +1,4 @@
+import { useSuppliers } from '@admin/counterparties/feature';
 import {
   useCreateGarmentAccessoryMutation,
   useUpdateGarmentAccessoryMutation,
@@ -8,8 +9,6 @@ import {
 } from '@admin/references/model';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
-
-import { useSuppliers } from '../suppliers/use-suppliers';
 
 import type {
   GarmentAccessoryField,

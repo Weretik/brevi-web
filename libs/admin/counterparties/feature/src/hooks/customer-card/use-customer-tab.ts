@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 
-import type { CustomerCardAccess } from '../../clients.routes';
+import type { CustomerCardAccess } from '../../counterparties.routes';
 
 export type CustomerTab = 'overview' | 'quotes' | 'orders' | 'tasks' | 'embroidery' | 'finance';
 

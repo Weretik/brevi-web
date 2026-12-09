@@ -1,8 +1,8 @@
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import { FabricDetails, FabricForm, ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Stack } from '@mui/material';
 
 import { useFabricEditor } from '../../hooks/fabrics/use-fabric-editor';
-import { useSupplierPreview } from '../suppliers/supplier-preview';
 
 import type { FabricEditorMode } from '../../hooks/fabrics/use-fabric-editor';
 import type { Fabric } from '@admin/references/model';

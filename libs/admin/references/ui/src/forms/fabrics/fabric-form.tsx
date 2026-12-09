@@ -4,12 +4,8 @@ import { Button, FormControlLabel, Stack, Switch, TextField } from '@mui/materia
 import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
 import { ReferenceSupplierSelect } from '../../components/reference-editor/reference-supplier-select';
 
-import type {
-  FabricField,
-  FabricFieldErrors,
-  FabricFormValues,
-  Supplier,
-} from '@admin/references/model';
+import type { Supplier } from '@admin/counterparties/model';
+import type { FabricField, FabricFieldErrors, FabricFormValues } from '@admin/references/model';
 
 interface Props {
   creating: boolean;

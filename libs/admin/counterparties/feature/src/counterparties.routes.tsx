@@ -1,9 +1,18 @@
 import { lazy } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
+
+import {
+  counterpartiesPath,
+  counterpartiesTabPath,
+  customerCardPath,
+  supplierCardPath,
+} from './model/counterparty-paths';
 
 import type { RouteObject } from 'react-router-dom';
 
-const CustomerDetailPage = lazy(() => import('./pages/detail/customer-detail-page'));
+const CounterpartiesPage = lazy(() => import('./pages/counterparties/counterparties-page'));
+const CustomerDetailPage = lazy(() => import('./pages/customers/customer-detail-page'));
+const SupplierCardPage = lazy(() => import('./pages/suppliers/supplier-card-page'));
 
 /** The pages of «Права доступу» a client card's tabs follow (CARD-001). */
 export interface CustomerCardAccess {
@@ -19,26 +28,74 @@ export interface CustomerCardAccess {
   readonly finance: boolean;
 }
 
-export interface ClientsRouteOptions {
-  /** What the signed-in user may open in a client card. */
-  useCardAccess: () => CustomerCardAccess;
+/** The pages of «Права доступу» a supplier card's tabs follow (CARD-001). */
+export interface SupplierCardAccess {
+  /** «Матеріали»: the tabs «Тканини» and «Фурнітура». */
+  readonly materials: boolean;
+  /** «Товари»: the tab «Товари». */
+  readonly products: boolean;
+  /** «Склад тканин»: the tab «Прихід на склад». */
+  readonly fabricStock: boolean;
+  /** «Рахунки на закупку»: the tab of the same name. */
+  readonly purchaseInvoices: boolean;
+  /** «Бухгалтерія»: the tab «Фінанси». */
+  readonly finance: boolean;
 }
 
-export function createClientsRoutes({
-  useCardAccess,
-}: ClientsRouteOptions): (RouteObject & { path: string })[] {
-  function CustomerDetail() {
-    return <CustomerDetailPage access={useCardAccess()} />;
+export interface CounterpartiesRouteOptions {
+  /** What the signed-in user may open in a client card. */
+  useCustomerCardAccess: () => CustomerCardAccess;
+  /** What the signed-in user may open in a supplier card. */
+  useSupplierCardAccess: () => SupplierCardAccess;
+}
+
+/** The old `/references/counterparties`: suppliers were its default tab; `?supplier=` and `?tab=purchases` stay. */
+function LegacyCounterpartiesRedirect() {
+  const params = new URLSearchParams(useLocation().search);
+  if (!params.has('tab') && !params.has('supplier')) params.set('tab', 'suppliers');
+  const query = params.toString();
+  return <Navigate to={query ? `${counterpartiesPath}?${query}` : counterpartiesPath} replace />;
+}
+
+/** An old card address: the same card under `/crm/counterparties`, with its query kept. */
+function LegacyCardRedirect({ to }: { to: (id: string) => string }) {
+  const { id = '' } = useParams();
+  return <Navigate to={`${to(id)}${useLocation().search}`} replace />;
+}
+
+const toCustomerCard = (id: string) => customerCardPath(id);
+const toSupplierCard = (id: string) => supplierCardPath(Number(id));
+
+/** «Менеджер сервісу → Контрагенти», its client and supplier cards, and the old addresses. */
+export function createCounterpartiesRoutes({
+  useCustomerCardAccess,
+  useSupplierCardAccess,
+}: CounterpartiesRouteOptions): (RouteObject & { path: string })[] {
+  function Counterparties() {
+    return <CounterpartiesPage canSeePurchaseInvoices={useSupplierCardAccess().purchaseInvoices} />;
   }
+  function CustomerCard() {
+    return <CustomerDetailPage access={useCustomerCardAccess()} />;
+  }
+  function SupplierCard() {
+    return <SupplierCardPage access={useSupplierCardAccess()} />;
+  }
+  const clientsTab = <Navigate to={counterpartiesTabPath('clients')} replace />;
   return [
+    { path: counterpartiesPath, element: <Counterparties /> },
+    { path: `${counterpartiesPath}/clients/:customerId`, element: <CustomerCard /> },
+    { path: `${counterpartiesPath}/suppliers/:supplierId`, element: <SupplierCard /> },
+    { path: '/references/counterparties', element: <LegacyCounterpartiesRedirect /> },
     {
-      path: '/crm/clients',
-      element: <Navigate to="/references/counterparties?tab=clients" replace />,
+      path: '/references/counterparties/suppliers/:id',
+      element: <LegacyCardRedirect to={toSupplierCard} />,
     },
     {
-      path: '/crm/clients/new',
-      element: <Navigate to="/references/counterparties?tab=clients" replace />,
+      path: '/references/supplier',
+      element: <Navigate to={counterpartiesTabPath('suppliers')} replace />,
     },
-    { path: '/crm/clients/:customerId', element: <CustomerDetail /> },
+    { path: '/crm/clients', element: clientsTab },
+    { path: '/crm/clients/new', element: clientsTab },
+    { path: '/crm/clients/:id', element: <LegacyCardRedirect to={toCustomerCard} /> },
   ];
 }

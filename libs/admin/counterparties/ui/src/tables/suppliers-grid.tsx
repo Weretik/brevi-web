@@ -1,10 +1,9 @@
+import { ReferenceDataGrid, ReferenceStatusPill } from '@admin/references/ui';
 import { Stack, Typography } from '@mui/material';
 
-import { ReferenceStatusPill } from '../../components/reference-list/reference-status-pill';
-import { SupplierLinkCell } from '../../components/suppliers/supplier-link-cell';
-import { ReferenceDataGrid } from '../reference-list/reference-data-grid';
+import { SupplierLinkCell } from '../components/supplier-link-cell';
 
-import type { Supplier } from '@admin/references/model';
+import type { Supplier } from '@admin/counterparties/model';
 import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
 
 interface Props {

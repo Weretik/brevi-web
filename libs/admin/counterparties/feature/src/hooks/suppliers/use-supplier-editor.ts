@@ -2,12 +2,12 @@ import {
   useCreateSupplierMutation,
   useUpdateSupplierBreviFieldsMutation,
   useUpdateSupplierMutation,
-} from '@admin/references/data-access';
+} from '@admin/counterparties/data-access';
 import {
   createSupplierDraft,
   isKeepinCrmSupplier,
   validateSupplier,
-} from '@admin/references/model';
+} from '@admin/counterparties/model';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -17,7 +17,7 @@ import type {
   Supplier,
   SupplierDraft,
   SupplierDialogMode,
-} from '@admin/references/model';
+} from '@admin/counterparties/model';
 
 export function useSupplierEditor(
   initialMode: SupplierDialogMode,

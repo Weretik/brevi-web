@@ -16,10 +16,11 @@ import { SupplierDrawer } from '../../components/suppliers/supplier-drawer';
 import { useSupplierCard } from '../../hooks/supplier-card/use-supplier-card';
 import { useSupplierMaterials } from '../../hooks/supplier-card/use-supplier-materials';
 import { useSupplierTab } from '../../hooks/supplier-card/use-supplier-tab';
+import { counterpartiesTabPath } from '../../model/counterparty-paths';
 
-import type { SupplierCardAccess } from '../../references.routes';
+import type { SupplierCardAccess } from '../../counterparties.routes';
 
-const back = '/references/counterparties?tab=suppliers';
+const back = counterpartiesTabPath('suppliers');
 
 /**
  * Supplier card (CARD-001): the same page as a client card. Header, one period for every tab, «Огляд» and

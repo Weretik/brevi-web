@@ -1,4 +1,4 @@
-import { SuppliersGrid } from '@admin/references/ui';
+import { SuppliersGrid } from '@admin/counterparties/ui';
 import { ThemeProvider } from '@mui/material/styles';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';

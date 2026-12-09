@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useSupplierPreview } from './supplier-preview';
 
-vi.mock('@admin/references/data-access', () => ({
+vi.mock('@admin/counterparties/data-access', () => ({
   useListSuppliersQuery: (_arg: unknown, { skip }: { skip: boolean }) =>
     skip
       ? { data: undefined, isSuccess: false, isError: false }
@@ -67,7 +67,7 @@ function renderPage(props: { name?: string; id?: number; canOpen?: boolean }) {
     <MemoryRouter initialEntries={['/crm/quotes/1']}>
       <Routes>
         <Route path="/crm/quotes/1" element={<Page {...props} />} />
-        <Route path="/references/counterparties/suppliers/:supplierId" element={<Where />} />
+        <Route path="/crm/counterparties/suppliers/:supplierId" element={<Where />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -116,7 +116,7 @@ describe('Supplier preview (CAT-019)', () => {
     renderPage({ id: 5 });
     await userEvent.click(screen.getByRole('button', { name: 'Відкрити' }));
     await userEvent.click(screen.getByRole('button', { name: 'Відкрити картку' }));
-    expect(await screen.findByText('/references/counterparties/suppliers/5')).toBeInTheDocument();
+    expect(await screen.findByText('/crm/counterparties/suppliers/5')).toBeInTheDocument();
   });
 
   it('hides «Відкрити картку» without access', async () => {

@@ -1,6 +1,6 @@
 import { activityLogRoutes } from '@admin/activity-log/feature';
-import { createClientsRoutes } from '@admin/counterparties/feature';
 import { createContentRoutes } from '@admin/content/feature';
+import { createCounterpartiesRoutes } from '@admin/counterparties/feature';
 import { createDashboardRoutes } from '@admin/dashboard/feature';
 import { createEmbroideryRoutes } from '@admin/embroidery/feature';
 import { createLeadsRoutes } from '@admin/leads/feature';
@@ -50,8 +50,8 @@ import { useWarehouseAccess } from '../../slots/warehouse/use-warehouse-access';
 
 export const adminRouteDefinitions = [
   ...createDashboardRoutes({ useViewer: useDashboardViewer }),
-  ...createReferencesRoutes({ useCardAccess: useSupplierCardAccess }),
-  ...createClientsRoutes({ useCardAccess: useCustomerCardAccess }),
+  ...createReferencesRoutes(),
+  ...createCounterpartiesRoutes({ useCustomerCardAccess, useSupplierCardAccess }),
   ...createQuotesRoutes({
     useQuoteActor,
     useSupplierCard: useQuoteSupplierCard,

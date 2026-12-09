@@ -1,4 +1,4 @@
-import type { SuppliersResponse } from '../../contracts/suppliers/suppliers-response';
+import type { SuppliersResponse } from '../contracts/suppliers-response';
 
 export function parseSuppliersResponse(value: unknown): SuppliersResponse {
   if (!Array.isArray(value)) throw new Error('Некоректна відповідь списку постачальників.');

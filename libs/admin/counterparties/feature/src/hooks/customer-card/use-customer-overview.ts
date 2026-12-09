@@ -4,7 +4,7 @@ import { emptyProductionOrderFilters } from '@admin/production/model';
 import { useListQuotesQuery } from '@admin/quotes/data-access';
 import { useListTasksQuery } from '@admin/tasks/data-access';
 
-import type { CustomerCardAccess } from '../../clients.routes';
+import type { CustomerCardAccess } from '../../counterparties.routes';
 
 interface Args {
   customerPublicId: string;

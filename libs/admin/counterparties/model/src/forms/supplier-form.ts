@@ -1,4 +1,4 @@
-import type { Supplier, SupplierDraft } from '../../entities/suppliers/supplier';
+import type { Supplier, SupplierDraft } from '../entities/suppliers/supplier';
 
 export type SupplierDialogMode = 'create' | 'view' | 'edit';
 

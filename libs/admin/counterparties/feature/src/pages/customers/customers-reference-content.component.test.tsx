@@ -53,11 +53,11 @@ afterEach(() => {
   fixture.sync.mockReset();
 });
 
-function renderContent(url = '/references/counterparties?tab=clients') {
+function renderContent(url = '/crm/counterparties') {
   const router = createMemoryRouter(
     [
-      { path: '/references/counterparties', element: <CustomersReferenceContent /> },
-      { path: '/crm/clients/:customerId', element: <h1>Картка клієнта</h1> },
+      { path: '/crm/counterparties', element: <CustomersReferenceContent /> },
+      { path: '/crm/counterparties/clients/:customerId', element: <h1>Картка клієнта</h1> },
     ],
     { initialEntries: [url] },
   );
@@ -84,7 +84,7 @@ describe('«Контрагенти → Клієнти»', () => {
 
     expect(await screen.findByText('Клієнта «ТОВ Старт» створено.')).toBeVisible();
     expect(screen.queryByRole('dialog', { name: 'Новий клієнт' })).not.toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/references/counterparties');
+    expect(router.state.location.pathname).toBe('/crm/counterparties');
   });
 
   it('shows KeepinCRM clients with activity counts and opens the card on a row', async () => {
@@ -107,7 +107,7 @@ describe('«Контрагенти → Клієнти»', () => {
 
     await user.click(screen.getByText('ТОВ Нове'));
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/crm/clients/${row.publicId}`),
+      expect(router.state.location.pathname).toBe(`/crm/counterparties/clients/${row.publicId}`),
     );
   });
 

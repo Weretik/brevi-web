@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CustomerDetailPage from './customer-detail-page';
 
-import type { CustomerCardAccess } from '../../clients.routes';
+import type { CustomerCardAccess } from '../../counterparties.routes';
 
 const fixture = vi.hoisted(() => ({
   customer: {
@@ -113,11 +113,14 @@ function Where() {
 function openCard(access: CustomerCardAccess = all, query = '') {
   const router = createMemoryRouter(
     [
-      { path: '/crm/clients/:customerId', element: <CustomerDetailPage access={access} /> },
-      { path: '/references/counterparties', element: <p>Клієнтський список</p> },
+      {
+        path: '/crm/counterparties/clients/:customerId',
+        element: <CustomerDetailPage access={access} />,
+      },
+      { path: '/crm/counterparties', element: <p>Клієнтський список</p> },
       { path: '/crm/quotes/:id', element: <Where /> },
     ],
-    { initialEntries: [`/crm/clients/${fixture.customer.publicId}${query}`] },
+    { initialEntries: [`/crm/counterparties/clients/${fixture.customer.publicId}${query}`] },
   );
   render(<RouterProvider router={router} />);
   return router;

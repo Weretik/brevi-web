@@ -1,4 +1,4 @@
-import { useListSuppliersQuery } from '@admin/references/data-access';
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 
 export function useSuppliers() {

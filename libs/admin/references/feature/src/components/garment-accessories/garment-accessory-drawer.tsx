@@ -1,3 +1,4 @@
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import {
   GarmentAccessoryDetails,
   GarmentAccessoryForm,
@@ -6,7 +7,6 @@ import {
 import { Alert, Stack } from '@mui/material';
 
 import { useGarmentAccessoryEditor } from '../../hooks/garment-accessories/use-garment-accessory-editor';
-import { useSupplierPreview } from '../suppliers/supplier-preview';
 
 import type { GarmentAccessoryEditorMode } from '../../hooks/garment-accessories/use-garment-accessory-editor';
 import type { GarmentAccessory } from '@admin/references/model';

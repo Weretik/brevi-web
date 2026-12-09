@@ -1,5 +1,5 @@
+import { useSupplierPreview } from '@admin/counterparties/feature';
 import { PpeCardPrices, PpeSupplierForm, SewingCardHeader } from '@admin/products/ui';
-import { useSupplierPreview } from '@admin/references/feature';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 

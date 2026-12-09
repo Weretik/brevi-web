@@ -1,5 +1,5 @@
-import { useSyncSuppliersFromKeepinCrmMutation } from '@admin/references/data-access';
-import { describeSupplierKeepinSync } from '@admin/references/model';
+import { useSyncSuppliersFromKeepinCrmMutation } from '@admin/counterparties/data-access';
+import { describeSupplierKeepinSync } from '@admin/counterparties/model';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 
 /** «Оновити з KeepinCRM»: runs the same refresh as the daily job and reports the result. */

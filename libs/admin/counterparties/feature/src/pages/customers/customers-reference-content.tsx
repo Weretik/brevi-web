@@ -16,6 +16,7 @@ import { CustomerCreateDrawer } from '../../components/customers/customer-create
 import { customerError } from '../../errors/customer-error';
 import { useCustomerKeepinSync } from '../../hooks/customers/use-customer-keepin-sync';
 import { useCustomerReferenceList } from '../../hooks/customers/use-customer-reference-list';
+import { customerCardPath } from '../../model/counterparty-paths';
 
 import type { ReactNode } from 'react';
 
@@ -114,7 +115,7 @@ export function CustomersReferenceContent({ tabs }: Props) {
           searching={Boolean(state.search) || state.counts.all > 0}
           unavailable={Boolean(list.error)}
           onPageChange={state.setPage}
-          onOpen={(id) => navigate(`/crm/clients/${id}`)}
+          onOpen={(id) => navigate(customerCardPath(id))}
         />
       </Paper>
       {creating && (
