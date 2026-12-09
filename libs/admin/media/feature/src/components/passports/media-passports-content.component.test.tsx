@@ -128,6 +128,8 @@ const report = {
 beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:passport');
   URL.revokeObjectURL = vi.fn();
+  // The side panel may open the PDF viewer in any test; it always needs the file bytes.
+  api.content.mockResolvedValue(new Blob(['%PDF-'], { type: 'application/pdf' }));
 });
 
 afterEach(() => {
