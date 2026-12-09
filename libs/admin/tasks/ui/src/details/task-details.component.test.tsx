@@ -30,6 +30,7 @@ const task: TaskDetail = {
   steps: [],
   history: [],
   createdAt: '2026-11-04T10:00:00Z',
+  isFromKeepinCrm: false,
 };
 
 afterEach(cleanup);

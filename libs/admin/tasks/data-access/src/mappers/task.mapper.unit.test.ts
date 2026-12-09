@@ -29,7 +29,9 @@ describe('task mappers', () => {
       createdAt: '2026-11-04T10:00:00Z',
       updatedAt: '2026-11-04T10:00:00Z',
       version: 2,
+      isFromKeepinCrm: true,
     });
+    expect(task.isFromKeepinCrm).toBe(true);
     expect(task.steps.map((x) => x.text)).toEqual(['Розрахувати', 'Надіслати']);
     expect([task.stepsDone, task.stepsTotal]).toEqual([1, 2]);
     expect(task.leadId).toBe(7);

@@ -51,6 +51,7 @@ vi.mock('@admin/tasks/data-access', () => ({
   useChangeTaskStatusMutation: idle,
   useMarkTaskStepMutation: idle,
   useDeleteTaskMutation: idle,
+  useImportTasksFromKeepinCrmMutation: idle,
 }));
 
 vi.mock('@admin/counterparties/data-access', () => ({

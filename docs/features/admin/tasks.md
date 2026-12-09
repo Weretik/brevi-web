@@ -14,6 +14,7 @@
 - A Manager sees own tasks only (the server enforces it), drags cards to «У роботі» or «Виконано», and checks steps in the side panel.
 - «Мої завдання» shows every open task and the tasks done in the chosen «Виконані за» period («Цей тиждень» from Monday by default, «Минулий тиждень», «Останній місяць», «Квартал», «Рік», «Усі»); every column is newest added first. The side panel of an open task has a green «Виконано» next to «Закрити»: it marks the task done and closes the panel (client corrections round 2, 2026-11-08).
 - Both pages open the same side panel (`ReferenceEditorDrawer`): view with status, steps and history; the form with «Завдання менеджерам». In the view they pick another manager in «Виконавець» to pass the task on at once (saved as an edit; history shows the transfer).
+- «Оновити з KeepinCRM» on «Завдання менеджерам» (backend TSK-002 in BreviERP `docs/sdd/specs/crm/009-keepincrm-tasks/README.md`; `POST /api/crm/tasks/keepincrm-import`) is shown only with «Редагувати» on `manager-tasks` (Admin by default). It is locked while the import runs (one request per click), then a line shows «Отримано N: додано N, оновлено N, без змін N, змінені в Brevi N, старі виконані пропущено N, виконавця не знайдено N, прив'язано до клієнтів N, до лідів N.»; the list, board and overview refresh. On 409 (another import runs) or 503 (KeepinCRM failed, nothing changed) the line shows the server's own text. Imported tasks carry a small «KeepinCRM» mark in the table and on board cards (`isFromKeepinCrm`).
 - A «Подзвонити» task made from a lead call (LEAD-001 R-08) shows «Лід» in the side panel with the link «Відкрити картку ліда» (`/crm/leads?lead=<id>`); own tasks of the day, with «Готово», are also on «Мій день»; see [leads](leads.md).
 - The sidebar «Робочий стіл» tile shows «Завдання: прострочено N · терміново M» from the overview, or a neutral line when nothing burns.
 
@@ -43,16 +44,17 @@ libs/admin/core/shell/src/navigation/menu/tree/admin-home-tile.tsx   «Робо�
 libs/admin/tasks/
   model/src/
     entities/manager-task.ts       task, lanes, overview, viewer
+    entities/tasks-import.ts       result of «Оновити з KeepinCRM»
     forms/task-form.ts             side panel values, defaults, due time
     validators/                    form rules
-    mappers/                       dates, labels, history text, board moves, home hint
+    mappers/                       dates, labels, history text, board moves, home hint, import result line
   data-access/src/
-    api/                           all /api/crm/tasks endpoints
-    mappers/                       contract → model, form → save input
-    errors/                        Ukrainian API messages
+    api/                           all /api/crm/tasks endpoints; tasks-import.api.ts: keepincrm-import
+    mappers/                       contract → model, form → save input, import result
+    errors/                        Ukrainian API messages; the import shows the server text on 409 and 503
   ui/src/
     components/board/              board, lane, card, «На сьогодні»
-    components/{metrics,load,status}/ metric strip, workload bar, state pill
+    components/{metrics,load,status}/ metric strip, workload bar, state pill, «KeepinCRM» mark
     tables/                        server-paged tasks table, «Навантаження» table
     forms/                         form fields, steps editor
     details/task-details.tsx       view: status buttons, steps, history
@@ -61,13 +63,14 @@ libs/admin/tasks/
     tasks.routes.tsx               route factory; returns admin and board routes
     pages/{admin,board}/           «Завдання менеджерам», «Мої завдання»
     components/{editor,list,board,notice}/ side panel, filter chips, manager filter, snackbar
-    hooks/{editor,list,board,notice}/      panel state and actions, list, board and moves, notice
+    hooks/{editor,list,board,notice}/      panel state and actions, list and «Оновити з KeepinCRM», board and moves, notice
+libs/admin/shared/ui/src/keepin-crm/   «Оновити з KeepinCRM» button and import hook (pending lock, result line), shared with deals
 ```
 
 ## Tests
 
 - Model: `mappers/*.unit.test.ts`, `validators/*.unit.test.ts`. Run `npx nx test admin-tasks-model`.
-- Data access: `mappers/task-input.mapper.unit.test.ts`. Run `npx nx test admin-tasks-data-access`.
-- UI: `components/board/task-board.component.test.tsx`. Run `npx nx test admin-tasks-ui`.
-- Feature: `pages/board/task-board-page.component.test.tsx` (own board for a Manager, manager filter for Admin), `pages/admin/manager-tasks-page.component.test.tsx` («Навантаження» row opens filtered «Завдання»). Run `npx nx test admin-tasks-feature`.
+- Data access: `mappers/task.mapper.unit.test.ts`, `mappers/task-import.mapper.unit.test.ts` (import result, server text on 409/503). Run `npx nx test admin-tasks-data-access`.
+- UI: `components/board/task-board.component.test.tsx` (lanes, «KeepinCRM» mark). Run `npx nx test admin-tasks-ui`.
+- Feature: `pages/board/task-board-page.component.test.tsx` (own board for a Manager, manager filter for Admin), `pages/admin/manager-tasks-page.component.test.tsx` («Навантаження» row opens filtered «Завдання»), `pages/admin/manager-tasks-import.component.test.tsx` («Оновити з KeepinCRM»: right, pending lock, result line, server text, mark), `hooks/list/use-tasks-import.unit.test.ts` (one import at a time, result line, server text on 409/503). Run `npx nx test admin-tasks-feature`.
 - Menu, routes and tile: `apps/admin-react/src/app/router/*.test.ts(x)` and `libs/admin/core/shell/src/layout/admin-layout.component.test.tsx`. Run `npx nx test admin-react -- src/app/router` and `npx nx test admin-core-shell`.

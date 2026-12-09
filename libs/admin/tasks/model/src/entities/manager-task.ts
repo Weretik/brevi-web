@@ -45,6 +45,8 @@ export interface TaskSummary {
   readonly version: number;
   /** When the task was added; the board shows the newest first. */
   readonly createdAt: string;
+  /** Imported by «Оновити з KeepinCRM» (TSK-002): shows a small «KeepinCRM» mark. */
+  readonly isFromKeepinCrm: boolean;
 }
 
 export interface TaskPage {

@@ -9,12 +9,17 @@ import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { useDealsImport } from '../components/import/use-deals-import';
+
 import type { DealsQuery, DealSummary } from '@admin/deals/model';
 
 /** R-02: the search waits this long after the last key before it asks the server. */
 export const dealsSearchDelayMs = 300;
 
-/** «Угоди»: the request kept in the URL, the search pause, the known stages and the open deal. */
+/**
+ * «Угоди»: the request kept in the URL, the search pause, the known stages, the open deal and
+ * «Оновити з KeepinCRM».
+ */
 export function useDealsPage() {
   const [params, setParams] = useSearchParams();
   const query = useMemo(() => dealsQueryFromParams(params), [params]);
@@ -26,6 +31,7 @@ export function useDealsPage() {
   const [knownStages, setKnownStages] = useState<string[]>([]);
   const list = useGetDealsQuery(query);
   const items = list.data?.items;
+  const imports = useDealsImport();
 
   function go(next: DealsQuery, deal: string | null = latest.current.openId) {
     const url = dealsQueryToParams(next);
@@ -68,5 +74,6 @@ export function useDealsPage() {
     openTitle: items?.find((deal) => deal.id === openId)?.title,
     open: (deal: DealSummary) => go(query, deal.id),
     close: () => go(query, null),
+    imports,
   };
 }

@@ -26,3 +26,6 @@ export type { CardPeriod, CardPeriodState } from './card-page/card-period';
 export { SupplierCardProvider, useOpenSupplierCard } from './counterparties/supplier-card-context';
 export type { SupplierCardTarget } from './counterparties/supplier-card-context';
 export { SupplierName } from './counterparties/supplier-name';
+export { KeepinCrmImportButton } from './keepin-crm/keepin-crm-import-button';
+export { useKeepinCrmImport } from './keepin-crm/use-keepin-crm-import';
+export type { KeepinCrmImportNotice } from './keepin-crm/use-keepin-crm-import';

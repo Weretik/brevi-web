@@ -5117,6 +5117,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crm/tasks/keepincrm-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import manager tasks from KeepinCRM
+         * @description Page access:manager-tasks, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM task (GET /tasks, 25 a page, paced under KeepinCRM's 100 requests a minute) and adds or refreshes manager tasks by the KeepinCRM task id in one save: open tasks and tasks completed in the last 90 days; older completed ones are skipped. A task changed in Brevi since its import is left as it is. The KeepinCRM client links the task to a client of «Клієнти», else to a lead; the responsible and the creator are matched to Brevi managers by e-mail, then by name, else they are whoever pressed the button. A task Brevi refuses is listed in skipped («#id: reason») and the rest is saved. 409 while another KeepinCRM import or sync runs (one shared lock for every KeepinCRM reader); 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.
+         */
+        post: operations["importManagerTasksFromKeepinCrm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crm/my-day": {
         parameters: {
             query?: never;
@@ -5276,7 +5296,7 @@ export interface paths {
         put?: never;
         /**
          * Sync customers from KeepinCRM
-         * @description Admin or Manager. Reads every KeepinCRM client (GET /clients, q[lead_false]=true) and brings Brevi clients in line, matched only by the external identity keepincrm/client/id. dryRun (default true) saves nothing. removeUnlinked is Admin-only and is for the one-time transfer - Brevi clients without a KeepinCRM link are deleted, those used by quotes or custom sewing are hidden. The daily brevierp-sync step keepin-clients runs the same use case with dryRun false and removeUnlinked false.
+         * @description Admin or Manager. Reads every KeepinCRM client (GET /clients, q[lead_false]=true) and brings Brevi clients in line, matched only by the external identity keepincrm/client/id. dryRun (default true) saves nothing. removeUnlinked is Admin-only and is for the one-time transfer - Brevi clients without a KeepinCRM link are deleted, those used by quotes or custom sewing are hidden. The daily brevierp-sync step keepin-clients runs the same use case with dryRun false and removeUnlinked false. 409 while another KeepinCRM import or sync runs (one shared lock keeps every KeepinCRM reader under its 100 requests a minute); 503 when KeepinCRM cannot be read.
          */
         post: operations["syncCounterpartyCustomersFromKeepinCrm"];
         delete?: never;
@@ -5358,7 +5378,7 @@ export interface paths {
         put?: never;
         /**
          * Refresh suppliers from KeepinCRM
-         * @description Reads GET /v1/suppliers from KeepinCRM page by page. A linked supplier is refreshed by keepinCrmId, an unlinked supplier with the same name (ignoring case, punctuation and ТОВ/ФОП) is linked, the rest are created. isActive and notes are never changed; nothing is deleted. Safe to repeat. The daily Cloud Run job runs the same use case.
+         * @description Reads GET /v1/suppliers from KeepinCRM page by page. A linked supplier is refreshed by keepinCrmId, an unlinked supplier with the same name (ignoring case, punctuation and ТОВ/ФОП) is linked, the rest are created. isActive and notes are never changed; nothing is deleted. Safe to repeat. The daily Cloud Run job runs the same use case. 409 while another KeepinCRM import or sync runs (one shared lock keeps every KeepinCRM reader under its 100 requests a minute); 503 when KeepinCRM cannot be read.
          */
         post: operations["syncCounterpartySuppliersFromKeepinCrm"];
         delete?: never;
@@ -5418,7 +5438,7 @@ export interface paths {
         put?: never;
         /**
          * Import deals from KeepinCRM
-         * @description Page access:deals, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM agreement, archived ones too (GET /agreements, 25 a page, paced under KeepinCRM's 100 requests a minute), and adds or refreshes the deals by the agreement id in one save: a repeat adds nothing and leaves unchanged deals untouched. Clients are matched by their KeepinCRM id in «Клієнти»; deals without a match keep the client's name only. 409 while another import runs; 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.
+         * @description Page access:deals, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM agreement, archived ones too (GET /agreements, 25 a page, paced under KeepinCRM's 100 requests a minute), and adds or refreshes the deals by the agreement id in one save: a repeat adds nothing and leaves unchanged deals untouched. Clients are matched by their KeepinCRM id in «Клієнти»; deals without a match keep the client's name only. 409 while another KeepinCRM import or sync runs (one shared lock for every KeepinCRM reader); 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.
          */
         post: operations["importDealsFromKeepinCrm"];
         delete?: never;
@@ -9984,6 +10004,27 @@ export interface components {
             dryRun: boolean;
             /** @default false */
             deleteMissing: boolean;
+        };
+        ImportTasksFromKeepinCrmResponse: {
+            /** Format: int32 */
+            received: number;
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            updated: number;
+            /** Format: int32 */
+            unchanged: number;
+            /** Format: int32 */
+            changedInBrevi: number;
+            /** Format: int32 */
+            oldCompletedSkipped: number;
+            /** Format: int32 */
+            assigneeNotFound: number;
+            /** Format: int32 */
+            linkedToCustomer: number;
+            /** Format: int32 */
+            linkedToLead: number;
+            skipped: string[];
         };
         InformationBlockAdminDetail: {
             titleUk: string;
@@ -14711,6 +14752,8 @@ export interface components {
             version: number;
             /** Format: int64 */
             leadId: null | number;
+            /** @default false */
+            isFromKeepinCrm: boolean;
         };
         TaskEventResponse: {
             kind: string;
@@ -14806,6 +14849,7 @@ export interface components {
             version: number;
             /** Format: date-time */
             createdAt: string;
+            isFromKeepinCrm: boolean;
         };
         TimesheetChangeResponse: {
             /** Format: int32 */
@@ -23201,6 +23245,44 @@ export interface operations {
             };
         };
     };
+    importManagerTasksFromKeepinCrm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportTasksFromKeepinCrmResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getCrmMyDay: {
         parameters: {
             query?: never;
@@ -23443,6 +23525,24 @@ export interface operations {
                     "application/json": components["schemas"]["KeepinCrmClientSyncResult"];
                 };
             };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     getCounterpartySuppliers: {
@@ -23573,6 +23673,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KeepinCrmSupplierSyncResult"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

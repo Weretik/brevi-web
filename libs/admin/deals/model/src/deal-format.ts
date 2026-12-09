@@ -42,12 +42,20 @@ export function formatDealTime(value: string): string {
   return time.format(new Date(value));
 }
 
-/** The short line after «Оновити з KeepinCRM»; skipped deals are listed only when there are any. */
+/** How many skipped deals the result line names; the rest are counted as «і ще N». */
+const shownSkipped = 3;
+
+/**
+ * The short line after «Оновити з KeepinCRM»; skipped deals appear only when there are any: their
+ * count and the first three reasons, so a long list never floods the page.
+ */
 export function describeDealsImport(result: DealsImportResult): string {
   const counts =
     `Отримано ${result.received}: додано ${result.added}, оновлено ${result.updated}, ` +
     `без змін ${result.unchanged}, клієнта не знайдено ${result.customerNotFound}.`;
-  return result.skipped.length > 0
-    ? `${counts} Пропущено ${result.skipped.length}: ${result.skipped.join('; ')}`
-    : counts;
+  const { skipped } = result;
+  if (skipped.length === 0) return counts;
+  const rest = skipped.length - shownSkipped;
+  const reasons = skipped.slice(0, shownSkipped).join('; ') + (rest > 0 ? ` і ще ${rest}` : '');
+  return `${counts} Пропущено ${skipped.length}: ${reasons}`;
 }

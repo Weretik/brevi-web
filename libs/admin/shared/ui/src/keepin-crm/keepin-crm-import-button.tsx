@@ -7,8 +7,11 @@ interface Props {
   variant?: 'contained' | 'outlined';
 }
 
-/** «Оновити з KeepinCRM»: locked while the import runs; the page shows it only with «Редагувати». */
-export function DealsImportButton({ pending, onImport, variant = 'outlined' }: Props) {
+/**
+ * «Оновити з KeepinCRM» on any page that imports from KeepinCRM (deals, manager tasks): locked while
+ * the import runs; the page shows it only with «Редагувати».
+ */
+export function KeepinCrmImportButton({ pending, onImport, variant = 'outlined' }: Props) {
   return (
     <Button
       variant={variant}

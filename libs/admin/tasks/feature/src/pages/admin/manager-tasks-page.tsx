@@ -1,8 +1,8 @@
 import { ReferencePageHeader, ReferenceSearchBar } from '@admin/references/ui';
-import { usePageRights } from '@admin/shared/ui';
+import { KeepinCrmImportButton, usePageRights } from '@admin/shared/ui';
 import { TaskLoadTable, TaskMetricStrip, TasksTable } from '@admin/tasks/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
-import { Alert, Box, Button, Chip, Tab, Tabs } from '@mui/material';
+import { Alert, Box, Button, Chip, Stack, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 
 import { TaskDrawer } from '../../components/editor/task-drawer';
@@ -10,6 +10,7 @@ import { TaskListFilters } from '../../components/list/task-list-filters';
 import { TaskNotice } from '../../components/notice/task-notice';
 import { useTaskEditor } from '../../hooks/editor/use-task-editor';
 import { useTaskList } from '../../hooks/list/use-task-list';
+import { useTasksImport } from '../../hooks/list/use-tasks-import';
 import { useTaskNotice } from '../../hooks/notice/use-task-notice';
 
 import type { TaskViewer } from '@admin/tasks/model';
@@ -19,13 +20,15 @@ type PageTab = 'tasks' | 'load';
 /**
  * «Адміністрування › Завдання менеджерам»: tab «Завдання» (A1, table on the full width) and tab
  * «Навантаження» (L3, a row per manager); a click on a manager opens «Завдання» filtered to them.
+ * «Оновити з KeepinCRM» (TSK-002) needs «Редагувати» on `manager-tasks`.
  */
 export default function ManagerTasksPage({ viewer }: { viewer: TaskViewer }) {
   const notice = useTaskNotice();
   const list = useTaskList();
   const editor = useTaskEditor(viewer, notice.notify);
   const [tab, setTab] = useState<PageTab>('tasks');
-  const { canCreate } = usePageRights();
+  const imports = useTasksImport();
+  const { canCreate, canEdit } = usePageRights();
   const rows = list.page?.items ?? [];
   const selected = list.load.find((row) => row.userId === list.assigneeUserId);
 
@@ -36,17 +39,34 @@ export default function ManagerTasksPage({ viewer }: { viewer: TaskViewer }) {
         title="Завдання менеджерам"
         subtitle="Ставте завдання, стежте за строками та навантаженням менеджерів"
         actions={
-          canCreate ? (
-            <Button
-              variant="contained"
-              startIcon={<AddOutlinedIcon />}
-              onClick={() => editor.create(list.assigneeUserId)}
-            >
-              Нове завдання
-            </Button>
-          ) : null
+          <Stack direction="row" sx={{ gap: 1 }}>
+            {canEdit && (
+              <KeepinCrmImportButton
+                pending={imports.pending}
+                onImport={() => void imports.run()}
+              />
+            )}
+            {canCreate && (
+              <Button
+                variant="contained"
+                startIcon={<AddOutlinedIcon />}
+                onClick={() => editor.create(list.assigneeUserId)}
+              >
+                Нове завдання
+              </Button>
+            )}
+          </Stack>
         }
       />
+      {imports.notice && (
+        <Alert
+          severity={imports.notice.ok ? 'success' : 'error'}
+          onClose={imports.closeNotice}
+          sx={{ mb: 2 }}
+        >
+          {imports.notice.text}
+        </Alert>
+      )}
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
         <Tabs
           value={tab}

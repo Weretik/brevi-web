@@ -11,35 +11,19 @@ import {
   Typography,
 } from '@mui/material';
 
-import type { PageAction } from '@admin/shared/ui';
-import type { ReactNode } from 'react';
+import type { ReferenceEditorDrawerProps } from './reference-editor-drawer-props';
+import type { FormEvent } from 'react';
 
-interface Props {
-  titleId: string;
-  title: string;
-  description: string;
-  formId: string;
-  paperWidth: number;
-  readOnly: boolean;
-  saving: boolean;
-  saveDisabled?: boolean;
-  /** Text of the main button; «Зберегти» by default. */
-  submitLabel?: string;
-  /** Text of the read-only main button; «Редагувати» by default, null hides it. */
-  editLabel?: string | null;
-  /**
-   * The «Права доступу» action the read-only main button needs (edit by default); it is hidden without it. Null for a
-   * button that only opens or reads, such as «Відкрити повністю».
-   */
-  editRight?: PageAction | null;
-  /** Extra buttons of the read-only footer, between «Закрити» and the main button. */
-  readActions?: ReactNode;
-  children: ReactNode;
-  onClose: () => void;
-  onEdit: () => void;
-  onSubmit: () => void | Promise<void>;
-}
+export type {
+  ReferenceEditorDrawerProps,
+  ReferenceEditorProps,
+  ReferenceViewerProps,
+} from './reference-editor-drawer-props';
 
+/**
+ * The «Цех» side panel of a row: a form that saves (read-only until «Редагувати»), or with no
+ * editor props a view-only panel with «Закрити» alone.
+ */
 export function ReferenceEditorDrawer({
   titleId,
   title,
@@ -47,7 +31,7 @@ export function ReferenceEditorDrawer({
   formId,
   paperWidth,
   readOnly,
-  saving,
+  saving = false,
   saveDisabled = false,
   submitLabel = 'Зберегти',
   editLabel = 'Редагувати',
@@ -57,9 +41,9 @@ export function ReferenceEditorDrawer({
   onClose,
   onEdit,
   onSubmit,
-}: Props) {
+}: ReferenceEditorDrawerProps) {
   const { can } = usePageRights();
-  const showEdit = Boolean(editLabel) && (editRight === null || can(editRight));
+  const showEdit = Boolean(onEdit && editLabel) && (editRight === null || can(editRight));
   return (
     <Drawer
       anchor="right"
@@ -101,12 +85,15 @@ export function ReferenceEditorDrawer({
         <Divider />
 
         <Box
-          component="form"
+          component={onSubmit ? 'form' : 'div'}
           id={formId}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void onSubmit();
-          }}
+          onSubmit={
+            onSubmit &&
+            ((event: FormEvent) => {
+              event.preventDefault();
+              void onSubmit();
+            })
+          }
           sx={{ flex: 1, overflowY: 'auto', p: 3 }}
         >
           {children}

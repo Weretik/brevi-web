@@ -45,4 +45,21 @@ describe('deal format', () => {
         'Пропущено 1: #7: понад 500 рядків',
     );
   });
+
+  it('names only the first three skipped deals and counts the rest', () => {
+    const skipped = ['#1: без назви', '#2: без назви', '#3: без суми', '#4: без суми', '#5: дубль'];
+    expect(
+      describeDealsImport({
+        received: 5,
+        added: 0,
+        updated: 0,
+        unchanged: 0,
+        customerNotFound: 0,
+        skipped,
+      }),
+    ).toBe(
+      'Отримано 5: додано 0, оновлено 0, без змін 0, клієнта не знайдено 0. ' +
+        'Пропущено 5: #1: без назви; #2: без назви; #3: без суми і ще 2',
+    );
+  });
 });
