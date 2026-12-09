@@ -204,6 +204,10 @@ describe('DealsPage', () => {
     expect(within(lines).getByText('KR-1')).toBeInTheDocument();
     expect(screen.getByText('Доставка Новою поштою')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Редагувати' })).not.toBeInTheDocument();
+    for (const block of ['Клієнт і відповідальний', 'Дати', 'Товари (1)', 'Коментар']) {
+      expect(screen.getByRole('heading', { name: block })).toBeInTheDocument();
+    }
+    expect(within(lines).getByText('Разом')).toBeInTheDocument();
   });
 
   it('shows a load error with «Повторити»', async () => {
