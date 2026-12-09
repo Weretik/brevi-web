@@ -1,5 +1,5 @@
-import { useSupplierPreview } from '@admin/counterparties/feature';
 import { FabricDetails, FabricForm, ReferenceEditorDrawer } from '@admin/references/ui';
+import { useOpenSupplierCard } from '@admin/shared/ui';
 import { Alert, Stack } from '@mui/material';
 
 import { useFabricEditor } from '../../hooks/fabrics/use-fabric-editor';
@@ -25,7 +25,7 @@ export function FabricDrawer({ mode: initialMode, fabric, nextId, onClose, onSav
   const editor = useFabricEditor(initialMode, fabric, nextId, onSaved);
   const readOnly = editor.mode === 'view';
 
-  const supplierPreview = useSupplierPreview();
+  const openSupplier = useOpenSupplierCard();
   return (
     <ReferenceEditorDrawer
       titleId="fabric-drawer-title"
@@ -44,14 +44,13 @@ export function FabricDrawer({ mode: initialMode, fabric, nextId, onClose, onSav
       onEdit={editor.enableEditing}
       onSubmit={editor.save}
     >
-      {supplierPreview.element}
       <Stack sx={{ gap: 2 }}>
         {editor.message && <Alert severity="error">{editor.message}</Alert>}
         {readOnly ? (
           <FabricDetails
             values={editor.values}
             priceUpdatedAt={fabric?.priceUpdatedAt ?? null}
-            onOpenSupplier={(name) => supplierPreview.open({ name })}
+            onOpenSupplier={openSupplier ? (name) => openSupplier({ name }) : undefined}
           />
         ) : (
           <FabricForm

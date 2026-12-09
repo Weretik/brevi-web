@@ -1,4 +1,4 @@
-import { useSuppliers } from '@admin/counterparties/feature';
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import { useCreateFabricMutation, useUpdateFabricMutation } from '@admin/references/data-access';
 import { createFabricFormValues, validateFabric } from '@admin/references/model';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
@@ -45,12 +45,13 @@ export function useFabricEditor(
   const [createFabric, createState] = useCreateFabricMutation();
   const [updateFabric, updateState] = useUpdateFabricMutation();
   const saving = createState.isLoading || updateState.isLoading;
-  const {
-    rows: suppliers,
-    loading: suppliersLoading,
-    error: supplierError,
-    reload: retrySuppliers,
-  } = useSuppliers();
+  const supplierList = useListSuppliersQuery();
+  const suppliers = supplierList.data ?? [];
+  const suppliersLoading = supplierList.isLoading || supplierList.isFetching;
+  const supplierError = supplierList.error
+    ? adminApiErrorMessage(supplierList.error, 'Не вдалося завантажити постачальників.')
+    : null;
+  const retrySuppliers = supplierList.refetch;
 
   function change(field: FabricField, value: string | boolean) {
     setValues((current) => ({ ...current, [field]: value }));

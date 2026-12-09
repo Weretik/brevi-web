@@ -1,5 +1,5 @@
-import { useSupplierPreview } from '@admin/counterparties/feature';
 import { PpeCardPrices, PpeSupplierForm, SewingCardHeader } from '@admin/products/ui';
+import { useOpenSupplierCard } from '@admin/shared/ui';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
@@ -27,7 +27,7 @@ export function PpeProductCard({ product, onDeleted }: Props) {
   const card = usePpeCard(product.id);
   const form = usePpeSupplierForm(card.offer);
   const showCost = useCanSeeCost();
-  const supplierPreview = useSupplierPreview();
+  const openSupplier = useOpenSupplierCard();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [activeError, setActiveError] = useState<string | null>(null);
@@ -67,7 +67,6 @@ export function PpeProductCard({ product, onDeleted }: Props) {
           {activeError}
         </Alert>
       )}
-      {supplierPreview.element}
       <PpeCardMetrics offer={card.offer} showCost={showCost} />
       {card.offerLoading && <CircularProgress aria-label="Завантаження постачальника" />}
       {card.offerError && (
@@ -92,7 +91,7 @@ export function PpeProductCard({ product, onDeleted }: Props) {
             ruleNames={card.ruleNames}
             readOnly={!card.canManage}
             showCost={showCost}
-            onOpenSupplier={(id) => supplierPreview.open({ id })}
+            onOpenSupplier={openSupplier ? (id) => openSupplier({ id }) : undefined}
             dirty={form.dirty}
             saving={form.saving}
             onChange={form.change}

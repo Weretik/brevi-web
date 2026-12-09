@@ -1,4 +1,4 @@
-import { useSuppliers } from '@admin/counterparties/feature';
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import {
   useCreateGarmentAccessoryMutation,
   useUpdateGarmentAccessoryMutation,
@@ -47,12 +47,13 @@ export function useGarmentAccessoryEditor(
   const [createGarmentAccessory, createState] = useCreateGarmentAccessoryMutation();
   const [updateGarmentAccessory, updateState] = useUpdateGarmentAccessoryMutation();
   const saving = createState.isLoading || updateState.isLoading;
-  const {
-    rows: suppliers,
-    loading: suppliersLoading,
-    error: supplierError,
-    reload: retrySuppliers,
-  } = useSuppliers();
+  const supplierList = useListSuppliersQuery();
+  const suppliers = supplierList.data ?? [];
+  const suppliersLoading = supplierList.isLoading || supplierList.isFetching;
+  const supplierError = supplierList.error
+    ? adminApiErrorMessage(supplierList.error, 'Не вдалося завантажити постачальників.')
+    : null;
+  const retrySuppliers = supplierList.refetch;
 
   function change(field: GarmentAccessoryField, value: string | boolean) {
     setValues((current) => ({ ...current, [field]: value }));

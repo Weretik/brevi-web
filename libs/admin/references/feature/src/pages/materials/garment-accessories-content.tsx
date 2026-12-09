@@ -1,4 +1,3 @@
-import { useSupplierPreview } from '@admin/counterparties/feature';
 import { filterGarmentAccessories, listReferenceSuppliers } from '@admin/references/model';
 import {
   GarmentAccessoryDeleteDialog,
@@ -11,7 +10,7 @@ import {
   ReferenceSupplierFilter,
   useReferenceListFilters,
 } from '@admin/references/ui';
-import { usePageRights } from '@admin/shared/ui';
+import { useOpenSupplierCard, usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Box, Button, Paper } from '@mui/material';
 import { useMemo, useState } from 'react';
@@ -42,7 +41,7 @@ export function GarmentAccessoriesContent({ tabs }: Props) {
   const deletion = useGarmentAccessoryDeletion(setActionMessage);
   const nextId = rows.reduce((largest, row) => Math.max(largest, row.id), 0) + 1;
 
-  const supplierPreview = useSupplierPreview();
+  const openSupplier = useOpenSupplierCard();
   return (
     <Box sx={{ minWidth: 0 }}>
       <ReferencePageHeader
@@ -110,10 +109,9 @@ export function GarmentAccessoriesContent({ tabs }: Props) {
           onView={(accessory) => setActive({ mode: 'view', accessory })}
           onEdit={(accessory) => setActive({ mode: 'edit', accessory })}
           onDelete={(id) => deletion.requestDelete([id])}
-          onOpenSupplier={(name) => supplierPreview.open({ name })}
+          onOpenSupplier={openSupplier ? (name) => openSupplier({ name }) : undefined}
         />
       </Paper>
-      {supplierPreview.element}
       {active && (
         <GarmentAccessoryDrawer
           key={`${active.mode}-${active.accessory?.id ?? 'new'}`}

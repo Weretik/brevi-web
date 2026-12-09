@@ -1,7 +1,7 @@
-import { useSupplierPreview } from '@admin/counterparties/feature';
 import { useListPriceSourcesQuery } from '@admin/references/data-access';
 import { PriceSourcesTable, ReferenceListAlerts, ReferencePageHeader } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
+import { useOpenSupplierCard } from '@admin/shared/ui';
 import { Box } from '@mui/material';
 import { useState } from 'react';
 
@@ -14,7 +14,7 @@ export function PriceImportPage() {
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const sources = data?.sources ?? [];
   const open = sources.find((source) => source.key === openKey) ?? null;
-  const supplierPreview = useSupplierPreview();
+  const openSupplier = useOpenSupplierCard();
 
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -34,11 +34,12 @@ export function PriceImportPage() {
         sources={sources}
         loading={isFetching}
         onOpen={(source) => setOpenKey(source.key)}
-        onOpenSupplier={(source) =>
-          supplierPreview.open({ id: source.supplierId, name: source.supplierName })
+        onOpenSupplier={
+          openSupplier
+            ? (source) => openSupplier({ id: source.supplierId, name: source.supplierName })
+            : undefined
         }
       />
-      {supplierPreview.element}
       {open && (
         <PriceSourceDrawer
           key={open.key}

@@ -1,4 +1,3 @@
-import { useSupplierPreview } from '@admin/counterparties/feature';
 import { filterFabrics, listReferenceSuppliers } from '@admin/references/model';
 import {
   FabricDeleteDialog,
@@ -11,7 +10,7 @@ import {
   ReferenceSupplierFilter,
   useReferenceListFilters,
 } from '@admin/references/ui';
-import { usePageRights } from '@admin/shared/ui';
+import { useOpenSupplierCard, usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Box, Button, Paper } from '@mui/material';
 import { useMemo, useState } from 'react';
@@ -41,7 +40,7 @@ export function FabricsContent({ tabs }: Props) {
   const deletion = useFabricDeletion(setActionMessage);
   const nextId = rows.reduce((largest, row) => Math.max(largest, row.id), 0) + 1;
 
-  const supplierPreview = useSupplierPreview();
+  const openSupplier = useOpenSupplierCard();
   return (
     <Box sx={{ minWidth: 0 }}>
       <ReferencePageHeader
@@ -109,10 +108,9 @@ export function FabricsContent({ tabs }: Props) {
           onView={(fabric) => setActive({ mode: 'view', fabric })}
           onEdit={(fabric) => setActive({ mode: 'edit', fabric })}
           onDelete={(id) => deletion.requestDelete([id])}
-          onOpenSupplier={(name) => supplierPreview.open({ name })}
+          onOpenSupplier={openSupplier ? (name) => openSupplier({ name }) : undefined}
         />
       </Paper>
-      {supplierPreview.element}
       {active && (
         <FabricDrawer
           key={`${active.mode}-${active.fabric?.id ?? 'new'}`}
