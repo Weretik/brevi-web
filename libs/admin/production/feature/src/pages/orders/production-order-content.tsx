@@ -1,4 +1,5 @@
-import { productionOrderOverview, todayIso } from '@admin/production/model';
+import { useCachedItemWork } from '@admin/production/data-access';
+import { orderSewnTotals, productionOrderOverview, todayIso } from '@admin/production/model';
 import {
   ProductionItemsTable,
   ProductionOrderDueAlert,
@@ -8,7 +9,9 @@ import {
 import { Box, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
-import { ProductionItemPanel } from '../../components/order-items/production-item-panel';
+import { ProductionItemPanel } from '../../components/order-items/panel/production-item-panel';
+import { ItemFabricRowCell } from '../../components/order-items/progress/item-fabric-row-cell';
+import { ItemSewnRowCell } from '../../components/order-items/progress/item-sewn-row-cell';
 import { ProductionOrderWork } from '../../components/tracking/production-order-work';
 
 import type { useProductionOrderFiles } from '../../hooks/files/use-production-order-files';
@@ -45,6 +48,12 @@ export function ProductionOrderContent({
   const overview = productionOrderOverview(order, todayIso());
   const quoteId = order.quoteId;
   const openItem = panel.item;
+  const sewnTotals = orderSewnTotals(
+    useCachedItemWork(
+      order.id,
+      order.items.map((x) => x.id),
+    ),
+  );
   return (
     <>
       {order.status !== 'New' && (
@@ -57,6 +66,7 @@ export function ProductionOrderContent({
         order={order}
         overview={overview}
         onOpenQuote={quoteId === null ? undefined : () => navigate(`/crm/quotes/${quoteId}`)}
+        sewn={permissions.seesSewingRate && sewnTotals.known > 0 ? sewnTotals : null}
       />
       <Stack sx={{ gap: 2 }}>
         <ProductionItemsTable
@@ -66,6 +76,12 @@ export function ProductionOrderContent({
           busy={tracking.busy}
           onOpen={(item) => panel.open(item)}
           onNextStage={permissions.canTrack ? panel.askStage : undefined}
+          renderSewn={
+            permissions.seesSewingRate
+              ? (item) => <ItemSewnRowCell order={order} item={item} />
+              : undefined
+          }
+          renderFabric={(item) => <ItemFabricRowCell order={order} item={item} />}
         />
         <ProductionOrderWork
           order={order}
@@ -87,10 +103,11 @@ export function ProductionOrderContent({
           onMove={(item) => panel.open(item)}
           onClose={panel.close}
           onEdit={permissions.canEdit ? () => onEditItem(openItem) : undefined}
-          onToggleStage={(stage) => void tracking.toggle(openItem, stage)}
+          onAskStage={(stage) => panel.askStage(openItem, stage)}
           onShip={() => tracking.openShipping(openItem)}
           onCancelShipment={(shipmentId) => void tracking.cancel(shipmentId)}
           onUpload={(kind, file) => void files.add(openItem.id, kind, file)}
+          onUploadOrder={(kind, file) => void files.add(null, kind, file)}
           onDeleteFile={files.requestDelete}
           onMessage={onMessage}
         />

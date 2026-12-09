@@ -2,6 +2,7 @@ import { formatMoney } from '@admin/production/model';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 
+import { ProductionWorkMonthTotals } from '../components/order-items/production-work-month-totals';
 import { ProductionWorkTable } from '../tables/work/production-work-table';
 
 import type { ProductionItemWorkCard, ProductionWork } from '@admin/production/model';
@@ -9,18 +10,26 @@ import type { ProductionItemWorkCard, ProductionWork } from '@admin/production/m
 interface Props {
   work: ProductionItemWorkCard;
   busy?: boolean;
+  /** The person sees the sewing rate, so the salary of each record and of each month. */
+  withPay?: boolean;
   onRecord?: () => void;
   onVoid?: (row: ProductionWork) => void;
 }
 
-/** «Робота» of an item: plan pieces sewn and cut, and the records. */
-export function ProductionItemWorkPanel({ work, busy = false, onRecord, onVoid }: Props) {
+/** «Робота» of an item: pieces sewn and cut, who did it, the salary by record and by month. */
+export function ProductionItemWorkPanel({
+  work,
+  busy = false,
+  withPay = false,
+  onRecord,
+  onVoid,
+}: Props) {
   return (
     <Stack sx={{ gap: 1.5 }}>
       <Stack direction="row" sx={{ gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
         <Typography variant="body2" color="text.secondary">
           Пошито {work.sewn} з {work.quantity} · покроєно {work.cut} з {work.quantity}
-          {work.sewingRate !== null && ` · розцінка ${formatMoney(work.sewingRate)}`}
+          {withPay && work.sewingRate !== null && ` · розцінка ${formatMoney(work.sewingRate)}`}
         </Typography>
         {onRecord && (
           <Button
@@ -37,7 +46,14 @@ export function ProductionItemWorkPanel({ work, busy = false, onRecord, onVoid }
       {work.cannotRecord && work.sewingRate === null && (
         <Alert severity="warning">{work.cannotRecord}</Alert>
       )}
-      <ProductionWorkTable rows={work.rows} busy={busy} onVoid={onVoid} />
+      <ProductionWorkTable
+        rows={work.rows}
+        busy={busy}
+        layout="item"
+        withPay={withPay}
+        onVoid={onVoid}
+      />
+      <ProductionWorkMonthTotals rows={work.rows} withPay={withPay} />
     </Stack>
   );
 }

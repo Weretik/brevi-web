@@ -4,9 +4,15 @@ import { useSearchParams } from 'react-router-dom';
 import type { ProductionItem, ProductionOrder, ProductionStage } from '@admin/production/model';
 
 /** Tabs of the item side panel. */
-export type ProductionItemTab = 'work' | 'details' | 'fabric' | 'files';
+export type ProductionItemTab = 'description' | 'work' | 'fabric' | 'files' | 'stages';
 
-const productionItemTabs: readonly ProductionItemTab[] = ['work', 'details', 'fabric', 'files'];
+const productionItemTabs: readonly ProductionItemTab[] = [
+  'description',
+  'work',
+  'fabric',
+  'files',
+  'stages',
+];
 
 export interface PendingStage {
   item: ProductionItem;
@@ -23,14 +29,15 @@ export function useProductionItemPanel(order: ProductionOrder | null) {
   const itemId = Number(params.get('item'));
   const item = order?.items.find((x) => x.id === itemId) ?? null;
   const rawTab = params.get('tab') as ProductionItemTab | null;
-  const tab: ProductionItemTab = rawTab && productionItemTabs.includes(rawTab) ? rawTab : 'work';
+  const tab: ProductionItemTab =
+    rawTab && productionItemTabs.includes(rawTab) ? rawTab : 'description';
 
   function open(next: ProductionItem, nextTab: ProductionItemTab = tab) {
     setParams(
       (current) => {
         const copy = new URLSearchParams(current);
         copy.set('item', String(next.id));
-        if (nextTab === 'work') copy.delete('tab');
+        if (nextTab === 'description') copy.delete('tab');
         else copy.set('tab', nextTab);
         return copy;
       },

@@ -1,4 +1,4 @@
-import { formatDay, formatMoney, productionWorkKindLabels } from '@admin/production/model';
+import { formatDay, formatMoney, productionWorkKindLabels, workPay } from '@admin/production/model';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
 import {
   IconButton,
@@ -25,6 +25,13 @@ interface Props {
   canVoid?: (row: ProductionWork) => boolean;
   onVoid?: (row: ProductionWork) => void;
   empty?: string;
+  /**
+   * «item»: the table of one item in the order card: Дата, Вид, Працівник, К-сть and, with `withPay`, ЗП.
+   * «log»: the table of «Журнал робіт» with the order and the rate.
+   */
+  layout?: 'log' | 'item';
+  /** Item layout only: show the salary of each record; for those who see the sewing rate. */
+  withPay?: boolean;
 }
 
 function details(row: ProductionWork) {
@@ -49,7 +56,10 @@ export function ProductionWorkTable({
   canVoid,
   onVoid,
   empty = 'Записів роботи ще немає.',
+  layout = 'log',
+  withPay = false,
 }: Props) {
+  const item = layout === 'item';
   if (rows.length === 0)
     return (
       <Typography variant="body2" color="text.secondary">
@@ -62,11 +72,13 @@ export function ProductionWorkTable({
         <TableHead>
           <TableRow>
             <TableCell>Дата</TableCell>
+            {item && <TableCell>Вид</TableCell>}
             <TableCell>Працівник</TableCell>
             {showItem && <TableCell>Завдання</TableCell>}
-            <TableCell>Робота</TableCell>
-            <TableCell align="right">Шт.</TableCell>
-            <TableCell align="right">Розцінка</TableCell>
+            {!item && <TableCell>Робота</TableCell>}
+            <TableCell align="right">{item ? 'К-сть' : 'Шт.'}</TableCell>
+            {!item && <TableCell align="right">Розцінка</TableCell>}
+            {item && withPay && <TableCell align="right">ЗП</TableCell>}
             <TableCell>Деталі</TableCell>
             {onVoid && <TableCell padding="checkbox" />}
           </TableRow>
@@ -75,6 +87,7 @@ export function ProductionWorkTable({
           {rows.map((row) => (
             <TableRow key={row.id} sx={{ opacity: row.isVoided ? 0.6 : 1 }}>
               <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDay(row.workDate)}</TableCell>
+              {item && <TableCell>{productionWorkKindLabels[row.kind]}</TableCell>}
               <TableCell>{row.employeeName}</TableCell>
               {showItem && (
                 <TableCell>
@@ -85,16 +98,26 @@ export function ProductionWorkTable({
                   </Typography>
                 </TableCell>
               )}
-              <TableCell>{productionWorkKindLabels[row.kind]}</TableCell>
+              {!item && <TableCell>{productionWorkKindLabels[row.kind]}</TableCell>}
               <TableCell
                 align="right"
                 sx={{ ...mono, textDecoration: row.isVoided ? 'line-through' : undefined }}
               >
                 {row.quantity}
               </TableCell>
-              <TableCell align="right" sx={mono}>
-                {formatMoney(row.rate)}
-              </TableCell>
+              {!item && (
+                <TableCell align="right" sx={mono}>
+                  {formatMoney(row.rate)}
+                </TableCell>
+              )}
+              {item && withPay && (
+                <TableCell
+                  align="right"
+                  sx={{ ...mono, textDecoration: row.isVoided ? 'line-through' : undefined }}
+                >
+                  {formatMoney(workPay({ ...row, isVoided: false }))}
+                </TableCell>
+              )}
               <TableCell>
                 <Typography variant="body2" color="text.secondary">
                   {details(row)}

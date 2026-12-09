@@ -43,6 +43,7 @@ export function ProductionItemWorkSection({ order, item, onMessage }: Props) {
       <ProductionItemWorkPanel
         work={data}
         busy={reversal.busy}
+        withPay={order.permissions.seesSewingRate}
         onRecord={
           data.canRecord && can('create', 'work-log') ? () => setRecording(true) : undefined
         }

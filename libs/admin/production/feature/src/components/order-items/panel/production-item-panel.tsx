@@ -1,13 +1,15 @@
 import { formatDay } from '@admin/production/model';
-import { ProductionFiles, ProductionItemDetails } from '@admin/production/ui';
+import { ProductionItemDescription } from '@admin/production/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { ItemFabricSection } from '@admin/warehouse/feature';
-import { Tab, Tabs, Typography } from '@mui/material';
+import { Tab, Tabs } from '@mui/material';
 
+import { ProductionItemFilesTab } from './production-item-files-tab';
 import { ProductionItemNav } from './production-item-nav';
-import { ProductionItemWorkTab } from './production-item-work-tab';
+import { ProductionItemStagesTab } from './production-item-stages-tab';
+import { ProductionItemWorkSection } from '../../work/production-item-work-section';
 
-import type { ProductionItemTab } from '../../hooks/order-items/use-production-item-panel';
+import type { ProductionItemTab } from '../../../hooks/order-items/use-production-item-panel';
 import type {
   ProductionFileKind,
   ProductionItem,
@@ -26,17 +28,20 @@ interface Props {
   onMove: (item: ProductionItem) => void;
   onClose: () => void;
   onEdit?: () => void;
-  onToggleStage: (stage: ProductionStage) => void;
+  /** Asks «Відмітити етап?» for a chip of «Стадії». */
+  onAskStage: (stage: ProductionStage) => void;
   onShip: () => void;
   onCancelShipment: (shipmentId: number) => void;
   onUpload: (kind: ProductionFileKind, file: File) => void;
+  onUploadOrder: (kind: ProductionFileKind, file: File) => void;
   onDeleteFile: (file: ProductionOrderFile) => void;
   onMessage: (message: string) => void;
 }
 
 /**
- * The side panel of one item: «Робота» (stages, shipments and, for those who see the rate, work), «Деталі»,
- * «Тканина» and «Файли». The arrows move to the neighbouring item; «Редагувати позицію» opens the item form.
+ * The side panel of one item, 960 px wide: «Опис» (the task as the print form), «Робота» (who sewed and cut;
+ * only for those who see the sewing rate),
+ * «Тканина», «Файли» and «Стадії» (stages and shipments). The arrows move to the neighbouring item.
  */
 export function ProductionItemPanel({
   order,
@@ -47,14 +52,15 @@ export function ProductionItemPanel({
   onMove,
   onClose,
   onEdit,
-  onToggleStage,
+  onAskStage,
   onShip,
   onCancelShipment,
   onUpload,
+  onUploadOrder,
   onDeleteFile,
   onMessage,
 }: Props) {
-  const { permissions } = order;
+  const seesWork = order.permissions.seesSewingRate;
   const files = order.files.filter((file) => file.itemId === item.id);
   const fabric = [item.fabricCode, [item.mainColor, ...item.additionalColors].join(' + ')]
     .filter(Boolean)
@@ -66,7 +72,7 @@ export function ProductionItemPanel({
       title={`${item.position}. ${item.modelName}`}
       description={`${item.quantity} шт. · готово до ${formatDay(item.dueDate)}${fabric ? ` · ${fabric}` : ''}`}
       formId="production-item-panel"
-      paperWidth={720}
+      paperWidth={960}
       readOnly
       saving={false}
       editLabel={onEdit ? 'Редагувати позицію' : null}
@@ -76,29 +82,24 @@ export function ProductionItemPanel({
       onSubmit={onClose}
     >
       <Tabs
-        value={tab}
+        value={tab === 'work' && !seesWork ? 'description' : tab}
         onChange={(_event, value: ProductionItemTab) => onTab(value)}
         variant="scrollable"
         allowScrollButtonsMobile
         sx={{ mt: -2, mb: 2, borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab value="work" label="Робота" />
-        <Tab value="details" label="Деталі" />
+        <Tab value="description" label="Опис" />
+        {seesWork && <Tab value="work" label="Робота" />}
         <Tab value="fabric" label="Тканина" />
         <Tab value="files" label={files.length ? `Файли ${files.length}` : 'Файли'} />
+        <Tab value="stages" label="Стадії" />
       </Tabs>
-      {tab === 'work' && (
-        <ProductionItemWorkTab
-          order={order}
-          item={item}
-          busy={busy}
-          onToggleStage={onToggleStage}
-          onShip={onShip}
-          onCancelShipment={onCancelShipment}
-          onMessage={onMessage}
-        />
+      {(tab === 'description' || (tab === 'work' && !seesWork)) && (
+        <ProductionItemDescription order={order} item={item} files={files} />
       )}
-      {tab === 'details' && <ProductionItemDetails item={item} permissions={permissions} />}
+      {tab === 'work' && seesWork && (
+        <ProductionItemWorkSection order={order} item={item} onMessage={onMessage} />
+      )}
       {tab === 'fabric' && (
         <ItemFabricSection
           orderId={order.id}
@@ -107,18 +108,26 @@ export function ProductionItemPanel({
           onMessage={onMessage}
         />
       )}
-      {tab === 'files' &&
-        (files.length > 0 || permissions.canManageFiles ? (
-          <ProductionFiles
-            label={`Файли: ${item.modelName}`}
-            files={files}
-            busy={busy}
-            onUpload={permissions.canManageFiles ? onUpload : undefined}
-            onDelete={permissions.canManageFiles ? onDeleteFile : undefined}
-          />
-        ) : (
-          <Typography color="text.secondary">Файлів немає.</Typography>
-        ))}
+      {tab === 'files' && (
+        <ProductionItemFilesTab
+          order={order}
+          item={item}
+          busy={busy}
+          onUpload={onUpload}
+          onUploadOrder={onUploadOrder}
+          onDelete={onDeleteFile}
+        />
+      )}
+      {tab === 'stages' && (
+        <ProductionItemStagesTab
+          order={order}
+          item={item}
+          busy={busy}
+          onAskStage={onAskStage}
+          onShip={onShip}
+          onCancelShipment={onCancelShipment}
+        />
+      )}
     </ReferenceEditorDrawer>
   );
 }

@@ -1,4 +1,4 @@
-import { formatDay, itemsWord, reportPriceTierLabels } from '@admin/production/model';
+import { formatDay, itemsWord } from '@admin/production/model';
 import { Box, LinearProgress, Link, Paper, Typography } from '@mui/material';
 
 import type { ProductionOrder, ProductionOrderOverview } from '@admin/production/model';
@@ -9,6 +9,8 @@ interface Props {
   overview: ProductionOrderOverview;
   /** Absent for an old order from «Цех»: it keeps only the old КП number. */
   onOpenQuote?: () => void;
+  /** «Пошито x / y» of the items whose work is known; absent while nothing is loaded. */
+  sewn?: { sewn: number; quantity: number } | null;
 }
 
 const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabular-nums' };
@@ -43,9 +45,9 @@ const dueRange = ({ dueFrom, dueTo }: ProductionOrderOverview) =>
 
 /**
  * One strip of the order facts (the «Цех» metric strip): КП, manager, date, items, due dates and shipped
- * pieces. «Коментар» and «Ціна для звіту» show only when they are set; nothing shows «—».
+ * pieces and sewn pieces. «Коментар» shows only when it is set; nothing shows «—».
  */
-export function ProductionOrderFacts({ order, overview, onOpenQuote }: Props) {
+export function ProductionOrderFacts({ order, overview, onOpenQuote, sewn }: Props) {
   const shippedShare = overview.quantity > 0 ? (overview.shipped / overview.quantity) * 100 : 0;
   const late = overview.overdue.length > 0;
   return (
@@ -110,8 +112,12 @@ export function ProductionOrderFacts({ order, overview, onOpenQuote }: Props) {
             </Box>
           </Box>
         </Fact>
-        {order.permissions.seesReportPrice && order.priceTier && (
-          <Fact label="Ціна для звіту">{reportPriceTierLabels[order.priceTier]}</Fact>
+        {sewn && (
+          <Fact label="Пошито">
+            <Box component="span" sx={mono}>
+              {sewn.sewn} / {sewn.quantity}
+            </Box>
+          </Fact>
         )}
         {order.comment?.trim() && (
           <Box sx={{ gridColumn: '1 / -1' }}>

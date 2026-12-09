@@ -207,6 +207,7 @@ describe('production order forms', () => {
       currentStage: 'New',
       shippedQuantity: 0,
       shipments: [],
+      description: null,
     } satisfies ProductionItem;
     const order = {
       version: 4,
