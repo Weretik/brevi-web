@@ -1,3 +1,4 @@
+import { useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
@@ -66,10 +67,10 @@ export function ProductionOrdersGrid({
           paginationModel={paginationModel}
           onPaginationModelChange={onPaginationModelChange}
           onRowClick={({ row }) => onOpen(row)}
-          localeText={{
+          localeText={useGridLocaleText({
             noRowsLabel: searching ? 'Завдань не знайдено' : 'Завдань поки немає',
             paginationRowsPerPage: 'Рядків на сторінці',
-          }}
+          })}
           sx={{
             border: 0,
             '& .MuiDataGrid-row': { cursor: 'pointer' },

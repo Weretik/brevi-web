@@ -7,6 +7,7 @@ export {
   avatarInitial,
   UserAvatar,
 } from './data-display/user-avatar';
+export { useGridLocaleText } from './data-display/use-grid-locale-text';
 export { PageRightsProvider, PageRightsScope, usePageRights } from './access/page-rights';
 export type { CanDo, PageAction } from './access/page-rights';
 export { CardMetricStrip } from './card-page/card-metric-strip';
