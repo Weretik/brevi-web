@@ -16,6 +16,7 @@ describe('KeepinCRM task import', () => {
       assigneeNotFound: 1,
       linkedToCustomer: 4,
       linkedToLead: 1,
+      skipped: [],
     };
     expect(mapTasksImportResult(value)).toEqual(value);
   });

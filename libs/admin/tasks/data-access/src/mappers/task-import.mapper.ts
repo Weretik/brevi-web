@@ -13,4 +13,5 @@ export const mapTasksImportResult = (
   assigneeNotFound: value.assigneeNotFound,
   linkedToCustomer: value.linkedToCustomer,
   linkedToLead: value.linkedToLead,
+  skipped: value.skipped,
 });

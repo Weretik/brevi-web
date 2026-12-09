@@ -12,4 +12,6 @@ export interface TasksImportResult {
   readonly assigneeNotFound: number;
   readonly linkedToCustomer: number;
   readonly linkedToLead: number;
+  /** Tasks Brevi refused, as «#id: reason». */
+  readonly skipped: readonly string[];
 }

@@ -21,6 +21,7 @@ const result = {
   assigneeNotFound: 0,
   linkedToCustomer: 2,
   linkedToLead: 1,
+  skipped: [],
 };
 
 afterEach(() => fixture.importTasks.mockReset());

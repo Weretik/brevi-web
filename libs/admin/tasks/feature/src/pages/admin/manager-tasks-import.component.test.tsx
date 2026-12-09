@@ -36,7 +36,7 @@ vi.mock('@admin/tasks/data-access', () => ({
   ],
 }));
 
-vi.mock('@admin/clients/data-access', () => ({
+vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: () => ({ data: undefined }),
 }));
 
@@ -70,6 +70,7 @@ const result: TasksImportResult = {
   assigneeNotFound: 3,
   linkedToCustomer: 5,
   linkedToLead: 1,
+  skipped: [],
 };
 
 function renderPage(allowed: readonly PageAction[] = ['create', 'edit', 'delete']) {
