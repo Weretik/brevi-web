@@ -133,6 +133,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   api.queries = [];
   for (const fn of [api.upload, api.deleteFile, api.autoLink, api.attach, api.content])
@@ -207,6 +208,77 @@ describe('«Паспорти моделей» tab (CAT-020)', () => {
     expect(within(panel).getByText(/фото\.jpg/)).toBeInTheDocument();
     expect(within(panel).getByText('Файл не PDF.')).toBeInTheDocument();
     expect(within(panel).getByText('MOD-025 · Костюм «Верде»')).toBeInTheDocument();
+  });
+
+  it('waits for the upload limit and sends the same file again instead of failing it (429)', async () => {
+    // The clock also runs on its own, so Testing Library's own short timers still fire.
+    vi.useFakeTimers({ toFake: ['setTimeout'], shouldAdvanceTime: true });
+    api.upload
+      .mockResolvedValueOnce(verde)
+      .mockRejectedValueOnce({
+        code: 'TooManyRequests',
+        status: 429,
+        message: 'Забагато запитів поспіль. Зачекайте хвилину й спробуйте ще раз.',
+        fieldErrors: {},
+        retryAfterSeconds: 20,
+      })
+      .mockResolvedValueOnce(apron);
+    api.autoLink.mockResolvedValue(report);
+    const { container } = renderPage();
+    const files = [
+      new File(['%PDF-'], verde.fileName, { type: 'application/pdf' }),
+      new File(['%PDF-'], apron.fileName, { type: 'application/pdf' }),
+    ];
+
+    chooseFiles(container, files);
+
+    expect(
+      await screen.findByText(
+        (_, node) =>
+          node?.tagName === 'P' &&
+          /^Завантажено 1 з 2, чекаємо ліміт сервера/.test(node.textContent ?? ''),
+      ),
+    ).toBeVisible();
+    expect(api.upload).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(21_000);
+    const panel = await screen.findByRole('dialog', { name: 'Результат завантаження' });
+    expect(api.upload).toHaveBeenCalledTimes(3);
+    expect(api.upload).toHaveBeenLastCalledWith({ file: files[1], folderId: null });
+    expect(within(panel).queryByText('Не завантажено')).not.toBeInTheDocument();
+    expect(within(panel).getByText('Завантажено паспортів: 2')).toBeInTheDocument();
+  });
+
+  it('still fails a file for another error with its reason', async () => {
+    api.upload.mockRejectedValueOnce({
+      code: 'Validation',
+      status: 400,
+      message: 'PDF має бути не більше 20 МБ.',
+      fieldErrors: {},
+    });
+    const { container } = renderPage();
+    chooseFiles(container, [new File(['%PDF-'], apron.fileName, { type: 'application/pdf' })]);
+
+    const panel = await screen.findByRole('dialog', { name: 'Результат завантаження' });
+    expect(api.upload).toHaveBeenCalledTimes(1);
+    expect(within(panel).getByText('PDF має бути не більше 20 МБ.')).toBeInTheDocument();
+  });
+
+  it('shows a PDF uploaded again under its name as replaced, not as an error (R-14)', async () => {
+    api.upload.mockResolvedValue({ ...verde, replaced: true });
+    api.autoLink.mockResolvedValue({
+      files: [{ ...report.files[0], status: 'alreadyLinked' }],
+      linked: 0,
+      alreadyLinked: 1,
+      notMatched: 0,
+    });
+    const { container } = renderPage();
+    chooseFiles(container, [new File(['%PDF-'], verde.fileName, { type: 'application/pdf' })]);
+
+    const panel = await screen.findByRole('dialog', { name: 'Результат завантаження' });
+    expect(api.autoLink).toHaveBeenCalledWith([{ id: 77, fileName: verde.fileName }]);
+    expect(within(panel).getByText('Завантажено паспортів: 1, з них замінено: 1')).toBeVisible();
+    expect(within(panel).getByRole('heading', { name: 'Замінено' })).toBeVisible();
+    expect(within(panel).queryByText('Не завантажено')).not.toBeInTheDocument();
   });
 
   it('links a not matched file to a chosen model by hand (SC-04)', async () => {

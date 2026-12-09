@@ -12,6 +12,8 @@ import type { PassportLinkReport } from '@admin/products/model';
 /** What one drop of passports did: files that did not upload, and what auto-link did with the rest. */
 export interface PassportUploadReport {
   uploaded: number;
+  /** Names of uploaded PDFs that replaced a passport of the same name; they keep its id and link (R-14). */
+  replaced: string[];
   failures: MediaUploadFailure[];
   /** Null when nothing was linked: nothing uploaded, no right to link, or the request failed. */
   link: PassportLinkReport | null;
@@ -22,8 +24,9 @@ export interface PassportUploadReport {
 
 /**
  * Bulk drop of passports (CAT-020 R-04, R-05): uploads the PDFs one by one without a folder (the server puts them into
- * «Паспорти моделей»), then links them by the article numbers in their names, at most 200 per request. One drop at a
- * time: a second call while one runs returns false.
+ * «Паспорти моделей»), then links them by the article numbers in their names, at most 200 per request. A file the server
+ * rate-limits is sent again after the wait; a PDF named like a stored passport replaces it, so a repeated drop links
+ * nothing twice. One drop at a time: a second call while one runs returns false.
  */
 export function usePassportBulkUpload(canLink: boolean) {
   const queue = useMediaUploadQueue(validateMediaDocumentUpload, 'Не вдалося завантажити файл.');
@@ -47,6 +50,9 @@ export function usePassportBulkUpload(canLink: boolean) {
       const toLink = result.files.map(({ id, fileName }) => ({ id, fileName }));
       const next: PassportUploadReport = {
         uploaded: result.uploaded,
+        replaced: [
+          ...new Set(result.files.filter((file) => file.replaced).map((file) => file.fileName)),
+        ],
         failures: result.failures,
         link: null,
         linkSkipped: !canLink && toLink.length > 0,
@@ -72,6 +78,7 @@ export function usePassportBulkUpload(canLink: boolean) {
   return {
     total: queue.total,
     done: queue.done,
+    waiting: queue.waiting,
     active: queue.active || linking,
     linking,
     report,

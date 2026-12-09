@@ -4,7 +4,7 @@
 
 **Status:** implementation exists, checked 2026-11-03. [SDD](../../specs/admin/media/001-photo-library/README.md), [consumer contract](../../specs/admin/media/001-photo-library/contracts/api-contract.md).
 
-The sidebar group «Фото» opens `/media` (the old `/references/media` redirects there). The left column is the folder tree with «Усі фото» and photo counts; the right side has the search row, the chips «З підпапками» / «Лише ця папка», and a grid of photo cards with selection and pages of 48. «Завантажити фото» or dropping files anywhere on the page uploads several photos into the open folder (a full-screen drop overlay names the target folder). Results and errors show as toasts in the top right corner: green for success, yellow for warnings, red for errors; they hide by themselves. Grid cards load the small WebP preview (`thumbnailUrl`) and fall back to the original, and show the size in pixels when known. A photo opens in the side panel with its usages and «Редагувати» (name, alt, folder); selected photos can be moved or deleted. The folder menu creates subfolders, renames, moves and deletes empty folders. Data comes from the BreviERP Media API; folders are virtual and never change CDN URLs.
+The sidebar group «Фото» opens `/media` (the old `/references/media` redirects there). The left column is the folder tree with «Усі фото» and photo counts; the right side has the search row, the chips «З підпапками» / «Лише ця папка», and a grid of photo cards with selection and pages of 48. «Завантажити фото» or dropping files anywhere on the page uploads several photos into the open folder (a full-screen drop overlay names the target folder). The queue sends one file at a time; when the API's `Upload` limit (60 per minute) answers 429, it waits (the `Retry-After` seconds plus one, or 15, 30, 60 s when unreadable), shows «Завантажено N з M, чекаємо ліміт сервера…» and sends the same file again; any other error fails the file with its reason. A single upload that hits the limit shows «Забагато запитів поспіль. Зачекайте хвилину й спробуйте ще раз.» Results and errors show as toasts in the top right corner: green for success, yellow for warnings, red for errors; they hide by themselves. Grid cards load the small WebP preview (`thumbnailUrl`) and fall back to the original, and show the size in pixels when known. A photo opens in the side panel with its usages and «Редагувати» (name, alt, folder); selected photos can be moved or deleted. The folder menu creates subfolders, renames, moves and deletes empty folders. Data comes from the BreviERP Media API; folders are virtual and never change CDN URLs.
 
 ## Structure diagram
 
@@ -50,6 +50,7 @@ libs/admin/media/
     hooks/picker/use-media-picker.ts               # picker state: own folder/search, ticks across pages, upload → ticked
     components/picker/media-picker-drawer.tsx      # «Вибрати фото» side panel for other features
     model/media-upload-summary.ts                  # upload result → toast text and tone
+    model/upload-rate-limit.ts                     # 429 check and wait time for the upload queue
     components/{library,folders,files}/            # folder panel, filters, results, upload button, side panels
     dialogs/media-delete-dialogs.tsx               # photo and folder confirmations
 ```
