@@ -14,7 +14,11 @@ const norm = {
 
 describe('fabricBreakdown', () => {
   it('splits one colour', () => {
-    const result = fabricBreakdown(norm, { quantity: '5', mainColor: 'Сірий', additionalColors: [] });
+    const result = fabricBreakdown(norm, {
+      quantity: '5',
+      mainColor: 'Сірий',
+      additionalColors: [],
+    });
     expect(result?.rows).toEqual([{ label: 'Сірий (основний)', perItem: 1.5, meters: 7.5 }]);
     expect(result?.total).toBe(7.5);
   });
@@ -37,7 +41,9 @@ describe('fabricBreakdown', () => {
   });
 
   it('is null without a norm or a quantity', () => {
-    expect(fabricBreakdown(null, { quantity: '5', mainColor: '', additionalColors: [] })).toBeNull();
+    expect(
+      fabricBreakdown(null, { quantity: '5', mainColor: '', additionalColors: [] }),
+    ).toBeNull();
     expect(fabricBreakdown(norm, { quantity: '', mainColor: '', additionalColors: [] })).toBeNull();
   });
 

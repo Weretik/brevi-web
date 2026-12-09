@@ -37,7 +37,10 @@ export function fabricBreakdown(
 ): FabricBreakdown | null {
   const quantity = parseQuantity(values.quantity);
   if (!norm || quantity === null) return null;
-  const additional = values.additionalColors.map((x) => x.trim()).filter(Boolean).slice(0, 2);
+  const additional = values.additionalColors
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 2);
   const parts = normParts(norm, 1 + additional.length);
   const names = [values.mainColor.trim(), ...additional];
   const rows = parts.map((perItem, index) => ({

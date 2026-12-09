@@ -25,7 +25,8 @@ export function hasLineDetails(values: ProductionItemFormValues, files: number):
     values.additionalColors.some((x) => x.trim()) ||
     Boolean(values.sizesText.trim() || values.technicalChanges.trim() || values.comment.trim()) ||
     values.applications.some(
-      (x) => x.embroidery !== null || Boolean(x.place.trim() || x.description.trim() || x.color.trim()),
+      (x) =>
+        x.embroidery !== null || Boolean(x.place.trim() || x.description.trim() || x.color.trim()),
     )
   );
 }

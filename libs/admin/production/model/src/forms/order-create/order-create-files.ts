@@ -28,7 +28,10 @@ interface FileLine {
  * What to upload after the create: «Розміри» files of each item sent to the workshop (items keep
  * the form order) and «Інші документи» of the order.
  */
-export function planUploads(lines: readonly FileLine[], extraFiles: readonly File[]): PendingUpload[] {
+export function planUploads(
+  lines: readonly FileLine[],
+  extraFiles: readonly File[],
+): PendingUpload[] {
   const sent = lines.filter((line) => line.include && line.optionId !== null);
   return [
     ...sent.flatMap((line, itemIndex) =>

@@ -1,15 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
 import { fillProgress, hasLineDetails, isLineFilled } from './order-create-progress';
-import { createProductionItemFormValues, emptyItemApplication } from '../orders/production-item-form';
+import {
+  createProductionItemFormValues,
+  emptyItemApplication,
+} from '../orders/production-item-form';
 
-const filled = { ...createProductionItemFormValues(), quantity: '5', dueDate: '2026-12-02', mainColor: 'Сірий' };
+const filled = {
+  ...createProductionItemFormValues(),
+  quantity: '5',
+  dueDate: '2026-12-02',
+  mainColor: 'Сірий',
+};
 
 describe('order create progress', () => {
   it('needs a fabric and the item rules', () => {
     expect(isLineFilled({ include: true, optionId: 1, values: filled })).toBe(true);
     expect(isLineFilled({ include: true, optionId: null, values: filled })).toBe(false);
-    expect(isLineFilled({ include: true, optionId: 1, values: { ...filled, mainColor: '' } })).toBe(false);
+    expect(isLineFilled({ include: true, optionId: 1, values: { ...filled, mainColor: '' } })).toBe(
+      false,
+    );
   });
 
   it('counts only the items that go to the workshop', () => {
@@ -27,7 +37,10 @@ describe('order create progress', () => {
     expect(hasLineDetails({ ...filled, additionalColors: ['Зелений'] }, 0)).toBe(true);
     expect(hasLineDetails(filled, 1)).toBe(true);
     expect(
-      hasLineDetails({ ...filled, applications: [{ ...emptyItemApplication(), place: 'Спина' }] }, 0),
+      hasLineDetails(
+        { ...filled, applications: [{ ...emptyItemApplication(), place: 'Спина' }] },
+        0,
+      ),
     ).toBe(true);
   });
 });

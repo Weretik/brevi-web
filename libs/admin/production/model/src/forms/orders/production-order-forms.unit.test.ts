@@ -154,7 +154,14 @@ describe('production order forms', () => {
   it('starts with one empty application and the default due date for every item', () => {
     const values = createOrderFormValues(draft, '2026-11-04');
     expect(values.lines.map((x) => x.values.applications)).toEqual([
-      [expect.objectContaining({ kind: 'Embroidery', place: '', description: '', embroidery: null })],
+      [
+        expect.objectContaining({
+          kind: 'Embroidery',
+          place: '',
+          description: '',
+          embroidery: null,
+        }),
+      ],
       [expect.objectContaining({ embroidery: null })],
     ]);
     expect(values.lines.map((x) => x.values.dueDate)).toEqual(['2026-12-02', '2026-12-02']);

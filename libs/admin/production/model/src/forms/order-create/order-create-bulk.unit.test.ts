@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { addDaysIso, applyBulk, defaultDueDate, markEdited, noEditedFields } from './order-create-bulk';
+import {
+  addDaysIso,
+  applyBulk,
+  defaultDueDate,
+  markEdited,
+  noEditedFields,
+} from './order-create-bulk';
 
 const line = (dueDate: string, mainColor: string, edited = noEditedFields(), include = true) => ({
   include,
