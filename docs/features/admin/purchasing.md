@@ -2,7 +2,7 @@
 
 **Status:** stage 1 (register), stage 2 (supplier link and note) and stage 3 (invoice recognition) implemented 2026-11-05; payment links («Оплата», accounting stage 9) 2026-11-08. Backend decisions and later stages are in the BreviERP specification `docs/sdd/specs/purchasing/001-purchase-invoices`; the consumed contract is [backend/purchasing](../../contracts/openapi/openapi.json).
 
-`/accounting/purchase-invoices` («Бухгалтерія → Рахунки на закупку», its own menu item since client corrections item 10, 2026-11-08) shows the purchase invoices that staff post to Telegram and the Google sheet «финансы» collects. Only the Director sees it, and the supplier card tab with the supplier's invoices; the backend allows the same role (policy `CanUsePurchaseInvoices`). The old link `/references/counterparties?tab=purchases` takes the Director to the new page with the same filters.
+`/accounting/purchase-invoices` («Бухгалтерія → Рахунки на закупку», its own menu item since client corrections item 10, 2026-11-08) shows the purchase invoices that staff post to Telegram and the Google sheet «финансы» collects. Only the Director sees it, and the supplier card tab with the supplier's invoices; the backend allows the same role (policy `CanUsePurchaseInvoices`). The old link `/references/counterparties?tab=purchases` (or `/crm/counterparties?tab=purchases`) takes the Director to the new page with the same filters.
 
 The page has:
 
@@ -91,7 +91,7 @@ libs/admin/purchasing/
     ├── hooks/documents/use-purchase-recognition-start.ts           # «Розпізнати всі нові»: start the background task
     ├── hooks/review/use-purchase-review-editor.ts                  # form state, save with version
     └── hooks/invoices/use-purchase-invoice-{list,sync}.ts          # URL state, counts, sync
-libs/admin/references/feature/src/pages/counterparties/counterparties-page.tsx  # old ?tab=purchases link
+libs/admin/counterparties/feature/src/pages/counterparties/counterparties-page.tsx  # old ?tab=purchases link
 libs/admin/references/feature/src/components/suppliers/supplier-drawer.tsx      # passes the supplier tab to the card
 libs/admin/references/feature/src/references.routes.tsx                          # createReferencesRoutes
 apps/admin-react/src/app/slots/purchasing/use-can-see-purchase-invoices.ts                 # supplier tab role check
@@ -101,7 +101,7 @@ libs/admin/core/auth/src/session/store/session-user.ts                          
 
 ## Tests
 
-`npx nx test admin-purchasing-feature`, `admin-purchasing-ui`, `admin-purchasing-data-access`, `admin-purchasing-model`, and `npx nx test admin-references-feature -- counterparties`:
+`npx nx test admin-purchasing-feature`, `admin-purchasing-ui`, `admin-purchasing-data-access`, `admin-purchasing-model`, and `npx nx test admin-counterparties-feature -- counterparties`:
 
 - `feature/src/components/invoices/purchase-invoices-content.component.test.tsx` — cards, problems only, URL filter and search, sync errors, side panel save, stale version, «Без постачальника», «Не розпізнані», batch recognition and its stop reason, one-file recognition, states and arrow, «Виправити» blocked until the sums add up and then saved, date and VAT filters in the URL;
 - `feature/src/components/suppliers/supplier-purchase-invoices.component.test.tsx` — the supplier tab: query by supplier, row opens the register, empty text;
@@ -111,5 +111,5 @@ libs/admin/core/auth/src/session/store/session-user.ts                          
 - `ui/src/tables/invoices/purchase-invoices-table.component.test.tsx` — empty and nothing-found texts, state, «Без ПДВ», arrow;
 - `data-access/src/mappers/invoices/purchase-invoice.mapper.unit.test.ts`, `model/src/mappers/invoices/describe-purchase-sync.unit.test.ts`;
 - `feature/src/components/payments/purchase-invoice-payments.component.test.tsx` — «Привʼязати оплату» with the version the user saw, the linked payment, a voided payment problem and a failed unlink; `data-access/src/mappers/invoices/purchase-payment.mapper.unit.test.ts`, `model/src/entities/invoices/purchase-payment.unit.test.ts`;
-- `references/feature/src/pages/counterparties/counterparties-tab.unit.test.ts` — «Контрагенти» tabs without the register;
+- `counterparties/feature/src/pages/counterparties/counterparties-page.component.test.tsx` — «Контрагенти» tabs without the register, `?tab=purchases` for the Director only;
 - `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts` — the menu item in «Бухгалтерія», Director only.
