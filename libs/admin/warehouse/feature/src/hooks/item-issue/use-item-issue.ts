@@ -3,6 +3,7 @@ import { useIssueFabricToItemMutation } from '@admin/warehouse/data-access';
 import {
   createItemIssueValues,
   hasItemIssueErrors,
+  issueShortages,
   itemIssueBody,
   itemIssuePreview,
   kyivToday,
@@ -45,8 +46,10 @@ export function useItemIssue(
     if (!hasItemIssueErrors(validation)) setChecking(true);
   }
 
+  const shortages = issueShortages(values, fabrics);
+
   async function save() {
-    if (state.isLoading) return;
+    if (state.isLoading || shortages.length > 0) return;
     const body = itemIssueBody(values, card, fabrics, operationId.forPayload(values));
     if (!body) {
       setChecking(false);
@@ -66,6 +69,8 @@ export function useItemIssue(
     errors,
     message,
     checking,
+    /** Pairs the metres exceed: «Списати» is off while there are any. */
+    shortages,
     preview: checking ? itemIssuePreview(values, card, fabrics) : null,
     saving: state.isLoading,
     change,

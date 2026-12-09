@@ -187,6 +187,8 @@ export {
   planPartKey,
   validateItemIssue,
 } from './forms/item-issue/item-issue-form';
+export { issueShortages, shortageText } from './forms/item-issue/item-issue-shortage';
+export type { ItemIssueShortage } from './forms/item-issue/item-issue-shortage';
 export { itemIssueBody, itemIssuePreview } from './forms/item-issue/item-issue-preview';
 export type {
   ItemIssueErrors,
