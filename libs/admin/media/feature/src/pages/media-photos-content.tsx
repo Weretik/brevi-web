@@ -11,7 +11,10 @@ import { MediaLibraryFiles } from '../components/library/media-library-files';
 import { MediaDeleteDialogs } from '../dialogs/media-delete-dialogs';
 import { useMediaLibraryPage } from '../hooks/library/use-media-library-page';
 
-export function MediaLibraryPage() {
+import type { ReactNode } from 'react';
+
+/** Tab «Фото»: the folder tree, search and the photo grid with uploads, moves and deletions. */
+export function MediaPhotosContent({ tabs }: { tabs: ReactNode }) {
   const page = useMediaLibraryPage();
   const { state, toasts, folders, search, upload, fileEditor, move, fileDeletion } = page;
   const { folderEditor, folderDeletion, place, drop, navigate, onFolderAction, copyUrl } = page;
@@ -20,10 +23,11 @@ export function MediaLibraryPage() {
     <Box sx={{ p: { xs: 2, sm: 3, lg: 3.5 }, minWidth: 0 }}>
       <ReferencePageHeader
         overline="Дані"
-        title="Фото"
+        title="Медіатека"
         subtitle={place}
         actions={<MediaLibraryActions page={page} />}
       />
+      {tabs}
       <MediaUploadStatus total={upload.total} done={upload.done} active={upload.active} />
 
       <Box
@@ -60,5 +64,3 @@ export function MediaLibraryPage() {
     </Box>
   );
 }
-
-export default MediaLibraryPage;

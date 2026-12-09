@@ -12,3 +12,6 @@ export type { MediaUploadFailure } from './feedback/media-upload-status';
 export { MediaFileForm } from './forms/media-file-form';
 export { MediaFolderForm } from './forms/media-folder-form';
 export { MediaFolderSelect } from './forms/media-folder-select';
+export { MediaDocumentDetails } from './details/media-document-details';
+export { MediaDocumentFrame } from './details/media-document-frame';
+export { MediaDocumentTable } from './tables/media-document-table';
