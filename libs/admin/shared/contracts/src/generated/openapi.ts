@@ -9693,6 +9693,25 @@ export interface components {
             embroideryNumber: null | string;
             embroidery: null | components["schemas"]["ProductionEmbroideryResponse"];
         };
+        ItemCompositionRowResponse: {
+            purpose: string;
+            materialCode: null | string;
+            materialName: null | string;
+            color: null | string;
+            /** Format: double */
+            normPerItem: null | number;
+            /** Format: double */
+            plan: null | number;
+            unit: string;
+        };
+        ItemDescriptionResponse: {
+            category: string;
+            season: null | string;
+            fabricComposition: null | string;
+            fabricDensity: null | string;
+            compositionConfirmed: boolean;
+            composition: components["schemas"]["ItemCompositionRowResponse"][];
+        };
         JsonElement: unknown;
         KeepinCrmClientSyncResult: {
             applied: boolean;
@@ -11088,6 +11107,7 @@ export interface components {
             /** Format: int32 */
             shippedQuantity: number;
             shipments: components["schemas"]["ProductionShipmentResponse"][];
+            description: null | components["schemas"]["ItemDescriptionResponse"];
         };
         ProductionItemWorkResponse: {
             /** Format: int32 */
