@@ -13,7 +13,7 @@ interface Props {
   tabs: ReactNode;
 }
 
-/** The content of one tab of «Контрагенти». A new tab (the planned «Ліди») adds its branch here. */
+/** The content of one tab of «Контрагенти». */
 export function CounterpartiesTabContent({ tab, tabs }: Props) {
   const navigate = useNavigate();
   switch (tab) {

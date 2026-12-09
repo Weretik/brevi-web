@@ -1,9 +1,6 @@
 /**
  * Tabs of «Менеджер сервісу → Контрагенти», in the order the page shows them. The first tab is the default
  * and keeps the URL without `?tab=`.
- *
- * Extension point: a new tab (the planned «Ліди») adds its value here and its content in
- * `pages/counterparties/counterparties-tab-content.tsx`; the page, the URL and the redirects follow.
  */
 export const counterpartiesTabs = [
   { value: 'clients', label: 'Клієнти' },
