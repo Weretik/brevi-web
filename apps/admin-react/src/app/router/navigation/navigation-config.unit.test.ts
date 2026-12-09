@@ -52,8 +52,8 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([8, 6, 3, 4, 6, 1, 11, 2, 9]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(50);
+    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 6, 1, 11, 2, 9]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(49);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
@@ -133,7 +133,7 @@ describe('legacy Admin navigation', () => {
     expect(available[0].items[2].to).toBeUndefined();
   });
 
-  it('shows «Контрагенти» in «Менеджер сервісу» right after «Мої завдання», not in references', () => {
+  it('shows «Контрагенти» in «Менеджер сервісу» right after «Ціна вишивки», not in references', () => {
     const groups = createNavigation(new Set(['/', '/crm/counterparties']), as('Manager'));
     const manager = groups.find((group) => group.id === 'service-manager');
     const references = groups.find((group) => group.id === 'references');
@@ -141,7 +141,7 @@ describe('legacy Admin navigation', () => {
     const ids = manager?.items.map((item) => item.id) ?? [];
     const at = ids.indexOf('counterparties');
 
-    expect(ids.slice(at - 1, at + 1)).toEqual(['tasks', 'counterparties']);
+    expect(ids.slice(at - 1, at + 1)).toEqual(['embroidery-price', 'counterparties']);
     expect(manager?.items[at]).toMatchObject({
       label: 'Контрагенти',
       to: '/crm/counterparties',

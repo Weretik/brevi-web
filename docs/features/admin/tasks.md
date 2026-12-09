@@ -1,14 +1,15 @@
-# Manager tasks: «Завдання менеджерам» and «Мої завдання»
+# Manager tasks: «Завдання менеджерам» and «Мій день › Усі завдання»
 
 **State:** implemented 2026-11-04, Admin React. Specification: [Admin manager tasks](../../specs/admin/tasks/001-manager-tasks/README.md); backend rules R-* in BreviERP `docs/sdd/specs/crm/004-manager-tasks/README.md`. Look: [«Цех»](../../standards/admin/design-system.md).
 
 ## Behavior and routes
 
-| Route          | Purpose                                                                                            |
-| -------------- | -------------------------------------------------------------------------------------------------- |
-| `/admin/tasks` | «Адміністрування › Завдання менеджерам» (page `manager-tasks`): tabs «Завдання» and «Навантаження» |
-| `/crm/tasks`   | «Менеджер сервісу › Мої завдання» (page `tasks`): «На сьогодні», metrics, K2 board                 |
+| Route                   | Purpose                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin/tasks`          | «Адміністрування › Завдання менеджерам» (page `manager-tasks`): tabs «Завдання» and «Навантаження»                                           |
+| `/crm/my-day?tab=tasks` | «Менеджер сервісу › Мій день › Усі завдання» (page `tasks`): «На сьогодні», metrics, K2 board; the old `/crm/tasks?task=<id>` redirects here |
 
+- «Мої завдання» was merged into «Мій день» (owner, 2026-12-09): the menu has one item «Мій день» with tabs «Сьогодні» (page `my-day`) and «Усі завдання» (page `tasks`); a tab without view is hidden, the item shows with either page. Links from the desk and the client card open `/crm/my-day?tab=tasks`.
 - Tab «Завдання»: metrics, search, filter chips and the table on the full width; a «Менеджер: …» chip shows and clears the manager filter. Tab «Навантаження» (L3): a row per manager with open, overdue, urgent, in progress, done in 7 days, % on time in 30 days and a bar; a row click opens «Завдання» for that manager.
 - Whoever has «Завдання менеджерам» (`manager-tasks`, Director and Admin by default; ACC-002) creates, edits and deletes tasks (each by its action) and filter both pages by manager. On the board they see everyone's cards with avatars and can mark cards urgent by dragging.
 - A Manager sees own tasks only (the server enforces it), drags cards to «У роботі» or «Виконано», and checks steps in the side panel.
@@ -38,8 +39,12 @@ apps/admin-react/src/app/router/
   use-task-viewer.ts               signed-in user → TaskViewer (`manager-tasks` sees all)
   use-home-hint.ts                 task overview → second line of «Робочий стіл»
   admin-route-definitions.tsx      tasksRoutes = createTasksRoutes({ useTaskViewer })
-  create-admin-router.tsx          /admin/tasks behind Admin, /crm/tasks behind Manager or Admin
-  legacy-menu.ts                   «Мої завдання», «Завдання менеджерам»
+  create-admin-router.tsx          /admin/tasks behind Admin; /crm/tasks redirects to «Мій день › Усі завдання»
+  admin-route-definitions.tsx      «Мій день» route: MyDayWorkspace(today = leads «Мій день», tasks = the board)
+apps/admin-react/src/app/slots/my-day/
+  my-day-workspace.tsx             tabs «Сьогодні» / «Усі завдання» (`?tab=tasks`), each in its PageRightsScope
+  tasks-redirect.tsx               /crm/tasks?task=<id> → /crm/my-day?tab=tasks&task=<id>
+  legacy-menu.ts                   «Мій день» (my-day or tasks), «Завдання менеджерам»
 libs/admin/core/shell/src/navigation/menu/tree/admin-home-tile.tsx   «Робочий стіл» tile (H2)
 libs/admin/tasks/
   model/src/
@@ -61,7 +66,7 @@ libs/admin/tasks/
     dialogs/task-delete-dialog.tsx
   feature/src/
     tasks.routes.tsx               route factory; returns admin and board routes
-    pages/{admin,board}/           «Завдання менеджерам», «Мої завдання»
+    pages/{admin,board}/           «Завдання менеджерам», «Усі завдання»
     components/{editor,list,board,notice}/ side panel, filter chips, manager filter, snackbar
     hooks/{editor,list,board,notice}/      panel state and actions, list and «Оновити з KeepinCRM», board and moves, notice
 libs/admin/shared/ui/src/keepin-crm/   «Оновити з KeepinCRM» button and import hook (pending lock, result line), shared with deals
