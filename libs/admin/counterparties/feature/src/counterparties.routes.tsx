@@ -2,12 +2,15 @@ import { lazy } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 
 import {
+  counterpartiesPageUrl,
   counterpartiesPath,
   counterpartiesTabPath,
   customerCardPath,
   supplierCardPath,
+  supplierIdOf,
 } from './model/counterparty-paths';
 
+import type { CounterpartiesTab } from './model/counterparties-tabs';
 import type { RouteObject } from 'react-router-dom';
 
 const CounterpartiesPage = lazy(() => import('./pages/counterparties/counterparties-page'));
@@ -49,22 +52,37 @@ export interface CounterpartiesRouteOptions {
   useSupplierCardAccess: () => SupplierCardAccess;
 }
 
-/** The old `/references/counterparties`: suppliers were its default tab; `?supplier=` and `?tab=purchases` stay. */
-function LegacyCounterpartiesRedirect() {
+/**
+ * An old address of the page: its query stays; `tab` (when given) opens that tab. The old
+ * `/references/counterparties` had suppliers as its default tab; `?supplier=` and `?tab=purchases` stay.
+ */
+function LegacyPageRedirect({
+  tab,
+  legacyDefault,
+}: {
+  tab?: CounterpartiesTab;
+  legacyDefault?: boolean;
+}) {
   const params = new URLSearchParams(useLocation().search);
-  if (!params.has('tab') && !params.has('supplier')) params.set('tab', 'suppliers');
-  const query = params.toString();
-  return <Navigate to={query ? `${counterpartiesPath}?${query}` : counterpartiesPath} replace />;
+  if (tab) params.set('tab', tab);
+  else if (legacyDefault && !params.has('tab') && !params.has('supplier'))
+    params.set('tab', 'suppliers');
+  return <Navigate to={counterpartiesPageUrl(params)} replace />;
 }
 
-/** An old card address: the same card under `/crm/counterparties`, with its query kept. */
-function LegacyCardRedirect({ to }: { to: (id: string) => string }) {
+/** An old card address: the same card under `/crm/counterparties` with its query kept, else the list. */
+function LegacyCardRedirect({ to }: { to: (id: string) => string | null }) {
   const { id = '' } = useParams();
-  return <Navigate to={`${to(id)}${useLocation().search}`} replace />;
+  const search = useLocation().search;
+  const card = to(id);
+  return <Navigate to={card ? `${card}${search}` : counterpartiesTabPath('suppliers')} replace />;
 }
 
 const toCustomerCard = (id: string) => customerCardPath(id);
-const toSupplierCard = (id: string) => supplierCardPath(Number(id));
+const toSupplierCard = (id: string) => {
+  const supplierId = supplierIdOf(id);
+  return supplierId === null ? null : supplierCardPath(supplierId);
+};
 
 /** «Менеджер сервісу → Контрагенти», its client and supplier cards, and the old addresses. */
 export function createCounterpartiesRoutes({
@@ -80,20 +98,17 @@ export function createCounterpartiesRoutes({
   function SupplierCard() {
     return <SupplierCardPage access={useSupplierCardAccess()} />;
   }
-  const clientsTab = <Navigate to={counterpartiesTabPath('clients')} replace />;
+  const clientsTab = <LegacyPageRedirect tab="clients" />;
   return [
     { path: counterpartiesPath, element: <Counterparties /> },
     { path: `${counterpartiesPath}/clients/:customerId`, element: <CustomerCard /> },
     { path: `${counterpartiesPath}/suppliers/:supplierId`, element: <SupplierCard /> },
-    { path: '/references/counterparties', element: <LegacyCounterpartiesRedirect /> },
+    { path: '/references/counterparties', element: <LegacyPageRedirect legacyDefault /> },
     {
       path: '/references/counterparties/suppliers/:id',
       element: <LegacyCardRedirect to={toSupplierCard} />,
     },
-    {
-      path: '/references/supplier',
-      element: <Navigate to={counterpartiesTabPath('suppliers')} replace />,
-    },
+    { path: '/references/supplier', element: <LegacyPageRedirect tab="suppliers" /> },
     { path: '/crm/clients', element: clientsTab },
     { path: '/crm/clients/new', element: clientsTab },
     { path: '/crm/clients/:id', element: <LegacyCardRedirect to={toCustomerCard} /> },

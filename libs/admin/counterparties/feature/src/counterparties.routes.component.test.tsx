@@ -53,7 +53,8 @@ describe('counterparties routes', () => {
 
   it.each([
     ['/references/counterparties', '/crm/counterparties?tab=suppliers'],
-    ['/references/counterparties?tab=clients', '/crm/counterparties?tab=clients'],
+    ['/references/counterparties?tab=clients', '/crm/counterparties'],
+    ['/references/counterparties?tab=clients&search=a', '/crm/counterparties?search=a'],
     ['/references/counterparties?supplier=5', '/crm/counterparties?supplier=5'],
     [
       '/references/counterparties?tab=purchases&status=new',
@@ -63,9 +64,15 @@ describe('counterparties routes', () => {
       '/references/counterparties/suppliers/7?tab=fabrics',
       '/crm/counterparties/suppliers/7?tab=fabrics',
     ],
+    ['/references/counterparties/suppliers/abc', '/crm/counterparties?tab=suppliers'],
+    ['/references/counterparties/suppliers/0?tab=fabrics', '/crm/counterparties?tab=suppliers'],
     ['/references/supplier', '/crm/counterparties?tab=suppliers'],
+    ['/references/supplier?search=a', '/crm/counterparties?search=a&tab=suppliers'],
     ['/crm/clients', '/crm/counterparties'],
+    ['/crm/clients?search=a', '/crm/counterparties?search=a'],
+    ['/crm/clients?tab=suppliers&search=a', '/crm/counterparties?search=a'],
     ['/crm/clients/new', '/crm/counterparties'],
+    ['/crm/clients/new?search=a', '/crm/counterparties?search=a'],
     ['/crm/clients/c-40?tab=finance', '/crm/counterparties/clients/c-40?tab=finance'],
   ])('sends the old %s to %s', async (from, to) => {
     open(from);
