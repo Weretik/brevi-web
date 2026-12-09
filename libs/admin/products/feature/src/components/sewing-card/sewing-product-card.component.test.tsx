@@ -272,6 +272,13 @@ describe('SewingProductCard', () => {
     expect(screen.getByText('MOD-025 · Одяг ЛІТО · Літо')).toBeVisible();
     expect(screen.getAllByText('Без ціни: 1 з 2').length).toBeGreaterThan(0);
     expect(screen.getByRole('tab', { name: 'Тканини' })).toHaveAttribute('aria-selected', 'true');
+    // «Паспорт» follows «Фото» (CAT-020 R-07).
+    expect(
+      screen
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent)
+        .slice(-2),
+    ).toEqual(['Фото', 'Паспорт']);
     // Labour in minutes and UAH, and every price level (client items 1, 3).
     expect(screen.getByText('50 хв на 1 виріб')).toBeInTheDocument();
     for (const label of ['1–9 шт.', '10–40 шт.', 'Від 41 шт.'])
