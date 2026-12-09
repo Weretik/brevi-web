@@ -2,8 +2,8 @@
 
 - Repository: `Weretik/BreviERP`
 - Source: `docs/sdd/contracts/openapi.json` (generated from the backend code on every build)
-- Ref: `refactor/counterparties-service-module`
-- Commit: `6abc33082432781f430cc1515f02171f18e16d9b`
+- Ref: `master`
+- Commit: `cc7670b13331348c4c4bbb07a7b17923a0ca1f52`
 
 This directory is machine-managed; do not edit it by hand. Refresh it from the backend default branch with:
 
