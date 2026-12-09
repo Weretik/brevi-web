@@ -5,10 +5,19 @@ interface Props {
   open: boolean;
   /** Where the photos go, for example «Товари / Сумки» or «Уся бібліотека». */
   target: string;
+  /** Main line; photos by default. */
+  title?: string;
+  /** What may be dropped; the photo rule by default. */
+  rule?: string;
 }
 
-/** Full-screen hint while photos are dragged over the page. */
-export function MediaDropOverlay({ open, target }: Props) {
+/** Full-screen hint while files are dragged over the page. */
+export function MediaDropOverlay({
+  open,
+  target,
+  title = 'Відпустіть фото, щоб завантажити',
+  rule = 'JPEG, PNG або WebP до 15 МБ, можна кілька.',
+}: Props) {
   return (
     <Fade in={open} unmountOnExit>
       <Box
@@ -39,10 +48,10 @@ export function MediaDropOverlay({ open, target }: Props) {
         >
           <CloudUploadOutlinedIcon sx={{ fontSize: 72, color: 'primary.main' }} />
           <Typography variant="h5" component="p">
-            Відпустіть фото, щоб завантажити
+            {title}
           </Typography>
           <Typography color="text.secondary">
-            Куди: {target}. JPEG, PNG або WebP до 15 МБ, можна кілька.
+            Куди: {target}. {rule}
           </Typography>
         </Stack>
       </Box>
