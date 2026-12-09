@@ -11,7 +11,7 @@ import { mapProductMedia, mapProductMediaPage } from '../../mappers/product/cata
 
 import type { ProductMedia } from '@admin/products/model';
 
-/** The photo library pages by 100 at most; the product editor still needs the whole list. */
+/** The photo library pages by 100 at most; the product editor still needs the whole list of photos (no PDFs). */
 const LIBRARY_PAGE_SIZE = 100;
 
 export const productMediaApi = adminApi.injectEndpoints({
@@ -23,7 +23,7 @@ export const productMediaApi = adminApi.injectEndpoints({
           for (let page = 1; ; page++) {
             const response = await apiCall(
               apiClient.GET('/api/media/files', {
-                params: { query: { page, pageSize: LIBRARY_PAGE_SIZE } },
+                params: { query: { kind: 'photo', page, pageSize: LIBRARY_PAGE_SIZE } },
                 signal,
               }),
               mapProductMediaPage,

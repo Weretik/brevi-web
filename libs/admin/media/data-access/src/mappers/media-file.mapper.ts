@@ -8,7 +8,10 @@ import {
   record,
 } from '../validators/media-response';
 
-import type { MediaFile, MediaFileDetail, MediaFilePage } from '@admin/media/model';
+import type { MediaFile, MediaFileDetail, MediaFileKind, MediaFilePage } from '@admin/media/model';
+
+/** Old responses have no kind: they are photos. */
+const kindOf = (value: unknown): MediaFileKind => (value === 'document' ? 'document' : 'photo');
 
 export function mapMediaFile(value: unknown): MediaFile {
   const row = record(value, 'фото');
@@ -24,6 +27,9 @@ export function mapMediaFile(value: unknown): MediaFile {
     width: nullableInteger(row['width'], 'ширина фото', 1),
     height: nullableInteger(row['height'], 'висота фото', 1),
     createdAt: dateTime(row['createdAt'], 'дата фото'),
+    kind: kindOf(row['kind']),
+    pageCount: nullableInteger(row['pageCount'], 'кількість сторінок', 1),
+    contentUrl: nullableText(row['contentUrl'], 'адреса вмісту'),
   };
 }
 

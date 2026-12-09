@@ -18,6 +18,7 @@ const sewing: ProductOverview = {
   updatedAtUtc: '2026-11-03T10:00:00Z',
   mainPhotoUrl: null,
   mainPhotoFullUrl: null,
+  hasPassport: true,
   prices: null,
   pricesUpdatedAt: null,
   problems: [],

@@ -5364,6 +5364,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/deals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page of deals, newest opened first
+         * @description «Угоди» (DEAL-001), page access:deals. Filters combine: words of the deal title or client name (search), the stage exactly as KeepinCRM names it (stage) and the public id of a client of «Клієнти» (customerId). Read-only: deals come from KeepinCRM.
+         */
+        get: operations["getDeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One deal with its lines
+         * @description «Угоди» (DEAL-001), page access:deals. Every field of the deal and its lines in order; 404 when there is no such deal.
+         */
+        get: operations["getDeal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/keepincrm-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import deals from KeepinCRM
+         * @description Page access:deals, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM agreement, archived ones too (GET /agreements, 25 a page, paced under KeepinCRM's 100 requests a minute), and adds or refreshes the deals by the agreement id in one save: a repeat adds nothing and leaves unchanged deals untouched. Clients are matched by their KeepinCRM id in «Клієнти»; deals without a match keep the client's name only. 409 while another import runs; 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.
+         */
+        post: operations["importDealsFromKeepinCrm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/overview": {
         parameters: {
             query?: never;
@@ -7954,6 +8014,77 @@ export interface components {
             label: string;
             orders: components["schemas"]["DashboardOrderResponse"][];
         };
+        DealDetailDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            customerId: null | string;
+            customerName: null | string;
+            responsibleName: null | string;
+            funnelName: null | string;
+            stageName: null | string;
+            /** Format: double */
+            total: number;
+            currency: string;
+            comment: null | string;
+            result: null | string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: int64 */
+            keepinCrmAgreementId: null | number;
+            /** Format: date-time */
+            keepinCrmUpdatedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            lines: components["schemas"]["DealLineDto"][];
+        };
+        DealLineDto: {
+            /** Format: int32 */
+            position: number;
+            title: string;
+            sku: null | string;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            price: number;
+            /** Format: double */
+            total: number;
+        };
+        DealsPageDto: {
+            items: components["schemas"]["DealSummaryDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        DealSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            customerId: null | string;
+            customerName: null | string;
+            responsibleName: null | string;
+            funnelName: null | string;
+            stageName: null | string;
+            /** Format: double */
+            total: number;
+            currency: string;
+            result: null | string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: int64 */
+            keepinCrmAgreementId: null | number;
+        };
         DueDatePreview: {
             period: string;
             /** Format: date */
@@ -9671,6 +9802,19 @@ export interface components {
         /** Format: binary */
         IFormFile: string;
         IFormFileCollection: components["schemas"]["IFormFile"][];
+        ImportDealsFromKeepinCrmResponse: {
+            /** Format: int32 */
+            received: number;
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            updated: number;
+            /** Format: int32 */
+            unchanged: number;
+            /** Format: int32 */
+            customerNotFound: number;
+            skipped: string[];
+        };
         ImportEventInput: {
             kind: string;
             /** Format: date-time */
@@ -9884,6 +10028,25 @@ export interface components {
             embroideryCalculationId: null | number;
             embroideryNumber: null | string;
             embroidery: null | components["schemas"]["ProductionEmbroideryResponse"];
+        };
+        ItemCompositionRowResponse: {
+            purpose: string;
+            materialCode: null | string;
+            materialName: null | string;
+            color: null | string;
+            /** Format: double */
+            normPerItem: null | number;
+            /** Format: double */
+            plan: null | number;
+            unit: string;
+        };
+        ItemDescriptionResponse: {
+            category: string;
+            season: null | string;
+            fabricComposition: null | string;
+            fabricDensity: null | string;
+            compositionConfirmed: boolean;
+            composition: components["schemas"]["ItemCompositionRowResponse"][];
         };
         JsonElement: unknown;
         KeepinCrmClientSyncResult: {
@@ -11371,6 +11534,7 @@ export interface components {
             /** Format: int32 */
             shippedQuantity: number;
             shipments: components["schemas"]["ProductionShipmentResponse"][];
+            description: null | components["schemas"]["ItemDescriptionResponse"];
         };
         ProductionItemWorkResponse: {
             /** Format: int32 */
@@ -23406,6 +23570,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskDetailResponse"];
+                };
+            };
+        };
+    };
+    getDeals: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                search?: string;
+                stage?: string;
+                customerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealsPageDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getDeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealDetailDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    importDealsFromKeepinCrm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDealsFromKeepinCrmResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
