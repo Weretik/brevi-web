@@ -15,6 +15,8 @@ interface Props {
   /** Active colours of «Кольори». */
   colors: readonly string[];
   disabled: boolean;
+  /** The main colour is shown elsewhere (the create form puts it in the item summary). */
+  hideMain?: boolean;
   onChange: (values: ProductionItemFormValues) => void;
 }
 
@@ -25,6 +27,7 @@ export function ProductionItemColors({
   error,
   colors,
   disabled,
+  hideMain = false,
   onChange,
 }: Props) {
   const set = <K extends keyof ProductionItemFormValues>(
@@ -39,17 +42,19 @@ export function ProductionItemColors({
 
   return (
     <>
-      <ProductionColorField
-        id={`${idPrefix}-color`}
-        label="Основний колір"
-        required
-        disabled={disabled}
-        colors={colors}
-        value={values.mainColor}
-        error={error}
-        helperText="З довідника «Кольори»."
-        onChange={(color) => set('mainColor', color)}
-      />
+      {!hideMain && (
+        <ProductionColorField
+          id={`${idPrefix}-color`}
+          label="Основний колір"
+          required
+          disabled={disabled}
+          colors={colors}
+          value={values.mainColor}
+          error={error}
+          helperText="З довідника «Кольори»."
+          onChange={(color) => set('mainColor', color)}
+        />
+      )}
       {values.additionalColors.map((color, index) => (
         <Stack key={index} direction="row" sx={{ gap: 1, alignItems: 'center' }}>
           <ProductionColorField

@@ -15,6 +15,8 @@ export interface ItemEmbroideryLink {
 export interface ItemApplicationFormValues {
   kind: ItemApplicationKind;
   place: string;
+  /** «Місце» is «Інше»: the text field stays even while it is empty. */
+  placeOther?: boolean;
   description: string;
   color: string;
   /** «Розрахунок вишивки»; only for an embroidery. */

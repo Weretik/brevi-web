@@ -71,7 +71,7 @@ describe('production order forms', () => {
 
   it('presets the fabric only when a КП item has one option and needs the rest filled in', () => {
     const values = createOrderFormValues(draft, '2026-11-04');
-    expect(values.priceTier).toBe('Wholesale');
+    expect(values).not.toHaveProperty('priceTier');
     expect(values.lines.map((x) => x.optionId)).toEqual([21, null]);
 
     const errors = validateCreateOrder(values);
@@ -105,7 +105,7 @@ describe('production order forms', () => {
     });
   });
 
-  it('puts the КП embroidery into every item and sends the calculation only for an embroidery', () => {
+  it('puts the first КП embroidery into every item as its only application', () => {
     const calculation = {
       id: 42,
       number: 'ВШ-0042',
@@ -117,13 +117,18 @@ describe('production order forms', () => {
       mockupThumbnailUrl: null,
     };
     const values = createOrderFormValues(
-      { ...draft, embroideries: [{ quoteItemId: 13, calculation }] },
+      {
+        ...draft,
+        embroideries: [
+          { quoteItemId: 13, calculation },
+          { quoteItemId: 14, calculation: { ...calculation, id: 43, number: 'ВШ-0043' } },
+        ],
+      },
       '2026-11-04',
     );
-    expect(values.lines.map((x) => x.values.applications[0]?.embroidery?.number)).toEqual([
-      'ВШ-0042',
-      'ВШ-0042',
-    ]);
+    expect(values.lines.map((x) => x.values.applications.map((a) => a.embroidery?.number))).toEqual(
+      [['ВШ-0042'], ['ВШ-0042']],
+    );
 
     const line = values.lines[0].values;
     const details = createOrderBody(
@@ -144,6 +149,33 @@ describe('production order forms', () => {
     ).items[0].details;
     expect(details.applications.map((x) => x.embroideryCalculationId)).toEqual([42, null]);
     expect(details.applications[0].description).toBe('Логотип');
+  });
+
+  it('starts with one empty application and the default due date for every item', () => {
+    const values = createOrderFormValues(draft, '2026-11-04');
+    expect(values.lines.map((x) => x.values.applications)).toEqual([
+      [
+        expect.objectContaining({
+          kind: 'Embroidery',
+          place: '',
+          description: '',
+          embroidery: null,
+        }),
+      ],
+      [expect.objectContaining({ embroidery: null })],
+    ]);
+    expect(values.lines.map((x) => x.values.dueDate)).toEqual(['2026-12-02', '2026-12-02']);
+    expect(values.bulk).toEqual({ dueDate: '2026-12-02', mainColor: '' });
+  });
+
+  it('does not send a blank application but sends a filled one', () => {
+    const values = createOrderFormValues(draft, '2026-11-04');
+    values.lines[0].values = { ...values.lines[0].values, quantity: '1', mainColor: 'Сірий' };
+    expect(createOrderBody(draft, values, 'r').items[0].details.applications).toEqual([]);
+    values.lines[0].values.applications[0].place = 'Спина';
+    expect(createOrderBody(draft, values, 'r').items[0].details.applications).toEqual([
+      expect.objectContaining({ place: 'Спина' }),
+    ]);
   });
 
   it('asks for at least one item', () => {
