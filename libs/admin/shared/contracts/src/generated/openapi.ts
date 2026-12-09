@@ -1160,7 +1160,7 @@ export interface paths {
         put?: never;
         /**
          * Upload one photo or PDF document into a folder
-         * @description JPG, PNG, WebP or PDF (CAT-020). The file is stored on the CDN first; the library row is created only after the CDN accepted it. A PDF becomes kind=document with its page count and no preview; without folderId it goes to the folder «Паспорти моделей». Upload several files with several requests.
+         * @description JPG, PNG, WebP or PDF (CAT-020). The file is stored on the CDN first; the library row is created only after the CDN accepted it. A PDF becomes kind=document with its page count and no preview; without folderId it goes to the folder «Паспорти моделей». A PDF whose name (trimmed, single spaces, case ignored) equals a document in the target folder replaces that document's content and keeps its id and links; the answer then has replaced=true. Upload several files with several requests; above the Upload limit the answer is 429 with Retry-After.
          */
         post: operations["uploadMediaFile"];
         delete?: never;
@@ -15090,6 +15090,30 @@ export interface components {
             /** @default true */
             isActive: boolean;
         };
+        UploadedMediaFileResponse: {
+            replaced: boolean;
+            /** Format: int32 */
+            id: number;
+            fileName: string;
+            alt: null | string;
+            /** Format: int32 */
+            folderId: null | number;
+            publicUrl: string;
+            thumbnailUrl: null | string;
+            contentType: string;
+            /** Format: int64 */
+            sizeInBytes: number;
+            /** Format: int32 */
+            width: null | number;
+            /** Format: int32 */
+            height: null | number;
+            /** Format: date-time */
+            createdAt: string;
+            kind: string;
+            /** Format: int32 */
+            pageCount: null | number;
+            contentUrl: null | string;
+        };
         V133BatchRow: {
             id: string;
             itemId: string;
@@ -17141,7 +17165,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MediaFileResponse"];
+                    "application/json": components["schemas"]["UploadedMediaFileResponse"];
                 };
             };
             /** @description Bad Request */
