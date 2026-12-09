@@ -9,7 +9,10 @@ export { FabricNormFilterChips } from './components/norms/fabric-norm-filter-chi
 export { FabricNormForm } from './forms/norms/fabric-norm-form';
 export { ProductionImportPreview } from './components/import/production-import-preview';
 export { ProductionConfirmDialog } from './dialogs/production-confirm-dialog';
-export { ProductionItemDetails } from './details/order-items/production-item-details';
+export { ProductionItemDescription } from './details/item-description/production-item-description';
+export { ItemSewnCell } from './components/order-items/item-sewn-cell';
+export { ItemFabricCell } from './components/order-items/item-fabric-cell';
+export { ProductionItemSection } from './components/order-items/production-item-section';
 export { ProductionItemsTable } from './tables/order-items/production-items-table';
 export { ProductionItemForm } from './forms/order-items/production-item-form';
 export { ProductionColorField } from './forms/colors/production-color-field';

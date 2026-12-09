@@ -1,5 +1,5 @@
 import { ProductionOrderHeaderDrawer } from './production-order-header-drawer';
-import { ProductionItemDrawer } from '../../order-items/production-item-drawer';
+import { ProductionItemDrawer } from '../../order-items/panel/production-item-drawer';
 import { ProductionShipmentDrawer } from '../../tracking/production-shipment-drawer';
 
 import type { useProductionOrderEditor } from '../../../hooks/order-editor/use-production-order-editor';

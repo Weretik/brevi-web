@@ -61,13 +61,70 @@ const api = vi.hoisted(() => {
         currentStage: 'FabricAvailable',
         shippedQuantity: 4,
         shipments: [],
+        description: {
+          category: 'Куртки',
+          season: 'Зима',
+          fabricComposition: '100% поліестер',
+          fabricDensity: null,
+          compositionConfirmed: false,
+          composition: [
+            {
+              purpose: 'Верх',
+              materialCode: 'FAB-1',
+              materialName: 'Оксфорд',
+              color: 'чорний',
+              normPerItem: 1.5,
+              plan: 15,
+              unit: 'м',
+            },
+          ],
+        },
       },
     ],
     ...extra,
   });
+  const workCard = {
+    orderId: 5,
+    itemId: 3,
+    orderNumber: 12,
+    modelName: 'Куртка',
+    quantity: 10,
+    sewingRate: 120,
+    sewn: 4,
+    cut: 10,
+    rows: [
+      {
+        id: 9,
+        orderId: 5,
+        orderNumber: 12,
+        clientName: 'School 5',
+        itemId: 3,
+        modelName: 'Куртка',
+        employeeId: 2,
+        employeeName: 'Андреева',
+        kind: 'Sewing',
+        quantity: 4,
+        workDate: '2026-11-04',
+        overPlan: false,
+        reason: null,
+        comment: null,
+        rate: 120,
+        isVoided: false,
+        voidedAt: null,
+        voidedByName: null,
+        voidReason: null,
+        createdByName: 'Начальник',
+        createdAt: '2026-11-04T10:00:00Z',
+      },
+    ],
+    canRecord: true,
+    cannotRecord: null,
+  };
   return {
     order,
+    workCard,
     current: order(false),
+    issued: 0,
     update: vi.fn(),
     stages: vi.fn(),
     ship: vi.fn(),
@@ -112,7 +169,7 @@ vi.mock('@admin/warehouse/data-access', () => {
             missing: 15,
           },
         ],
-        issued: 0,
+        issued: api.issued,
         issues: [],
         canIssue: api.current.permissions.canTrack,
       },
@@ -172,44 +229,9 @@ vi.mock('@admin/production/data-access', () => {
     useUploadProductionOrderFileMutation: mutation(() => api.current),
     useDeleteProductionOrderFileMutation: mutation(() => api.current),
     useSendProductionOrderTelegramMutation: mutation(() => api.current),
+    useCachedItemWork: () => [api.workCard],
     useGetProductionItemWorkQuery: () => ({
-      data: {
-        orderId: 5,
-        itemId: 3,
-        orderNumber: 12,
-        modelName: 'Куртка',
-        quantity: 10,
-        sewingRate: 120,
-        sewn: 4,
-        cut: 10,
-        rows: [
-          {
-            id: 9,
-            orderId: 5,
-            orderNumber: 12,
-            clientName: 'School 5',
-            itemId: 3,
-            modelName: 'Куртка',
-            employeeId: 2,
-            employeeName: 'Андреева',
-            kind: 'Sewing',
-            quantity: 4,
-            workDate: '2026-11-04',
-            overPlan: false,
-            reason: null,
-            comment: null,
-            rate: 120,
-            isVoided: false,
-            voidedAt: null,
-            voidedByName: null,
-            voidReason: null,
-            createdByName: 'Начальник',
-            createdAt: '2026-11-04T10:00:00Z',
-          },
-        ],
-        canRecord: true,
-        cannotRecord: null,
-      },
+      data: api.workCard,
       isLoading: false,
     }),
     useGetWorkChoicesQuery: () => ({ data: undefined, isFetching: false }),
@@ -276,10 +298,11 @@ describe('ProductionOrderPage', () => {
     expect(screen.queryByText('Ціна для звіту')).toBeNull();
   });
 
-  it('shows the owner the prices and lets them delete', () => {
+  it('shows the owner no report price but lets them delete', () => {
     api.current = api.order(true);
     renderPage();
-    expect(screen.getByText('Ціна для звіту')).toBeTruthy();
+    expect(screen.queryByText('Ціна для звіту')).toBeNull();
+    expect(screen.queryByText('Ціна з КП для звіту')).toBeNull();
     openMore();
     expect(screen.getByRole('menuitem', { name: 'Видалити' })).toBeTruthy();
   });
@@ -309,7 +332,11 @@ describe('ProductionOrderPage', () => {
     api.current = api.order(true);
     renderPage();
     openItem();
+    openTab('Стадії');
+    api.stages.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Крій' }));
+    expect(api.stages).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Відмітити' }));
     expect(api.stages).toHaveBeenCalledWith({
       id: 5,
       itemId: 3,
@@ -317,7 +344,7 @@ describe('ProductionOrderPage', () => {
       stages: ['FabricAvailable', 'Cutting'],
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Відвантажити позицію 1/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Відвантажити позицію 1/ }));
     expect(await screen.findByDisplayValue('6', {}, { timeout: 3000 })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(await screen.findByText('Відвантаження записано.', {}, { timeout: 3000 })).toBeTruthy();
@@ -349,6 +376,7 @@ describe('ProductionOrderPage', () => {
     api.current = api.order(true);
     renderPage();
     openItem();
+    openTab('Стадії');
     expect(screen.queryByRole('button', { name: 'Нанесення' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Пошив' })).toBeTruthy();
   });
@@ -358,6 +386,7 @@ describe('ProductionOrderPage', () => {
     renderPage();
     expect(screen.queryByRole('button', { name: /Відмітити етап/ })).toBeNull();
     openItem();
+    openTab('Стадії');
     expect(screen.getByRole('group', { name: 'Етапи: Куртка' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Крій' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Відвантажити позицію/ })).toBeNull();
@@ -382,15 +411,99 @@ describe('ProductionOrderPage', () => {
     api.current = api.order(false);
     renderPage();
     openItem();
+    expect(screen.queryByRole('tab', { name: 'Робота' })).toBeNull();
     expect(screen.queryByText(/Пошито 4 з 10/)).toBeNull();
     cleanup();
     api.current = api.order(true);
     renderPage();
     openItem();
+    openTab('Робота');
     expect(screen.getByText(/Пошито 4 з 10 · покроєно 10 з 10/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Додати роботу' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'ЗП' })).toBeTruthy();
+    expect(screen.getByText('480,00 грн')).toBeTruthy();
+    expect(screen.getByText(/ЗП за місяцями:/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Сторнувати роботу Андреева/ }));
     expect(screen.getByText('Сторнувати роботу?')).toBeTruthy();
+  });
+
+  it('opens on «Опис» with the five tabs in order and the saved composition', () => {
+    api.current = api.order(true);
+    renderPage();
+    openItem();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Опис',
+      'Робота',
+      'Тканина',
+      'Файли',
+      'Стадії',
+    ]);
+    expect(screen.queryByRole('tab', { name: 'Деталі' })).toBeNull();
+    expect(screen.getByRole('table', { name: 'Збережена комплектація' })).toBeTruthy();
+    expect(screen.getByText('Склад збереженого КП не підтверджено')).toBeTruthy();
+    expect(screen.getByText('Куртки')).toBeTruthy();
+    expect(screen.getByText(/Розцінка пошиття/)).toBeTruthy();
+  });
+
+  it('hides the rate and the work tab from a manager', () => {
+    api.current = api.order(false);
+    renderPage();
+    openItem();
+    expect(screen.queryByText('Розцінка пошиття')).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Робота' })).toBeNull();
+  });
+
+  it('shows item files and the order documents apart on «Файли»', () => {
+    api.current = api.order(false, {
+      files: [
+        {
+          id: 1,
+          itemId: 3,
+          kind: 'Sizes',
+          name: 'Розміри.pdf',
+          contentType: 'application/pdf',
+          bytes: 2048,
+          url: 'https://cdn.test/a',
+          isOldLink: false,
+          createdByName: 'Олена',
+          createdAt: '2026-11-04T10:00:00Z',
+        },
+        {
+          id: 2,
+          itemId: null,
+          kind: 'Extra',
+          name: 'Договір.pdf',
+          contentType: 'application/pdf',
+          bytes: 2048,
+          url: 'https://cdn.test/b',
+          isOldLink: false,
+          createdByName: 'Олена',
+          createdAt: '2026-11-04T10:00:00Z',
+        },
+      ],
+    });
+    renderPage();
+    openItem();
+    openTab('Файли 1');
+    expect(screen.getByText('Інші документи')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Розміри.pdf' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Договір.pdf' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Додатковий файл' }));
+    expect(screen.queryByRole('link', { name: 'Розміри.pdf' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Договір.pdf' })).toBeTruthy();
+  });
+
+  it('shows sewn and fabric plan/fact on the item row and the sewn fact in the strip', () => {
+    api.issued = 17;
+    api.current = api.order(true);
+    renderPage();
+    const row = screen.getByRole('row', { name: 'Відкрити позицію 1: Куртка' });
+    expect(within(row).getAllByText('4 / 10')).toHaveLength(2);
+    expect(within(row).getByText('крій 10 / 10')).toBeTruthy();
+    expect(within(row).getByText('15 м / 17 м').getAttribute('class')).toBeTruthy();
+    expect(within(row).getByText(/перевитрата 2 м/)).toBeTruthy();
+    expect(within(screen.getByLabelText('Про завдання')).getByText('Пошито')).toBeTruthy();
+    api.issued = 0;
   });
 
   it('keeps a failed Telegram message on the card with its reason', () => {
