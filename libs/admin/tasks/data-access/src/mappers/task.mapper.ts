@@ -31,6 +31,7 @@ export const mapTaskSummary = (value: Schemas['TaskSummaryResponse']): TaskSumma
   updatedAt: value.updatedAt,
   version: value.version,
   createdAt: value.createdAt,
+  isFromKeepinCrm: value.isFromKeepinCrm,
 });
 
 export const mapTaskPage = (value: Schemas['TaskPageResponse']): TaskPage => ({

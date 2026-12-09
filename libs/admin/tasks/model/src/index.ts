@@ -17,6 +17,7 @@ export type {
   TaskSummary,
   TaskViewer,
 } from './entities/manager-task';
+export type { TasksImportResult } from './entities/tasks-import';
 export {
   dueAtFromForm,
   emptyTaskForm,
@@ -34,3 +35,4 @@ export { taskBoardPeriods, taskFilters, taskLanes, taskStatusLabels } from './ma
 export { groupTasksByLane, taskMove, tasksForToday } from './mappers/task-board-moves';
 export type { TaskMove } from './mappers/task-board-moves';
 export { taskHomeHint } from './mappers/task-home-hint';
+export { describeTasksImport } from './mappers/task-import-text';

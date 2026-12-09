@@ -22,6 +22,7 @@ const base: TaskSummary = {
   updatedAt: '2026-11-04T10:00:00Z',
   createdAt: '2026-11-04T09:00:00Z',
   version: 1,
+  isFromKeepinCrm: false,
 };
 
 afterEach(cleanup);
@@ -51,6 +52,21 @@ describe('TaskBoard', () => {
     expect(screen.getByText('Термінових завдань немає')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'ЗД-0002 Відправити КП' }));
     expect(onOpen).toHaveBeenCalledWith(2);
+  });
+
+  it('marks a task imported from KeepinCRM', () => {
+    render(
+      <TaskBoard
+        tasks={[base, { ...base, id: 2, number: 'ЗД-0002', isFromKeepinCrm: true }]}
+        viewer={{ userId: 5, isAdmin: false }}
+        showAssignee={false}
+        onOpen={vi.fn()}
+        onMove={vi.fn()}
+      />,
+    );
+    const imported = screen.getByRole('button', { name: 'ЗД-0002 Зателефонувати клієнту' });
+    expect(within(imported).getByText('KeepinCRM')).toBeInTheDocument();
+    expect(screen.getAllByText('KeepinCRM')).toHaveLength(1);
   });
 
   it('shows whose card it is only when asked', () => {

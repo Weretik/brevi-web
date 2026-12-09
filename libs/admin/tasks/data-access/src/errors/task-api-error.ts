@@ -16,3 +16,13 @@ export function toTaskApiError(response: unknown) {
   const first = Object.values(error.fieldErrors)[0];
   return first ? { ...error, message: first } : error;
 }
+
+/**
+ * «Оновити з KeepinCRM»: 409 (another import runs) and 503 (KeepinCRM failed, nothing changed) show
+ * the server's own Ukrainian text, so no conflict or fallback text replaces it.
+ */
+export function toTasksImportError(response: unknown) {
+  return toAdminApiError(response, {
+    unauthorized: 'Потрібне право «Завдання менеджерам: Редагування».',
+  });
+}

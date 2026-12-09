@@ -2,6 +2,8 @@ import { UserAvatar } from '@admin/shared/ui';
 import { formatTaskDue } from '@admin/tasks/model';
 import { Box, ButtonBase, LinearProgress, Stack, Typography } from '@mui/material';
 
+import { TaskSourceMark } from '../status/task-source-mark';
+
 import type { TaskSummary } from '@admin/tasks/model';
 import type { DragEvent } from 'react';
 
@@ -18,7 +20,7 @@ interface Props {
 
 const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabular-nums' };
 
-/** Kanban card (K2): mono number and due time, title, client, step progress. */
+/** Kanban card (K2): mono number (and «KeepinCRM» when imported), due time, title, client, step progress. */
 export function TaskCard({
   task,
   now,
@@ -54,9 +56,12 @@ export function TaskCard({
       }}
     >
       <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}>
-        <Typography variant="caption" sx={{ ...mono, color: 'text.secondary' }}>
-          {task.number}
-        </Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 0.75 }}>
+          <Typography variant="caption" sx={{ ...mono, color: 'text.secondary' }}>
+            {task.number}
+          </Typography>
+          {task.isFromKeepinCrm && <TaskSourceMark />}
+        </Stack>
         <Typography
           variant="caption"
           sx={{

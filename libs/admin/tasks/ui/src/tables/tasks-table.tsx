@@ -3,6 +3,7 @@ import { formatTaskDue } from '@admin/tasks/model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
+import { TaskSourceMark } from '../components/status/task-source-mark';
 import { TaskStatePill } from '../components/status/task-state-pill';
 
 import type { TaskSummary } from '@admin/tasks/model';
@@ -29,9 +30,12 @@ function columns(now: Date): GridColDef<TaskSummary>[] {
       minWidth: 240,
       renderCell: ({ row }) => (
         <Box sx={{ py: 0.75, lineHeight: 1.3, minWidth: 0 }}>
-          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-            {row.title}
-          </Typography>
+          <Stack direction="row" sx={{ alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+              {row.title}
+            </Typography>
+            {row.isFromKeepinCrm && <TaskSourceMark />}
+          </Stack>
           {row.customerName && (
             <Typography variant="caption" color="text.secondary" noWrap component="p">
               Клієнт: {row.customerName}
