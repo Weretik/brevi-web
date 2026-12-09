@@ -60,6 +60,12 @@ export const archiveErrors = {
   unauthorized: 'Переносити архів може лише адміністратор.',
 } satisfies AdminApiErrorMessages;
 
+export const productionFileErrors = {
+  ...common,
+  unauthorized: 'Немає доступу до файлів виробничих завдань.',
+  notFound: 'Файл не знайдено: його могли видалити із завдання.',
+} satisfies AdminApiErrorMessages;
+
 export const reportErrors = {
   ...common,
   unauthorized: 'Звіти цеху доступні лише адміністратору.',

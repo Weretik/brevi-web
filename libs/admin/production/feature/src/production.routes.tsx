@@ -13,6 +13,7 @@ const WorkLogPage = lazy(() => import('./pages/work/work-log-page'));
 const SewingForecastPage = lazy(() => import('./pages/forecast/sewing-forecast-page'));
 const WorkshopReportPage = lazy(() => import('./pages/reports/workshop-report-page'));
 const WorkshopArchivePage = lazy(() => import('./pages/archive/workshop-archive-page'));
+const ProductionTaskFilesPage = lazy(() => import('./pages/files/production-task-files-page'));
 
 interface ProductionRouteOptions {
   /** The signed-in person: may they import the old «Цех» log. */
@@ -74,3 +75,8 @@ export function createProductionOrderRoutes({ useOrderActor }: ProductionOrderRo
 export function createProductionReportRoutes() {
   return [{ path: '/production/reports', element: <WorkshopReportPage /> }];
 }
+
+/** «Медіатека › Файли виробничих завдань»: page `production-files`, read only (CAT-020, 2026-12-09). */
+export const productionFileRoutes = [
+  { path: '/media/production-files', element: <ProductionTaskFilesPage /> },
+];
