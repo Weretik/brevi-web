@@ -83,18 +83,18 @@ describe('ItemIssueDrawer', () => {
     render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={onSaved} />);
 
     fireEvent.change(screen.getByLabelText(/Розкроєно виробів/), { target: { value: '4' } });
-    fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '12,5' } });
+    fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '9,5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Перевірити' }));
 
     const plan = screen.getByRole('table', { name: 'План і факт' });
     expect(within(plan).getByText('12 м')).toBeTruthy();
-    expect(within(plan).getByText('+0,5 м')).toBeTruthy();
+    expect(within(plan).getByText('-2,5 м')).toBeTruthy();
     expect(
-      within(screen.getByRole('table', { name: 'Залишки до і після' })).getByText('-2,5 м'),
+      within(screen.getByRole('table', { name: 'Залишки до і після' })).getByText('0,5 м'),
     ).toBeTruthy();
     expect(api.issue).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Записати' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(api.issue).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -105,7 +105,7 @@ describe('ItemIssueDrawer', () => {
           planVersion: 0,
           lines: [
             expect.objectContaining({
-              meters: 12.5,
+              meters: 9.5,
               planColorKey: 'темно-сірий',
               expectedVersion: 'v1',
             }),
@@ -113,5 +113,15 @@ describe('ItemIssueDrawer', () => {
         }),
       }),
     );
+  });
+
+  it('warns about the shortage and does not let the master record more than the stock holds', () => {
+    render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(/Розкроєно виробів/), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '12' } });
+
+    expect(screen.getByText('Не вистачає 2 м, на складі 10 м. Списати неможливо.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Перевірити' }).hasAttribute('disabled')).toBe(true);
   });
 });

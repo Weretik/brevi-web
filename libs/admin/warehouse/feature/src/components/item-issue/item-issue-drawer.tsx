@@ -22,7 +22,7 @@ export function ItemIssueDrawer({ card, fabrics, onClose, onSaved }: Props) {
       title={`Видача тканини: № ${card.orderNumber} · ${card.modelName}`}
       description={
         issue.checking
-          ? 'Перевірте видачу. Після «Записати» склад зміниться.'
+          ? 'Перевірте видачу. Після «Списати» склад зміниться.'
           : 'Скільки виробів розкроєно зараз і скільки метрів якої тканини фактично взято.'
       }
       formId="item-issue-form"
@@ -30,13 +30,17 @@ export function ItemIssueDrawer({ card, fabrics, onClose, onSaved }: Props) {
       readOnly={false}
       editLabel={null}
       saving={issue.saving}
-      submitLabel={issue.checking ? 'Записати' : 'Перевірити'}
+      saveDisabled={issue.shortages.length > 0}
+      submitLabel={issue.checking ? 'Списати' : 'Перевірити'}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={issue.submit}
     >
       <Stack sx={{ gap: 2 }}>
         {issue.message && <Alert severity="error">{issue.message}</Alert>}
+        <Alert severity="info">
+          Запис потрапить у «Рух тканини» як «На завдання Ц-{card.orderNumber}».
+        </Alert>
         {issue.preview ? (
           <>
             <ItemIssuePreviewPanel preview={issue.preview} issuedOn={issue.values.issuedOn} />
