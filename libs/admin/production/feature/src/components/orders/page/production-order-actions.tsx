@@ -1,3 +1,4 @@
+import { ProductionOrderPrintMenu } from '@admin/production/ui';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
@@ -5,7 +6,6 @@ import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
-import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
 import ReplayOutlinedIcon from '@mui/icons-material/ReplayOutlined';
 import { Button, IconButton, Tooltip } from '@mui/material';
 
@@ -13,10 +13,14 @@ import { ProductionOrderMoreMenu } from './production-order-more-menu';
 
 import type { ProductionOrderAction } from './production-order-more-menu';
 import type { ProductionOrderPermissions } from '@admin/production/model';
+import type { ProductionOrderPrintMode } from '@admin/production/ui';
 
 interface Props {
   permissions: ProductionOrderPermissions;
   copying: boolean;
+  /** True when the model of an item has a passport (none yet: the API has no such field). */
+  passportAvailable: boolean;
+  onPrint: (mode: ProductionOrderPrintMode) => void;
   statusBusy: boolean;
   onBack: () => void;
   onHistory: () => void;
@@ -29,13 +33,15 @@ interface Props {
 }
 
 /**
- * The order header: «До списку» (an icon), «Друк», «⋯» and the one main «Редагувати». «⋯» holds the rarer actions («Історія змін»,
+ * The order header: «До списку» (an icon), «Роздрукувати ▾» («Без паспорта», «З паспортом моделі»), «⋯» and the one main «Редагувати». «⋯» holds the rarer actions («Історія змін»,
  * «Копіювати», «Закрити», «Повернути в роботу») and, after a line, «Скасувати» and «Видалити»; each shows only
  * when the person may use it.
  */
 export function ProductionOrderActions({
   permissions,
   copying,
+  passportAvailable,
+  onPrint,
   statusBusy,
   onBack,
   onHistory,
@@ -100,9 +106,7 @@ export function ProductionOrderActions({
           <ArrowBackIcon />
         </IconButton>
       </Tooltip>
-      <Button variant="outlined" startIcon={<PrintOutlinedIcon />} onClick={() => window.print()}>
-        Друк
-      </Button>
+      <ProductionOrderPrintMenu passportAvailable={passportAvailable} onPrint={onPrint} />
       <ProductionOrderMoreMenu common={common} dangerous={dangerous} buttonSx={iconSx} />
       {permissions.canEdit && (
         <Button variant="contained" startIcon={<EditOutlinedIcon />} onClick={onEdit}>

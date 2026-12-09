@@ -54,6 +54,24 @@ const api = vi.hoisted(() => {
         technicalChanges: null,
         comment: null,
         applications: [],
+        description: {
+          category: 'Куртка',
+          season: 'Зима',
+          fabricComposition: '100% бавовна',
+          fabricDensity: '245',
+          compositionConfirmed: false,
+          composition: [
+            {
+              purpose: 'Верх',
+              materialCode: 'FAB-1',
+              materialName: null,
+              color: 'чорний',
+              normPerItem: 1.7,
+              plan: 17,
+              unit: 'Metre',
+            },
+          ],
+        },
         plannedFabricMeters: 15,
         sewingRate: seesPrices ? 120 : null,
         reportUnitPrice: seesPrices ? 800 : null,
@@ -234,6 +252,22 @@ const renderPage = () =>
       </Routes>
     </MemoryRouter>,
   );
+
+describe('ProductionOrderPage print', () => {
+  it('prints without a passport and keeps «З паспортом моделі» disabled with a hint', () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    api.current = api.order(false);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Роздрукувати/ }));
+    expect(
+      screen.getByRole('menuitem', { name: /З паспортом моделі/ }).getAttribute('aria-disabled'),
+    ).toBe('true');
+    expect(screen.getByText('Для моделі немає паспорта')).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Без паспорта' }));
+    expect(print).toHaveBeenCalledTimes(1);
+    print.mockRestore();
+  });
+});
 
 describe('ProductionOrderPage', () => {
   it('shows the facts strip without empty fields and marks only a late item', () => {
