@@ -22,6 +22,8 @@ import {
 } from '../../../validators/production-response';
 
 import type {
+  ItemCompositionRow,
+  ItemDescription,
   ProductionItem,
   ProductionOrder,
   ProductionOrderChange,
@@ -41,6 +43,33 @@ export const nullableDay = (value: unknown, what: string) =>
 
 export const texts = (value: unknown, what: string) => list(value, what).map((x) => text(x, what));
 
+const units = ['Metre', 'Piece', 'Service', 'Kilogram'] as const;
+
+function mapCompositionRow(value: unknown): ItemCompositionRow {
+  const row = record(value, 'рядок комплектації');
+  return {
+    purpose: nonEmptyText(row['purpose'], 'призначення'),
+    materialCode: nullableText(row['materialCode'], 'код матеріалу'),
+    materialName: nullableText(row['materialName'], 'матеріал'),
+    color: nullableText(row['color'], 'колір матеріалу'),
+    normPerItem: nullableNumber(row['normPerItem'], 'норма на виріб'),
+    plan: nullableNumber(row['plan'], 'план'),
+    unit: oneOf(row['unit'], units, 'одиниця'),
+  };
+}
+
+function mapDescription(value: unknown): ItemDescription {
+  const row = record(value, 'опис позиції');
+  return {
+    category: nonEmptyText(row['category'], 'категорія'),
+    season: nullableText(row['season'], 'сезон'),
+    fabricComposition: nullableText(row['fabricComposition'], 'склад тканини'),
+    fabricDensity: nullableText(row['fabricDensity'], 'щільність тканини'),
+    compositionConfirmed: boolean(row['compositionConfirmed'], 'склад підтверджено'),
+    composition: list(row['composition'], 'комплектація').map(mapCompositionRow),
+  };
+}
+
 function mapItem(value: unknown): ProductionItem {
   const row = record(value, 'позиція');
   return {
@@ -58,6 +87,7 @@ function mapItem(value: unknown): ProductionItem {
     technicalChanges: nullableText(row['technicalChanges'], 'технічні зміни'),
     comment: nullableText(row['comment'], 'коментар'),
     applications: list(row['applications'], 'нанесення').map(mapApplication),
+    description: mapDescription(row['description']),
     plannedFabricMeters: nullableNumber(row['plannedFabricMeters'], 'плановий розхід'),
     sewingRate: nullableNumber(row['sewingRate'], 'розцінка'),
     reportUnitPrice: nullableNumber(row['reportUnitPrice'], 'ціна для звіту'),
