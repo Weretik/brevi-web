@@ -27,7 +27,7 @@ describe('KeepinCRM task import', () => {
 
   it('names the missing right on 403', () => {
     expect(toTasksImportError(new HttpError(403, {})).message).toBe(
-      'Потрібне право «Завдання менеджерам: Редагування».',
+      'Потрібне право «Завдання менеджерам: Редагувати».',
     );
   });
 });

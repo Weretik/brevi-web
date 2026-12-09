@@ -6,6 +6,7 @@ export function describeTasksImport(result: TasksImportResult): string {
     `Отримано ${result.received}: додано ${result.added}, оновлено ${result.updated}, ` +
     `без змін ${result.unchanged}, змінені в Brevi ${result.changedInBrevi}, ` +
     `старі виконані пропущено ${result.oldCompletedSkipped}, ` +
-    `виконавця не знайдено ${result.assigneeNotFound}.`
+    `виконавця не знайдено ${result.assigneeNotFound}, ` +
+    `прив'язано до клієнтів ${result.linkedToCustomer}, до лідів ${result.linkedToLead}.`
   );
 }

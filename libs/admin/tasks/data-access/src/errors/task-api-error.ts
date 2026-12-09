@@ -23,6 +23,6 @@ export function toTaskApiError(response: unknown) {
  */
 export function toTasksImportError(response: unknown) {
   return toAdminApiError(response, {
-    unauthorized: 'Потрібне право «Завдання менеджерам: Редагування».',
+    unauthorized: 'Потрібне право «Завдання менеджерам: Редагувати».',
   });
 }

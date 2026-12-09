@@ -1,27 +1,18 @@
-import { Box } from '@mui/material';
+import { Chip } from '@mui/material';
 
-/** A small «KeepinCRM» mark on a task imported by «Оновити з KeepinCRM» (backend TSK-002 R-08). */
+/**
+ * A small «KeepinCRM» mark on a task imported by «Оновити з KeepinCRM» (backend TSK-002 R-08): an
+ * outlined small chip, so its radius and weight come from the theme. A span, as it sits in a card button.
+ */
 export function TaskSourceMark() {
   return (
-    <Box
+    <Chip
       component="span"
+      size="small"
+      variant="outlined"
+      label="KeepinCRM"
       title="Завдання з KeepinCRM"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        flex: 'none',
-        height: 18,
-        px: 0.75,
-        borderRadius: 1,
-        border: 1,
-        borderColor: 'divider',
-        color: 'text.secondary',
-        fontSize: 11,
-        fontWeight: 600,
-        lineHeight: 1,
-      }}
-    >
-      KeepinCRM
-    </Box>
+      sx={{ flex: 'none', color: 'text.secondary' }}
+    />
   );
 }
