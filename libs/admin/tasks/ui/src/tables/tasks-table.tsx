@@ -1,4 +1,4 @@
-import { UserAvatar } from '@admin/shared/ui';
+import { UserAvatar, useGridLocaleText } from '@admin/shared/ui';
 import { formatTaskDue } from '@admin/tasks/model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -127,10 +127,10 @@ export function TasksTable({
           getRowClassName={({ row }) =>
             row.isUrgent && row.status !== 'Done' ? 'task-urgent' : ''
           }
-          localeText={{
+          localeText={useGridLocaleText({
             noRowsLabel: narrowed ? 'Нічого не знайдено' : 'Завдань ще немає',
             paginationRowsPerPage: 'Рядків на сторінці',
-          }}
+          })}
           sx={{
             border: 0,
             '& .MuiDataGrid-row': { cursor: 'pointer' },

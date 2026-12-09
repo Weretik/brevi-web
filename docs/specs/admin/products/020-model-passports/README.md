@@ -16,6 +16,9 @@ Every sewing model has one PDF passport (drawings, measurements, sewing instruct
 - **R-08:** «Товари», tab «Швейна продукція», has the chip «Без паспорта N» after «Без ціни» (shown when N > 0); it filters with `withoutPassport=true`, combines with the other chips, and a second click turns it off. A model without a passport carries a small «Без паспорта» mark in its name cell; a model with one carries nothing (problems-only rule).
 - **R-09 («Права доступу»):** no new page key. The library tab is part of `media`: «Завантажити паспорти» needs `media` create, «Видалити» `media` delete. Auto-link and the manual link need `products` edit (`can('edit', 'products')`); with upload but without it the files are uploaded and the report says they were not linked. The card tab is part of `products`: «Завантажити паспорт»/«Замінити файл» need `products` edit and `media` create, «Видалити» needs `products` delete. Viewing the PDF needs `media` view on the server; without it the viewer shows «Немає доступу до файлу». Defaults come from the backend (`products`: Admin, Manager, Accountant view; `media`: Admin, Manager, Seo view and upload). A role made on «Права доступу» gets exactly what it is given.
 
+- **R-10 (fix 2026-12-09):** The upload queue never fails a file for the API's `Upload` limit (60 per minute, 429): it waits the `Retry-After` seconds plus one (BreviERP exposes the header through CORS) or, when unreadable, 15, 30, then 60 seconds, shows «Завантажено N з M, чекаємо ліміт сервера…», and sends the same file again, up to 6 times per file. Any other error fails the file with its reason. The pending lock holds during the wait. A single upload (card «Паспорт», КП image) that gets a 429 shows «Забагато запитів поспіль. Зачекайте хвилину й спробуйте ще раз.» (shared `toAdminApiError`).
+- **R-11 (fix 2026-12-09):** A PDF whose name is already in «Паспорти моделей» replaces that passport on the server (backend CAT-020 R-14: same id, link kept, `replaced: true`). The report lists such files under «Замінено» and counts them in «Завантажено паспортів: N, з них замінено: M», not as errors; auto-link then reports them «Вже були прив’язані».
+
 ## Scenarios
 
 - **SC-01 (R-01):** Given the library, when staff open «Паспорти моделей», then the URL has `?tab=passports` and the list asks for `kind=document`; on «Фото» the request has `kind=photo`.
@@ -24,6 +27,8 @@ Every sewing model has one PDF passport (drawings, measurements, sewing instruct
 - **SC-04 (R-06):** Given a not linked file in the report, when staff pick a model and press «Прив’язати», then one `PUT …/passport` with the file id is sent and the row shows the model.
 - **SC-05 (R-07):** Given a sewing model without a passport, when staff upload a PDF in «Паспорт», then it is uploaded and attached and the tab shows its name and pages; «Видалити» after the confirmation sends one DELETE; a missing file shows the warning.
 - **SC-06 (R-08):** Given «Товари», when staff press «Без паспорта 3», then the list asks with `withoutPassport=true`; rows without a passport carry the mark.
+- **SC-08 (R-10):** Given a drop of 2 PDFs where the second gets a 429 with `Retry-After: 20`, when the upload runs, then the status says it waits for the limit, after 21 s the same file goes again, and the report has no failed file; a 400 still fails its file with the server's text.
+- **SC-09 (R-11):** Given a PDF named like a stored passport, when it is dropped again, then the report shows it under «Замінено», counts it, and auto-link gets its id.
 - **SC-07 (R-09):** Given a user without `products` edit, then the card tab has no upload, replace or delete and the library hides the manual link.
 
 ## Decisions
@@ -32,15 +37,16 @@ Every sewing model has one PDF passport (drawings, measurements, sewing instruct
 - **D-02 Where the code lives:** Catalog passport endpoints (get, attach, remove, auto-link) live in `products/data-access`; the library tab in `media/feature` calls them through `@admin/products/data-access` (a feature may use another domain's data-access, as references does). The viewer (`MediaDocumentViewer`) is exported by `media/feature` and reused by the product card.
 - **D-03 Report as a side panel:** the result after the upload is a side panel (`ReferenceEditorDrawer`, read-only), not a centered dialog: «Цех» keeps dialogs for confirmations, and the panel holds a form (the model picker) per row.
 - **D-04 Upload queue:** the existing sequential queue (`useMediaUploadQueue`) gets the file check as a parameter (photo or PDF), so photos keep their 15 MB JPEG/PNG/WebP rule and passports get the 20 MB PDF rule.
+- **D-06 Waiting for the limit (fix 2026-12-09):** the first production drop of 124 PDFs failed after about 60 files with the generic «Не вдалося виконати запит». The limit stays as it is; the queue waits instead (R-10). The wait lives in the shared `useMediaUploadQueue`, so photos benefit too; `ApiError` carries `retryAfterSeconds` and the code `TooManyRequests`.
 - **D-05 Linked model in the list:** the list response has no usages, so the list shows no model column; the model is shown in the side panel (usages) and in the report. The «Товари» chip answers «which models have none».
 
 ## Design
 
 **Contract:** `searchMediaFiles` (`kind`), `uploadMediaFile`, `getMediaFileContent`, `deleteMediaFile`, `getMediaFile` (usages); `getSewingPassport`, `attachSewingPassport`, `removeSewingPassport`, `autoLinkSewingPassports`; `getProductOverview` (`withoutPassport`, `hasPassport`). Generated types in `@admin/shared/contracts`; responses are runtime-checked and mapped in `data-access`; `status`/`reason`/`kind` strings are narrowed to model unions in the mappers.
 
-**Idempotency and locks ([rules](../../../../standards/shared/idempotency-rules.md)):** no operation takes a `requestId` (backend CAT-020: attach and remove set a target value, auto-link is idempotent by state, upload creates a file like photos). Every control has a pending lock: the upload button and drop while the queue or auto-link runs; «Прив’язати» per row and in the panel while its PUT runs; the card buttons while upload, attach or remove runs; «Видалити» in the confirmation while deleting. RTK Query does not retry mutations.
+**Idempotency and locks ([rules](../../../../standards/shared/idempotency-rules.md)):** no operation takes a `requestId` (backend CAT-020: attach and remove set a target value, auto-link is idempotent by state, upload creates a file like photos, and a PDF uploaded again under the same name replaces the stored one, so a repeated drop is safe). Every control has a pending lock: the upload button and drop while the queue or auto-link runs; «Прив’язати» per row and in the panel while its PUT runs; the card buttons while upload, attach or remove runs; «Видалити» in the confirmation while deleting. RTK Query does not retry mutations.
 
-**Non-functional:** 124 PDFs of 1–3 MB, one bulk drop; sequential upload keeps the API's `Upload` limit and memory low; list pages of 50; system default targets otherwise (the quality targets live in BreviERP `docs/sdd/architecture/overview/quality-targets.md`). No personal data is logged. E2E: ➖ the main path needs the CDN and real PDFs; covered by component tests.
+**Non-functional:** 124 PDFs of 1–3 MB, one bulk drop; sequential upload keeps memory low, and above the API's `Upload` limit (60 per minute) it waits for the window (R-10), so 124 files take about 2–3 minutes; list pages of 50; system default targets otherwise (the quality targets live in BreviERP `docs/sdd/architecture/overview/quality-targets.md`). No personal data is logged. E2E: ➖ the main path needs the CDN and real PDFs; covered by component tests.
 
 ### File map
 
@@ -75,5 +81,6 @@ Every sewing model has one PDF passport (drawings, measurements, sewing instruct
 - **TS-05** Card tab «Паспорт». Tests first: `sewing-passport-tab.component.test.tsx`.
 - **TS-06** «Без паспорта» chip and mark. Tests first: `products-page.component.test.tsx`.
 - **TS-07** Docs: feature cards (media, products), feature map, spec index.
+- **TS-08** (fix) 429 wait and retry in the upload queue, 429 message, «Замінено» in the report, contract sync. Tests first: `upload-rate-limit.unit.test.ts`, `api-error.unit.test.ts`, `media-passports-content.component.test.tsx` (SC-08, SC-09), `media-file.mapper.test.ts`.
 
 See [traceability](traceability.md).

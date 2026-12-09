@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mapMediaFileDetail, mapMediaFilePage } from './media-file.mapper';
+import { mapMediaFileDetail, mapMediaFilePage, mapUploadedMediaFile } from './media-file.mapper';
 import { mapMediaFolders } from './media-folder.mapper';
 import { mediaFileQueryParams } from '../api/media-files.api';
 
@@ -68,6 +68,14 @@ describe('media mappers', () => {
       ...file,
       thumbnailUrl: null,
     });
+  });
+
+  it('reads whether an upload replaced a document of the same name (CAT-020 R-14)', () => {
+    expect(mapUploadedMediaFile({ ...passport, replaced: true })).toEqual({
+      ...passport,
+      replaced: true,
+    });
+    expect(mapUploadedMediaFile(passport).replaced).toBe(false);
   });
 
   it('rejects a broken response', () => {

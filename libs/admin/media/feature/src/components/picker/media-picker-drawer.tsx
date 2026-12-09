@@ -74,7 +74,12 @@ export function MediaPickerDrawer({ alreadyAddedIds, onClose, onPick }: Props) {
           onFiles={(files) => void picker.uploadFiles(files)}
         />
       </Stack>
-      <MediaUploadStatus total={upload.total} done={upload.done} active={upload.active} />
+      <MediaUploadStatus
+        total={upload.total}
+        done={upload.done}
+        active={upload.active}
+        waiting={upload.waiting}
+      />
       {folders.error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {folders.error}

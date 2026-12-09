@@ -39,7 +39,13 @@ export async function apiCall<R extends ApiResponse, Result>(
 ): Promise<ApiCallResult<Result | SuccessData<R>>> {
   try {
     const { data, error, response } = await request;
-    if (!response.ok) throw new HttpError(response.status, error, response.statusText);
+    if (!response.ok)
+      throw new HttpError(
+        response.status,
+        error,
+        response.statusText,
+        response.headers.get('Retry-After'),
+      );
 
     const body = (data ?? null) as SuccessData<R>;
     if (!map) return { data: body };

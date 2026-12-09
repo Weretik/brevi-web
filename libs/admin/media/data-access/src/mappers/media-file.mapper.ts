@@ -8,7 +8,13 @@ import {
   record,
 } from '../validators/media-response';
 
-import type { MediaFile, MediaFileDetail, MediaFileKind, MediaFilePage } from '@admin/media/model';
+import type {
+  MediaFile,
+  MediaFileDetail,
+  MediaFileKind,
+  MediaFilePage,
+  UploadedMediaFile,
+} from '@admin/media/model';
 
 /** Old responses have no kind: they are photos. */
 const kindOf = (value: unknown): MediaFileKind => (value === 'document' ? 'document' : 'photo');
@@ -31,6 +37,11 @@ export function mapMediaFile(value: unknown): MediaFile {
     pageCount: nullableInteger(row['pageCount'], 'кількість сторінок', 1),
     contentUrl: nullableText(row['contentUrl'], 'адреса вмісту'),
   };
+}
+
+/** An upload answer; an older backend without the flag never replaces. */
+export function mapUploadedMediaFile(value: unknown): UploadedMediaFile {
+  return { ...mapMediaFile(value), replaced: record(value, 'фото')['replaced'] === true };
 }
 
 export function mapMediaFilePage(value: unknown): MediaFilePage {

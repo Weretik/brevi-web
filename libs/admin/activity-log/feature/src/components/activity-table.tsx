@@ -3,7 +3,7 @@ import {
   activityRoleLabel,
   formatActivityTime,
 } from '@admin/activity-log/model';
-import { UserAvatar } from '@admin/shared/ui';
+import { UserAvatar, useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
@@ -122,7 +122,7 @@ export function ActivityTable({
         disableColumnSorting
         disableVirtualization
         onRowClick={({ row }) => onOpen(row)}
-        localeText={{ noRowsLabel: emptyText }}
+        localeText={useGridLocaleText({ noRowsLabel: emptyText })}
         sx={{ border: 0, '& .MuiDataGrid-row': { cursor: 'pointer' } }}
       />
     </Paper>

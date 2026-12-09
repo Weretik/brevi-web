@@ -19,9 +19,15 @@ const Heading = ({ children }: { children: string }) => (
   </Typography>
 );
 
+const uploadedText = ({ uploaded, replaced }: PassportUploadReport) =>
+  replaced.length > 0
+    ? `Завантажено паспортів: ${uploaded}, з них замінено: ${replaced.length}`
+    : `Завантажено паспортів: ${uploaded}`;
+
 /**
- * «Результат завантаження» after a bulk drop (CAT-020 R-05): counts, files that did not upload, files left unlinked
- * with the reason and a manual link, and the linked files with their model to check.
+ * «Результат завантаження» after a bulk drop (CAT-020 R-05): counts, files that did not upload, files that replaced a
+ * passport of the same name (R-14), files left unlinked with the reason and a manual link, and the linked files with
+ * their model to check.
  */
 export function PassportLinkReportDrawer({ report, canLink, onClose }: Props) {
   const manual = usePassportManualLink();
@@ -32,7 +38,7 @@ export function PassportLinkReportDrawer({ report, canLink, onClose }: Props) {
     <ReferenceEditorDrawer
       titleId="passport-report-title"
       title="Результат завантаження"
-      description={`Завантажено паспортів: ${report.uploaded}`}
+      description={uploadedText(report)}
       formId="passport-report"
       paperWidth={560}
       readOnly
@@ -60,6 +66,20 @@ export function PassportLinkReportDrawer({ report, canLink, onClose }: Props) {
                 <Box component="span" sx={{ color: 'error.main' }}>
                   {failure.message}
                 </Box>
+              </Typography>
+            ))}
+          </Box>
+        )}
+        {report.replaced.length > 0 && (
+          <Box>
+            <Heading>Замінено</Heading>
+            <Typography variant="body2" color="text.secondary">
+              Файл з такою назвою вже був у «Паспорти моделей»: вміст оновлено, прив’язка до моделі
+              лишилась.
+            </Typography>
+            {report.replaced.map((fileName) => (
+              <Typography key={fileName} variant="body2" sx={{ wordBreak: 'break-word' }}>
+                {fileName}
               </Typography>
             ))}
           </Box>

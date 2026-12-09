@@ -1,4 +1,5 @@
 import { describeSchedule, formatKyivDateTime } from '@admin/scheduling/model';
+import { useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useMemo } from 'react';
@@ -78,7 +79,7 @@ export function BackgroundTasksTable({ tasks, loading, onOpen }: Props) {
         disableVirtualization
         hideFooter
         onRowClick={({ row }) => onOpen(row)}
-        localeText={{ noRowsLabel: 'Задач немає' }}
+        localeText={useGridLocaleText({ noRowsLabel: 'Задач немає' })}
         sx={{ border: 0, '& .MuiDataGrid-row': { cursor: 'pointer' } }}
       />
     </Paper>

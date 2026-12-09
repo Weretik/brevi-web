@@ -25,7 +25,12 @@ export function MediaPhotosContent() {
         subtitle={place}
         actions={<MediaLibraryActions page={page} />}
       />
-      <MediaUploadStatus total={upload.total} done={upload.done} active={upload.active} />
+      <MediaUploadStatus
+        total={upload.total}
+        done={upload.done}
+        active={upload.active}
+        waiting={upload.waiting}
+      />
 
       <Box
         sx={{

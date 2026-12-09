@@ -38,7 +38,12 @@ export function MediaPassportsContent() {
           )
         }
       />
-      <MediaUploadStatus total={bulk.total} done={bulk.done} active={bulk.active} />
+      <MediaUploadStatus
+        total={bulk.total}
+        done={bulk.done}
+        active={bulk.active}
+        waiting={bulk.waiting}
+      />
       <ReferenceListAlerts
         error={list.error}
         loading={list.loading}

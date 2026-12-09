@@ -1,11 +1,21 @@
 import { formatDealMoney, formatDealQuantity } from '@admin/deals/model';
-import { Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
 
 import type { DealLine } from '@admin/deals/model';
 
 interface Props {
   lines: readonly DealLine[];
   currency: string;
+  /** The deal's sum, shown under the lines. */
+  total: number;
 }
 
 const number = {
@@ -14,8 +24,8 @@ const number = {
   whiteSpace: 'nowrap',
 } as const;
 
-/** The lines of a deal in KeepinCRM's order: назва, артикул, кількість, ціна, сума. */
-export function DealLines({ lines, currency }: Props) {
+/** The lines of a deal in KeepinCRM's order: назва, артикул, кількість, ціна, сума, and «Разом». */
+export function DealLines({ lines, currency, total }: Props) {
   if (lines.length === 0) {
     return (
       <Typography variant="body2" color="text.secondary">
@@ -51,6 +61,16 @@ export function DealLines({ lines, currency }: Props) {
           </TableRow>
         ))}
       </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={4} sx={{ fontWeight: 600, color: 'text.primary' }}>
+            Разом
+          </TableCell>
+          <TableCell align="right" sx={{ ...number, fontWeight: 600, color: 'text.primary' }}>
+            {formatDealMoney(total, currency)}
+          </TableCell>
+        </TableRow>
+      </TableFooter>
     </Table>
   );
 }

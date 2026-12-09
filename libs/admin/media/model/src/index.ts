@@ -16,6 +16,7 @@ export type {
   MediaFilePage,
   MediaFileQuery,
   MediaUsage,
+  UploadedMediaFile,
 } from './entities/media-file';
 export {
   buildMediaFolderTree,

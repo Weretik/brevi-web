@@ -1,4 +1,5 @@
 import { formatSiteRequestMoment, formatSiteRequestPhone } from '@admin/leads/model';
+import { useGridLocaleText } from '@admin/shared/ui';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import { Box, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -111,12 +112,12 @@ export function SiteRequestsTable({
           paginationModel={paginationModel}
           onPaginationModelChange={onPaginationModelChange}
           onRowClick={({ row }) => onOpen(row.id)}
-          localeText={{
+          localeText={useGridLocaleText({
             noRowsLabel: narrowed
               ? 'Тут порожньо'
               : 'Заявок ще немає: вони з’являться, коли відвідувач заповнить форму на сайті',
             paginationRowsPerPage: 'Рядків на сторінці',
-          }}
+          })}
           sx={{
             border: 0,
             '& .MuiDataGrid-row': { cursor: 'pointer' },

@@ -1,10 +1,11 @@
 import { useGetDealQuery } from '@admin/deals/data-access';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, ReferenceFormSection } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material';
 
 import { DealFacts } from './deal-facts';
 import { DealLines } from './deal-lines';
+import { DealSummary } from './deal-summary';
 
 interface Props {
   dealId: string;
@@ -22,7 +23,7 @@ export function DealPanel({ dealId, title, onClose }: Props) {
       titleId="deal-panel-title"
       title={deal?.title ?? title ?? 'Угода'}
       description="Угода з KeepinCRM, лише перегляд"
-      paperWidth={640}
+      paperWidth={720}
       readOnly
       onClose={onClose}
     >
@@ -36,23 +37,18 @@ export function DealPanel({ dealId, title, onClose }: Props) {
         </Alert>
       )}
       {deal && (
-        <Stack sx={{ gap: 3 }}>
+        <Stack sx={{ gap: 2 }}>
+          <DealSummary deal={deal} />
           <DealFacts deal={deal} />
-          <Stack sx={{ gap: 1 }}>
-            <Typography variant="h6" component="h3">
-              Товари
-            </Typography>
-            <DealLines lines={deal.lines} currency={deal.currency} />
-          </Stack>
+          <ReferenceFormSection title={`Товари (${deal.lines.length})`}>
+            <DealLines lines={deal.lines} currency={deal.currency} total={deal.total} />
+          </ReferenceFormSection>
           {deal.comment && (
-            <Stack sx={{ gap: 1 }}>
-              <Typography variant="h6" component="h3">
-                Коментар
-              </Typography>
+            <ReferenceFormSection title="Коментар">
               <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
                 {deal.comment}
               </Typography>
-            </Stack>
+            </ReferenceFormSection>
           )}
         </Stack>
       )}

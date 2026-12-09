@@ -1,4 +1,5 @@
 import { formatDealDate, formatDealMoney } from '@admin/deals/model';
+import { useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
@@ -122,7 +123,7 @@ export function DealsTable({ withCustomer = true, ...props }: Props) {
         disableColumnSorting
         disableVirtualization
         onRowClick={({ row }) => props.onOpen(row)}
-        localeText={{ noRowsLabel: props.emptyText }}
+        localeText={useGridLocaleText({ noRowsLabel: props.emptyText })}
         sx={{ border: 0, '& .MuiDataGrid-row': { cursor: 'pointer' } }}
       />
     </Paper>
