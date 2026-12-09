@@ -1,4 +1,4 @@
-import type { ExternalIdentity } from '../entities/customers/external-identity';
+import type { ExternalIdentity } from '../entities/parties/external-identity';
 
 export interface CustomerDraft {
   kind: 'organization' | 'person';

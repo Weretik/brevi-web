@@ -5,7 +5,7 @@ import {
   lastCustomerKeepinSync,
 } from './describe-customer-keepin-sync';
 
-import type { CustomerSummary } from '../entities/customers/customer-summary';
+import type { CustomerSummary } from '../entities/parties/customer-summary';
 
 const result = {
   applied: true,

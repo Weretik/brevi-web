@@ -6,7 +6,7 @@ export {
   useSaveCustomerContactMutation,
   useMergeCustomersMutation,
   useSyncCustomersFromKeepinCrmMutation,
-} from './api/customers/customers.api';
+} from './api/slices/customers.api';
 export {
   useCreateSupplierMutation,
   useDeleteSupplierMutation,
@@ -14,4 +14,4 @@ export {
   useSyncSuppliersFromKeepinCrmMutation,
   useUpdateSupplierBreviFieldsMutation,
   useUpdateSupplierMutation,
-} from './api/suppliers/suppliers.api';
+} from './api/slices/suppliers.api';

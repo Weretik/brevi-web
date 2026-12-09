@@ -1,4 +1,4 @@
-import type { Supplier, SupplierKeepinSyncResult } from '../entities/suppliers/supplier';
+import type { Supplier, SupplierKeepinSyncResult } from '../entities/parties/supplier';
 
 /** Ukrainian summary of a KeepinCRM refresh for the page notice. */
 export function describeSupplierKeepinSync(result: SupplierKeepinSyncResult): string {

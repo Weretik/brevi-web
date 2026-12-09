@@ -1,4 +1,4 @@
-import type { SupplierDraft } from '../entities/suppliers/supplier';
+import type { SupplierDraft } from '../entities/parties/supplier';
 
 export type SupplierField = keyof SupplierDraft;
 export type SupplierFieldErrors = Partial<Record<SupplierField, string>>;

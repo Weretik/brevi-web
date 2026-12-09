@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SuppliersPage } from './suppliers-page';
-import { render } from '../../test-utils';
+import { supplierRow } from '../../testing/supplier-fixtures';
+import { render } from '../../testing/test-utils';
 
 afterEach(() => {
   cleanup();
@@ -17,22 +18,7 @@ describe('suppliers page', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => [
-          {
-            email: null,
-            purchaseCategories: null,
-            tags: null,
-            isActive: true,
-            keepinCrmId: null,
-            keepinSyncedAt: null,
-            id: 1,
-            name: 'Атлас',
-            link: null,
-            contactPerson: null,
-            phoneNumber: null,
-            notes: null,
-          },
-        ],
+        json: async () => [supplierRow()],
       }),
     );
     render(<SuppliersPage />);
@@ -58,22 +44,7 @@ describe('suppliers page', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => [
-          {
-            email: null,
-            purchaseCategories: null,
-            tags: null,
-            isActive: true,
-            keepinCrmId: null,
-            keepinSyncedAt: null,
-            id: 1,
-            name: 'Атлас',
-            link: null,
-            contactPerson: null,
-            phoneNumber: null,
-            notes: null,
-          },
-        ],
+        json: async () => [supplierRow()],
       }),
     );
     render(<SuppliersPage />);
@@ -94,22 +65,7 @@ describe('suppliers page', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => [
-          {
-            email: null,
-            purchaseCategories: null,
-            tags: null,
-            isActive: true,
-            keepinCrmId: null,
-            keepinSyncedAt: null,
-            id: 1,
-            name: 'Атлас',
-            link: 'supplier.example.com',
-            contactPerson: null,
-            phoneNumber: null,
-            notes: null,
-          },
-        ],
+        json: async () => [supplierRow({ link: 'supplier.example.com' })],
       }),
     );
     render(<SuppliersPage />);
@@ -169,22 +125,7 @@ describe('suppliers page', () => {
         ? { ok: true }
         : {
             ok: true,
-            json: async () => [
-              {
-                email: null,
-                purchaseCategories: null,
-                tags: null,
-                isActive: true,
-                keepinCrmId: null,
-                keepinSyncedAt: null,
-                id: 1,
-                name: 'Атлас',
-                link: null,
-                contactPerson: null,
-                phoneNumber: null,
-                notes: null,
-              },
-            ],
+            json: async () => [supplierRow()],
           },
     );
     vi.stubGlobal('fetch', fetchMock);
@@ -210,36 +151,7 @@ describe('suppliers page', () => {
       if (init?.method === 'DELETE') return { ok: !path.endsWith('/2'), status: 404 };
       return {
         ok: true,
-        json: async () => [
-          {
-            email: null,
-            purchaseCategories: null,
-            tags: null,
-            isActive: true,
-            keepinCrmId: null,
-            keepinSyncedAt: null,
-            id: 1,
-            name: 'Атлас',
-            link: null,
-            contactPerson: null,
-            phoneNumber: null,
-            notes: null,
-          },
-          {
-            email: null,
-            purchaseCategories: null,
-            tags: null,
-            isActive: true,
-            keepinCrmId: null,
-            keepinSyncedAt: null,
-            id: 2,
-            name: 'Текстиль',
-            link: null,
-            contactPerson: null,
-            phoneNumber: null,
-            notes: null,
-          },
-        ],
+        json: async () => [supplierRow(), supplierRow({ id: 2, name: 'Текстиль' })],
       };
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -267,36 +179,7 @@ describe('suppliers page', () => {
           ? { ok: false, status: 404 }
           : {
               ok: true,
-              json: async () => [
-                {
-                  email: null,
-                  purchaseCategories: null,
-                  tags: null,
-                  isActive: true,
-                  keepinCrmId: null,
-                  keepinSyncedAt: null,
-                  id: 1,
-                  name: 'Атлас',
-                  link: null,
-                  contactPerson: null,
-                  phoneNumber: null,
-                  notes: null,
-                },
-                {
-                  email: null,
-                  purchaseCategories: null,
-                  tags: null,
-                  isActive: true,
-                  keepinCrmId: null,
-                  keepinSyncedAt: null,
-                  id: 2,
-                  name: 'Текстиль',
-                  link: null,
-                  contactPerson: null,
-                  phoneNumber: null,
-                  notes: null,
-                },
-              ],
+              json: async () => [supplierRow(), supplierRow({ id: 2, name: 'Текстиль' })],
             },
       ),
     );
@@ -316,34 +199,17 @@ describe('suppliers page', () => {
 });
 
 const searchableSuppliers = [
-  {
-    email: null,
-    purchaseCategories: null,
-    tags: null,
-    isActive: true,
-    keepinCrmId: null,
-    keepinSyncedAt: null,
-    id: 1,
-    name: 'Атлас',
+  supplierRow({
     contactPerson: 'Олена Коваль',
     phoneNumber: '+380 50 111 22 33',
-    link: null,
     notes: 'Нотатка лише для перевірки',
-  },
-  {
-    email: null,
-    purchaseCategories: null,
-    tags: null,
-    isActive: true,
-    keepinCrmId: null,
-    keepinSyncedAt: null,
+  }),
+  supplierRow({
     id: 2,
     name: 'Текстиль',
     contactPerson: 'Андрій Бондар',
     phoneNumber: '+380 67 444 55 66',
-    link: null,
-    notes: null,
-  },
+  }),
 ];
 
 function stubSupplierList() {
@@ -472,34 +338,15 @@ describe('suppliers workshop page', () => {
 });
 
 const keepinSuppliers = [
-  {
-    id: 1,
-    name: 'Атлас',
+  supplierRow({
     contactPerson: 'Олена',
     phoneNumber: '+380 50 111 22 33',
-    link: null,
-    notes: null,
     email: 'atlas@example.com',
     purchaseCategories: 'Тканини',
-    tags: null,
-    isActive: true,
     keepinCrmId: '323',
     keepinSyncedAt: '2026-11-02T07:00:00Z',
-  },
-  {
-    id: 2,
-    name: 'Старий постачальник',
-    contactPerson: null,
-    phoneNumber: null,
-    link: null,
-    notes: null,
-    email: null,
-    purchaseCategories: null,
-    tags: null,
-    isActive: false,
-    keepinCrmId: null,
-    keepinSyncedAt: null,
-  },
+  }),
+  supplierRow({ id: 2, name: 'Старий постачальник', isActive: false }),
 ];
 
 describe('suppliers from KeepinCRM', () => {

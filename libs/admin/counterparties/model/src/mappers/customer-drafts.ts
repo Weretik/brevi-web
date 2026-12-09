@@ -1,5 +1,5 @@
 import type { CustomerContact } from '../entities/contacts/customer-contact';
-import type { CustomerDetail } from '../entities/customers/customer-detail';
+import type { CustomerDetail } from '../entities/parties/customer-detail';
 import type { ContactDraft } from '../forms/contact-draft';
 import type { CustomerDraft } from '../forms/customer-draft';
 

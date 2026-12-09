@@ -1,4 +1,4 @@
-export * from './panels/reference-editor-drawer';
+export * from './components/reference-editor/reference-editor-drawer';
 export * from './components/reference-row-actions/reference-row-context-menu';
 export * from './dialogs/fabrics/fabric-delete-dialog';
 export * from './details/fabrics/fabric-details';

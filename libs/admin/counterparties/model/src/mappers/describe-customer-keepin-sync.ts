@@ -1,5 +1,5 @@
-import type { CustomerKeepinSyncResult } from '../entities/customers/customer-keepin-sync-result';
-import type { CustomerSummary } from '../entities/customers/customer-summary';
+import type { CustomerKeepinSyncResult } from '../entities/parties/customer-keepin-sync-result';
+import type { CustomerSummary } from '../entities/parties/customer-summary';
 
 /** One line for the notice after «Оновити з KeepinCRM». */
 export function describeCustomerKeepinSync(result: CustomerKeepinSyncResult): string {

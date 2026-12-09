@@ -1,9 +1,9 @@
-import { customerContacts } from './customer-contacts';
-import { customerKeepinSync } from './customer-keepin-sync';
-import { customerMerge } from './customer-merge';
-import { customerMutations } from './customer-mutations';
-import { customerQueries } from './customer-queries';
 import { customerBaseApi } from '../base/customer-base-api';
+import { customerContacts } from '../customers/customer-contacts';
+import { customerKeepinSync } from '../customers/customer-keepin-sync';
+import { customerMerge } from '../customers/customer-merge';
+import { customerMutations } from '../customers/customer-mutations';
+import { customerQueries } from '../customers/customer-queries';
 
 export const customersApi = customerBaseApi.injectEndpoints({
   endpoints: (build) => ({

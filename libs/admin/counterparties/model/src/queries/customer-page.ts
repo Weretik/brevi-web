@@ -1,4 +1,4 @@
-import type { CustomerSummary } from '../entities/customers/customer-summary';
+import type { CustomerSummary } from '../entities/parties/customer-summary';
 
 export interface CustomerPage {
   readonly rows: readonly CustomerSummary[];

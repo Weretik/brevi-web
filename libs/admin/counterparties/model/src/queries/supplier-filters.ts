@@ -1,6 +1,6 @@
 import { filterReferenceRows } from '@admin/references/model';
 
-import type { Supplier } from '../entities/suppliers/supplier';
+import type { Supplier } from '../entities/parties/supplier';
 import type { ReferenceActivityFilter } from '@admin/references/model';
 
 export type SupplierActivityFilter = ReferenceActivityFilter;
