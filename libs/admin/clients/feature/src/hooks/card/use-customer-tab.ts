@@ -2,13 +2,15 @@ import { useSearchParams } from 'react-router-dom';
 
 import type { CustomerCardAccess } from '../../clients.routes';
 
-export type CustomerTab = 'overview' | 'quotes' | 'orders' | 'tasks' | 'embroidery' | 'finance';
+export type CustomerTab =
+  'overview' | 'quotes' | 'orders' | 'tasks' | 'embroidery' | 'deals' | 'finance';
 
 const pages: Readonly<Record<Exclude<CustomerTab, 'overview'>, keyof CustomerCardAccess>> = {
   quotes: 'quotes',
   orders: 'productionOrders',
   tasks: 'tasks',
   embroidery: 'embroidery',
+  deals: 'deals',
   finance: 'finance',
 };
 
