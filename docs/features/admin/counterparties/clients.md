@@ -33,14 +33,15 @@ flowchart LR
 ```text
 libs/admin/counterparties/            # спільні бібліотеки клієнтів і постачальників
   model/src/
-    entities/{customers,contacts}/    domain types, one primary type per file
+    entities/{parties,contacts}/      domain types (clients, suppliers; contacts), one primary type per file
     forms/                            editable drafts
     queries/                          page model
     mappers/                          draft factories, KeepinCRM sync text
     validators/                       pure validation
   data-access/src/
-    api/customers/                    queries, customer/contact/merge/KeepinCRM sync mutations
+    api/customers/                    queries, customer/contact/merge/KeepinCRM sync endpoints
     api/base/                         shared tagged API and builder type
+    api/slices/                       customers.api.ts and suppliers.api.ts: the exported RTK Query slices
     models/                           write intents and list query
     mappers/                          request/response conversion
     validators/                       unknown response guards

@@ -41,11 +41,13 @@ full editing. The subtitle shows the last sync time.
 **«Фінанси» tab.** For those with the «Бухгалтерія» right the viewed supplier card gets the tab «Фінанси» (`CounterpartyFinance` from `@admin/accounting/feature`, see [«Бухгалтерія»](../accounting.md)); the panel then widens to 860 px. The app passes `useSupplierCardAccess` to `createCounterpartiesRoutes`.
 
 **Supplier card from other screens.** A supplier name in materials, price import, a PPE card or under a
-КП fabric opens `useSupplierPreview()` (feature): the read-only right side panel `SupplierViewPanel`
+КП fabric opens `useSupplierPreview()` (feature): materials, price import and the PPE card call
+`useOpenSupplierCard()` from `@admin/shared/ui`, which the app's `SupplierCardSlot` wires to it, and the КП
+uses it through its app slot. It shows the read-only right side panel `SupplierViewPanel`
 (ui, owner's variant B of 2026-11-08) with the name, «Що закуповуємо», a «Не використовується в проєкті»
 mark only for an inactive supplier, contact links (call, letter, site), an optional extra section (the КП
 passes «Тканини цього постачальника в КП») and notes. «Відкрити картку» goes to the
-supplier card `/crm/counterparties/suppliers/<id>` (the old `?supplier=<id>` link still opens it); `canOpenCounterparties: false` hides the button.
+supplier card `/crm/counterparties/suppliers/<id>` (the old `?supplier=<id>` link still opens it); `canOpenCounterparties: false` (no `counterparties` access page) hides the button.
 
 ## Structure diagram
 
@@ -74,13 +76,13 @@ A supplier name elsewhere (КП, fabrics, accessories, price import, PPE card, �
 ```text
 libs/admin/counterparties/
 ├── data-access/src/
-│   ├── api/suppliers/suppliers.api.ts         # API (list, create, update, Brevi fields, delete, KeepinCRM sync)
+│   ├── api/slices/suppliers.api.ts             # API (list, create, update, Brevi fields, delete, KeepinCRM sync)
 │   ├── contracts/suppliers-response.ts         # private generated response types
 │   ├── validators/suppliers-response.ts        # unknown payload validation
 │   ├── mappers/suppliers.mapper.ts             # validated response to domain model
 │   └── errors/supplier-error-messages.ts       # API error texts
 ├── model/src/
-│   ├── entities/suppliers/supplier.ts          # model
+│   ├── entities/parties/supplier.ts            # model
 │   ├── forms/supplier-form.ts                  # mode contract, draft conversion, KeepinCRM-owned fields
 │   ├── mappers/{supplier-link,supplier-keepin-sync}.ts # HTTP(S) link normalization; sync summary, last sync time
 │   ├── queries/supplier-filters.ts             # search and activity filter
@@ -100,11 +102,11 @@ libs/admin/counterparties/
 libs/admin/references/ui/src/                   # shared «Цех» list parts: grid, header, search, filters, useReferenceListFilters
 ```
 
-**Where to look:** [routes](../../../../libs/admin/counterparties/feature/src/counterparties.routes.tsx), [page](../../../../libs/admin/counterparties/feature/src/pages/suppliers/suppliers-page.tsx), [API](../../../../libs/admin/counterparties/data-access/src/api/suppliers/suppliers.api.ts), [base SDD](../../../specs/admin/references/001-suppliers/README.md), [closed next-stage SDD](../../../specs/admin/references/010-suppliers-pages/README.md).
+**Where to look:** [routes](../../../../libs/admin/counterparties/feature/src/counterparties.routes.tsx), [page](../../../../libs/admin/counterparties/feature/src/pages/suppliers/suppliers-page.tsx), [API](../../../../libs/admin/counterparties/data-access/src/api/slices/suppliers.api.ts), [base SDD](../../../specs/admin/references/001-suppliers/README.md), [closed next-stage SDD](../../../specs/admin/references/010-suppliers-pages/README.md).
 
 ## Tests
 
-- `libs/admin/counterparties/data-access/src/mappers/suppliers.mapper.unit.test.ts`, `validators/suppliers-response.unit.test.ts`, `api/suppliers/suppliers.api.integration.test.ts`
+- `libs/admin/counterparties/data-access/src/mappers/suppliers.mapper.unit.test.ts`, `validators/suppliers-response.unit.test.ts`, `api/slices/suppliers.api.integration.test.ts`
 - `libs/admin/counterparties/feature/src/pages/suppliers/suppliers-page.component.test.tsx`, `supplier-card-page.component.test.tsx`
 - `libs/admin/shared/ui/src/counterparties/supplier-name.component.test.tsx`, `libs/admin/counterparties/feature/src/components/suppliers/supplier-preview.component.test.tsx`
 - `libs/admin/counterparties/ui/src/components/supplier-link-cell.component.test.tsx`, `panels/supplier-editor-drawer.component.test.tsx`, `panels/supplier-contact-row.unit.test.ts`
