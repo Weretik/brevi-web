@@ -1,13 +1,13 @@
 import { productPriceTierLabels } from '@admin/products/model';
 import { Box } from '@mui/material';
 
+import { ProductNameCell } from './product-name-cell';
 import {
   activeColumn,
   expandColumn,
   photoColumn,
   siteLinkColumn,
 } from './product-overview-cell-columns';
-import { ProductNameCell } from './product-name-cell';
 import { ProductModelPriceCell, ProductVariantPriceCell } from './product-price-cells';
 
 import type { ActiveSwitch } from './product-overview-cell-columns';
