@@ -5,9 +5,9 @@
 `/crm/deals` («Менеджер сервісу → Угоди») is the page `deals` of «Права доступу». By default Admin has «Бачить» and «Оновлювати угоди з KeepinCRM», Manager has «Бачить», and the Director always has both. Deals come from KeepinCRM and are read only in Brevi.
 
 - **Table:** «Угода» (title and KeepinCRM number), «Клієнт» (a link to the client card; KeepinCRM's name with «клієнта не знайдено в Brevi» when the client is not in Brevi), «Стадія» (with the result), «Сума» with the currency, «Відповідальний», «Створено». Newest first, 50 rows per page from the server.
-- **Filters:** search by title or client (300 ms pause) and the chip «Стадія» with the stages seen in the list (there is no stages endpoint). Search, stage, page and the open deal live in the URL (`?q=&stage=&page=&deal=`).
-- **Side panel:** a row opens the deal read only: every field, the lines (назва, артикул, кількість, ціна, сума) and the comment.
-- **«Оновити з KeepinCRM»:** only with «Редагувати»; locked while running; then the line «Отримано N: додано N, оновлено N, без змін N, клієнта не знайдено N.» and the list refreshes. On 409 (another import runs) or 503 (KeepinCRM failed, nothing changed) the server's text is shown.
+- **Filters:** search by title or client (300 ms pause) and the chip «Стадія» with the stages seen in the list (there is no stages endpoint). Search, stage, page and the open deal live in the URL (`?q=&stage=&page=&deal=`). The filter row has no «Знайдено: N із M» (the server gives no unfiltered total); the pager shows the count.
+- **Side panel:** a row opens the deal read only in the view-only `ReferenceEditorDrawer` (no form, only «Закрити»): every field, the lines (назва, артикул, кількість, ціна, сума) and the comment.
+- **«Оновити з KeepinCRM»:** only with «Редагувати»; locked while running; then the line «Отримано N: додано N, оновлено N, без змін N, клієнта не знайдено N.» (with «Пропущено N: » and the first three reasons, the rest as «і ще N», when deals were skipped) and the list refreshes. On 409 (another import runs) or 503 (KeepinCRM failed, nothing changed) the server's text is shown.
 - **Empty:** before the first import the page says where deals come from and shows the import button to those who may press it.
 - **Client card:** the tab «Угоди» (with «Бачить» on `deals`) lists the client's deals for all time, 20 per page; a row opens the deal on this page. See [clients](clients.md).
 
@@ -32,11 +32,12 @@ libs/admin/deals/
 ├── data-access/src/deals-api.ts              # GET list, GET card, POST import; Ukrainian errors
 ├── data-access/src/deals-response.ts         # contract → model
 └── feature/src/
-    ├── pages/deals-page.tsx, use-deals-page.ts            # the page and its URL state
+    ├── pages/deals-page.tsx, use-deals-page.ts            # the page and its controller (URL state, import)
     ├── components/list/                                     # table, client cell, stage chip, client card tab
     ├── components/card/                                     # side panel, fields, lines
-    ├── components/import/                                   # import button, its hook, the empty view
+    ├── components/import/                                   # import hook (mutation and texts), the empty view
     └── deals.routes.tsx                                     # /crm/deals, dealPath()
+libs/admin/shared/ui/src/keepin-crm/                     # shared «Оновити з KeepinCRM» button and import hook
 apps/admin-react/src/app/router/{navigation/legacy-menu-work.ts,routes/admin-route-definitions.tsx}   # menu item, route
 apps/admin-react/src/app/slots/counterparties/use-counterparty-card-access.ts                          # tab right
 ```
@@ -46,6 +47,7 @@ apps/admin-react/src/app/slots/counterparties/use-counterparty-card-access.ts   
 `npx nx test admin-deals-feature`, `admin-deals-data-access`, `admin-deals-model`:
 
 - `feature/src/pages/deals-page.component.test.tsx`: list, missing client note, empty view, import button by right, pending lock, result line, server error text, stage and search, side panel, load error.
+- `feature/src/pages/use-deals-page.unit.test.tsx` (URL ↔ query, search pause) and `feature/src/components/import/use-deals-import.unit.test.ts` (one import at a time, result line, server text on 409/503).
 - `feature/src/components/list/customer-deals.component.test.tsx`: the client card tab.
 - `data-access/src/deals-response.unit.test.ts`, `model/src/deal-query.test.ts`, `model/src/deal-format.test.ts`.
 - `libs/admin/clients/feature/src/pages/detail/customer-detail-page.component.test.tsx` and `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts`: the tab and the menu item.

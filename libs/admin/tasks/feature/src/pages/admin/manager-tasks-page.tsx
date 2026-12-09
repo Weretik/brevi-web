@@ -1,17 +1,16 @@
 import { ReferencePageHeader, ReferenceSearchBar } from '@admin/references/ui';
-import { usePageRights } from '@admin/shared/ui';
+import { KeepinCrmImportButton, usePageRights } from '@admin/shared/ui';
 import { TaskLoadTable, TaskMetricStrip, TasksTable } from '@admin/tasks/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Alert, Box, Button, Chip, Stack, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 
 import { TaskDrawer } from '../../components/editor/task-drawer';
-import { TasksImportButton } from '../../components/import/tasks-import-button';
-import { useTasksImport } from '../../components/import/use-tasks-import';
 import { TaskListFilters } from '../../components/list/task-list-filters';
 import { TaskNotice } from '../../components/notice/task-notice';
 import { useTaskEditor } from '../../hooks/editor/use-task-editor';
 import { useTaskList } from '../../hooks/list/use-task-list';
+import { useTasksImport } from '../../hooks/list/use-tasks-import';
 import { useTaskNotice } from '../../hooks/notice/use-task-notice';
 
 import type { TaskViewer } from '@admin/tasks/model';
@@ -42,7 +41,10 @@ export default function ManagerTasksPage({ viewer }: { viewer: TaskViewer }) {
         actions={
           <Stack direction="row" sx={{ gap: 1 }}>
             {canEdit && (
-              <TasksImportButton pending={imports.pending} onImport={() => void imports.run()} />
+              <KeepinCrmImportButton
+                pending={imports.pending}
+                onImport={() => void imports.run()}
+              />
             )}
             {canCreate && (
               <Button

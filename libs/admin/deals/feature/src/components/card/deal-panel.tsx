@@ -22,14 +22,9 @@ export function DealPanel({ dealId, title, onClose }: Props) {
       titleId="deal-panel-title"
       title={deal?.title ?? title ?? 'Угода'}
       description="Угода з KeepinCRM, лише перегляд"
-      formId="deal-panel"
       paperWidth={640}
       readOnly
-      saving={false}
-      editLabel={null}
       onClose={onClose}
-      onEdit={() => undefined}
-      onSubmit={() => undefined}
     >
       {card.isFetching && !deal && <CircularProgress aria-label="Завантаження угоди" />}
       {card.isError && (

@@ -1,6 +1,5 @@
+import { KeepinCrmImportButton } from '@admin/shared/ui';
 import { Paper, Stack, Typography } from '@mui/material';
-
-import { DealsImportButton } from './deals-import-button';
 
 interface Props {
   /** «Редагувати» on `deals`: the import button is shown. */
@@ -25,7 +24,7 @@ export function DealsEmpty({ canImport, pending, onImport }: Props) {
             : 'Завантажити їх може той, кому дозволено «Оновлювати угоди з KeepinCRM».'}
         </Typography>
         {canImport && (
-          <DealsImportButton variant="contained" pending={pending} onImport={onImport} />
+          <KeepinCrmImportButton variant="contained" pending={pending} onImport={onImport} />
         )}
       </Stack>
     </Paper>

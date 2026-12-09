@@ -4,13 +4,17 @@ import { Button } from '@mui/material';
 interface Props {
   pending: boolean;
   onImport: () => void;
+  variant?: 'contained' | 'outlined';
 }
 
-/** «Оновити з KeepinCRM»: locked while the import runs; the page shows it only with «Редагувати». */
-export function TasksImportButton({ pending, onImport }: Props) {
+/**
+ * «Оновити з KeepinCRM» on any page that imports from KeepinCRM (deals, manager tasks): locked while
+ * the import runs; the page shows it only with «Редагувати».
+ */
+export function KeepinCrmImportButton({ pending, onImport, variant = 'outlined' }: Props) {
   return (
     <Button
-      variant="outlined"
+      variant={variant}
       startIcon={<SyncOutlinedIcon />}
       disabled={pending}
       onClick={onImport}
