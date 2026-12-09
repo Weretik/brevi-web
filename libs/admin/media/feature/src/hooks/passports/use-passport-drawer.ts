@@ -14,7 +14,11 @@ export function usePassportDrawer(onLinked: (message: string) => void) {
   const [file, setFile] = useState<MediaFile | null>(null);
   const [linking, setLinking] = useState(false);
   const [model, setModel] = useState<SewingModelOption | null>(null);
-  const detail = useGetMediaFileQuery(file?.id ?? 0, { skip: !file });
+  // Usages change after a link from the report, so the panel always asks again.
+  const detail = useGetMediaFileQuery(file?.id ?? 0, {
+    skip: !file,
+    refetchOnMountOrArgChange: true,
+  });
   const manual = usePassportManualLink();
 
   async function submit() {
