@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { workMonthTotals, workMonthTotalsText, workPay } from './work-month-totals';
 
-const row = (workDate: string, quantity: number, rate: number, isVoided = false) => ({
-  workDate,
-  quantity,
-  rate,
-  isVoided,
-}) as Parameters<typeof workMonthTotals>[0][number];
+const row = (workDate: string, quantity: number, rate: number, isVoided = false) =>
+  ({
+    workDate,
+    quantity,
+    rate,
+    isVoided,
+  }) as Parameters<typeof workMonthTotals>[0][number];
 
 describe('workMonthTotals', () => {
   it('sums pieces and salary per month, oldest first, skipping cancelled records', () => {

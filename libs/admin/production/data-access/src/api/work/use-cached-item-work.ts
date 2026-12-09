@@ -17,8 +17,7 @@ export function useCachedItemWork(
   itemIds: readonly number[],
 ): (ProductionItemWorkCard | null)[] {
   return useSelector(
-    (state: ApiState) =>
-      itemIds.map((itemId) => select({ orderId, itemId })(state)?.data ?? null),
+    (state: ApiState) => itemIds.map((itemId) => select({ orderId, itemId })(state)?.data ?? null),
     shallowEqual,
   );
 }

@@ -12,7 +12,10 @@ export interface WorkMonthTotal {
 }
 
 const monthName = new Intl.DateTimeFormat('uk-UA', { month: 'long', timeZone: 'UTC' });
-const amount = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const amount = new Intl.NumberFormat('uk-UA', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 const cents = (value: number) => Math.round(value * 100) / 100;
 
