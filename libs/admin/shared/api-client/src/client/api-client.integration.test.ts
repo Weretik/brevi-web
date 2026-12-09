@@ -9,14 +9,14 @@ import { configureApiClient, configureApiErrorNotifier } from '../runtime/api-cl
 
 const requests: Request[] = [];
 
-function respond(status: number, body?: unknown) {
+function respond(status: number, body?: unknown, headers: Record<string, string> = {}) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (request: Request) => {
       requests.push(request);
       return new Response(body === undefined ? null : JSON.stringify(body), {
         status,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...headers },
       });
     }),
   );
@@ -42,6 +42,15 @@ describe('apiClient', () => {
     expect(result).toEqual({ data: [7] });
     expect(requests[0]?.url).toBe('https://api.brevi.test/api/reference/fabrics');
     expect(requests[0]?.credentials).toBe('include');
+  });
+
+  it('passes the Retry-After of a 429 to the feature', async () => {
+    configureAppConfig({ production: true, api: { baseUrl: 'https://api.brevi.test' } });
+    respond(429, undefined, { 'Retry-After': '42' });
+
+    const result = await apiCall(apiClient.GET('/api/reference/fabrics'), (fabrics) => fabrics);
+
+    expect(result).toMatchObject({ error: { code: 'TooManyRequests', retryAfterSeconds: 42 } });
   });
 
   it('resolves an empty API address against the page origin', async () => {
