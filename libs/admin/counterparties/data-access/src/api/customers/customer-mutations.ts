@@ -16,11 +16,11 @@ export function customerMutations(build: CustomerEndpointBuilder) {
     createCustomer: build.mutation<CustomerDetail, CreateCustomerIntent>({
       queryFn: ({ draft, requestId }, { signal }) =>
         apiCall(
-          apiClient.POST('/api/crm/customers', {
+          apiClient.POST('/api/counterparties/customers', {
             body: {
               requestId,
               input: customerBody(draft),
-            } satisfies operations['createCrmCustomer']['requestBody']['content']['application/json'],
+            } satisfies operations['createCounterpartyCustomer']['requestBody']['content']['application/json'],
             signal,
           }),
           mapCustomerDetail,
@@ -31,14 +31,14 @@ export function customerMutations(build: CustomerEndpointBuilder) {
     reviseCustomer: build.mutation<CustomerDetail, ReviseCustomerIntent>({
       queryFn: ({ customerId, revision, draft, requestId }, { signal }) =>
         apiCall(
-          apiClient.PUT('/api/crm/customers/{customerId}', {
+          apiClient.PUT('/api/counterparties/customers/{customerId}', {
             params: { path: { customerId: customerId } },
             body: {
               requestId,
               expectedRevision: revision,
               input: customerBody(draft),
               active: draft.active,
-            } satisfies operations['reviseCrmCustomer']['requestBody']['content']['application/json'],
+            } satisfies operations['reviseCounterpartyCustomer']['requestBody']['content']['application/json'],
             signal,
           }),
           mapCustomerDetail,

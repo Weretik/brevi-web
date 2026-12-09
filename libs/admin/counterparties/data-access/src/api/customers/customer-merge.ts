@@ -17,7 +17,7 @@ export function customerMerge(build: CustomerEndpointBuilder) {
         { signal },
       ) =>
         apiCall(
-          apiClient.POST('/api/crm/customers/{customerId}/merge', {
+          apiClient.POST('/api/counterparties/customers/{customerId}/merge', {
             params: { path: { customerId: customerId } },
             body: {
               requestId,
@@ -25,7 +25,7 @@ export function customerMerge(build: CustomerEndpointBuilder) {
               victimId,
               victimRevision,
               reason: reason.trim(),
-            } satisfies operations['mergeCrmCustomers']['requestBody']['content']['application/json'],
+            } satisfies operations['mergeCounterpartyCustomers']['requestBody']['content']['application/json'],
             signal,
           }),
           mapCustomerDetail,

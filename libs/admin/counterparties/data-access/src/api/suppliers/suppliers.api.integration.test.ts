@@ -57,7 +57,7 @@ describe('suppliersApi', () => {
         notes: null,
       },
     ]);
-    expect((fetcher.mock.calls[0]?.[0] as Request).url).toContain('/api/reference/suppliers');
+    expect((fetcher.mock.calls[0]?.[0] as Request).url).toContain('/api/counterparties/suppliers');
   });
 
   it('rejects malformed supplier data before it enters the query result', async () => {

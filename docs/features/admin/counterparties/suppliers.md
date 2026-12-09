@@ -29,13 +29,13 @@ empty-state messages with the current Brevi theme's locale, preserving shared
 translations in light and dark modes.
 
 **KeepinCRM.** Most suppliers come from KeepinCRM (backend job daily, or the
-«Оновити з KeepinCRM» button, `POST /api/reference/suppliers/keepin-sync`). The
+«Оновити з KeepinCRM» button, `POST /api/counterparties/suppliers/keepin-sync`). The
 table shows «Що закуповуємо», site, contact, phone, email and a status pill
 («Активний» / «Не використовується»); the name cell shows the KeepinCRM ID. Filter
 chips «Активні / Не використовуються / Усі» (default «Активні») sit in the filter row,
 and search also matches email and purchase categories. For a KeepinCRM supplier the
 editor disables the card fields and saves only «Використовувати в проєкті» and notes
-through `PUT /api/reference/suppliers/{id}/brevi-fields`; a manual supplier keeps
+through `PUT /api/counterparties/suppliers/{id}/brevi-fields`; a manual supplier keeps
 full editing. The subtitle shows the last sync time.
 
 **«Фінанси» tab.** For those with the «Бухгалтерія» right the viewed supplier card gets the tab «Фінанси» (`CounterpartyFinance` from `@admin/accounting/feature`, see [«Бухгалтерія»](../accounting.md)); the panel then widens to 860 px. The app passes `useSupplierCardAccess` to `createCounterpartiesRoutes`.

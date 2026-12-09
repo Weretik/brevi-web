@@ -4,7 +4,8 @@ import { integer, items, record } from '../validators/customer-response';
 import type { CustomerPage } from '@admin/counterparties/model';
 import type { operations } from '@admin/shared/contracts';
 
-type PageResponse = operations['getCrmCustomers']['responses'][200]['content']['application/json'];
+type PageResponse =
+  operations['getCounterpartyCustomers']['responses'][200]['content']['application/json'];
 export function mapCustomerPage(value: unknown): CustomerPage {
   const row = record(value);
   const page = record(row['pagedInfo']);

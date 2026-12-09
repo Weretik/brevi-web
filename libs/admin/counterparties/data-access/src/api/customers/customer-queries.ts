@@ -14,7 +14,7 @@ export function customerQueries(build: CustomerEndpointBuilder) {
     listCustomers: build.query<CustomerPage, CustomerListQuery>({
       queryFn: (params, { signal }) =>
         apiCall(
-          apiClient.GET('/api/crm/customers', { params: { query: params }, signal }),
+          apiClient.GET('/api/counterparties/customers', { params: { query: params }, signal }),
           mapCustomerPage,
           customerApiError,
         ),
@@ -26,7 +26,7 @@ export function customerQueries(build: CustomerEndpointBuilder) {
     getCustomer: build.query<CustomerDetail, string>({
       queryFn: (id, { signal }) =>
         apiCall(
-          apiClient.GET('/api/crm/customers/{customerId}', {
+          apiClient.GET('/api/counterparties/customers/{customerId}', {
             params: { path: { customerId: id } },
             signal,
           }),

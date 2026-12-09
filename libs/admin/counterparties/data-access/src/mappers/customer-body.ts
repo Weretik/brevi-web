@@ -1,7 +1,8 @@
 import type { CustomerDraft } from '@admin/counterparties/model';
 import type { operations } from '@admin/shared/contracts';
 
-type Input = operations['createCrmCustomer']['requestBody']['content']['application/json']['input'];
+type Input =
+  operations['createCounterpartyCustomer']['requestBody']['content']['application/json']['input'];
 export function customerBody(draft: CustomerDraft): Input {
   return {
     kind: draft.kind,

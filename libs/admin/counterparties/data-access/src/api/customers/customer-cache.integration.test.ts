@@ -47,7 +47,7 @@ const server = createServer(async (request, response) => {
   }
   response.end(
     JSON.stringify(
-      path === '/api/crm/customers'
+      path === '/api/counterparties/customers'
         ? {
             value: [detail(idA, revisionA), detail(idB)],
             pagedInfo: { pageNumber: 1, pageSize: 25, totalPages: 1, totalRecords: 2 },
@@ -108,8 +108,8 @@ describe('customer HTTP/cache boundary', () => {
         taxIdentity: null,
         externalIdentities: [],
       });
-      await vi.waitFor(() => expect(hits.get(`GET:/api/crm/customers/${idA}`)).toBe(2));
-      expect(hits.get(`GET:/api/crm/customers/${idB}`)).toBe(1);
+      await vi.waitFor(() => expect(hits.get(`GET:/api/counterparties/customers/${idA}`)).toBe(2));
+      expect(hits.get(`GET:/api/counterparties/customers/${idB}`)).toBe(1);
       expect(store.getState().adminApi.queries).toBeTruthy();
     } finally {
       first.unsubscribe();

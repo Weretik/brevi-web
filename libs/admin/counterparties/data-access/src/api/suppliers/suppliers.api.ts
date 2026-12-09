@@ -9,11 +9,11 @@ import type { SupplierDraft, SupplierKeepinSyncResult } from '@admin/counterpart
 import type { operations } from '@admin/shared/contracts';
 
 type CreateSupplierBody =
-  operations['createSupplier']['requestBody']['content']['application/json'];
+  operations['createCounterpartySupplier']['requestBody']['content']['application/json'];
 type UpdateSupplierBody =
-  operations['updateSupplier']['requestBody']['content']['application/json'];
+  operations['updateCounterpartySupplier']['requestBody']['content']['application/json'];
 type UpdateSupplierBreviFieldsBody =
-  operations['updateSupplierBreviFields']['requestBody']['content']['application/json'];
+  operations['updateCounterpartySupplierBreviFields']['requestBody']['content']['application/json'];
 
 const keepinSyncErrorMessages = {
   ...supplierErrorMessages,
@@ -42,7 +42,7 @@ export const suppliersApi = adminApi.injectEndpoints({
     listSuppliers: build.query<ReturnType<typeof mapSuppliers>, void>({
       queryFn: (_arg, { signal }) =>
         apiCall(
-          apiClient.GET('/api/reference/suppliers', { signal }),
+          apiClient.GET('/api/counterparties/suppliers', { signal }),
           (value: unknown) => mapSuppliers(parseSuppliersResponse(value)),
           (error) => toAdminApiError(error, supplierErrorMessages),
         ),
@@ -54,7 +54,7 @@ export const suppliersApi = adminApi.injectEndpoints({
     createSupplier: build.mutation<void, SupplierDraft>({
       queryFn: (draft, { signal }) =>
         apiCall(
-          apiClient.POST('/api/reference/suppliers', {
+          apiClient.POST('/api/counterparties/suppliers', {
             body: { id: draft.id, ...supplierBody(draft) } satisfies CreateSupplierBody,
             signal,
           }),
@@ -66,7 +66,7 @@ export const suppliersApi = adminApi.injectEndpoints({
     updateSupplier: build.mutation<void, SupplierDraft>({
       queryFn: (draft, { signal }) =>
         apiCall(
-          apiClient.PUT('/api/reference/suppliers/{id}', {
+          apiClient.PUT('/api/counterparties/suppliers/{id}', {
             params: { path: { id: draft.id } },
             body: supplierBody(draft),
             signal,
@@ -86,7 +86,7 @@ export const suppliersApi = adminApi.injectEndpoints({
     updateSupplierBreviFields: build.mutation<void, SupplierDraft>({
       queryFn: (draft, { signal }) =>
         apiCall(
-          apiClient.PUT('/api/reference/suppliers/{id}/brevi-fields', {
+          apiClient.PUT('/api/counterparties/suppliers/{id}/brevi-fields', {
             params: { path: { id: draft.id } },
             body: {
               isActive: draft.isActive,
@@ -108,7 +108,7 @@ export const suppliersApi = adminApi.injectEndpoints({
     syncSuppliersFromKeepinCrm: build.mutation<SupplierKeepinSyncResult, void>({
       queryFn: (_arg, { signal }) =>
         apiCall(
-          apiClient.POST('/api/reference/suppliers/keepin-sync', { signal }),
+          apiClient.POST('/api/counterparties/suppliers/keepin-sync', { signal }),
           (value: unknown) => parseSupplierKeepinSyncResponse(value),
           (error) => toAdminApiError(error, keepinSyncErrorMessages),
         ),
@@ -117,7 +117,7 @@ export const suppliersApi = adminApi.injectEndpoints({
     deleteSupplier: build.mutation<void, number>({
       queryFn: (id, { signal }) =>
         apiCall(
-          apiClient.DELETE('/api/reference/suppliers/{id}', {
+          apiClient.DELETE('/api/counterparties/suppliers/{id}', {
             params: { path: { id: id } },
             signal,
           }),

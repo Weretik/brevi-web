@@ -9,7 +9,7 @@ import type { CustomerKeepinSyncResult } from '@admin/counterparties/model';
 import type { operations } from '@admin/shared/contracts';
 
 type Body = NonNullable<
-  operations['syncCrmCustomersFromKeepinCrm']['requestBody']
+  operations['syncCounterpartyCustomersFromKeepinCrm']['requestBody']
 >['content']['application/json'];
 
 export function customerKeepinSync(build: CustomerEndpointBuilder) {
@@ -18,7 +18,7 @@ export function customerKeepinSync(build: CustomerEndpointBuilder) {
     syncCustomersFromKeepinCrm: build.mutation<CustomerKeepinSyncResult, void>({
       queryFn: (_arg, { signal }) =>
         apiCall(
-          apiClient.POST('/api/crm/customers/keepin-sync', {
+          apiClient.POST('/api/counterparties/customers/keepin-sync', {
             body: { dryRun: false, removeUnlinked: false } satisfies Body,
             signal,
           }),

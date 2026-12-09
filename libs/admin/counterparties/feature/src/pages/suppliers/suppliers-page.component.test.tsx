@@ -156,7 +156,7 @@ describe('suppliers page', () => {
     await user.type(name, 'Атлас{Enter}');
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
-        '/api/reference/suppliers',
+        '/api/counterparties/suppliers',
         expect.objectContaining({ method: 'POST' }),
       ),
     );
@@ -199,7 +199,7 @@ describe('suppliers page', () => {
     );
     expect(await screen.findByText('Вибрані записи видалено.')).toBeVisible();
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/reference/suppliers/1',
+      '/api/counterparties/suppliers/1',
       expect.objectContaining({ method: 'DELETE' }),
     );
   });
@@ -373,7 +373,7 @@ describe('suppliers workshop page', () => {
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(await screen.findByText('Постачальника збережено.')).toBeVisible();
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/reference/suppliers/1',
+      '/api/counterparties/suppliers/1',
       expect.objectContaining({ method: 'PUT' }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -422,12 +422,12 @@ describe('suppliers workshop page', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Видалити' }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
-        '/api/reference/suppliers/1',
+        '/api/counterparties/suppliers/1',
         expect.objectContaining({ method: 'DELETE' }),
       ),
     );
     expect(fetchMock).not.toHaveBeenCalledWith(
-      '/api/reference/suppliers/2',
+      '/api/counterparties/suppliers/2',
       expect.objectContaining({ method: 'DELETE' }),
     );
   });
@@ -537,11 +537,11 @@ describe('suppliers from KeepinCRM', () => {
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(await screen.findByText('Постачальника збережено.')).toBeVisible();
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/reference/suppliers/1/brevi-fields',
+      '/api/counterparties/suppliers/1/brevi-fields',
       expect.objectContaining({ method: 'PUT' }),
     );
     expect(fetchMock).not.toHaveBeenCalledWith(
-      '/api/reference/suppliers/1',
+      '/api/counterparties/suppliers/1',
       expect.objectContaining({ method: 'PUT' }),
     );
   });

@@ -21,15 +21,15 @@ export function customerContacts(build: CustomerEndpointBuilder) {
             position: draft.position.trim() || null,
             channels: draft.channels.map((c) => ({ ...c, value: c.value.trim() })),
           },
-        } satisfies operations['createCrmCustomerContact']['requestBody']['content']['application/json'];
+        } satisfies operations['createCounterpartyCustomerContact']['requestBody']['content']['application/json'];
         return apiCall(
           contactId
-            ? apiClient.PUT('/api/crm/customers/{customerId}/contacts/{contactId}', {
+            ? apiClient.PUT('/api/counterparties/customers/{customerId}/contacts/{contactId}', {
                 params: { path: { customerId, contactId } },
                 body,
                 signal,
               })
-            : apiClient.POST('/api/crm/customers/{customerId}/contacts', {
+            : apiClient.POST('/api/counterparties/customers/{customerId}/contacts', {
                 params: { path: { customerId } },
                 body,
                 signal,
