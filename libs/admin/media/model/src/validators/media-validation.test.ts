@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateMediaFileDraft, validateMediaUpload } from './media-file-validation';
+import {
+  validateMediaDocumentUpload,
+  validateMediaFileDraft,
+  validateMediaUpload,
+} from './media-file-validation';
 import { validateMediaFolderName, validateMediaFolderParent } from './media-folder-validation';
 import { buildMediaFolderTree, mediaFolderOptions } from '../mappers/media-folder-tree';
 
@@ -35,6 +39,17 @@ describe('media validation', () => {
       'Розмір фото не повинен перевищувати 15 МБ.',
     );
     expect(validateMediaUpload({ type: 'image/webp', size: 1000 })).toBeNull();
+  });
+
+  it('accepts only PDF passports up to 20 MB (CAT-020)', () => {
+    expect(validateMediaDocumentUpload({ type: 'image/jpeg', size: 10 })).toBe('Файл не PDF.');
+    expect(validateMediaDocumentUpload({ type: 'application/pdf', size: 0 })).toBe(
+      'Файл порожній.',
+    );
+    expect(validateMediaDocumentUpload({ type: 'application/pdf', size: 21 * 1024 * 1024 })).toBe(
+      'Розмір PDF не повинен перевищувати 20 МБ.',
+    );
+    expect(validateMediaDocumentUpload({ type: 'application/pdf', size: 3_000_000 })).toBeNull();
   });
 
   it('requires a photo name', () => {

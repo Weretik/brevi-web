@@ -13,3 +13,4 @@ export {
   useUploadMediaFileMutation,
 } from './api/media-files.api';
 export type { UploadMediaFileRequest } from './api/media-files.api';
+export { fetchMediaFileContent } from './api/media-file-content';
