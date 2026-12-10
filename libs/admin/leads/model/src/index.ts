@@ -60,7 +60,6 @@ export {
   toLocalInput,
 } from './mappers/day/lead-dates';
 export type { LeadStatsPeriod } from './mappers/day/lead-dates';
-export { leadScript } from './mappers/leads/lead-script';
 export { emptyNewLeadForm } from './forms/new-lead-form';
 export type { NewLeadFormValues } from './forms/new-lead-form';
 export type { OwnTaskFormValues } from './forms/own-task-form';

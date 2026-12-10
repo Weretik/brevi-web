@@ -1,7 +1,6 @@
 export { LeadResultPill } from './components/status/lead-result-pill';
 export { LeadTonePill } from './components/status/lead-tone-pill';
 export { LeadCardHeader } from './components/card/lead-card-header';
-export { LeadScriptBox } from './components/card/lead-script-box';
 export { LeadOwnerSelect } from './components/card/lead-owner-select';
 export { LeadContactList } from './components/card/lead-contact-list';
 export { LeadInfo } from './components/card/lead-info';

@@ -147,11 +147,10 @@ describe('«Ліди»', () => {
     expect(await screen.findByText('Лід уже взяв інший менеджер.')).toBeVisible();
   });
 
-  it('opens the lead card from `?lead=` with the script, the phone and the call form', async () => {
+  it('opens the lead card from `?lead=` with the phone and the call form', async () => {
     record.mockReturnValue({ unwrap: () => Promise.resolve(detail) });
     renderPage('/crm/leads?lead=1');
     const card = screen.getByRole('dialog');
-    expect(within(card).getByText(/Відкривають новий склад/i, { selector: 'p' })).toBeVisible();
     expect(within(card).getByRole('link', { name: '+380 93 405 94 66' })).toHaveAttribute(
       'href',
       'tel:+380934059466',
