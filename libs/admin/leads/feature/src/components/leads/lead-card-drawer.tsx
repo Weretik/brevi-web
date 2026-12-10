@@ -4,7 +4,6 @@ import {
   LeadCardHeader,
   LeadInfo,
   LeadOwnerSelect,
-  LeadScriptBox,
 } from '@admin/leads/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Box, CircularProgress, Divider, Stack } from '@mui/material';
@@ -64,7 +63,6 @@ export function LeadCardDrawer({ card, owner, viewer, onClose }: Props) {
               />
             }
           />
-          <LeadScriptBox lead={lead} />
           <LeadCardCall lead={lead} results={card.results} call={card.call} viewer={viewer} />
           <Divider />
           <LeadInfo lead={lead} narrow />
