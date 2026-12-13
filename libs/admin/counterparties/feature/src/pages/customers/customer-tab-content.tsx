@@ -14,12 +14,13 @@ import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
 interface Props {
   tab: CustomerTab;
   customerPublicId: string;
+  customerName: string;
   from?: string;
   to?: string;
 }
 
 /** The list tabs of a client card; «Огляд» is rendered by the page itself. */
-export function CustomerTabContent({ tab, customerPublicId: id, from, to }: Props) {
+export function CustomerTabContent({ tab, customerPublicId: id, customerName, from, to }: Props) {
   switch (tab) {
     case 'quotes':
       return <CustomerQuotes customerPublicId={id} from={from} to={to} />;
@@ -30,7 +31,7 @@ export function CustomerTabContent({ tab, customerPublicId: id, from, to }: Prop
     case 'embroidery':
       return <CustomerEmbroidery customerPublicId={id} from={from} to={to} />;
     case 'deals':
-      return <CustomerDeals customerPublicId={id} />;
+      return <CustomerDeals customerPublicId={id} customerName={customerName} />;
     case 'calls':
       return <CustomerCalls customerPublicId={id} />;
     case 'finance':
