@@ -706,6 +706,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/warehouse/orders/fabric-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock, held by open tasks and free for the asked fabric and colour pairs; reads only */
+        get: operations["getFabricAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/warehouse/orders/{id}/items/{itemId}/fabric-issues": {
         parameters: {
             query?: never;
@@ -2364,7 +2381,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload a file of the order or of one item to the CDN (up to 20 MB, any type) */
+        /** Upload a file of the order or of one item to the CDN (up to 100 MB, any type) */
         post: operations["uploadProductionOrderFile"];
         delete?: never;
         options?: never;
@@ -8530,6 +8547,19 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
         };
+        FabricAvailabilityPairResponse: {
+            fabricCode: string;
+            color: string;
+            /** Format: double */
+            stock: number;
+            /** Format: double */
+            reserved: number;
+            /** Format: double */
+            free: number;
+        };
+        FabricAvailabilityResponse: {
+            pairs: components["schemas"]["FabricAvailabilityPairResponse"][];
+        };
         FabricBookingItemResponse: {
             /** Format: int32 */
             orderId: number;
@@ -11989,6 +12019,13 @@ export interface components {
             norm: null | components["schemas"]["FabricNormInput"];
             options: components["schemas"]["ProductionQuoteDraftOption"][];
         };
+        ProductionQuoteDraftLayer: {
+            purpose: string;
+            code: null | string;
+            name: null | string;
+            /** Format: double */
+            perItem: number;
+        };
         ProductionQuoteDraftOption: {
             /** Format: int64 */
             optionId: number;
@@ -12003,6 +12040,7 @@ export interface components {
             large: null | number;
             /** Format: double */
             sewingRate: null | number;
+            layers: components["schemas"]["ProductionQuoteDraftLayer"][];
         };
         ProductionQuoteDraftResponse: {
             /** Format: int64 */
@@ -16590,6 +16628,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionItemFabricResponse"];
+                };
+            };
+        };
+    };
+    getFabricAvailability: {
+        parameters: {
+            query: {
+                pair: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FabricAvailabilityResponse"];
                 };
             };
         };
