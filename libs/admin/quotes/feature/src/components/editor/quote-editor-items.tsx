@@ -1,6 +1,8 @@
+import { useListSuppliersQuery } from '@admin/counterparties/data-access';
 import { decorationItemDraft, oneOffItemDraft } from '@admin/quotes/model';
 import { QuoteAddItems, QuoteItemCard, QuoteNotesCard } from '@admin/quotes/ui';
 import { Box, Typography } from '@mui/material';
+import { useMemo } from 'react';
 
 import type { useQuoteEditor } from '../../hooks/editor/use-quote-editor';
 import type { QuoteEditorPanel } from '../editor-panels/quote-editor-panels';
@@ -19,6 +21,12 @@ interface Props {
 /** The items of a КП «під запит» with their prices, the add buttons and the notes. */
 export function QuoteEditorItems({ editor, fabricFacts, onOpenSupplier, onPanel }: Props) {
   const { draft } = editor;
+  const hasOneOff = draft.items.some((item) => item.kind === 'OneOffPpe');
+  const suppliers = useListSuppliersQuery(undefined, { skip: !hasOneOff });
+  const supplierNames = useMemo(
+    () => (suppliers.data ?? []).map((supplier) => supplier.name),
+    [suppliers.data],
+  );
   return (
     <>
       <Typography variant="h5" component="h2" sx={{ mt: 1 }}>
@@ -46,7 +54,13 @@ export function QuoteEditorItems({ editor, fabricFacts, onOpenSupplier, onPanel 
           onOptionChange={(optionKey, change) => editor.updateOption(item.key, optionKey, change)}
           onRecommend={(optionKey) => editor.recommend(item.key, optionKey)}
           onRemoveOption={(optionKey) => editor.removeOption(item.key, optionKey)}
-          onAddFabric={() => onPanel({ kind: 'fabric', itemKey: item.key })}
+          onAddFabric={() =>
+            onPanel(
+              item.kind === 'CustomSewing'
+                ? { kind: 'custom', itemKey: item.key, addVariant: true }
+                : { kind: 'fabric', itemKey: item.key },
+            )
+          }
           onEditComposition={() => onPanel({ kind: 'custom', itemKey: item.key })}
           onChangePhoto={() => onPanel({ kind: 'photo', itemKey: item.key })}
           onShowChanges={() => onPanel({ kind: 'changes', itemKey: item.key })}
@@ -54,6 +68,7 @@ export function QuoteEditorItems({ editor, fabricFacts, onOpenSupplier, onPanel 
           onRemove={() => editor.removeItem(item.key)}
           fabricFacts={fabricFacts}
           onOpenSupplier={onOpenSupplier}
+          supplierNames={supplierNames}
         />
       ))}
       <Box id={quoteAddItemsAnchor} sx={{ scrollMarginTop: 96 }}>

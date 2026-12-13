@@ -13,6 +13,8 @@ interface Props {
   item?: QuoteItemDraft;
   /** «Змінити склад» of a Catalog model: its Catalog composition to start from. */
   model?: QuoteModelComposition;
+  /** «Варіант тканини» on the item card: open with a new variant copied from the last one (R-36). */
+  addVariant?: boolean;
   onClose: () => void;
   onDone: (item: QuoteItemDraft) => void;
 }
@@ -21,8 +23,8 @@ interface Props {
  * «Виріб з нуля»: a product that is not in the Catalog. Each variant is its own set of fabrics; accessories, services
  * and operations are shared. Every variant is priced by the Catalog formula; nothing is added to the Catalog.
  */
-export function QuoteCustomSewingDrawer({ item, model, onClose, onDone }: Props) {
-  const panel = useQuoteCustomSewing(item, model);
+export function QuoteCustomSewingDrawer({ item, model, addVariant, onClose, onDone }: Props) {
+  const panel = useQuoteCustomSewing(item, model, addVariant);
   const { draft } = panel;
   const changingModel =
     model !== undefined || (item?.kind === 'CustomSewing' && item.productId !== null);

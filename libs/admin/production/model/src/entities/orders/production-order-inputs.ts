@@ -15,6 +15,15 @@ export interface ProductionQuoteSource {
   ordersCount: number;
 }
 
+/** An extra fabric of the model (lining, insulation, fleece): the metres one piece takes. */
+export interface ProductionQuoteDraftLayer {
+  /** Підкладка, Утеплювач or Фліс. */
+  purpose: string;
+  code: string | null;
+  name: string | null;
+  perItem: number;
+}
+
 export interface ProductionQuoteDraftOption {
   optionId: number;
   title: string;
@@ -25,6 +34,7 @@ export interface ProductionQuoteDraftOption {
   large: number | null;
   /** null for a manager. */
   sewingRate: number | null;
+  layers: ProductionQuoteDraftLayer[];
 }
 
 export interface ProductionQuoteDraftItem {

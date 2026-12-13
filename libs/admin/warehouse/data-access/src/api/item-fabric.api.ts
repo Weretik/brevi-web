@@ -2,11 +2,16 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { warehouseBaseApi } from './warehouse-base-api';
 import { warehouseApiError } from '../errors/warehouse-api-error';
-import { mapFabricIssueItems, mapItemFabric } from '../mappers/item-fabric.mapper';
+import {
+  mapFabricAvailability,
+  mapFabricIssueItems,
+  mapItemFabric,
+} from '../mappers/item-fabric.mapper';
 
 import type { components } from '@admin/shared/contracts';
 import type {
   CreateItemIssueBody,
+  FabricAvailabilityPair,
   FabricIssueItems,
   ItemFabric,
   RefreshItemPlanBody,
@@ -53,6 +58,19 @@ export const itemFabricApi = warehouseBaseApi.injectEndpoints({
           warehouseApiError,
         ),
       providesTags: [{ type: 'ItemFabric', id: 'SEARCH' }],
+    }),
+    /** What the stock can give a new task: each ask is «КОД|колір»; the answer keeps the order. */
+    getFabricAvailability: build.query<FabricAvailabilityPair[], string[]>({
+      queryFn: (pair, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/warehouse/orders/fabric-availability', {
+            params: { query: { pair } },
+            signal,
+          }),
+          mapFabricAvailability,
+          warehouseApiError,
+        ),
+      providesTags: [{ type: 'FabricStock' as const }, { type: 'ProductionOrder' as const }],
     }),
     getItemFabric: build.query<ItemFabric, ItemRef & { scope: ItemFabricScope }>({
       queryFn: ({ orderId, itemId, scope }, { signal }) => {
@@ -118,6 +136,7 @@ export const itemFabricApi = warehouseBaseApi.injectEndpoints({
 });
 
 export const {
+  useGetFabricAvailabilityQuery,
   useGetFabricIssueItemsQuery,
   useGetItemFabricQuery,
   useIssueFabricToItemMutation,

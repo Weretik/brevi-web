@@ -1,6 +1,6 @@
-import { validateProductionItem } from '../orders/production-item-form';
+import { validateProductionItem } from '../../orders/production-item-form';
 
-import type { ProductionItemFormValues } from '../orders/production-item-form';
+import type { ProductionItemFormValues } from '../../orders/production-item-form';
 
 interface ProgressLine {
   include: boolean;

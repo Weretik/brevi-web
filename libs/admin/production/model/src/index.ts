@@ -113,6 +113,7 @@ export type {
   ProductionOrderImportRow,
   ProductionQuoteDraft,
   ProductionQuoteDraftItem,
+  ProductionQuoteDraftLayer,
   ProductionQuoteDraftOption,
   ProductionQuoteSource,
   UpdateProductionOrderBody,
@@ -172,26 +173,42 @@ export {
   APPLICATION_OTHER_PLACE,
   choosePlace,
   placeChoice,
-} from './forms/order-create/application-place';
-export type { PlaceFormState } from './forms/order-create/application-place';
-export { fabricBreakdown, plannedFabricMeters } from './forms/order-create/fabric-breakdown';
-export type { FabricBreakdown, FabricBreakdownRow } from './forms/order-create/fabric-breakdown';
+} from './forms/order-create/items/application-place';
+export type { PlaceFormState } from './forms/order-create/items/application-place';
+export { fabricBreakdown, plannedFabricMeters } from './forms/order-create/fabric/fabric-breakdown';
+export type {
+  FabricBreakdown,
+  FabricBreakdownRow,
+} from './forms/order-create/fabric/fabric-breakdown';
 export {
-  DEFAULT_DUE_DAYS,
-  addDaysIso,
-  applyBulk,
+  availabilityAsks,
+  availabilityRows,
+} from './forms/order-create/fabric/fabric-availability';
+export type {
+  FabricAvailabilityRow,
+  FabricStockPair,
+} from './forms/order-create/fabric/fabric-availability';
+export { fabricNeeds } from './forms/order-create/fabric/fabric-need';
+export type { FabricNeed } from './forms/order-create/fabric/fabric-need';
+export {
+  DEFAULT_DUE_WORKING_DAYS,
+  addWorkingDaysIso,
   defaultDueDate,
-  markEdited,
-  noEditedFields,
-} from './forms/order-create/order-create-bulk';
-export type { BulkValues, EditedFields } from './forms/order-create/order-create-bulk';
-export { pendingFileError, planUploads } from './forms/order-create/order-create-files';
-export type { PendingUpload } from './forms/order-create/order-create-files';
+} from './forms/order-create/items/order-create-dates';
+export {
+  addOrderLine,
+  addedLines,
+  createOrderLine,
+  removeOrderLine,
+} from './forms/order-create/items/order-create-lines';
+export type { CreateOrderLine } from './forms/order-create/items/order-create-lines';
+export { pendingFileError, planUploads } from './forms/order-create/items/order-create-files';
+export type { PendingUpload } from './forms/order-create/items/order-create-files';
 export {
   fillProgress,
   hasLineDetails,
   isLineFilled,
-} from './forms/order-create/order-create-progress';
+} from './forms/order-create/items/order-create-progress';
 export {
   DEFAULT_REPORT_PRICE_TIER,
   createOrderBody,
@@ -206,10 +223,10 @@ export {
 export type {
   CreateOrderErrors,
   CreateOrderFormValues,
-  CreateOrderLine,
   ProductionOrderHeaderErrors,
   ProductionOrderHeaderValues,
 } from './forms/orders/production-order-form';
+export { previewOrder } from './mappers/order-preview';
 export { productionOrdersCsv } from './queries/orders/production-orders-csv';
 export {
   PRODUCTION_DUE_SOON_DAYS,

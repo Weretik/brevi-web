@@ -1,6 +1,6 @@
 import { Alert, Button, List, ListItem, ListItemText, Stack } from '@mui/material';
 
-import type { CreateUpload } from '../../../hooks/order-editor/use-production-order-create-uploads';
+import type { CreateUpload } from '../../../hooks/order-create/use-production-order-create-uploads';
 
 interface Props {
   orderNumber: number;

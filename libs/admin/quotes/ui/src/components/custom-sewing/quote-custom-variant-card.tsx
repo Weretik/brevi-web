@@ -1,10 +1,11 @@
-import { formatQuotePrice, quoteTierLabels, quoteTiers } from '@admin/quotes/model';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import StarBorderOutlinedIcon from '@mui/icons-material/StarBorderOutlined';
 import StarOutlinedIcon from '@mui/icons-material/StarOutlined';
-import { Alert, Box, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
 
+import { QuoteCustomFabricSelect } from './quote-custom-fabric-select';
 import { QuoteCustomRows } from './quote-custom-rows';
+import { QuoteCustomVariantPrice } from './quote-custom-variant-price';
 
 import type { QuoteCustomChoice } from './quote-custom-rows';
 import type { QuoteCustomSewingVariantPrice, QuoteCustomVariantDraft } from '@admin/quotes/model';
@@ -23,9 +24,12 @@ interface Props {
   onAddFabric: (choice: QuoteCustomChoice) => void;
   onMeters: (fabricKey: string, meters: string) => void;
   onRemoveFabric: (fabricKey: string) => void;
+  /** Swaps a fabric for another one with the same metres (R-36). */
+  onReplaceFabric: (fabricKey: string, choice: QuoteCustomChoice) => void;
 }
 
-const minutesFormat = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
+/** The id the panel scrolls to when it opens on a new variant. */
+export const quoteCustomVariantAnchor = (key: string) => `quote-custom-variant-${key}`;
 
 /**
  * One variant of a «Виріб з нуля»: its own fabrics (summed in the price), the «рекомендуємо» mark and the three
@@ -43,12 +47,14 @@ export function QuoteCustomVariantCard({
   onAddFabric,
   onMeters,
   onRemoveFabric,
+  onReplaceFabric,
 }: Props) {
   const title = `Варіант ${index + 1}`;
   const used = new Set(variant.fabrics.map((x) => x.fabricId));
   return (
     <Paper
       component="section"
+      id={quoteCustomVariantAnchor(variant.key)}
       aria-label={title}
       variant="outlined"
       sx={{
@@ -102,36 +108,20 @@ export function QuoteCustomVariantCard({
         onAdd={onAddFabric}
         onQuantity={onMeters}
         onRemove={onRemoveFabric}
+        renderName={(row) => {
+          const fabric = variant.fabrics.find((x) => x.key === row.key)!;
+          return (
+            <QuoteCustomFabricSelect
+              fabric={{ id: fabric.fabricId, name: fabric.name }}
+              label={`Тканина: ${fabric.name}, ${title}`}
+              choices={choices.filter((x) => !used.has(x.id))}
+              loading={loading}
+              onReplace={(choice) => onReplaceFabric(row.key, choice)}
+            />
+          );
+        }}
       />
-      {price && (
-        <Box sx={{ mt: 1.5 }}>
-          {price.prices ? (
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1 }}>
-              {quoteTiers.map((tier) => (
-                <Box key={tier}>
-                  <Typography variant="caption" color="text.secondary">
-                    {quoteTierLabels[tier]}
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                    {formatQuotePrice(price.prices?.[tier] ?? null)}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
-          ) : (
-            <Alert severity="warning">
-              {price.problems.join('; ') || 'Не вдалося порахувати ціну.'}
-            </Alert>
-          )}
-          {price.minutes !== null && (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-              Час {minutesFormat.format(price.minutes)} хв
-              {price.laborCost !== null && ` · трудовитрати ${formatQuotePrice(price.laborCost)}`}
-              {price.fullCost !== null && ` · собівартість ${formatQuotePrice(price.fullCost)}`}
-            </Typography>
-          )}
-        </Box>
-      )}
+      {price && <QuoteCustomVariantPrice price={price} />}
     </Paper>
   );
 }

@@ -9,6 +9,7 @@ export type CustomerTab =
   | 'tasks'
   | 'embroidery'
   | 'deals'
+  | 'calls'
   | 'finance'
   | 'notes'
   | 'history';
@@ -22,6 +23,7 @@ const pages: Readonly<Record<Exclude<CustomerTab, OwnTab>, keyof CustomerCardAcc
   tasks: 'tasks',
   embroidery: 'embroidery',
   deals: 'deals',
+  calls: 'calls',
   finance: 'finance',
 };
 

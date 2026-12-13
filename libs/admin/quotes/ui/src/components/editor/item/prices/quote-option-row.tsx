@@ -1,4 +1,4 @@
-import { quoteTiers } from '@admin/quotes/model';
+import { quoteCostText, quoteTiers } from '@admin/quotes/model';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import StarBorderOutlinedIcon from '@mui/icons-material/StarBorderOutlined';
 import StarOutlinedIcon from '@mui/icons-material/StarOutlined';
@@ -6,7 +6,6 @@ import { Box, IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from
 
 import { QuoteFabricLine } from './quote-fabric-line';
 import { QuotePriceCell } from './quote-price-cell';
-
 
 import type { QuoteFabricFacts, QuoteOptionDraft, QuoteTier } from '@admin/quotes/model';
 
@@ -92,6 +91,11 @@ export function QuoteOptionRow({
                 fabricFacts={fabricFacts}
                 onOpenSupplier={onOpenSupplier}
               />
+            )}
+            {sewing && option.fullCost !== null && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                {quoteCostText(option.fullCost)}
+              </Typography>
             )}
             {!sewing && option.details && (
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>

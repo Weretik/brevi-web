@@ -4,6 +4,7 @@ import { CustomerEmbroidery } from '@admin/embroidery/feature';
 import { CustomerProductionOrders } from '@admin/production/feature';
 import { CustomerQuotes } from '@admin/quotes/feature';
 import { CustomerTasks } from '@admin/tasks/feature';
+import { CustomerCalls } from '@admin/telephony/feature';
 
 import { CustomerHistory } from '../../components/customer-timeline/customer-history';
 import { CustomerNotes } from '../../components/customer-timeline/customer-notes';
@@ -30,6 +31,8 @@ export function CustomerTabContent({ tab, customerPublicId: id, from, to }: Prop
       return <CustomerEmbroidery customerPublicId={id} from={from} to={to} />;
     case 'deals':
       return <CustomerDeals customerPublicId={id} />;
+    case 'calls':
+      return <CustomerCalls customerPublicId={id} />;
     case 'finance':
       return <CounterpartyFinance kind="Client" id={id} />;
     case 'notes':

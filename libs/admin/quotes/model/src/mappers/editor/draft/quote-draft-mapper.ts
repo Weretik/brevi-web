@@ -57,6 +57,7 @@ function optionDraft(option: QuoteOption): QuoteOptionDraft {
     manualReason: option.manualReason ?? '',
     manualBy: option.manualByName,
     fabrics: option.fabrics,
+    fullCost: option.fullCost,
   };
 }
 
@@ -74,6 +75,7 @@ function itemDraft(item: QuoteItem): QuoteItemDraft {
     photoUrl: item.photoUrl,
     season: item.season,
     supplierUrl: item.supplierUrl ?? '',
+    supplierName: item.supplierName ?? '',
     options: item.options.map(optionDraft),
     lines: item.lines,
     decoration: decorationDraft(item.decoration),
@@ -115,6 +117,7 @@ const priceRowDraft = (prices: QuoteOptionDraft['prices']): QuoteOptionDraft => 
   manualReason: '',
   manualBy: null,
   fabrics: [],
+  fullCost: null,
 });
 
 /** A new fabric row of a sewing model; its prices come from the Catalog on save. */
@@ -135,6 +138,7 @@ export function variantOptionDraft(
     manualReason: '',
     manualBy: null,
     fabrics: [],
+    fullCost: null,
   };
 }
 
@@ -162,6 +166,7 @@ export function catalogItemDraft(
     photoUrl: product.photoUrl,
     season: product.season,
     supplierUrl: '',
+    supplierName: '',
     options,
     lines: [],
     decoration: null,
@@ -184,6 +189,7 @@ export function oneOffItemDraft(): QuoteItemDraft {
     photoUrl: null,
     season: null,
     supplierUrl: '',
+    supplierName: '',
     options: [priceRowDraft(tiers(() => ({ source: null, manual: '', shown: true })))],
     lines: [],
     decoration: null,

@@ -46,6 +46,8 @@ interface Props {
   fabricFacts: ReadonlyMap<number, QuoteFabricFacts>;
   /** Opens the card of a fabric's supplier (R-32). */
   onOpenSupplier?: (facts: QuoteFabricFacts) => void;
+  /** Existing suppliers for «Постачальник» of a one-off PPE. */
+  supplierNames?: readonly string[];
 }
 
 /** The anchor the «Перед надсиланням» links scroll to. */
@@ -72,6 +74,7 @@ export function QuoteItemCard({
   onRemove,
   fabricFacts,
   onOpenSupplier,
+  supplierNames,
 }: Props) {
   const oneOff = item.kind === 'OneOffPpe';
   const decoration = item.kind === 'Decoration';
@@ -122,6 +125,7 @@ export function QuoteItemCard({
         onChange={onChange}
         onAddFabric={onAddFabric}
         onEditComposition={onEditComposition}
+        supplierNames={supplierNames}
       />
       {itemError && (
         <Alert severity="warning" sx={{ m: 2, mt: 0 }}>

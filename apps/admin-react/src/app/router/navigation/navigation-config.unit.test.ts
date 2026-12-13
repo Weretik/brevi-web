@@ -52,8 +52,8 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 6, 3, 11, 2, 9]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(51);
+    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 6, 3, 11, 2, 10]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(52);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
@@ -167,6 +167,7 @@ describe('legacy Admin navigation', () => {
       '/admin/ai',
       '/admin/background-tasks',
       '/admin/activity-log',
+      '/admin/telephony',
       '/admin/access',
       '/admin/quote-settings',
       '/production/settings',
@@ -182,6 +183,7 @@ describe('legacy Admin navigation', () => {
       { id: 'ai-settings', label: 'Налаштування ШІ', to: '/admin/ai' },
       { id: 'background-tasks', label: 'Фонові задачі', to: '/admin/background-tasks' },
       { id: 'activity-log', label: 'Журнал дій', to: '/admin/activity-log' },
+      { id: 'telephony-settings', label: 'Телефонія Binotel', to: '/admin/telephony' },
       { id: 'access-rights', label: 'Права доступу', to: '/admin/access' },
       { id: 'quote-settings', label: 'Налаштування КП', to: '/admin/quote-settings' },
       { id: 'workshop-settings', label: 'Налаштування цеху', to: '/production/settings' },

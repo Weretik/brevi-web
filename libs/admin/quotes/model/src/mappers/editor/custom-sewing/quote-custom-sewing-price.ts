@@ -131,6 +131,7 @@ export function pricedOptionDraft(
     manualReason: '',
     manualBy: null,
     fabrics: named,
+    fullCost: priced?.fullCost ?? null,
   };
 }
 
@@ -183,6 +184,7 @@ export function customSewingItemDraft(
     photoUrl: previous?.photoUrl ?? null,
     season: model?.season ?? null,
     supplierUrl: '',
+    supplierName: '',
     options,
     lines,
     decoration: null,

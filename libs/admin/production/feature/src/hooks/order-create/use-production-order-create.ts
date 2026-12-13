@@ -4,18 +4,24 @@ import {
   useGetProductionQuoteSourcesQuery,
 } from '@admin/production/data-access';
 import {
-  applyBulk,
+  addOrderLine,
+  addedLines,
   createOrderBody,
   createOrderFormValues,
+  createOrderLine,
+  fabricNeeds,
   fillProgress,
   hasCreateOrderErrors,
   planUploads,
+  previewOrder,
+  removeOrderLine,
   todayIso,
   validateCreateOrder,
 } from '@admin/production/model';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
+import { useFabricAvailability } from './use-fabric-availability';
 import { useProductionOrderCreateUploads } from './use-production-order-create-uploads';
 import { useDebouncedValue } from '../requests/use-debounced-value';
 
@@ -30,8 +36,8 @@ import type {
 const noErrors: CreateOrderErrors = { header: {}, lines: {} };
 
 /**
- * «Нове завдання»: pick a КП «під запит» (or come with one from the КП editor), fill in its items, pass it to the
- * workshop once.
+ * «Нове завдання»: pick a КП «під запит» (or come with one from the КП editor), add its items one by one and fill
+ * them in, look at the task as the workshop will see it, pass it to the workshop once. Until then nothing is saved.
  */
 export function useProductionOrderCreate(
   onCreated: (order: ProductionOrder) => void,
@@ -42,6 +48,7 @@ export function useProductionOrderCreate(
   const [form, setForm] = useState<{ quoteId: number; values: CreateOrderFormValues } | null>(null);
   const [errors, setErrors] = useState<CreateOrderErrors>(noErrors);
   const [message, setMessage] = useState<string | null>(null);
+  const [stage, setStage] = useState<'edit' | 'preview'>('edit');
   const requestId = useRequestId();
   const sources = useGetProductionQuoteSourcesQuery(useDebouncedValue(search));
   const draft = useGetProductionQuoteDraftQuery(quoteId ?? 0, {
@@ -72,9 +79,40 @@ export function useProductionOrderCreate(
     });
   }
 
-  function applyToAll() {
-    if (values) change({ ...values, lines: applyBulk(values.lines, values.bulk) });
+  function addItem(quoteItemId: number) {
+    if (values) change({ ...values, lines: addOrderLine(values.lines, quoteItemId) });
   }
+
+  /** The item leaves the task; what was typed for it goes, the КП stays as it was. */
+  function removeItem(quoteItemId: number) {
+    const item = loadedDraft?.items.find((x) => x.quoteItemId === quoteItemId);
+    if (values && loadedDraft && item)
+      change({
+        ...values,
+        lines: removeOrderLine(values.lines, createOrderLine(loadedDraft, item, todayIso())),
+      });
+  }
+
+  /** «Попередній перегляд»: the form is checked first; the preview sends nothing. */
+  function review() {
+    if (!values) return;
+    const found = validateCreateOrder(values);
+    setErrors(found);
+    if (!hasCreateOrderErrors(found)) setStage('preview');
+  }
+
+  const needs = useMemo(
+    () => (loadedDraft && values ? fabricNeeds(loadedDraft, values.lines) : []),
+    [loadedDraft, values],
+  );
+  const fabric = useFabricAvailability(needs);
+  const preview = useMemo(
+    () =>
+      loadedDraft && values && stage === 'preview'
+        ? previewOrder(loadedDraft, values, new Date())
+        : null,
+    [loadedDraft, values, stage],
+  );
 
   async function submit() {
     // The order is already created: only its files are left (retry), never a second order.
@@ -111,6 +149,7 @@ export function useProductionOrderCreate(
       : null,
     quoteId,
     pick: (id: number | null) => {
+      setStage('edit');
       setQuoteId(id);
       setErrors(noErrors);
       setMessage(null);
@@ -124,11 +163,18 @@ export function useProductionOrderCreate(
     message,
     saving: creation.isLoading || files.running,
     progress: values ? fillProgress(values.lines) : { filled: 0, total: 0 },
+    added: values ? addedLines(values.lines) : [],
+    stage,
+    preview,
+    fabric,
+    review,
+    backToEdit: () => setStage('edit'),
+    addItem,
+    removeItem,
     createdOrder: files.order,
     uploads: files.uploads,
     retryUploads,
     openCreated: () => files.order && onCreated(files.order),
-    applyToAll,
     change,
     changeLine,
     submit,
