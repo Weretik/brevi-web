@@ -1561,6 +1561,40 @@
         }
       }
     },
+    "/api/warehouse/orders/fabric-availability": {
+      "get": {
+        "tags": [
+          "OrderItemFabric"
+        ],
+        "summary": "Stock, held by open tasks and free for the asked fabric and colour pairs; reads only",
+        "operationId": "getFabricAvailability",
+        "parameters": [
+          {
+            "name": "pair",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FabricAvailabilityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/warehouse/orders/{id}/items/{itemId}/fabric-issues": {
       "post": {
         "tags": [
@@ -5282,7 +5316,7 @@
         "tags": [
           "ProductionOrderTracking"
         ],
-        "summary": "Upload a file of the order or of one item to the CDN (up to 20 MB, any type)",
+        "summary": "Upload a file of the order or of one item to the CDN (up to 100 MB, any type)",
         "operationId": "uploadProductionOrderFile",
         "parameters": [
           {
@@ -12786,6 +12820,123 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers/{customerId}/history": {
+      "get": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "Get customer change history",
+        "description": "Admin or Manager (owned clients). Every change of the card, newest first: when, who (a staff account, or KeepinCRM for the sync), what (changed fields with before and after). Kept for the life of the client.",
+        "operationId": "getCounterpartyCustomerHistory",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counterparties/customers/{customerId}/notes": {
+      "get": {
+        "tags": [
+          "Customers"
+        ],
+        "summary": "Get customer notes",
+        "description": "Admin or Manager (owned clients). The client's notes, such as KeepinCRM comments and extra fields, newest first, at most 500.",
+        "operationId": "getCounterpartyCustomerNotes",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerNoteView"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -20744,6 +20895,73 @@
           }
         }
       },
+      "CustomerChangeFieldView": {
+        "required": [
+          "field",
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CustomerChangeView": {
+        "required": [
+          "occurredAt",
+          "authorUserId",
+          "authorName",
+          "action",
+          "subject",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "authorUserId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerChangeFieldView"
+            }
+          }
+        }
+      },
       "CustomerContactView": {
         "required": [
           "publicId",
@@ -20796,7 +21014,8 @@
           "canEdit",
           "canMerge",
           "contacts",
-          "externalIdentities"
+          "externalIdentities",
+          "createdAt"
         ],
         "type": "object",
         "properties": {
@@ -20854,6 +21073,39 @@
             "items": {
               "$ref": "#/components/schemas/ExternalIdentityView"
             }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CustomerHistoryPage": {
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerChangeView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -20890,6 +21142,41 @@
             "items": {
               "$ref": "#/components/schemas/ExternalIdentityInput"
             }
+          }
+        }
+      },
+      "CustomerNoteView": {
+        "required": [
+          "publicId",
+          "text",
+          "source",
+          "writtenAt",
+          "authorName"
+        ],
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "writtenAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "authorName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -22462,6 +22749,50 @@
           "sortOrder": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "FabricAvailabilityPairResponse": {
+        "required": [
+          "fabricCode",
+          "color",
+          "stock",
+          "reserved",
+          "free"
+        ],
+        "type": "object",
+        "properties": {
+          "fabricCode": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "number",
+            "format": "double"
+          },
+          "reserved": {
+            "type": "number",
+            "format": "double"
+          },
+          "free": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "FabricAvailabilityResponse": {
+        "required": [
+          "pairs"
+        ],
+        "type": "object",
+        "properties": {
+          "pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FabricAvailabilityPairResponse"
+            }
           }
         }
       },
@@ -28652,7 +28983,9 @@
           "deactivated",
           "deleted",
           "hiddenInUse",
-          "syncedAt"
+          "syncedAt",
+          "keptBreviEdits",
+          "withoutCreatedAt"
         ],
         "type": "object",
         "properties": {
@@ -28699,6 +29032,16 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "keptBreviEdits": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "withoutCreatedAt": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -35415,6 +35758,36 @@
           }
         }
       },
+      "ProductionQuoteDraftLayer": {
+        "required": [
+          "purpose",
+          "code",
+          "name",
+          "perItem"
+        ],
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "perItem": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "ProductionQuoteDraftOption": {
         "required": [
           "optionId",
@@ -35424,7 +35797,8 @@
           "retail",
           "wholesale",
           "large",
-          "sewingRate"
+          "sewingRate",
+          "layers"
         ],
         "type": "object",
         "properties": {
@@ -35474,6 +35848,12 @@
               "number"
             ],
             "format": "double"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionQuoteDraftLayer"
+            }
           }
         }
       },
@@ -40519,7 +40899,8 @@
           "manualAt",
           "pricesTakenAt",
           "fabricMeters",
-          "fabrics"
+          "fabrics",
+          "fullCost"
         ],
         "type": "object",
         "properties": {
@@ -40600,6 +40981,13 @@
             "items": {
               "$ref": "#/components/schemas/QuoteOptionFabricResponse"
             }
+          },
+          "fullCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
