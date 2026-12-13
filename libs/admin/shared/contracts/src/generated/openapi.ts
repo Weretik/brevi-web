@@ -13002,6 +13002,7 @@ export interface components {
             supplierUrl: null | string;
             options: components["schemas"]["QuoteOptionInput"][];
             lines?: null | components["schemas"]["QuoteItemLineInput"][];
+            supplierName?: null | string;
         };
         QuoteItemLineInput: {
             kind: string;
@@ -13045,6 +13046,7 @@ export interface components {
             lines: components["schemas"]["QuoteItemLineResponse"][];
             /** Format: int64 */
             embroideryCalculationId: null | number;
+            supplierName: null | string;
         };
         QuoteLetterResponse: {
             name: string;
@@ -13131,8 +13133,6 @@ export interface components {
             /** Format: double */
             fabricMeters: null | number;
             fabrics: components["schemas"]["QuoteOptionFabricResponse"][];
-            /** Format: double */
-            fullCost: null | number;
         };
         QuotePageResponse: {
             items: components["schemas"]["QuoteSummaryResponse"][];
