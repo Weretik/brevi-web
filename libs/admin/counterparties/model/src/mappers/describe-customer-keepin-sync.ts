@@ -6,9 +6,13 @@ export function describeCustomerKeepinSync(result: CustomerKeepinSyncResult): st
   const summary =
     `Оновлено з KeepinCRM: отримано ${result.received}, нових ${result.created}, ` +
     `оновлено ${result.updated}, без змін ${result.unchanged}.`;
-  return result.deactivated.length
-    ? `${summary} Немає в KeepinCRM (позначені як не використовуються): ${result.deactivated.join(', ')}.`
-    : summary;
+  const kept = result.keptBreviEdits
+    ? ` Залишено зміни, зроблені в Brevi: ${result.keptBreviEdits}.`
+    : '';
+  const missing = result.deactivated.length
+    ? ` Немає в KeepinCRM (позначені як не використовуються): ${result.deactivated.join(', ')}.`
+    : '';
+  return summary + kept + missing;
 }
 
 /** Latest KeepinCRM sync time among the listed clients, for the tab subtitle. */

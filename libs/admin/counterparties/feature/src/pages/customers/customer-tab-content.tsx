@@ -1,0 +1,42 @@
+import { CounterpartyFinance } from '@admin/accounting/feature';
+import { CustomerDeals } from '@admin/deals/feature';
+import { CustomerEmbroidery } from '@admin/embroidery/feature';
+import { CustomerProductionOrders } from '@admin/production/feature';
+import { CustomerQuotes } from '@admin/quotes/feature';
+import { CustomerTasks } from '@admin/tasks/feature';
+
+import { CustomerHistory } from '../../components/customer-timeline/customer-history';
+import { CustomerNotes } from '../../components/customer-timeline/customer-notes';
+
+import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
+
+interface Props {
+  tab: CustomerTab;
+  customerPublicId: string;
+  from?: string;
+  to?: string;
+}
+
+/** The list tabs of a client card; «Огляд» is rendered by the page itself. */
+export function CustomerTabContent({ tab, customerPublicId: id, from, to }: Props) {
+  switch (tab) {
+    case 'quotes':
+      return <CustomerQuotes customerPublicId={id} from={from} to={to} />;
+    case 'orders':
+      return <CustomerProductionOrders customerPublicId={id} from={from} to={to} />;
+    case 'tasks':
+      return <CustomerTasks customerPublicId={id} from={from} to={to} />;
+    case 'embroidery':
+      return <CustomerEmbroidery customerPublicId={id} from={from} to={to} />;
+    case 'deals':
+      return <CustomerDeals customerPublicId={id} />;
+    case 'finance':
+      return <CounterpartyFinance kind="Client" id={id} />;
+    case 'notes':
+      return <CustomerNotes customerPublicId={id} />;
+    case 'history':
+      return <CustomerHistory customerPublicId={id} />;
+    default:
+      return null;
+  }
+}

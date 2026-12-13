@@ -2,8 +2,8 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { customerListTag, customerDetailTag } from '../../cache/customer-cache';
 import { customerApiError } from '../../errors/customer-api-error';
-import { mapCustomerDetail } from '../../mappers/customer-detail.mapper';
-import { mapCustomerPage } from '../../mappers/customer-page.mapper';
+import { mapCustomerDetail } from '../../mappers/customers/customer-detail.mapper';
+import { mapCustomerPage } from '../../mappers/customers/customer-page.mapper';
 
 import type { CustomerListQuery } from '../../models/customer-list-query';
 import type { CustomerEndpointBuilder } from '../base/customer-endpoint-builder';

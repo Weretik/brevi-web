@@ -6,7 +6,7 @@ import {
   nullableText,
   record,
   text,
-} from '../validators/customer-response';
+} from '../../validators/customer-response';
 
 import type { CustomerSummary } from '@admin/counterparties/model';
 

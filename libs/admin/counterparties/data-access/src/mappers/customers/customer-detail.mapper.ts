@@ -6,7 +6,7 @@ import {
   nullableText,
   record,
   text,
-} from '../validators/customer-response';
+} from '../../validators/customer-response';
 
 import type { CustomerChannel, CustomerDetail } from '@admin/counterparties/model';
 
@@ -41,6 +41,7 @@ export function mapCustomerDetail(value: unknown): CustomerDetail {
         externalId: text(identity['externalId']),
       };
     }),
+    createdAt: text(row['createdAt']),
   };
   return mapped;
 }

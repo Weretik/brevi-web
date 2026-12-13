@@ -16,6 +16,8 @@ const result = {
   deactivated: [] as string[],
   deleted: [] as string[],
   hiddenInUse: [] as string[],
+  keptBreviEdits: 0,
+  withoutCreatedAt: 0,
 };
 
 describe('describeCustomerKeepinSync', () => {
@@ -26,6 +28,12 @@ describe('describeCustomerKeepinSync', () => {
     expect(
       describeCustomerKeepinSync({ ...result, deactivated: ['ТОВ Зникле (KeepinCRM 11)'] }),
     ).toContain('Немає в KeepinCRM (позначені як не використовуються): ТОВ Зникле (KeepinCRM 11).');
+  });
+
+  it('says how many Brevi edits the sync kept', () => {
+    expect(describeCustomerKeepinSync({ ...result, keptBreviEdits: 2 })).toContain(
+      'Залишено зміни, зроблені в Brevi: 2.',
+    );
   });
 });
 

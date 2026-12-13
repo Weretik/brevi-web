@@ -4,6 +4,7 @@ import { customerKeepinSync } from '../customers/customer-keepin-sync';
 import { customerMerge } from '../customers/customer-merge';
 import { customerMutations } from '../customers/customer-mutations';
 import { customerQueries } from '../customers/customer-queries';
+import { customerTimeline } from '../customers/customer-timeline';
 
 export const customersApi = customerBaseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -12,6 +13,7 @@ export const customersApi = customerBaseApi.injectEndpoints({
     ...customerContacts(build),
     ...customerMerge(build),
     ...customerKeepinSync(build),
+    ...customerTimeline(build),
   }),
 });
 
@@ -23,4 +25,6 @@ export const {
   useSaveCustomerContactMutation,
   useMergeCustomersMutation,
   useSyncCustomersFromKeepinCrmMutation,
+  useGetCustomerHistoryQuery,
+  useGetCustomerNotesQuery,
 } = customersApi;

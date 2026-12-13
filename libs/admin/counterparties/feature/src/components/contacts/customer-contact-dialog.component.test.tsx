@@ -21,6 +21,7 @@ const customer: CustomerDetail = {
   updatedAt: '2026-10-26T12:00:00Z',
   canEdit: true,
   canMerge: false,
+  createdAt: '2021-05-06T08:30:00Z',
   keepinCrmId: null,
   contactName: null,
   phones: [],

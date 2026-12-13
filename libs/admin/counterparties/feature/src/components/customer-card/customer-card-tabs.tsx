@@ -10,6 +10,8 @@ const labels: Readonly<Record<CustomerTab, string>> = {
   embroidery: 'Розрахунки вишивки',
   deals: 'Угоди',
   finance: 'Фінанси',
+  notes: 'Нотатки',
+  history: 'Історія змін',
 };
 
 interface Props {

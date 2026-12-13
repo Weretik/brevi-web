@@ -1,3 +1,4 @@
+import { formatCardDate } from '@admin/counterparties/model';
 import { CardPageHeader } from '@admin/shared/ui';
 import { Button, Chip } from '@mui/material';
 
@@ -34,6 +35,7 @@ export function CustomerCardHeader({
         customer.legalName !== customer.displayName ? customer.legalName : null,
         customer.taxIdentity ? `Код ${customer.taxIdentity}` : null,
         primary ? `Контакт: ${primary.name}` : null,
+        `Створено ${formatCardDate(customer.createdAt)}`,
       ]}
       badge={!customer.active && <Chip size="small" color="warning" label="Не використовується" />}
       actions={

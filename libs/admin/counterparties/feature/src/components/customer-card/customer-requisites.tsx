@@ -1,3 +1,4 @@
+import { formatCardMoment } from '@admin/counterparties/model';
 import { CardSection } from '@admin/shared/ui';
 import { Box, Typography } from '@mui/material';
 
@@ -5,7 +6,7 @@ import type { CustomerDetail } from '@admin/counterparties/model';
 
 const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabular-nums' };
 
-/** «Реквізити» of a client card: legal name, code, KeepinCRM link and the last change. */
+/** «Реквізити» of a client card: legal name, code, KeepinCRM link, creation and the last change. */
 export function CustomerRequisites({ customer }: { customer: CustomerDetail }) {
   const rows: [string, string | null, boolean?][] = [
     ['Повна назва', customer.legalName],
@@ -14,7 +15,8 @@ export function CustomerRequisites({ customer }: { customer: CustomerDetail }) {
     ...customer.externalIdentities
       .filter((identity) => identity.externalId !== customer.keepinCrmId)
       .map((identity): [string, string, boolean] => [identity.source, identity.externalId, true]),
-    ['Змінено', new Date(customer.updatedAt).toLocaleString('uk-UA'), true],
+    ['Створено', formatCardMoment(customer.createdAt), true],
+    ['Змінено', formatCardMoment(customer.updatedAt), true],
   ];
   return (
     <CardSection title="Реквізити">

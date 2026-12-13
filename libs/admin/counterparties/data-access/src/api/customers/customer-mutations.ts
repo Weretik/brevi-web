@@ -2,8 +2,8 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { customerListTag, changedCustomerTags } from '../../cache/customer-cache';
 import { customerApiError } from '../../errors/customer-api-error';
-import { customerBody } from '../../mappers/customer-body';
-import { mapCustomerDetail } from '../../mappers/customer-detail.mapper';
+import { customerBody } from '../../mappers/customers/customer-body';
+import { mapCustomerDetail } from '../../mappers/customers/customer-detail.mapper';
 
 import type { CreateCustomerIntent } from '../../models/create-customer-intent';
 import type { ReviseCustomerIntent } from '../../models/revise-customer-intent';

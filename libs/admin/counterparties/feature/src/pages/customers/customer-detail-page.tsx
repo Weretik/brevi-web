@@ -1,14 +1,9 @@
-import { CounterpartyFinance } from '@admin/accounting/feature';
-import { CustomerDeals } from '@admin/deals/feature';
-import { CustomerEmbroidery } from '@admin/embroidery/feature';
-import { CustomerProductionOrders } from '@admin/production/feature';
-import { CustomerQuotes } from '@admin/quotes/feature';
 import { useCardPeriod } from '@admin/shared/routing';
 import { CardPeriodFilter } from '@admin/shared/ui';
-import { CustomerTasks } from '@admin/tasks/feature';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
+import { CustomerTabContent } from './customer-tab-content';
 import { UnsavedClientDialog } from '../../components/changes/unsaved-client-dialog';
 import { CustomerCardDialogs } from '../../components/customer-card/customer-card-dialogs';
 import { CustomerCardHeader } from '../../components/customer-card/customer-card-header';
@@ -20,6 +15,15 @@ import { useCustomerDetail } from '../../hooks/customers/use-customer-detail';
 import { counterpartiesTabPath } from '../../model/counterparty-paths';
 
 import type { CustomerCardAccess } from '../../counterparties.routes';
+import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
+
+/** Tabs without the card period, with the line shown instead of the period filter. */
+const allTime: Partial<Record<CustomerTab, string>> = {
+  deals: '«Угоди» показано за весь час.',
+  finance: '«Фінанси» мають свій період у фільтрах нижче.',
+  notes: '«Нотатки» показано за весь час.',
+  history: '«Історія змін» показано за весь час.',
+};
 
 const noAccess: CustomerCardAccess = {
   quotes: false,
@@ -79,11 +83,9 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
               Клієнта збережено.
             </Alert>
           )}
-          {tab === 'finance' || tab === 'deals' ? (
+          {allTime[tab] ? (
             <Typography variant="body2" color="text.secondary">
-              {tab === 'deals'
-                ? '«Угоди» показано за весь час.'
-                : '«Фінанси» мають свій період у фільтрах нижче.'}
+              {allTime[tab]}
             </Typography>
           ) : (
             <CardPeriodFilter value={period} onChange={setPeriod} />
@@ -100,20 +102,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
               onTab={setTab}
             />
           )}
-          {tab === 'quotes' && (
-            <CustomerQuotes customerPublicId={customer.publicId} from={from} to={to} />
-          )}
-          {tab === 'orders' && (
-            <CustomerProductionOrders customerPublicId={customer.publicId} from={from} to={to} />
-          )}
-          {tab === 'tasks' && (
-            <CustomerTasks customerPublicId={customer.publicId} from={from} to={to} />
-          )}
-          {tab === 'embroidery' && (
-            <CustomerEmbroidery customerPublicId={customer.publicId} from={from} to={to} />
-          )}
-          {tab === 'deals' && <CustomerDeals customerPublicId={customer.publicId} />}
-          {tab === 'finance' && <CounterpartyFinance kind="Client" id={customer.publicId} />}
+          <CustomerTabContent tab={tab} customerPublicId={customer.publicId} from={from} to={to} />
         </Stack>
       )}
       {customer && (

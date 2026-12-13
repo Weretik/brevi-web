@@ -1,5 +1,5 @@
 import { mapCustomerSummary } from './customer-summary.mapper';
-import { integer, items, record } from '../validators/customer-response';
+import { integer, items, record } from '../../validators/customer-response';
 
 import type { CustomerPage } from '@admin/counterparties/model';
 import type { operations } from '@admin/shared/contracts';

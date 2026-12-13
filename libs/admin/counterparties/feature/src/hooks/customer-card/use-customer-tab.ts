@@ -3,9 +3,20 @@ import { useSearchParams } from 'react-router-dom';
 import type { CustomerCardAccess } from '../../counterparties.routes';
 
 export type CustomerTab =
-  'overview' | 'quotes' | 'orders' | 'tasks' | 'embroidery' | 'deals' | 'finance';
+  | 'overview'
+  | 'quotes'
+  | 'orders'
+  | 'tasks'
+  | 'embroidery'
+  | 'deals'
+  | 'finance'
+  | 'notes'
+  | 'history';
 
-const pages: Readonly<Record<Exclude<CustomerTab, 'overview'>, keyof CustomerCardAccess>> = {
+/** Tabs of the card itself, open to everyone who may open the card (CP-002). */
+type OwnTab = 'overview' | 'notes' | 'history';
+
+const pages: Readonly<Record<Exclude<CustomerTab, OwnTab>, keyof CustomerCardAccess>> = {
   quotes: 'quotes',
   orders: 'productionOrders',
   tasks: 'tasks',
@@ -14,13 +25,16 @@ const pages: Readonly<Record<Exclude<CustomerTab, 'overview'>, keyof CustomerCar
   finance: 'finance',
 };
 
-/** The tabs of a client card the user may open: «Огляд» always, the rest by «Права доступу». */
+/**
+ * The tabs of a client card the user may open: «Огляд», «Нотатки» and «Історія змін» always, the
+ * lists of other pages by «Права доступу».
+ */
 export function customerTabs(access: CustomerCardAccess): CustomerTab[] {
   return [
     'overview',
-    ...(Object.keys(pages) as Exclude<CustomerTab, 'overview'>[]).filter(
-      (tab) => access[pages[tab]],
-    ),
+    ...(Object.keys(pages) as Exclude<CustomerTab, OwnTab>[]).filter((tab) => access[pages[tab]]),
+    'notes',
+    'history',
   ];
 }
 

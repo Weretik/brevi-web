@@ -1,7 +1,7 @@
 import { adminApi, apiCall, apiClient, toAdminApiError } from '@admin/shared/api-client';
 
 import { supplierErrorMessages } from '../../errors/supplier-error-messages';
-import { mapSuppliers } from '../../mappers/suppliers.mapper';
+import { mapSuppliers } from '../../mappers/suppliers/suppliers.mapper';
 import { parseSupplierKeepinSyncResponse } from '../../validators/supplier-keepin-sync-response';
 import { parseSuppliersResponse } from '../../validators/suppliers-response';
 
