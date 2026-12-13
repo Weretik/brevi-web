@@ -2,7 +2,7 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { customerDetailTag, changedCustomerTags } from '../../cache/customer-cache';
 import { customerApiError } from '../../errors/customer-api-error';
-import { mapCustomerDetail } from '../../mappers/customer-detail.mapper';
+import { mapCustomerDetail } from '../../mappers/customers/customer-detail.mapper';
 
 import type { MergeCustomersIntent } from '../../models/merge-customers-intent';
 import type { CustomerEndpointBuilder } from '../base/customer-endpoint-builder';

@@ -8,6 +8,15 @@ export type { CustomerDraft } from './forms/customer-draft';
 export type { ContactDraft } from './forms/contact-draft';
 export { customerDraft, contactDraft } from './mappers/customer-drafts';
 export { customerErrors, contactErrors } from './validators/customer-validation';
+export type {
+  CustomerChange,
+  CustomerChangeAction,
+  CustomerChangeField,
+} from './entities/timeline/customer-change';
+export type { CustomerHistoryPage } from './entities/timeline/customer-history-page';
+export type { CustomerNote } from './entities/timeline/customer-note';
+export { describeCustomerChange, changeValue } from './mappers/describe-customer-change';
+export { formatCardDate, formatCardMoment } from './mappers/card-time';
 export type { CustomerKeepinSyncResult } from './entities/parties/customer-keepin-sync-result';
 export {
   describeCustomerKeepinSync,

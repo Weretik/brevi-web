@@ -11,6 +11,8 @@ const labels: Readonly<Record<CustomerTab, string>> = {
   deals: 'Угоди',
   calls: 'Дзвінки',
   finance: 'Фінанси',
+  notes: 'Нотатки',
+  history: 'Історія змін',
 };
 
 interface Props {

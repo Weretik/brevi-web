@@ -23,6 +23,7 @@ const fixture = vi.hoisted(() => ({
     keepinSyncedAt: null,
     canEdit: true,
     canMerge: false,
+    createdAt: '2021-05-06T08:30:00Z',
     contacts: [],
     externalIdentities: [],
   },
@@ -44,6 +45,46 @@ vi.mock('@admin/counterparties/data-access', () => ({
   useSaveCustomerContactMutation: () => [vi.fn(), { isLoading: false }],
   useMergeCustomersMutation: () => [vi.fn(), { isLoading: false }],
   useListCustomersQuery: () => ({ data: undefined, isLoading: false }),
+  useGetCustomerHistoryQuery: () => ({
+    currentData: {
+      items: [
+        {
+          occurredAt: '2026-12-13T12:30:00Z',
+          authorUserId: 7,
+          authorName: 'Анна Менеджер',
+          action: 'Changed',
+          subject: null,
+          changes: [{ field: 'Назва', from: 'Старе', to: 'Synthetic' }],
+        },
+        {
+          occurredAt: '2026-12-13T07:00:00Z',
+          authorUserId: null,
+          authorName: 'KeepinCRM',
+          action: 'Imported',
+          subject: null,
+          changes: [],
+        },
+      ],
+      total: 2,
+      page: 1,
+      pageSize: 20,
+    },
+    isFetching: false,
+    error: undefined,
+  }),
+  useGetCustomerNotesQuery: () => ({
+    currentData: [
+      {
+        publicId: '33333333-3333-4333-8333-333333333333',
+        text: 'Постійний клієнт з 2021',
+        source: 'keepincrm',
+        writtenAt: '2021-05-06T08:30:00Z',
+        authorName: 'Аня',
+      },
+    ],
+    isFetching: false,
+    error: undefined,
+  }),
 }));
 vi.mock('@admin/quotes/data-access', () => ({
   useListQuotesQuery: (query: unknown) => {
@@ -115,6 +156,16 @@ const all: CustomerCardAccess = {
   finance: true,
   deals: true,
   calls: true,
+};
+
+const noRights: CustomerCardAccess = {
+  quotes: false,
+  productionOrders: false,
+  tasks: false,
+  embroidery: false,
+  finance: false,
+  deals: false,
+  calls: false,
 };
 
 function Where() {
@@ -202,6 +253,30 @@ describe('client card (CARD-001)', () => {
     expect(screen.getByText(`Угоди клієнта ${fixture.customer.publicId}`)).toBeInTheDocument();
     expect(screen.getByText('«Угоди» показано за весь час.')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Період' })).not.toBeInTheDocument();
+  });
+
+  it('shows when the client was created, also for a client from KeepinCRM (CP-002)', () => {
+    openCard();
+    expect(screen.getByText(/Створено 06\.05\.2021/)).toBeInTheDocument();
+  });
+
+  it('opens «Історія змін» with who changed what and when (CP-002)', () => {
+    openCard(all, '?tab=history');
+    expect(screen.getByRole('tab', { name: 'Історія змін' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText('13.12.2026, 14:30 · Анна Менеджер')).toBeInTheDocument();
+    expect(screen.getByText('Змінено реквізити')).toBeInTheDocument();
+    expect(screen.getByText('Старе')).toBeInTheDocument();
+    expect(screen.getByText('Перенесено з KeepinCRM')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Період' })).not.toBeInTheDocument();
+  });
+
+  it('opens «Нотатки» with the notes from KeepinCRM even without other rights (CP-002)', () => {
+    openCard(noRights, '?tab=notes');
+    expect(screen.getByText('Постійний клієнт з 2021')).toBeInTheDocument();
+    expect(screen.getByText('06.05.2021, 11:30 · Аня · з KeepinCRM')).toBeInTheDocument();
   });
 
   it('starts a new КП linked to this client', () => {

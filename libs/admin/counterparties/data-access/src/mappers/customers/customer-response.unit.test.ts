@@ -71,6 +71,7 @@ describe('CRM response boundary', () => {
       ...summary,
       canEdit: true,
       canMerge: false,
+      createdAt: '2021-05-06T08:30:00+00:00',
       externalIdentities: [{ source: 'fixture', type: 'client', externalId: '17' }],
       contacts: [
         {
@@ -85,6 +86,7 @@ describe('CRM response boundary', () => {
     };
     const mapped = mapCustomerDetail(detail);
     expect(mapped.canMerge).toBe(false);
+    expect(mapped.createdAt).toBe('2021-05-06T08:30:00+00:00');
     expect(mapped.contacts[0]?.channels[0]?.value).toBe('+44 (20) 1234-5678');
     expect(() => mapCustomerDetail({ ...detail, canMerge: 'true' })).toThrow();
     expect(() => mapCustomerDetail({ ...detail, revision: 0 })).toThrow();

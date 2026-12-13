@@ -1,4 +1,4 @@
-import type { SuppliersResponse } from '../contracts/suppliers-response';
+import type { SuppliersResponse } from '../../contracts/suppliers-response';
 import type { Supplier } from '@admin/counterparties/model';
 
 export function mapSuppliers(value: SuppliersResponse): Supplier[] {
