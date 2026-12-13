@@ -58,6 +58,8 @@ const quote: Quote = {
         },
       ],
       lines: [],
+      decoration: null,
+      included: null,
     },
   ],
 };
