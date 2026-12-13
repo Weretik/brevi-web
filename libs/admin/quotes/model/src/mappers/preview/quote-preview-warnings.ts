@@ -16,16 +16,18 @@ const position = (index: number) => String(index + 1).padStart(2, '0');
 export function quotePreviewWarnings(quote: Quote): QuotePreviewWarning[] {
   const warnings: QuotePreviewWarning[] = [];
   quote.items.forEach((item, index) => {
-    const priced = item.options.some((option) =>
-      Object.values(option.prices).some((price) => price.shown && (price.amount ?? 0) > 0),
-    );
+    const priced =
+      (item.decoration?.total ?? 0) > 0 ||
+      item.options.some((option) =>
+        Object.values(option.prices).some((price) => price.shown && (price.amount ?? 0) > 0),
+      );
     if (!priced)
       warnings.push({
         key: `price:${item.id}`,
         title: `Позиція ${position(index)} не потрапить у PDF`,
         text: `«${item.name}»: немає жодної показаної ціни.`,
       });
-    else if (!item.photoUrl?.trim())
+    else if (!item.photoUrl?.trim() && item.kind !== 'Decoration')
       warnings.push({
         key: `photo:${item.id}`,
         title: `Позиція ${position(index)} без фото`,

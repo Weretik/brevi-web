@@ -62,6 +62,8 @@ const defaults: Readonly<Record<string, Readonly<Record<string, readonly AccessA
     'content-certificates': VE,
     'background-tasks': VCE,
     'activity-log': V,
+    calls: V,
+    'telephony-settings': VE,
   },
   Manager: {
     'desk-sales': V,
@@ -72,6 +74,7 @@ const defaults: Readonly<Record<string, Readonly<Record<string, readonly AccessA
     embroidery: All,
     tasks: VE,
     deals: V,
+    calls: V,
     'production-orders': All,
     'fabric-stock': All,
     'fabric-plan-fact': V,

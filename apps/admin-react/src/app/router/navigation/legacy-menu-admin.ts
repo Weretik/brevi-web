@@ -63,6 +63,12 @@ export const adminGroups: readonly LegacyNavigationGroup[] = [
         access: 'activity-log',
       },
       {
+        id: 'telephony-settings',
+        label: 'Телефонія Binotel',
+        path: '/admin/telephony',
+        access: 'telephony-settings',
+      },
+      {
         id: 'access-rights',
         label: 'Права доступу',
         path: '/admin/access',

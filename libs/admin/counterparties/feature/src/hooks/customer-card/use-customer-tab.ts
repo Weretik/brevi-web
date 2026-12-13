@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import type { CustomerCardAccess } from '../../counterparties.routes';
 
 export type CustomerTab =
-  'overview' | 'quotes' | 'orders' | 'tasks' | 'embroidery' | 'deals' | 'finance';
+  'overview' | 'quotes' | 'orders' | 'tasks' | 'embroidery' | 'deals' | 'calls' | 'finance';
 
 const pages: Readonly<Record<Exclude<CustomerTab, 'overview'>, keyof CustomerCardAccess>> = {
   quotes: 'quotes',
@@ -11,6 +11,7 @@ const pages: Readonly<Record<Exclude<CustomerTab, 'overview'>, keyof CustomerCar
   tasks: 'tasks',
   embroidery: 'embroidery',
   deals: 'deals',
+  calls: 'calls',
   finance: 'finance',
 };
 
