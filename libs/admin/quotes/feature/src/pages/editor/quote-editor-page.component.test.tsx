@@ -40,6 +40,7 @@ const quote: Quote = {
       photoUrl: null,
       season: null,
       supplierUrl: null,
+      supplierName: null,
       options: [
         {
           id: 20,
@@ -181,6 +182,7 @@ vi.mock('@admin/embroidery/data-access', () => ({
 }));
 vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: () => ({ data: undefined }),
+  useListSuppliersQuery: () => ({ data: [{ id: 5, name: 'Спецтекстиль' }] }),
 }));
 
 function ListPage() {
@@ -320,6 +322,14 @@ describe('КП editor', () => {
     expect(await screen.findByLabelText('Позиція 2: Разова позиція')).toBeVisible();
     const problems = screen.getByLabelText('Перед надсиланням');
     expect(problems).toHaveTextContent('02 Без назви: Вкажіть назву разової позиції.');
+  });
+
+  it('lets a one-off PPE take a supplier name typed by hand', async () => {
+    renderEditor();
+    fireEvent.click(await screen.findByRole('button', { name: 'Разовий товар ЗІЗ' }));
+    const field = await screen.findByRole('combobox', { name: 'Постачальник' });
+    fireEvent.change(field, { target: { value: 'Новий постачальник' } });
+    expect(field).toHaveValue('Новий постачальник');
   });
 
   it('opens the «Виріб з нуля» panel from the «Новий виріб» tile', async () => {

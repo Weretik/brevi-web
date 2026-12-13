@@ -41,10 +41,10 @@ export {
 export {
   catalogItemDraft,
   emptyQuoteDraft,
-  oneOffItemDraft,
   quoteToDraft,
   variantOptionDraft,
 } from './mappers/editor/draft/quote-draft-mapper';
+export { oneOffItemDraft } from './mappers/editor/draft/quote-new-item-drafts';
 export {
   addQuoteOptions,
   moveQuoteItem,

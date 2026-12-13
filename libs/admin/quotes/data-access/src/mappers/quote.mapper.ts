@@ -60,6 +60,7 @@ const item = (value: Schemas['QuoteItemResponse']): QuoteItem => ({
   photoUrl: value.photoUrl ?? null,
   season: value.season ?? null,
   supplierUrl: value.supplierUrl ?? null,
+  supplierName: value.supplierName ?? null,
   options: value.options.map(option),
   lines: value.lines.map((line) => ({
     kind: line.kind as QuoteItemLineKind,

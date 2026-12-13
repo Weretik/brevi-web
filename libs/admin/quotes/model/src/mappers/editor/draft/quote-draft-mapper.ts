@@ -1,3 +1,4 @@
+import { nextKey, tiers } from './quote-new-item-drafts';
 import { priceInputText } from './quote-price-text';
 import { quoteItemSubtitles } from '../../../forms/editor/quote-draft';
 
@@ -5,22 +6,13 @@ import type {
   QuoteCatalogProduct,
   QuoteCatalogVariant,
 } from '../../../entities/items/quote-catalog';
-import type { Quote, QuoteItem, QuoteOption, QuoteTier } from '../../../entities/quote/quote';
+import type { Quote, QuoteItem, QuoteOption } from '../../../entities/quote/quote';
 import type {
   QuoteDraft,
   QuoteItemDraft,
   QuoteOptionDraft,
   QuotePriceDraft,
 } from '../../../forms/editor/quote-draft';
-
-let sequence = 0;
-const nextKey = (prefix: string) => `${prefix}-${++sequence}`;
-
-const tiers = <T>(make: (tier: QuoteTier) => T): Readonly<Record<QuoteTier, T>> => ({
-  retail: make('retail'),
-  wholesale: make('wholesale'),
-  large: make('large'),
-});
 
 export function emptyQuoteDraft(): QuoteDraft {
   return {
@@ -73,6 +65,7 @@ function itemDraft(item: QuoteItem): QuoteItemDraft {
     photoUrl: item.photoUrl,
     season: item.season,
     supplierUrl: item.supplierUrl ?? '',
+    supplierName: item.supplierName ?? '',
     options: item.options.map(optionDraft),
     lines: item.lines,
   };
@@ -158,42 +151,8 @@ export function catalogItemDraft(
     photoUrl: product.photoUrl,
     season: product.season,
     supplierUrl: '',
+    supplierName: '',
     options,
-    lines: [],
-  };
-}
-
-/** «Додати разовий ЗІЗ»: a position that is not in the Catalog, with manual prices. */
-export function oneOffItemDraft(): QuoteItemDraft {
-  return {
-    key: nextKey('item'),
-    id: null,
-    kind: 'OneOffPpe',
-    productId: null,
-    code: null,
-    name: '',
-    subtitle: quoteItemSubtitles.OneOffPpe,
-    description: '',
-    siteUrl: null,
-    photoUrl: null,
-    season: null,
-    supplierUrl: '',
-    options: [
-      {
-        key: nextKey('option'),
-        id: null,
-        articleId: null,
-        fabricId: null,
-        title: 'Ціна',
-        details: null,
-        fabricInfo: null,
-        isRecommended: false,
-        prices: tiers(() => ({ source: null, manual: '', shown: true })),
-        manualReason: '',
-        manualBy: null,
-        fabrics: [],
-      },
-    ],
     lines: [],
   };
 }

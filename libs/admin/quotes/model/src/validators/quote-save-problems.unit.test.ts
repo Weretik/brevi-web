@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { quoteDraftErrors } from './quote-draft-validation';
 import { quoteSaveProblems } from './quote-save-problems';
-import { emptyQuoteDraft, oneOffItemDraft } from '../mappers/editor/draft/quote-draft-mapper';
+import { emptyQuoteDraft } from '../mappers/editor/draft/quote-draft-mapper';
+import { oneOffItemDraft } from '../mappers/editor/draft/quote-new-item-drafts';
 
 describe('quoteSaveProblems', () => {
   it('names the client and each item by its position', () => {

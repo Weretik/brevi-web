@@ -182,6 +182,7 @@ export function customSewingItemDraft(
     photoUrl: previous?.photoUrl ?? null,
     season: model?.season ?? null,
     supplierUrl: '',
+    supplierName: '',
     options,
     lines,
   };

@@ -47,6 +47,8 @@ export interface QuoteItemDraft {
   readonly photoUrl: string | null;
   readonly season: string | null;
   readonly supplierUrl: string;
+  /** «Постачальник» of a one-off PPE: a name picked from the suppliers or typed. */
+  readonly supplierName: string;
   readonly options: readonly QuoteOptionDraft[];
   /** Accessories and operations of a «Виріб з нуля», changed only in its composition panel. */
   readonly lines: readonly QuoteItemLine[];
