@@ -46,7 +46,13 @@ export function QuoteEditorItems({ editor, fabricFacts, onOpenSupplier, onPanel 
           onOptionChange={(optionKey, change) => editor.updateOption(item.key, optionKey, change)}
           onRecommend={(optionKey) => editor.recommend(item.key, optionKey)}
           onRemoveOption={(optionKey) => editor.removeOption(item.key, optionKey)}
-          onAddFabric={() => onPanel({ kind: 'fabric', itemKey: item.key })}
+          onAddFabric={() =>
+            onPanel(
+              item.kind === 'CustomSewing'
+                ? { kind: 'custom', itemKey: item.key, addVariant: true }
+                : { kind: 'fabric', itemKey: item.key },
+            )
+          }
           onEditComposition={() => onPanel({ kind: 'custom', itemKey: item.key })}
           onChangePhoto={() => onPanel({ kind: 'photo', itemKey: item.key })}
           onShowChanges={() => onPanel({ kind: 'changes', itemKey: item.key })}

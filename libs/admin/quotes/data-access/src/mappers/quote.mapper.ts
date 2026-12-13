@@ -41,6 +41,7 @@ const option = (value: Schemas['QuoteOptionResponse']): QuoteOption => ({
   manualAt: value.manualAt ?? null,
   pricesTakenAt: value.pricesTakenAt ?? null,
   fabricMeters: value.fabricMeters ?? null,
+  fullCost: value.fullCost ?? null,
   fabrics: value.fabrics.map((fabric) => ({
     fabricId: fabric.fabricId,
     name: fabric.name,

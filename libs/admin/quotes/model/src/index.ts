@@ -26,6 +26,7 @@ export {
   recommendCustomVariant,
   removeCustomFabric,
   removeCustomVariant,
+  replaceCustomFabric,
   setCustomFabricMeters,
 } from './mappers/editor/custom-sewing/quote-custom-sewing-edits';
 export {
@@ -58,6 +59,7 @@ export {
 } from './mappers/editor/draft/quote-draft-edits';
 export {
   formatQuotePrice,
+  quoteCostText,
   parseQuotePrice,
   priceInputText,
 } from './mappers/editor/draft/quote-price-text';

@@ -56,6 +56,7 @@ function optionDraft(option: QuoteOption): QuoteOptionDraft {
     manualReason: option.manualReason ?? '',
     manualBy: option.manualByName,
     fabrics: option.fabrics,
+    fullCost: option.fullCost,
   };
 }
 
@@ -116,8 +117,26 @@ export function variantOptionDraft(
     manualReason: '',
     manualBy: null,
     fabrics: [],
+    fullCost: null,
   };
 }
+
+/** The single «Ціна» row of a PPE item. */
+const priceOptionDraft = (prices: QuoteOptionDraft['prices']): QuoteOptionDraft => ({
+  key: nextKey('option'),
+  id: null,
+  articleId: null,
+  fabricId: null,
+  title: 'Ціна',
+  details: null,
+  fabricInfo: null,
+  isRecommended: false,
+  prices,
+  manualReason: '',
+  manualBy: null,
+  fabrics: [],
+  fullCost: null,
+});
 
 /** A new item from the «Додати товар» panel: a model with the chosen fabrics, or a PPE. */
 export function catalogItemDraft(
@@ -129,22 +148,7 @@ export function catalogItemDraft(
       ? variants.map((variant, index) =>
           variantOptionDraft(variant, index === 0 && variants.length > 1),
         )
-      : [
-          {
-            key: nextKey('option'),
-            id: null,
-            articleId: null,
-            fabricId: null,
-            title: 'Ціна',
-            details: null,
-            fabricInfo: null,
-            isRecommended: false,
-            prices: tiers((tier) => catalogPrice(product.prices?.[tier] ?? null)),
-            manualReason: '',
-            manualBy: null,
-            fabrics: [],
-          },
-        ];
+      : [priceOptionDraft(tiers((tier) => catalogPrice(product.prices?.[tier] ?? null)))];
   return {
     key: nextKey('item'),
     id: null,
@@ -178,22 +182,7 @@ export function oneOffItemDraft(): QuoteItemDraft {
     photoUrl: null,
     season: null,
     supplierUrl: '',
-    options: [
-      {
-        key: nextKey('option'),
-        id: null,
-        articleId: null,
-        fabricId: null,
-        title: 'Ціна',
-        details: null,
-        fabricInfo: null,
-        isRecommended: false,
-        prices: tiers(() => ({ source: null, manual: '', shown: true })),
-        manualReason: '',
-        manualBy: null,
-        fabrics: [],
-      },
-    ],
+    options: [priceOptionDraft(tiers(() => ({ source: null, manual: '', shown: true })))],
     lines: [],
   };
 }

@@ -8,6 +8,11 @@ export function formatQuotePrice(value: number | null | undefined): string {
   return value === null || value === undefined ? '—' : formatter.format(value);
 }
 
+/** «Собівартість 1 364,50 грн» under a row priced by the formula, for the manager only (R-36); null when unknown. */
+export function quoteCostText(value: number | null): string | null {
+  return value === null ? null : `Собівартість ${formatter.format(value)} грн`;
+}
+
 /** Reads a typed price («1 364,5» or «1364.50»); null when the text is not a price. */
 export function parseQuotePrice(text: string): number | null {
   const normalized = text.replace(/\s/g, '').replace(',', '.');

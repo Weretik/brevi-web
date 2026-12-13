@@ -130,6 +130,7 @@ export function pricedOptionDraft(
     manualReason: '',
     manualBy: null,
     fabrics: named,
+    fullCost: priced?.fullCost ?? null,
   };
 }
 
