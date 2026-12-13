@@ -24,7 +24,7 @@ libs/admin/warehouse/model/src/
   entities/movements/fabric-movement.ts   # movement row and page, kinds, filters
   entities/operations/stock-operation.ts  # opening, receipt, issue, adjustment, edit, void, restore bodies, limits
   entities/consumption/                   # «Зведення витрати»
-  entities/issues/item-fabric.ts          # item fabric card, plan parts with layers, issues with plan and fact
+  entities/issues/item-fabric.ts          # item fabric card, availability pair, plan parts with layers, issues with plan and fact
   forms/item-issue/                       # issue by cutting: purposes, P × n / N, check step, body, shortage
   forms/stock-operations/                 # form values, defaults, bodies, balance after an issue, adjustment change
   forms/movement-edit/                    # edit of one movement: signs by kind, validation, effect, body
@@ -44,7 +44,7 @@ libs/admin/warehouse/model/src/
   entities/transfer/, mappers/transfer/v133-export.ts # «Перенесення з v133»: result, JSONL files → transfer body
 libs/admin/warehouse/data-access/src/
   api/warehouse-base-api.ts, api/fabric-stock.api.ts # endpoints and hooks on adminApi
-  api/item-fabric.api.ts                  # issue-items search, item card (orders or stock), issue, «Оновити план», «Сторно видачі»
+  api/item-fabric.api.ts                  # issue-items search, «Нове завдання» availability of the asked fabric and colour pairs (`getFabricAvailability`), item card (orders or stock), issue, «Оновити план», «Сторно видачі»
   api/stock-reports.api.ts, mappers/stock-reports.mapper.ts # the four reports
   mappers/fabric-stock.mapper.ts, mappers/item-fabric.mapper.ts # runtime-checked responses
   api/stock-transfer.api.ts, mappers/stock-transfer.mapper.ts # «Перенесення з v133» check and transfer

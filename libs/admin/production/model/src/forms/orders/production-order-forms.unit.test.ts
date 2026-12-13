@@ -16,7 +16,13 @@ import {
 import { toggleStage } from '../../entities/orders/production-tracking';
 import { productionOrdersCsv } from '../../queries/orders/production-orders-csv';
 import { parseProductionOrderImportFile } from '../../validators/production-order-import-file';
-import { plannedFabricMeters } from '../order-create/fabric-breakdown';
+import { plannedFabricMeters } from '../order-create/fabric/fabric-breakdown';
+import {
+  addOrderLine,
+  addedLines,
+  createOrderLine,
+  removeOrderLine,
+} from '../order-create/items/order-create-lines';
 import { validateWorkshopSettings, workshopSettingsBody } from '../settings/workshop-settings-form';
 
 import type { ProductionItem, ProductionOrder } from '../../entities/orders/production-order';
@@ -53,6 +59,7 @@ const draft: ProductionQuoteDraft = {
           wholesale: 800,
           large: 700,
           sewingRate: null,
+          layers: [],
         },
       ],
     },
@@ -74,6 +81,8 @@ describe('production order forms', () => {
     const values = createOrderFormValues(draft, '2026-11-04');
     expect(values).not.toHaveProperty('priceTier');
     expect(values.lines.map((x) => x.optionId)).toEqual([21, null]);
+    expect(values.lines.map((x) => x.include)).toEqual([false, false]);
+    values.lines.forEach((line) => (line.include = true));
 
     const errors = validateCreateOrder(values);
     expect(errors.lines[11]).toMatchObject({
@@ -93,7 +102,7 @@ describe('production order forms', () => {
       mainColor: ' чорний ',
       additionalColors: ['', 'червоний'],
     };
-    values.lines[1].include = false;
+    values.lines[0].include = true;
     expect(hasCreateOrderErrors(validateCreateOrder(values))).toBe(false);
 
     const body = createOrderBody(draft, values, 'req-1');
@@ -139,6 +148,7 @@ describe('production order forms', () => {
         lines: [
           {
             ...values.lines[0],
+            include: true,
             values: {
               ...line,
               applications: [line.applications[0], { ...line.applications[0], kind: 'Print' }],
@@ -165,12 +175,12 @@ describe('production order forms', () => {
       ],
       [expect.objectContaining({ embroidery: null })],
     ]);
-    expect(values.lines.map((x) => x.values.dueDate)).toEqual(['2026-12-02', '2026-12-02']);
-    expect(values.bulk).toEqual({ dueDate: '2026-12-02', mainColor: '' });
+    expect(values.lines.map((x) => x.values.dueDate)).toEqual(['2026-12-14', '2026-12-14']);
   });
 
   it('does not send a blank application but sends a filled one', () => {
     const values = createOrderFormValues(draft, '2026-11-04');
+    values.lines[0].include = true;
     values.lines[0].values = { ...values.lines[0].values, quantity: '1', mainColor: 'Сірий' };
     expect(createOrderBody(draft, values, 'r').items[0].details.applications).toEqual([]);
     values.lines[0].values.applications[0].place = 'Спина';
@@ -179,10 +189,25 @@ describe('production order forms', () => {
     ]);
   });
 
-  it('asks for at least one item', () => {
+  it('starts with no items and asks for at least one', () => {
     const values = createOrderFormValues(draft, '2026-11-04');
-    values.lines.forEach((line) => (line.include = false));
-    expect(validateCreateOrder(values).form).toBe('Оберіть хоча б одну позицію.');
+    expect(addedLines(values.lines)).toEqual([]);
+    expect(validateCreateOrder(values).form).toBe('Додайте хоча б один товар із КП.');
+  });
+
+  it('adds items one by one in the order they were added and takes one out without keeping its data', () => {
+    const values = createOrderFormValues(draft, '2026-11-04');
+    const second = addOrderLine(addOrderLine(values.lines, 12), 11);
+    expect(addedLines(second).map((x) => x.quoteItemId)).toEqual([12, 11]);
+    expect(addOrderLine(second, 12)).toEqual(second);
+
+    const typed = second.map((x) =>
+      x.quoteItemId === 12 ? { ...x, values: { ...x.values, quantity: '5' } } : x,
+    );
+    const fresh = createOrderLine(draft, draft.items[1], '2026-11-04');
+    const removed = removeOrderLine(typed, fresh);
+    expect(addedLines(removed).map((x) => x.quoteItemId)).toEqual([11]);
+    expect(removed.find((x) => x.quoteItemId === 12)?.values.quantity).toBe('');
   });
 
   it('does not send a sewing rate for someone who does not see it', () => {

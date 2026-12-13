@@ -1,14 +1,17 @@
-import { Alert, Box, Paper, Stack } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { useState } from 'react';
 
 import { ProductionOrderCreateBar } from './production-order-create-bar';
-import { ProductionOrderCreateBulk } from './production-order-create-bulk';
 import { ProductionOrderCreateHeader } from './production-order-create-header';
 import { ProductionOrderCreateUploads } from './production-order-create-uploads';
-import { useProductionColors } from '../../../hooks/order-items/use-production-colors';
+import { ProductionOrderCreateFabric } from '../fabric/production-order-create-fabric';
+import { ProductionOrderCreateAddDialog } from '../line/production-order-create-add-dialog';
 import { ProductionOrderCreateFiles } from '../line/production-order-create-files';
 import { ProductionOrderCreateLine } from '../line/production-order-create-line';
+import { ProductionOrderCreatePreview } from '../preview/production-order-create-preview';
 
-import type { useProductionOrderCreate } from '../../../hooks/order-editor/use-production-order-create';
+import type { useProductionOrderCreate } from '../../../hooks/order-create/use-production-order-create';
 import type { CreateOrderFormValues, ProductionQuoteDraft } from '@admin/production/model';
 
 interface Props {
@@ -17,29 +20,21 @@ interface Props {
   values: CreateOrderFormValues;
 }
 
-/** The create form: header, «Для всіх позицій», a card per КП item, other documents, the sticky bar. */
+/**
+ * The create form: header, the items added with «Додати товар», the fabric of the task, other documents and the
+ * bar with «Попередній перегляд». The preview is the next step; nothing is sent before it.
+ */
 export function ProductionOrderCreateForm({ create, draft, values }: Props) {
-  const colors = useProductionColors();
+  const [adding, setAdding] = useState(false);
   const { errors } = create;
   const locked = create.saving || Boolean(create.createdOrder);
-  return (
-    <Box
-      component="form"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void create.submit();
-      }}
-    >
+  const left = draft.items.filter(
+    (item) => !create.added.some((x) => x.quoteItemId === item.quoteItemId),
+  );
+
+  if (create.stage === 'preview' && create.preview)
+    return (
       <Stack sx={{ gap: 2 }}>
-        {create.message && <Alert severity="error">{create.message}</Alert>}
-        {errors.form && <Alert severity="error">{errors.form}</Alert>}
-        <ProductionOrderCreateHeader
-          values={values}
-          errors={errors.header}
-          disabled={locked}
-          onChange={create.change}
-        />
         {create.createdOrder && (
           <ProductionOrderCreateUploads
             orderNumber={create.createdOrder.number}
@@ -49,22 +44,43 @@ export function ProductionOrderCreateForm({ create, draft, values }: Props) {
             onOpen={create.openCreated}
           />
         )}
-        {draft.items.length > 0 && (
-          <ProductionOrderCreateBulk
-            bulk={values.bulk}
-            colors={colors}
-            disabled={locked}
-            onChange={(bulk) => create.change({ ...values, bulk })}
-            onApply={create.applyToAll}
-          />
-        )}
+        <ProductionOrderCreatePreview create={create} order={create.preview} values={values} />
+      </Stack>
+    );
+
+  return (
+    <Box
+      component="form"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        create.review();
+      }}
+    >
+      <Stack sx={{ gap: 2 }}>
+        {create.message && <Alert severity="error">{create.message}</Alert>}
+        <ProductionOrderCreateHeader
+          values={values}
+          errors={errors.header}
+          disabled={locked}
+          onChange={create.change}
+        />
         {draft.items.length === 0 && (
           <Alert severity="warning">У КП немає пошиву, тож передавати в цех нічого.</Alert>
         )}
-        {draft.items.map((item) => {
-          const line = values.lines.find((x) => x.quoteItemId === item.quoteItemId);
+        {create.added.length === 0 && draft.items.length > 0 && (
+          <Paper variant="outlined" sx={{ p: 3, textAlign: 'center' }}>
+            <Typography color="text.secondary">
+              У завданні ще немає товарів. Додайте позицію з КП і заповніть її: тканину, колір,
+              кількість, розміри й нанесення.
+            </Typography>
+          </Paper>
+        )}
+        {errors.form && <Alert severity="error">{errors.form}</Alert>}
+        {create.added.map((line) => {
+          const item = draft.items.find((x) => x.quoteItemId === line.quoteItemId);
           return (
-            line && (
+            item && (
               <ProductionOrderCreateLine
                 key={item.quoteItemId}
                 item={item}
@@ -72,13 +88,26 @@ export function ProductionOrderCreateForm({ create, draft, values }: Props) {
                 errors={errors.lines[item.quoteItemId]}
                 disabled={locked}
                 onChange={(next) => create.changeLine(item.quoteItemId, next)}
+                onRemove={() => create.removeItem(item.quoteItemId)}
               />
             )
           );
         })}
+        {draft.items.length > 0 && (
+          <Button
+            variant="outlined"
+            startIcon={<AddIcon />}
+            disabled={locked || left.length === 0}
+            sx={{ alignSelf: 'flex-start' }}
+            onClick={() => setAdding(true)}
+          >
+            Додати товар
+          </Button>
+        )}
+        <ProductionOrderCreateFabric {...create.fabric} />
         <Paper variant="outlined" sx={{ p: 2 }}>
           <ProductionOrderCreateFiles
-            label="Додати інші документи"
+            label="Додати інші документи завдання"
             files={values.extraFiles}
             disabled={locked}
             onChange={(extraFiles) => create.change({ ...values, extraFiles })}
@@ -88,10 +117,15 @@ export function ProductionOrderCreateForm({ create, draft, values }: Props) {
           filled={create.progress.filled}
           total={create.progress.total}
           saving={create.saving}
-          created={Boolean(create.createdOrder)}
-          noItems={draft.items.length === 0}
+          noItems={create.added.length === 0}
         />
       </Stack>
+      <ProductionOrderCreateAddDialog
+        open={adding}
+        items={left}
+        onPick={create.addItem}
+        onClose={() => setAdding(false)}
+      />
     </Box>
   );
 }

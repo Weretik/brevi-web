@@ -26,6 +26,8 @@ interface Props {
   today: string;
   /** The passport pages follow this sheet: the form prints the «Паспорт моделі» line. */
   withPassport?: boolean;
+  /** Replaces «Ц-00071» while the task has no number yet (the preview before «Відправити в цех»). */
+  taskNumber?: string;
 }
 
 /**
@@ -39,6 +41,7 @@ export function ProductionOrderSheet({
   printedAt,
   today,
   withPassport = false,
+  taskNumber,
 }: Props) {
   const { description } = item;
   const colors = [item.mainColor, ...item.additionalColors];
@@ -46,7 +49,7 @@ export function ProductionOrderSheet({
     <Box component="section" className="po-sheet" sx={sheetSx}>
       <div className="po-head">
         <span>{formatSheetQuote(order.quoteNumber)}</span>
-        <span>Номер завдання: {formatTaskNumber(order.number)}</span>
+        <span>Номер завдання: {taskNumber ?? formatTaskNumber(order.number)}</span>
         <span>Відмітка часу: {formatSheetTimestamp(printedAt)}</span>
       </div>
       <h2>ЗАВДАННЯ НА ВИРОБНИЦТВО</h2>

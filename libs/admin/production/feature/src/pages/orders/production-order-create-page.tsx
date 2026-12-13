@@ -5,7 +5,7 @@ import { Alert, Box, Button, CircularProgress, LinearProgress, Stack } from '@mu
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { ProductionOrderCreateForm } from '../../components/order-create/form/production-order-create-form';
-import { useProductionOrderCreate } from '../../hooks/order-editor/use-production-order-create';
+import { useProductionOrderCreate } from '../../hooks/order-create/use-production-order-create';
 
 import type { ProductionOrderActor } from '@admin/production/model';
 

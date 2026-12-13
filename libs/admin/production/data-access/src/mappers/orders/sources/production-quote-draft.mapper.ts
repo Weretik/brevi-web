@@ -1,4 +1,5 @@
 import {
+  decimal,
   integer,
   list,
   nonEmptyText,
@@ -50,6 +51,16 @@ export function mapProductionQuoteDraft(value: unknown): ProductionQuoteDraft {
             wholesale: nullableNumber(x['wholesale'], 'опт'),
             large: nullableNumber(x['large'], 'великий опт'),
             sewingRate: nullableNumber(x['sewingRate'], 'розцінка'),
+            // Optional for a backend that does not send it yet.
+            layers: list(x['layers'] ?? [], 'додаткові тканини').map((layer) => {
+              const y = record(layer, 'додаткова тканина');
+              return {
+                purpose: nonEmptyText(y['purpose'], 'призначення'),
+                code: nullableText(y['code'], 'код тканини'),
+                name: nullableText(y['name'], 'тканина'),
+                perItem: decimal(y['perItem'], 'норма на виріб'),
+              };
+            }),
           };
         }),
       };
