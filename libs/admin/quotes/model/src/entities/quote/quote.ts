@@ -1,8 +1,10 @@
+import type { QuoteDecorationRow, QuoteIncludedDecoration } from '../items/quote-decoration';
 import type { QuoteIntroduction } from '../settings/quote-introduction';
 
 export type QuoteKind = 'Request' | 'Introduction';
 export type QuoteStatus = 'Draft' | 'Sent';
-export type QuoteItemKind = 'Sewing' | 'Ppe' | 'OneOffPpe' | 'CustomSewing' | 'Embroidery';
+export type QuoteItemKind =
+  'Sewing' | 'Ppe' | 'OneOffPpe' | 'CustomSewing' | 'Embroidery' | 'Decoration';
 /** `Service` is a «послуга» of a Catalog model (by its code); `Fabric` an extra shared fabric such as a lining. */
 export type QuoteItemLineKind = 'Accessory' | 'Operation' | 'Service' | 'Fabric';
 
@@ -76,6 +78,9 @@ export interface QuoteItem {
   readonly options: readonly QuoteOption[];
   /** Accessories and operations of a «Виріб з нуля»; empty for other items. */
   readonly lines: readonly QuoteItemLine[];
+  /** The row of a `Decoration` item; null otherwise. */
+  readonly decoration: QuoteDecorationRow | null;
+  readonly included: QuoteIncludedDecoration | null;
 }
 
 export interface Quote {
@@ -143,27 +148,6 @@ export interface QuoteListQuery {
   /** Created in this period, Kyiv days (`yyyy-mm-dd`). */
   readonly from?: string;
   readonly to?: string;
-}
-
-export type QuoteEventKind =
-  | 'Created'
-  | 'Saved'
-  | 'Sent'
-  | 'Repriced'
-  | 'ResponsibleChanged'
-  | 'Archived'
-  | 'Restored'
-  | 'Copied'
-  | 'Imported'
-  | 'EmbroideryAdded';
-
-/** A line of «Історія змін». */
-export interface QuoteEvent {
-  readonly id: number;
-  readonly kind: QuoteEventKind;
-  readonly at: string;
-  readonly actor: QuotePerson;
-  readonly details: string | null;
 }
 
 /** The signed-in staff member: a Manager works with own КП; Director and Admin see all. */

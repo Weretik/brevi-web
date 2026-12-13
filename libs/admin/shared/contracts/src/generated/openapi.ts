@@ -706,6 +706,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/warehouse/orders/fabric-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock, held by open tasks and free for the asked fabric and colour pairs; reads only */
+        get: operations["getFabricAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/warehouse/orders/{id}/items/{itemId}/fabric-issues": {
         parameters: {
             query?: never;
@@ -2364,7 +2381,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload a file of the order or of one item to the CDN (up to 20 MB, any type) */
+        /** Upload a file of the order or of one item to the CDN (up to 100 MB, any type) */
         post: operations["uploadProductionOrderFile"];
         delete?: never;
         options?: never;
@@ -5308,6 +5325,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/counterparties/customers/{customerId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get customer change history
+         * @description Admin or Manager (owned clients). Every change of the card, newest first: when, who (a staff account, or KeepinCRM for the sync), what (changed fields with before and after). Kept for the life of the client.
+         */
+        get: operations["getCounterpartyCustomerHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get customer notes
+         * @description Admin or Manager (owned clients). The client's notes, such as KeepinCRM comments and extra fields, newest first, at most 500.
+         */
+        get: operations["getCounterpartyCustomerNotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/counterparties/customers/{customerId}/merge": {
         parameters: {
             query?: never;
@@ -5484,6 +5541,134 @@ export interface paths {
          * @description Page access:deals, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM agreement, archived ones too (GET /agreements, 25 a page, paced under KeepinCRM's 100 requests a minute), and adds or refreshes the deals by the agreement id in one save: a repeat adds nothing and leaves unchanged deals untouched. Clients are matched by their KeepinCRM id in «Клієнти»; deals without a match keep the client's name only. 409 while another KeepinCRM import or sync runs (one shared lock for every KeepinCRM reader); 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.
          */
         post: operations["importDealsFromKeepinCrm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/customers/{customerId}/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page of a client's calls, newest first
+         * @description Client card tab «Дзвінки» (TEL-001 R-06), page access:calls. The calls of every phone of the client's contacts, matched by the last 9 digits. kind: all (default), incoming, outgoing or missed (incoming and not answered). connected and hasPhones explain an empty list.
+         */
+        get: operations["getCustomerCalls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/calls/{id}/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A fresh link to a call recording
+         * @description «Слухати» on the client card tab «Дзвінки» (TEL-001 R-08), page access:calls. Asks Binotel for the recording link at this moment (its links expire). 409 when the call has no recording; 503 when Binotel is not connected or fails.
+         */
+        get: operations["getCallRecording"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Internal numbers of managers and numbers seen without one
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings: each mapping with its call count and the employee name Binotel sent last, and the numbers seen in calls that no staff member is tied to.
+         */
+        get: operations["getInternalLines"];
+        put?: never;
+        /**
+         * Tie an internal number to a manager
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings, action edit. The number is unique (409 when already tied); the staff member must be an active user.
+         */
+        post: operations["createInternalLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/lines/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff an internal number can be tied to
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings: active users with the Admin or Manager role, by name.
+         */
+        get: operations["getTelephonyStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/lines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tie an internal number to another manager
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings, action edit.
+         */
+        put: operations["updateInternalLine"];
+        post?: never;
+        /**
+         * Untie an internal number
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings, action edit. Calls of the number show Binotel's employee name again.
+         */
+        delete: operations["deleteInternalLine"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Binotel connection and how far calls are loaded
+         * @description «Телефонія Binotel» (TEL-001 R-10), page access:telephony-settings: whether key, secret and webhook token are set (never their values), up to when recent calls are loaded, how far back the history reached, the last run and its error, and the number of calls.
+         */
+        get: operations["getTelephonyStatus"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7454,6 +7639,9 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        CallRecordingDto: {
+            url: string;
+        };
         CancelProductionOrderInput: {
             /** Format: int32 */
             version: number;
@@ -7752,6 +7940,15 @@ export interface components {
             id: number;
             name: string;
         };
+        CreateInternalLineRequest: {
+            number: string;
+            /** Format: int32 */
+            staffUserId: number;
+        };
+        CreateInternalLineResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         CreateLeadInput: {
             /** Format: uuid */
             requestId: null | string;
@@ -7995,6 +8192,49 @@ export interface components {
             value: components["schemas"]["CustomerSummary"][];
             pagedInfo: components["schemas"]["PagedInfo"];
         };
+        CustomerCallDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
+            direction: string;
+            missed: boolean;
+            outcome: string;
+            externalNumber: string;
+            internalNumber: null | string;
+            managerName: null | string;
+            /** Format: int32 */
+            waitSeconds: number;
+            /** Format: int32 */
+            talkSeconds: number;
+            hasRecording: boolean;
+        };
+        CustomerCallsDto: {
+            items: components["schemas"]["CustomerCallDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+            connected: boolean;
+            hasPhones: boolean;
+        };
+        CustomerChangeFieldView: {
+            field: string;
+            from: null | string;
+            to: null | string;
+        };
+        CustomerChangeView: {
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: int32 */
+            authorUserId: null | number;
+            authorName: string;
+            action: string;
+            subject: null | string;
+            changes: components["schemas"]["CustomerChangeFieldView"][];
+        };
         CustomerContactView: {
             /** Format: uuid */
             publicId: string;
@@ -8022,6 +8262,17 @@ export interface components {
             canMerge: boolean;
             contacts: components["schemas"]["CustomerContactView"][];
             externalIdentities: components["schemas"]["ExternalIdentityView"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CustomerHistoryPage: {
+            items: components["schemas"]["CustomerChangeView"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
         };
         CustomerInput: {
             kind: string;
@@ -8029,6 +8280,15 @@ export interface components {
             legalName: null | string;
             taxIdentity: null | string;
             externalIdentities: components["schemas"]["ExternalIdentityInput"][];
+        };
+        CustomerNoteView: {
+            /** Format: uuid */
+            publicId: string;
+            text: string;
+            source: string;
+            /** Format: date-time */
+            writtenAt: null | string;
+            authorName: null | string;
         };
         CustomerSummary: {
             /** Format: uuid */
@@ -8454,6 +8714,19 @@ export interface components {
             isPrimary: boolean;
             /** Format: int32 */
             sortOrder: number;
+        };
+        FabricAvailabilityPairResponse: {
+            fabricCode: string;
+            color: string;
+            /** Format: double */
+            stock: number;
+            /** Format: double */
+            reserved: number;
+            /** Format: double */
+            free: number;
+        };
+        FabricAvailabilityResponse: {
+            pairs: components["schemas"]["FabricAvailabilityPairResponse"][];
         };
         FabricBookingItemResponse: {
             /** Format: int32 */
@@ -10085,6 +10358,21 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
         };
+        InternalLineDto: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: int32 */
+            staffUserId: number;
+            staffName: string;
+            /** Format: int32 */
+            callCount: number;
+            binotelName: null | string;
+        };
+        InternalLinesDto: {
+            lines: components["schemas"]["InternalLineDto"][];
+            unassigned: components["schemas"]["UnassignedLineDto"][];
+        };
         IssueFabricInput: {
             /** Format: uuid */
             operationId: string;
@@ -10151,6 +10439,16 @@ export interface components {
             hiddenInUse: string[];
             /** Format: date-time */
             syncedAt: null | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            keptBreviEdits: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            withoutCreatedAt: number;
         };
         KeepinCrmSupplierSyncResult: {
             /** Format: int32 */
@@ -11904,6 +12202,13 @@ export interface components {
             norm: null | components["schemas"]["FabricNormInput"];
             options: components["schemas"]["ProductionQuoteDraftOption"][];
         };
+        ProductionQuoteDraftLayer: {
+            purpose: string;
+            code: null | string;
+            name: null | string;
+            /** Format: double */
+            perItem: number;
+        };
         ProductionQuoteDraftOption: {
             /** Format: int64 */
             optionId: number;
@@ -11918,6 +12223,7 @@ export interface components {
             large: null | number;
             /** Format: double */
             sewingRate: null | number;
+            layers: components["schemas"]["ProductionQuoteDraftLayer"][];
         };
         ProductionQuoteDraftResponse: {
             /** Format: int64 */
@@ -12858,6 +13164,22 @@ export interface components {
             prices: null | components["schemas"]["QuoteTierPricesResponse"];
             problems: string[];
         };
+        QuoteDecorationInput: {
+            kind: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+        };
+        QuoteDecorationResponse: {
+            kind: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: double */
+            total: number;
+        };
         QuoteEmailTemplateDto: {
             subject: string;
             body: string;
@@ -12913,6 +13235,20 @@ export interface components {
             number: string;
             item: null | string;
             message: string;
+        };
+        QuoteIncludedDecorationInput: {
+            /** Format: double */
+            embroidery: null | number;
+            /** Format: double */
+            print: null | number;
+        };
+        QuoteIncludedDecorationResponse: {
+            /** Format: double */
+            embroidery: null | number;
+            /** Format: double */
+            print: null | number;
+            /** Format: double */
+            perUnit: number;
         };
         QuoteIntroductionResponse: {
             layout: string;
@@ -13002,6 +13338,9 @@ export interface components {
             supplierUrl: null | string;
             options: components["schemas"]["QuoteOptionInput"][];
             lines?: null | components["schemas"]["QuoteItemLineInput"][];
+            supplierName?: null | string;
+            decoration?: null | components["schemas"]["QuoteDecorationInput"];
+            included?: null | components["schemas"]["QuoteIncludedDecorationInput"];
         };
         QuoteItemLineInput: {
             kind: string;
@@ -13045,6 +13384,9 @@ export interface components {
             lines: components["schemas"]["QuoteItemLineResponse"][];
             /** Format: int64 */
             embroideryCalculationId: null | number;
+            supplierName: null | string;
+            decoration: null | components["schemas"]["QuoteDecorationResponse"];
+            included: null | components["schemas"]["QuoteIncludedDecorationResponse"];
         };
         QuoteLetterResponse: {
             name: string;
@@ -13131,6 +13473,8 @@ export interface components {
             /** Format: double */
             fabricMeters: null | number;
             fabrics: components["schemas"]["QuoteOptionFabricResponse"][];
+            /** Format: double */
+            fullCost: null | number;
         };
         QuotePageResponse: {
             items: components["schemas"]["QuoteSummaryResponse"][];
@@ -14928,6 +15272,25 @@ export interface components {
             createdAt: string;
             isFromKeepinCrm: boolean;
         };
+        TelephonyStaffDto: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+        };
+        TelephonyStatusDto: {
+            apiConfigured: boolean;
+            webhookConfigured: boolean;
+            /** Format: date-time */
+            recentUntil: null | string;
+            /** Format: date-time */
+            historyReachedAt: null | string;
+            historyComplete: boolean;
+            /** Format: date-time */
+            lastRunAt: null | string;
+            lastError: null | string;
+            /** Format: int32 */
+            callCount: number;
+        };
         TimesheetChangeResponse: {
             /** Format: int32 */
             id: number;
@@ -14993,6 +15356,12 @@ export interface components {
             /** Format: int32 */
             version: null | number;
         };
+        UnassignedLineDto: {
+            number: string;
+            /** Format: int32 */
+            callCount: number;
+            binotelName: null | string;
+        };
         UpdateFabricRequest: {
             name: string;
             /** Format: double */
@@ -15035,6 +15404,10 @@ export interface components {
         };
         UpdateGarmentPartRequest: {
             name: string;
+        };
+        UpdateInternalLineRequest: {
+            /** Format: int32 */
+            staffUserId: number;
         };
         UpdatePpeMarkupRuleRequest: {
             /** Format: double */
@@ -16501,6 +16874,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionItemFabricResponse"];
+                };
+            };
+        };
+    };
+    getFabricAvailability: {
+        parameters: {
+            query: {
+                pair: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FabricAvailabilityResponse"];
                 };
             };
         };
@@ -23659,6 +24054,80 @@ export interface operations {
             };
         };
     };
+    getCounterpartyCustomerHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerHistoryPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCounterpartyCustomerNotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNoteView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     mergeCounterpartyCustomers: {
         parameters: {
             query?: never;
@@ -23986,6 +24455,281 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCustomerCalls: {
+        parameters: {
+            query?: {
+                kind?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerCallsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCallRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallRecordingDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getInternalLines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalLinesDto"];
+                };
+            };
+        };
+    };
+    createInternalLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInternalLineRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateInternalLineResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getTelephonyStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelephonyStaffDto"][];
+                };
+            };
+        };
+    };
+    updateInternalLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateInternalLineRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteInternalLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getTelephonyStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelephonyStatusDto"];
                 };
             };
         };
