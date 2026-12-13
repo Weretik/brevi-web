@@ -1,4 +1,4 @@
-/** One deal in the list «Угоди» (BreviERP DEAL-001): read only, imported from KeepinCRM. */
+/** One deal in the list «Угоди» (BreviERP DEAL-001, DEAL-002): made in Brevi or imported from KeepinCRM. */
 export interface DealSummary {
   id: string;
   title: string;
@@ -13,10 +13,11 @@ export interface DealSummary {
   result: string | null;
   openedAt: string;
   closedAt: string | null;
+  /** Set for a deal imported from KeepinCRM; null for a deal made in Brevi. */
   keepinCrmAgreementId: number | null;
 }
 
-/** One line of a deal, in KeepinCRM's order. */
+/** One line of a deal, in its order. */
 export interface DealLine {
   position: number;
   title: string;
@@ -32,7 +33,42 @@ export interface DealDetail extends DealSummary {
   keepinCrmUpdatedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Sent back with «Зберегти»; a stale one is 409 (DEAL-002 R-03). */
+  version: number;
+  /** An imported deal changed in Brevi: «Оновити з KeepinCRM» no longer overwrites it. */
+  changedInBrevi: boolean;
   lines: DealLine[];
+}
+
+/** Names already used in deals: suggestions of the form and the stage filter. */
+export interface DealOptions {
+  responsibleNames: string[];
+  funnelNames: string[];
+  stageNames: string[];
+}
+
+/** A line as the form sends it: the server counts its sum as quantity × price. */
+export interface DealLineInput {
+  title: string;
+  sku: string | null;
+  quantity: number;
+  price: number;
+}
+
+/** What «Нова угода» and «Зберегти» send (DEAL-002); no dates mean now (new) or the saved ones. */
+export interface DealInput {
+  title: string;
+  customerId: string | null;
+  responsibleName: string | null;
+  funnelName: string | null;
+  stageName: string | null;
+  total: number;
+  currency: string;
+  comment: string | null;
+  result: string | null;
+  openedAt: string | null;
+  closedAt: string | null;
+  lines: DealLineInput[];
 }
 
 export interface DealsPage {
@@ -58,5 +94,7 @@ export interface DealsImportResult {
   updated: number;
   unchanged: number;
   customerNotFound: number;
+  /** Deals changed in Brevi: left as they are. */
+  changedInBrevi: number;
   skipped: string[];
 }

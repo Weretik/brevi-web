@@ -1,25 +1,37 @@
 import { adminApi, apiCall, apiClient, toAdminApiError } from '@admin/shared/api-client';
 
-import { mapDealDetail, mapDealsImportResult, mapDealsPage } from './deals-response';
+import {
+  mapDealDetail,
+  mapDealOptions,
+  mapDealsImportResult,
+  mapDealsPage,
+} from './deals-response';
 
-import type { DealDetail, DealsImportResult, DealsPage, DealsQuery } from '@admin/deals/model';
+import type {
+  DealDetail,
+  DealInput,
+  DealOptions,
+  DealsImportResult,
+  DealsPage,
+  DealsQuery,
+} from '@admin/deals/model';
 import type { AdminApiError } from '@admin/shared/api-client';
 
 /**
- * 409 (another import runs) and 503 (KeepinCRM failed, nothing changed) carry the server's Ukrainian
- * text in `detail`; it is shown as it is.
+ * 409 (another import runs, a stale deal, a repeated request with other data) and 503 (KeepinCRM
+ * failed, nothing changed) carry the server's Ukrainian text in `detail`; it is shown as it is.
  */
 export function dealsApiError(value: unknown): AdminApiError {
   return toAdminApiError(value, {
     unauthorized: 'Немає прав на «Угоди».',
     notFound: 'Угоду не знайдено.',
-    badRequest: 'Перевірте пошук і фільтри.',
+    badRequest: 'Перевірте поля угоди.',
   });
 }
 
 const dealsApiBase = adminApi.enhanceEndpoints({ addTagTypes: ['DealList', 'Deal'] });
 
-/** «Угоди» (DEAL-001): read only; the import refreshes every list and card. */
+/** «Угоди» (DEAL-001, DEAL-002): a save or the import refreshes every list and the card. */
 export const dealsApi = dealsApiBase.injectEndpoints({
   endpoints: (build) => ({
     getDeals: build.query<DealsPage, DealsQuery>({
@@ -51,6 +63,35 @@ export const dealsApi = dealsApiBase.injectEndpoints({
         ),
       providesTags: (_result, _error, id) => [{ type: 'Deal', id }],
     }),
+    getDealOptions: build.query<DealOptions, void>({
+      queryFn: (_arg, { signal }) =>
+        apiCall(apiClient.GET('/api/deals/options', { signal }), mapDealOptions, dealsApiError),
+      providesTags: [{ type: 'DealList', id: 'OPTIONS' }],
+    }),
+    /** «Нова угода»: `requestId` is kept while the same values are retried (idempotency rules). */
+    createDeal: build.mutation<DealDetail, { input: DealInput; requestId: string }>({
+      queryFn: ({ input, requestId }, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/deals', { body: { ...input, requestId }, signal }),
+          mapDealDetail,
+          dealsApiError,
+        ),
+      invalidatesTags: (_result, error) => (error ? [] : ['DealList']),
+    }),
+    editDeal: build.mutation<DealDetail, { id: string; version: number; input: DealInput }>({
+      queryFn: ({ id, version, input }, { signal }) =>
+        apiCall(
+          apiClient.PUT('/api/deals/{id}', {
+            params: { path: { id } },
+            body: { ...input, version },
+            signal,
+          }),
+          mapDealDetail,
+          dealsApiError,
+        ),
+      invalidatesTags: (_result, error, { id }) =>
+        error ? [] : ['DealList', { type: 'Deal', id }],
+    }),
     importDealsFromKeepinCrm: build.mutation<DealsImportResult, void>({
       queryFn: (_arg, { signal }) =>
         apiCall(
@@ -63,4 +104,11 @@ export const dealsApi = dealsApiBase.injectEndpoints({
   }),
 });
 
-export const { useGetDealsQuery, useGetDealQuery, useImportDealsFromKeepinCrmMutation } = dealsApi;
+export const {
+  useGetDealsQuery,
+  useGetDealQuery,
+  useGetDealOptionsQuery,
+  useCreateDealMutation,
+  useEditDealMutation,
+  useImportDealsFromKeepinCrmMutation,
+} = dealsApi;

@@ -52,7 +52,8 @@ const shownSkipped = 3;
 export function describeDealsImport(result: DealsImportResult): string {
   const counts =
     `Отримано ${result.received}: додано ${result.added}, оновлено ${result.updated}, ` +
-    `без змін ${result.unchanged}, клієнта не знайдено ${result.customerNotFound}.`;
+    `без змін ${result.unchanged}, клієнта не знайдено ${result.customerNotFound}` +
+    (result.changedInBrevi > 0 ? `, змінені в Brevi залишено ${result.changedInBrevi}.` : '.');
   const { skipped } = result;
   if (skipped.length === 0) return counts;
   const rest = skipped.length - shownSkipped;

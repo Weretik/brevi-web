@@ -1,6 +1,9 @@
 export type {
   DealDetail,
   DealLine,
+  DealInput,
+  DealLineInput,
+  DealOptions,
   DealsImportResult,
   DealsPage,
   DealsQuery,
@@ -20,3 +23,14 @@ export {
   dealsQueryToParams,
   mergeDealStages,
 } from './deal-query';
+export type { DealCustomerOption, DealFormErrors, DealFormLine, DealFormValues } from './deal-form';
+export {
+  dealFormFromDetail,
+  dealFormTotal,
+  dealInputFromForm,
+  dealLineSum,
+  emptyDealForm,
+  emptyDealLine,
+  validateDealForm,
+} from './deal-form';
+export { dealResultLabel, dealResults } from './deal-result';

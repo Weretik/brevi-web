@@ -50,6 +50,7 @@ The Storefront currently has README files for its Nx feature libraries, but they
 - [Admin React: «Фонові задачі»](admin/scheduling/001-background-tasks/README.md) — implemented 2026-11-14 (backend BreviERP SCH-001).
 - [Admin React: «Журнал дій»](admin/activity-log/001-staff-activity-log/README.md) — implemented 2026-11-16 (backend BreviERP ACT-001).
 - [Admin React: «Угоди»](admin/deals/001-deals-page/README.md) — implemented 2026-12-09 (backend BreviERP DEAL-001).
+- [Admin React: «Угоди» — create and edit](admin/deals/002-deal-create-edit/README.md) — implemented 2026-12-13 (backend BreviERP DEAL-002).
 - [Admin React: «Дзвінки Binotel»](admin/telephony/001-binotel-calls/README.md) — implemented 2026-12-13 (backend BreviERP TEL-001).
 - [Admin React: «Швейний цех» stage 1](admin/production/001-workshop-references/README.md) — implemented 2026-11-04.
 - [Admin React: «Швейний цех» stage 2, «Виробничі завдання»](admin/production/002-production-orders/README.md) — implemented 2026-11-04.

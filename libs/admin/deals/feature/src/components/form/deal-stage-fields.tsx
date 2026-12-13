@@ -1,0 +1,72 @@
+import { dealResults } from '@admin/deals/model';
+import { ReferenceFormSection } from '@admin/references/ui';
+import { Box, MenuItem, TextField } from '@mui/material';
+
+import { DealNameField } from './deal-name-field';
+
+import type { DealEditor } from '../editor/use-deal-editor';
+import type { DealFormValues } from '@admin/deals/model';
+
+const twoColumns = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } };
+
+/** Funnel, stage, result and the dates of a deal. */
+export function DealStageFields({ editor }: { editor: DealEditor }) {
+  const { values, errors, saving, names } = editor;
+  const set = (patch: Partial<DealFormValues>) => editor.change({ ...values, ...patch });
+  const knownResult = !values.result || dealResults.some((item) => item.value === values.result);
+  return (
+    <ReferenceFormSection title="Етап і результат">
+      <Box sx={twoColumns}>
+        <DealNameField
+          label="Воронка"
+          value={values.funnelName}
+          names={names.funnelNames}
+          disabled={saving}
+          onChange={(funnelName) => set({ funnelName })}
+        />
+        <DealNameField
+          label="Етап"
+          value={values.stageName}
+          names={names.stageNames}
+          disabled={saving}
+          onChange={(stageName) => set({ stageName })}
+        />
+        <TextField
+          select
+          label="Результат"
+          value={values.result}
+          disabled={saving}
+          onChange={(event) => set({ result: event.target.value })}
+        >
+          <MenuItem value="">Відкрита</MenuItem>
+          {dealResults.map((item) => (
+            <MenuItem key={item.value} value={item.value}>
+              {item.label}
+            </MenuItem>
+          ))}
+          {!knownResult && <MenuItem value={values.result}>{values.result}</MenuItem>}
+        </TextField>
+        <Box />
+        <TextField
+          type="date"
+          label="Відкрита"
+          value={values.openedOn}
+          disabled={saving}
+          helperText={values.openedOn ? undefined : 'Порожньо — сьогодні'}
+          slotProps={{ inputLabel: { shrink: true } }}
+          onChange={(event) => set({ openedOn: event.target.value })}
+        />
+        <TextField
+          type="date"
+          label="Закрита"
+          value={values.closedOn}
+          disabled={saving}
+          error={Boolean(errors.closedOn)}
+          helperText={errors.closedOn}
+          slotProps={{ inputLabel: { shrink: true } }}
+          onChange={(event) => set({ closedOn: event.target.value })}
+        />
+      </Box>
+    </ReferenceFormSection>
+  );
+}

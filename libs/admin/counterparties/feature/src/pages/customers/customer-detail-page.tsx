@@ -118,7 +118,12 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
           {tab === 'embroidery' && (
             <CustomerEmbroidery customerPublicId={customer.publicId} from={from} to={to} />
           )}
-          {tab === 'deals' && <CustomerDeals customerPublicId={customer.publicId} />}
+          {tab === 'deals' && (
+            <CustomerDeals
+              customerPublicId={customer.publicId}
+              customerName={customer.displayName}
+            />
+          )}
           {tab === 'calls' && <CustomerCalls customerPublicId={customer.publicId} />}
           {tab === 'finance' && <CounterpartyFinance kind="Client" id={customer.publicId} />}
         </Stack>

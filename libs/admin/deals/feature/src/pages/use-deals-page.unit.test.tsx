@@ -19,6 +19,9 @@ vi.mock('@admin/deals/data-access', () => ({
       refetch: vi.fn(),
     };
   },
+  useGetDealOptionsQuery: () => ({
+    data: { responsibleNames: [], funnelNames: [], stageNames: [] },
+  }),
   useImportDealsFromKeepinCrmMutation: () => [vi.fn(), { isLoading: false }],
 }));
 

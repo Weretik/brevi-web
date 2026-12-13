@@ -1,4 +1,4 @@
-import { formatDealMoney } from '@admin/deals/model';
+import { dealResultLabel, formatDealMoney } from '@admin/deals/model';
 import { Chip, Paper, Stack, Typography } from '@mui/material';
 
 import type { DealDetail } from '@admin/deals/model';
@@ -30,7 +30,7 @@ export function DealSummary({ deal }: { deal: DealDetail }) {
           )}
           {deal.result && (
             <Typography variant="body2" color="text.secondary">
-              Результат: {deal.result}
+              Результат: {dealResultLabel(deal.result)}
             </Typography>
           )}
         </Stack>

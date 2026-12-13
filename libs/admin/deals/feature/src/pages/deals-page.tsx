@@ -1,31 +1,43 @@
 import { ReferencePageHeader, ReferenceSearchBar } from '@admin/references/ui';
 import { KeepinCrmImportButton, usePageRights } from '@admin/shared/ui';
+import AddIcon from '@mui/icons-material/Add';
 import { Alert, Box, Button, Stack } from '@mui/material';
 
-import { useDealsPage } from './use-deals-page';
-import { DealPanel } from '../components/card/deal-panel';
+import { newDeal, useDealsPage } from './use-deals-page';
+import { DealDrawer } from '../components/editor/deal-drawer';
 import { DealsEmpty } from '../components/import/deals-empty';
 import { DealStageFilter } from '../components/list/deal-stage-filter';
 import { DealsTable } from '../components/list/deals-table';
 
 /**
- * «Менеджер сервісу › Угоди» (DEAL-001): deals imported from KeepinCRM, read only. «Оновити з
- * KeepinCRM» needs «Редагувати» on `deals`; a row opens the deal in the side panel.
+ * «Менеджер сервісу › Угоди» (DEAL-001, DEAL-002): deals made in Brevi or imported from KeepinCRM.
+ * «Нова угода» needs «Створювати», editing and «Оновити з KeepinCRM» need «Редагувати» on `deals`;
+ * a row opens the deal in the side panel.
  */
 export function DealsPage() {
   const page = useDealsPage();
   const { imports } = page;
-  const { canEdit } = usePageRights();
+  const { canCreate, canEdit } = usePageRights();
   return (
     <Box sx={{ minWidth: 0 }}>
       <ReferencePageHeader
         overline="Менеджер сервісу"
         title="Угоди"
-        subtitle="Угоди з KeepinCRM: стадія, сума і товари. В Brevi лише перегляд."
+        subtitle="Угоди з клієнтами: етап, сума і товари. Створюються тут або в картці клієнта."
         actions={
-          canEdit && !page.nothingImported ? (
-            <KeepinCrmImportButton pending={imports.pending} onImport={() => void imports.run()} />
-          ) : null
+          <Stack direction="row" sx={{ gap: 1 }}>
+            {canEdit && !page.nothingImported && (
+              <KeepinCrmImportButton
+                pending={imports.pending}
+                onImport={() => void imports.run()}
+              />
+            )}
+            {canCreate && (
+              <Button variant="contained" startIcon={<AddIcon />} onClick={page.create}>
+                Нова угода
+              </Button>
+            )}
+          </Stack>
         }
       />
       {imports.notice && (
@@ -83,7 +95,16 @@ export function DealsPage() {
         )
       )}
       {page.openId && (
-        <DealPanel dealId={page.openId} title={page.openTitle} onClose={page.close} />
+        <DealDrawer
+          key={page.openId}
+          target={
+            page.openId === newDeal
+              ? { kind: 'new' }
+              : { kind: 'deal', id: page.openId, title: page.openTitle }
+          }
+          onClose={page.close}
+          onCreated={page.open}
+        />
       )}
     </Box>
   );

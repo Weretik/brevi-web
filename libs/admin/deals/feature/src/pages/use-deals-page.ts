@@ -1,4 +1,4 @@
-import { useGetDealsQuery } from '@admin/deals/data-access';
+import { useGetDealOptionsQuery, useGetDealsQuery } from '@admin/deals/data-access';
 import {
   dealsQueryFromParams,
   dealsQueryIsFiltered,
@@ -16,9 +16,12 @@ import type { DealsQuery, DealSummary } from '@admin/deals/model';
 /** R-02: the search waits this long after the last key before it asks the server. */
 export const dealsSearchDelayMs = 300;
 
+/** `?deal=new` opens «Нова угода». */
+export const newDeal = 'new';
+
 /**
- * «Угоди»: the request kept in the URL, the search pause, the known stages, the open deal and
- * «Оновити з KeepinCRM».
+ * «Угоди»: the request kept in the URL, the search pause, the stages in use, the open or new deal
+ * (`?deal=<id>`, `?deal=new`) and «Оновити з KeepinCRM».
  */
 export function useDealsPage() {
   const [params, setParams] = useSearchParams();
@@ -30,6 +33,7 @@ export function useDealsPage() {
   const [search, setSearch] = useState(query.search ?? '');
   const [knownStages, setKnownStages] = useState<string[]>([]);
   const list = useGetDealsQuery(query);
+  const options = useGetDealOptionsQuery();
   const items = list.data?.items;
   const imports = useDealsImport();
 
@@ -66,13 +70,14 @@ export function useDealsPage() {
     nothingImported: !filtered && list.isSuccess && !list.isFetching && list.data.total === 0,
     error: list.error ? adminApiErrorMessage(list.error, 'Не вдалося завантажити угоди.') : null,
     reload: list.refetch,
-    stages: mergeDealStages(knownStages, [], query.stage),
+    stages: mergeDealStages([...(options.data?.stageNames ?? []), ...knownStages], [], query.stage),
     setStage: (stage: string | undefined) => go({ ...query, page: 1, stage }),
     setPage: (page: number) => go({ ...query, page }),
     emptyText: filtered ? 'Нічого не знайдено за цими фільтрами' : 'Угод немає',
     openId,
     openTitle: items?.find((deal) => deal.id === openId)?.title,
-    open: (deal: DealSummary) => go(query, deal.id),
+    open: (deal: Pick<DealSummary, 'id'>) => go(query, deal.id),
+    create: () => go(query, newDeal),
     close: () => go(query, null),
     imports,
   };

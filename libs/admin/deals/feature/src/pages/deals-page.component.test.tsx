@@ -17,6 +17,8 @@ const fixture = vi.hoisted(() => ({
   importDeals: vi.fn(),
   importing: false,
   refetch: vi.fn(),
+  createDeal: vi.fn(),
+  editDeal: vi.fn(),
 }));
 
 vi.mock('@admin/deals/data-access', () => ({
@@ -42,6 +44,23 @@ vi.mock('@admin/deals/data-access', () => ({
     fixture.importDeals,
     { isLoading: fixture.importing },
   ],
+  useGetDealOptionsQuery: () => ({
+    data: {
+      responsibleNames: ['Олена Коваль'],
+      funnelNames: ['Продажі'],
+      stageNames: ['Оплачено'],
+    },
+  }),
+  useCreateDealMutation: () => [fixture.createDeal, { isLoading: false }],
+  useEditDealMutation: () => [fixture.editDeal, { isLoading: false }],
+}));
+
+vi.mock('@admin/counterparties/data-access', () => ({
+  useListCustomersQuery: (_query: unknown, options: { skip: boolean }) => ({
+    data: options.skip
+      ? undefined
+      : { rows: [{ publicId: 'c-1', displayName: 'ТОВ «Мрія»' }], total: 1 },
+  }),
 }));
 
 const paid: DealSummary = {
@@ -184,6 +203,8 @@ describe('DealsPage', () => {
       keepinCrmUpdatedAt: null,
       createdAt: '2026-12-09T10:00:00Z',
       updatedAt: '2026-12-09T10:00:00Z',
+      version: 2,
+      changedInBrevi: false,
       lines: [
         {
           position: 1,
@@ -196,7 +217,7 @@ describe('DealsPage', () => {
       ],
     };
     fixture.detail = detail;
-    renderPage();
+    renderPage(['view']);
 
     await userEvent.click(await screen.findByText('Куртки для СТО'));
     const lines = await screen.findByRole('table', { name: 'Товари угоди' });
@@ -216,5 +237,77 @@ describe('DealsPage', () => {
     expect(screen.getByText('Збій сервера.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Повторити' }));
     expect(fixture.refetch).toHaveBeenCalled();
+  });
+
+  it('creates a deal of a chosen client with the sum of its lines and opens it (SC-01, SC-03)', async () => {
+    fixture.items = [paid];
+    fixture.createDeal.mockReturnValue({ unwrap: () => Promise.resolve({ ...paid, id: 'new-1' }) });
+    renderPage(['view', 'create']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Нова угода' }));
+    await userEvent.type(screen.getByRole('textbox', { name: /Назва/ }), 'Халати');
+    await userEvent.type(screen.getByRole('combobox', { name: /Клієнт/ }), 'Мр');
+    await userEvent.click(await screen.findByRole('option', { name: 'ТОВ «Мрія»' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Додати товар' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Товар 1' }), 'Халат');
+    const quantity = screen.getByRole('textbox', { name: 'К-сть' });
+    await userEvent.clear(quantity);
+    await userEvent.type(quantity, '3');
+    const price = screen.getByRole('textbox', { name: 'Ціна' });
+    await userEvent.clear(price);
+    await userEvent.type(price, '250,5');
+    await userEvent.click(screen.getByRole('button', { name: 'Створити угоду' }));
+
+    await waitFor(() => expect(fixture.createDeal).toHaveBeenCalledTimes(1));
+    const [{ input, requestId }] = fixture.createDeal.mock.calls[0] as [
+      { input: Record<string, unknown>; requestId: string },
+    ];
+    expect(requestId).toEqual(expect.any(String));
+    expect(input).toMatchObject({
+      title: 'Халати',
+      customerId: 'c-1',
+      total: 751.5,
+      lines: [{ title: 'Халат', sku: null, quantity: 3, price: 250.5 }],
+    });
+  });
+
+  it('hides «Нова угода» without «Створювати» (SC-06)', () => {
+    fixture.items = [paid];
+    renderPage(['view', 'edit']);
+    expect(screen.queryByRole('button', { name: 'Нова угода' })).not.toBeInTheDocument();
+  });
+
+  it('edits an imported deal and sends its version (SC-04)', async () => {
+    fixture.items = [paid];
+    fixture.detail = {
+      ...paid,
+      comment: null,
+      keepinCrmUpdatedAt: null,
+      createdAt: '2026-12-01T10:00:00Z',
+      updatedAt: '2026-12-01T10:00:00Z',
+      version: 5,
+      changedInBrevi: false,
+      lines: [],
+    } satisfies DealDetail;
+    fixture.editDeal.mockReturnValue({ unwrap: () => Promise.resolve(fixture.detail) });
+    renderPage(['view', 'edit'], '/crm/deals?deal=d1');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Редагувати' }));
+    const stage = screen.getByRole('combobox', { name: 'Етап' });
+    await userEvent.clear(stage);
+    await userEvent.type(stage, 'Відвантажено');
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
+
+    await waitFor(() => expect(fixture.editDeal).toHaveBeenCalledTimes(1));
+    expect(fixture.editDeal.mock.calls[0][0]).toMatchObject({
+      id: 'd1',
+      version: 5,
+      input: {
+        stageName: 'Відвантажено',
+        customerId: 'c-1',
+        total: 12500,
+        openedAt: paid.openedAt,
+      },
+    });
   });
 });
