@@ -8,7 +8,7 @@ interface Props {
   onImport: () => void;
 }
 
-/** «Угоди» before the first import: where deals come from and how to load them. */
+/** «Угоди» with no deal yet: how to make one or bring them from KeepinCRM. */
 export function DealsEmpty({ canImport, pending, onImport }: Props) {
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>
@@ -17,11 +17,11 @@ export function DealsEmpty({ canImport, pending, onImport }: Props) {
           Угод ще немає
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Угоди переносяться з KeepinCRM разом зі стадіями, сумами й товарами. В Brevi їх не
-          редагують.{' '}
+          Створіть угоду кнопкою «Нова угода» або перенесіть угоди з KeepinCRM разом з етапами,
+          сумами й товарами.{' '}
           {canImport
-            ? 'Кнопка нижче завантажить усі угоди, а повторне натискання оновить змінені.'
-            : 'Завантажити їх може той, кому дозволено «Оновлювати угоди з KeepinCRM».'}
+            ? 'Кнопка нижче завантажить усі угоди, а повторне натискання оновить змінені (крім змінених у Brevi).'
+            : 'Перенести їх може той, кому дозволено «Змінювати угоди і оновлювати їх з KeepinCRM».'}
         </Typography>
         {canImport && (
           <KeepinCrmImportButton variant="contained" pending={pending} onImport={onImport} />

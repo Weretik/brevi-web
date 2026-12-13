@@ -1,11 +1,12 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { PageRightsProvider } from '@admin/shared/ui';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CustomerDeals } from './customer-deals';
 
-const fixture = vi.hoisted(() => ({ queries: [] as unknown[] }));
+const fixture = vi.hoisted(() => ({ queries: [] as unknown[], createDeal: vi.fn() }));
 
 vi.mock('@admin/deals/data-access', () => ({
   useGetDealsQuery: (query: unknown) => {
@@ -37,6 +38,14 @@ vi.mock('@admin/deals/data-access', () => ({
       isError: false,
     };
   },
+  useGetDealQuery: () => ({ currentData: undefined, isFetching: false, isError: false }),
+  useGetDealOptionsQuery: () => ({ data: undefined }),
+  useCreateDealMutation: () => [fixture.createDeal, { isLoading: false }],
+  useEditDealMutation: () => [vi.fn(), { isLoading: false }],
+}));
+
+vi.mock('@admin/counterparties/data-access', () => ({
+  useListCustomersQuery: () => ({ data: undefined }),
 }));
 
 function Location() {
@@ -53,7 +62,7 @@ describe('CustomerDeals', () => {
   it("asks for the client's deals without the client column and opens a deal on «Угоди»", async () => {
     render(
       <MemoryRouter initialEntries={['/crm/counterparties/clients/c-1?tab=deals']}>
-        <CustomerDeals customerPublicId="c-1" />
+        <CustomerDeals customerPublicId="c-1" customerName="ТОВ «Мрія»" />
         <Location />
       </MemoryRouter>,
     );
@@ -64,5 +73,44 @@ describe('CustomerDeals', () => {
 
     await userEvent.click(within(grid).getByText('Куртки для СТО'));
     expect(screen.getByRole('status', { name: 'Адреса' })).toHaveTextContent('/crm/deals?deal=d1');
+  });
+
+  it('makes a deal for this client from the card when «Створювати» on deals is allowed (SC-02)', async () => {
+    fixture.createDeal.mockReturnValue({ unwrap: () => Promise.resolve({ id: 'new-1' }) });
+    render(
+      <MemoryRouter>
+        <PageRightsProvider can={(action, page) => page === 'deals' && action === 'create'}>
+          <CustomerDeals customerPublicId="c-1" customerName="ТОВ «Мрія»" />
+        </PageRightsProvider>
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Нова угода' }));
+    expect(screen.getByRole('combobox', { name: /Клієнт/ })).toHaveValue('ТОВ «Мрія»');
+    await userEvent.type(screen.getByRole('textbox', { name: /Назва/ }), 'Фартухи');
+    const total = screen.getByRole('textbox', { name: 'Сума' });
+    await userEvent.clear(total);
+    await userEvent.type(total, '1200');
+    await userEvent.click(screen.getByRole('button', { name: 'Створити угоду' }));
+
+    await waitFor(() =>
+      expect(fixture.createDeal.mock.calls[0]?.[0]).toMatchObject({
+        input: { title: 'Фартухи', customerId: 'c-1', total: 1200, lines: [] },
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Створити угоду' })).not.toBeInTheDocument(),
+    );
+  });
+
+  it('hides «Нова угода» without the right on deals', () => {
+    render(
+      <MemoryRouter>
+        <PageRightsProvider can={(action, page) => page !== 'deals' || action === 'edit'}>
+          <CustomerDeals customerPublicId="c-1" customerName="ТОВ «Мрія»" />
+        </PageRightsProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('button', { name: 'Нова угода' })).not.toBeInTheDocument();
   });
 });

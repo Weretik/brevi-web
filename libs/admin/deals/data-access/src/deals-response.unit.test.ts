@@ -2,7 +2,12 @@ import { HttpError } from '@admin/shared/api-client';
 import { describe, expect, it } from 'vitest';
 
 import { dealsApiError } from './deals-api';
-import { mapDealDetail, mapDealsImportResult, mapDealsPage } from './deals-response';
+import {
+  mapDealDetail,
+  mapDealOptions,
+  mapDealsImportResult,
+  mapDealsPage,
+} from './deals-response';
 
 const summary = {
   id: '0193f1c2-0000-7000-8000-000000000001',
@@ -38,12 +43,15 @@ describe('deals responses', () => {
       keepinCrmUpdatedAt: null,
       createdAt: '2026-12-09T10:00:00Z',
       updatedAt: '2026-12-09T10:00:00Z',
+      version: 4,
+      changedInBrevi: true,
       lines: [
         { ...line, position: 2, title: 'Штани', sku: 'SH-1' },
         { ...line, position: 1 },
       ],
     });
     expect(detail.comment).toBe('Терміново');
+    expect([detail.version, detail.changedInBrevi]).toEqual([4, true]);
     expect(detail.lines.map((item) => [item.position, item.title, item.sku])).toEqual([
       [1, 'Куртка', null],
       [2, 'Штани', 'SH-1'],
@@ -57,9 +65,19 @@ describe('deals responses', () => {
       updated: 1,
       unchanged: 1,
       customerNotFound: 0,
+      changedInBrevi: 2,
       skipped: ['#7: понад 500 рядків'],
     };
     expect(mapDealsImportResult(result)).toEqual(result);
+  });
+
+  it('maps the names in use', () => {
+    const options = {
+      responsibleNames: ['Олена'],
+      funnelNames: ['Продажі'],
+      stageNames: ['Нове', 'Оплачено'],
+    };
+    expect(mapDealOptions(options)).toEqual(options);
   });
 });
 

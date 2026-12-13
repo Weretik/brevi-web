@@ -1,4 +1,4 @@
-import { formatDealDate, formatDealMoney } from '@admin/deals/model';
+import { dealResultLabel, formatDealDate, formatDealMoney } from '@admin/deals/model';
 import { useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper, Typography } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -65,7 +65,7 @@ const columns: GridColDef<DealSummary>[] = [
         <Typography variant="body2">{row.stageName ?? '—'}</Typography>
         {row.result && (
           <Typography variant="caption" color="text.secondary">
-            {row.result}
+            {dealResultLabel(row.result)}
           </Typography>
         )}
       </Box>

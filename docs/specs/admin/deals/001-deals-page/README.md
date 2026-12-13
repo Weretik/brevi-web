@@ -8,7 +8,7 @@ Managers see the deals (KeepinCRM «угоди») of every client in Brevi: stag
 
 Actor: a role with the page `deals` on «Права доступу» (group «Менеджер сервісу»; by default Admin «Бачить» and «Оновлювати угоди з KeepinCRM», Manager «Бачить»; the Director always). Route `/crm/deals`, menu «Менеджер сервісу → Угоди».
 
-Out of scope: creating, editing or deleting deals; a stages endpoint (the filter offers the stages seen in the list); the period filter of the client card (deals there are shown for all time).
+Out of scope: creating, editing or deleting deals (creating and editing added by [002](../002-deal-create-edit/README.md)); a stages endpoint (the filter offers the stages seen in the list); the period filter of the client card (deals there are shown for all time).
 
 ## Rules
 

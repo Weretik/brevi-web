@@ -35,6 +35,7 @@ describe('deal format', () => {
       updated: 2,
       unchanged: 5,
       customerNotFound: 1,
+      changedInBrevi: 0,
       skipped: [],
     };
     expect(describeDealsImport(result)).toBe(
@@ -43,6 +44,9 @@ describe('deal format', () => {
     expect(describeDealsImport({ ...result, skipped: ['#7: понад 500 рядків'] })).toBe(
       'Отримано 10: додано 3, оновлено 2, без змін 5, клієнта не знайдено 1. ' +
         'Пропущено 1: #7: понад 500 рядків',
+    );
+    expect(describeDealsImport({ ...result, changedInBrevi: 2 })).toBe(
+      'Отримано 10: додано 3, оновлено 2, без змін 5, клієнта не знайдено 1, змінені в Brevi залишено 2.',
     );
   });
 
@@ -55,6 +59,7 @@ describe('deal format', () => {
         updated: 0,
         unchanged: 0,
         customerNotFound: 0,
+        changedInBrevi: 0,
         skipped,
       }),
     ).toBe(
