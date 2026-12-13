@@ -13133,6 +13133,8 @@ export interface components {
             /** Format: double */
             fabricMeters: null | number;
             fabrics: components["schemas"]["QuoteOptionFabricResponse"][];
+            /** Format: double */
+            fullCost: null | number;
         };
         QuotePageResponse: {
             items: components["schemas"]["QuoteSummaryResponse"][];
