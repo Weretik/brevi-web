@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { quoteDraftErrors } from './quote-draft-validation';
-import { catalogItemDraft, emptyQuoteDraft } from '../mappers/editor/draft/quote-draft-mapper';
-import { oneOffItemDraft } from '../mappers/editor/draft/quote-new-item-drafts';
+import {
+  catalogItemDraft,
+  emptyQuoteDraft,
+  oneOffItemDraft,
+} from '../mappers/editor/draft/quote-draft-mapper';
 
 import type { QuoteCatalogProduct } from '../entities/items/quote-catalog';
 import type { QuoteDraft, QuoteItemDraft } from '../forms/editor/quote-draft';

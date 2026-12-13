@@ -7,7 +7,6 @@ import { Box, IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from
 import { QuoteFabricLine } from './quote-fabric-line';
 import { QuotePriceCell } from './quote-price-cell';
 
-
 import type { QuoteFabricFacts, QuoteOptionDraft, QuoteTier } from '@admin/quotes/model';
 
 interface Props {

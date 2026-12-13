@@ -59,6 +59,8 @@ const quote: Quote = {
         },
       ],
       lines: [],
+      decoration: null,
+      included: null,
     },
   ],
 };
@@ -332,16 +334,48 @@ describe('КП editor', () => {
     expect(field).toHaveValue('Новий постачальник');
   });
 
+  it('adds a «Вишивка або нанесення» row with a typed price and quantity and saves it', async () => {
+    api.save.mockResolvedValue(quote);
+    renderEditor();
+    fireEvent.click(await screen.findByRole('button', { name: 'Вишивка або нанесення' }));
+    const row = await screen.findByLabelText('Позиція 2: Вишивка');
+    fireEvent.click(within(row).getByRole('button', { name: 'Нанесення' }));
+    fireEvent.change(within(row).getByLabelText(/Ціна за 1 шт/), { target: { value: '45,5' } });
+    fireEvent.change(within(row).getByLabelText(/Кількість/), { target: { value: '50' } });
+    expect(screen.getByLabelText('Позиція 2: Нанесення')).toHaveTextContent('Сума: 2 275,00 грн');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1));
+    const sent = api.save.mock.calls[0][0] as { draft: QuoteDraft };
+    expect(sent.draft.items[1]).toMatchObject({
+      kind: 'Decoration',
+      name: 'Нанесення',
+      decoration: { kind: 'Print', quantity: '50', unitPrice: '45,5' },
+    });
+  });
+
+  it('includes embroidery in a product price and tells what the client sees', async () => {
+    renderEditor();
+    const item = await screen.findByLabelText('Позиція 1: Рукавиці');
+    fireEvent.click(within(item).getByRole('checkbox', { name: 'Вишивка' }));
+    fireEvent.change(within(item).getByLabelText('Вартість на 1 виріб'), {
+      target: { value: '30' },
+    });
+    expect(item).toHaveTextContent(
+      'Клієнт побачить під назвою жирний рядок «У ціну виробу включена вишивка» і ціни більші на 30,00 грн за виріб.',
+    );
+  });
+
   it('opens the «Виріб з нуля» panel from the «Новий виріб» tile', async () => {
     renderEditor();
     fireEvent.click(await screen.findByRole('button', { name: 'Новий виріб' }));
     expect(await screen.findByRole('dialog', { name: 'Виріб з нуля' })).toBeVisible();
   });
 
-  it('adds a saved embroidery calculation with its one price from the «Вишивка» tile', async () => {
+  it('adds a saved embroidery calculation with its one price from the «Розрахунок вишивки» tile', async () => {
     api.addEmbroidery.mockReturnValue({ ...quote, version: 4 });
     renderEditor();
-    fireEvent.click(await screen.findByRole('button', { name: 'Вишивка' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Розрахунок вишивки' }));
     const panel = await screen.findByRole('dialog', { name: 'Додати вишивку' });
     fireEvent.mouseDown(within(panel).getByLabelText(/Розрахунок вишивки/));
     expect(await screen.findByText('ТОВ «Агро» · Категорія 1 — 80,00 грн за 1 шт')).toBeVisible();

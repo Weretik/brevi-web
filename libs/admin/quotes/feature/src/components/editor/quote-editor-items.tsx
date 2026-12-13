@@ -1,5 +1,5 @@
 import { useListSuppliersQuery } from '@admin/counterparties/data-access';
-import { oneOffItemDraft } from '@admin/quotes/model';
+import { decorationItemDraft, oneOffItemDraft } from '@admin/quotes/model';
 import { QuoteAddItems, QuoteItemCard, QuoteNotesCard } from '@admin/quotes/ui';
 import { Box, Typography } from '@mui/material';
 import { useMemo } from 'react';
@@ -71,6 +71,7 @@ export function QuoteEditorItems({ editor, fabricFacts, onOpenSupplier, onPanel 
           onAddProduct={() => onPanel({ kind: 'catalog' })}
           onAddOneOff={() => editor.addItems([oneOffItemDraft()])}
           onAddCustom={() => onPanel({ kind: 'custom' })}
+          onAddDecoration={() => editor.addItems([decorationItemDraft()])}
           onAddEmbroidery={() => onPanel({ kind: 'embroidery' })}
         />
       </Box>

@@ -1,3 +1,4 @@
+import type { QuoteDecorationDraft, QuoteIncludedDraft } from './quote-decoration-draft';
 import type {
   QuoteItemKind,
   QuoteItemLine,
@@ -52,6 +53,10 @@ export interface QuoteItemDraft {
   readonly options: readonly QuoteOptionDraft[];
   /** Accessories and operations of a «Виріб з нуля», changed only in its composition panel. */
   readonly lines: readonly QuoteItemLine[];
+  /** The row of a «Вишивка або нанесення» item; null for other items. */
+  readonly decoration: QuoteDecorationDraft | null;
+  /** Embroidery and print in the price of a product (QTE-001 R-37). */
+  readonly included: QuoteIncludedDraft;
 }
 
 export interface QuoteDraft {
@@ -79,6 +84,7 @@ export const quoteItemSubtitles: Readonly<Record<QuoteItemKind, string>> = {
   OneOffPpe: 'ЗІЗ · разова позиція',
   CustomSewing: 'Швейна продукція · виріб з нуля',
   Embroidery: 'Вишивка',
+  Decoration: 'Вишивка або нанесення',
 };
 
 /** The subtitle of a Catalog model whose composition was changed in the КП. */
@@ -90,4 +96,8 @@ export const isSewingKind = (kind: QuoteItemKind): boolean =>
 
 /** Items whose prices are never typed in the КП: sewing (the Catalog formula) and embroidery (a saved calculation). */
 export const isFixedPriceKind = (kind: QuoteItemKind): boolean =>
-  isSewingKind(kind) || kind === 'Embroidery';
+  isSewingKind(kind) || kind === 'Embroidery' || kind === 'Decoration';
+
+/** Items that can have embroidery or print included in their price: products, not decoration rows. */
+export const canIncludeDecoration = (kind: QuoteItemKind): boolean =>
+  kind !== 'Embroidery' && kind !== 'Decoration';

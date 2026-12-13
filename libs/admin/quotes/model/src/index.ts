@@ -1,8 +1,24 @@
 export type * from './entities/quote/quote';
+export type * from './entities/quote/quote-history';
 export { quoteEventLabels } from './entities/quote/quote-history';
+export type * from './entities/items/quote-decoration';
+export { quoteDecorationKindLabels } from './entities/items/quote-decoration';
+export type * from './forms/editor/quote-decoration-draft';
+export {
+  decorationError,
+  decorationItemDraft,
+  decorationTotal,
+  emptyIncludedDraft,
+  includedAmounts,
+  includedError,
+  includedNote,
+  includedPerUnit,
+  parseDecorationQuantity,
+} from './mappers/editor/draft/quote-decoration-draft';
 export type * from './entities/items/quote-catalog';
 export type * from './forms/editor/quote-draft';
 export {
+  canIncludeDecoration,
   isFixedPriceKind,
   isSewingKind,
   quoteChangedModelSubtitle,
@@ -41,10 +57,10 @@ export {
 export {
   catalogItemDraft,
   emptyQuoteDraft,
+  oneOffItemDraft,
   quoteToDraft,
   variantOptionDraft,
 } from './mappers/editor/draft/quote-draft-mapper';
-export { oneOffItemDraft } from './mappers/editor/draft/quote-new-item-drafts';
 export {
   addQuoteOptions,
   moveQuoteItem,
