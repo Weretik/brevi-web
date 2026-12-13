@@ -2,8 +2,8 @@
 
 - Repository: `Weretik/BreviERP`
 - Source: `docs/sdd/contracts/openapi.json` (generated from the backend code on every build)
-- Ref: `feat/keepincrm-full-client-cards`
-- Commit: `859404a3bb06879d613a88566021f49e9a852b5e`
+- Ref: `master`
+- Commit: `4b578b4d1a1d75f2f425650380c96905fa725dfe`
 
 This directory is machine-managed; do not edit it by hand. Refresh it from the backend default branch with:
 
