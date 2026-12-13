@@ -173,6 +173,7 @@ export type {
   FabricIssuePurpose,
   FabricLayer,
   FabricPlanPart,
+  FabricAvailabilityPair,
   ItemFabric,
   RefreshItemPlanBody,
 } from './entities/issues/item-fabric';

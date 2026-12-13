@@ -55,7 +55,7 @@ export const productionFileKindLabels: Record<ProductionFileKind, string> = {
 };
 
 /** 20 MB, as on the server. */
-export const PRODUCTION_FILE_MAX_BYTES = 20 * 1024 * 1024;
+export const PRODUCTION_FILE_MAX_BYTES = 100 * 1024 * 1024;
 export const PRODUCTION_TEXT_MAX_LENGTH = 1000;
 
 export interface ProductionShipment {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mapFabricIssueItems, mapItemFabric } from './item-fabric.mapper';
+import { mapFabricAvailability, mapFabricIssueItems, mapItemFabric } from './item-fabric.mapper';
 
 const card = {
   orderId: 7,
@@ -114,5 +114,20 @@ describe('item fabric mappers', () => {
         hasMore: false,
       }).items[0],
     ).toMatchObject({ orderNumber: 10, fabricCode: null });
+  });
+
+  it('maps what the stock can give a new task, in the order it was asked', () => {
+    expect(
+      mapFabricAvailability({
+        pairs: [
+          { fabricCode: 'FAB-023', color: 'Сірий', stock: 80, reserved: 50, free: 30 },
+          { fabricCode: 'FAB-040', color: '', stock: 0, reserved: 0, free: 0 },
+        ],
+      }),
+    ).toEqual([
+      { fabricCode: 'FAB-023', color: 'Сірий', stock: 80, reserved: 50, free: 30 },
+      { fabricCode: 'FAB-040', color: '', stock: 0, reserved: 0, free: 0 },
+    ]);
+    expect(() => mapFabricAvailability({ pairs: [{ fabricCode: 'FAB-023' }] })).toThrow();
   });
 });

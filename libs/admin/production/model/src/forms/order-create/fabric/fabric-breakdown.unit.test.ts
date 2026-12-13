@@ -18,7 +18,9 @@ describe('fabricBreakdown', () => {
       mainColor: 'Сірий',
       additionalColors: [],
     });
-    expect(result?.rows).toEqual([{ label: 'Сірий (основний)', perItem: 1.5, meters: 7.5 }]);
+    expect(result?.rows).toEqual([
+      { color: 'Сірий', label: 'Сірий (основний)', perItem: 1.5, meters: 7.5 },
+    ]);
     expect(result?.total).toBe(7.5);
   });
 

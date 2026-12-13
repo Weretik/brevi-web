@@ -24,7 +24,7 @@ export function useProductionOrderFiles(
   async function add(itemId: number | null, kind: ProductionFileKind, file: File) {
     if (!order) return;
     if (file.size === 0) return onMessage('Файл порожній.');
-    if (file.size > PRODUCTION_FILE_MAX_BYTES) return onMessage('Файл більший за 20 МБ.');
+    if (file.size > PRODUCTION_FILE_MAX_BYTES) return onMessage('Файл більший за 100 МБ.');
     try {
       await upload({ id: order.id, itemId, kind, file }).unwrap();
       onMessage(`Файл «${file.name}» додано.`);

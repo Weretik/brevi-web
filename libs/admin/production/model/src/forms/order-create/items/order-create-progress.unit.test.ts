@@ -4,7 +4,7 @@ import { fillProgress, hasLineDetails, isLineFilled } from './order-create-progr
 import {
   createProductionItemFormValues,
   emptyItemApplication,
-} from '../orders/production-item-form';
+} from '../../orders/production-item-form';
 
 const filled = {
   ...createProductionItemFormValues(),

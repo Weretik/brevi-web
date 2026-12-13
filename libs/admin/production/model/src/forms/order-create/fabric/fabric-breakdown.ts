@@ -1,9 +1,11 @@
-import { parseQuantity } from '../orders/production-item-form';
+import { parseQuantity } from '../../orders/production-item-form';
 
-import type { FabricNormValues } from '../../entities/norms/fabric-norm';
-import type { ProductionItemFormValues } from '../orders/production-item-form';
+import type { FabricNormValues } from '../../../entities/norms/fabric-norm';
+import type { ProductionItemFormValues } from '../../orders/production-item-form';
 
 export interface FabricBreakdownRow {
+  /** The colour as typed, empty when none is picked yet. */
+  color: string;
   /** «Сірий (основний)», «Зелений (додатковий 1)». */
   label: string;
   /** Norm for one piece, in metres; null when the norm has no value for this part. */
@@ -44,6 +46,7 @@ export function fabricBreakdown(
   const parts = normParts(norm, 1 + additional.length);
   const names = [values.mainColor.trim(), ...additional];
   const rows = parts.map((perItem, index) => ({
+    color: names[index] ?? '',
     label: `${names[index] || 'Колір не обрано'} (${index === 0 ? 'основний' : `додатковий ${index}`})`,
     perItem,
     meters: perItem === null ? null : round(perItem * quantity),

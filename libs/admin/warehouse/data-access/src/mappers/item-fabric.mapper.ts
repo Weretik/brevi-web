@@ -18,6 +18,7 @@ import {
 } from '../validators/warehouse-response';
 
 import type {
+  FabricAvailabilityPair,
   FabricIssue,
   FabricIssueItems,
   FabricLayer,
@@ -134,4 +135,17 @@ export function mapFabricIssueItems(value: unknown): FabricIssueItems {
     }),
     hasMore: boolean(row['hasMore'], 'є ще'),
   };
+}
+
+export function mapFabricAvailability(value: unknown): FabricAvailabilityPair[] {
+  return list(record(value, 'наявність тканини')['pairs'], 'тканини').map((entry) => {
+    const x = record(entry, 'тканина');
+    return {
+      fabricCode: nonEmptyText(x['fabricCode'], 'код тканини'),
+      color: text(x['color'], 'колір'),
+      stock: decimal(x['stock'], 'залишок'),
+      reserved: decimal(x['reserved'], 'у броні'),
+      free: decimal(x['free'], 'вільно'),
+    };
+  });
 }
