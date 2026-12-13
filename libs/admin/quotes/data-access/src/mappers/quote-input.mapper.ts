@@ -1,6 +1,18 @@
-import { isFixedPriceKind, parseQuotePrice, quoteTiers } from '@admin/quotes/model';
+import {
+  canIncludeDecoration,
+  includedAmounts,
+  isFixedPriceKind,
+  parseDecorationQuantity,
+  parseQuotePrice,
+  quoteTiers,
+} from '@admin/quotes/model';
 
-import type { QuoteDraft, QuoteOptionDraft, QuotePriceDraft } from '@admin/quotes/model';
+import type {
+  QuoteDraft,
+  QuoteItemDraft,
+  QuoteOptionDraft,
+  QuotePriceDraft,
+} from '@admin/quotes/model';
 import type { components } from '@admin/shared/contracts';
 
 type Schemas = components['schemas'];
@@ -29,6 +41,21 @@ const optionInput = (option: QuoteOptionDraft, sewing: boolean): Schemas['QuoteO
         ? option.fabrics.map(({ fabricId, meters }) => ({ fabricId, meters }))
         : null,
   };
+};
+
+const decorationInput = (item: QuoteItemDraft): Schemas['QuoteDecorationInput'] | null =>
+  item.kind === 'Decoration' && item.decoration
+    ? {
+        kind: item.decoration.kind,
+        quantity: parseDecorationQuantity(item.decoration.quantity) ?? 0,
+        unitPrice: parseQuotePrice(item.decoration.unitPrice) ?? 0,
+      }
+    : null;
+
+const includedInput = (item: QuoteItemDraft): Schemas['QuoteIncludedDecorationInput'] | null => {
+  if (!canIncludeDecoration(item.kind)) return null;
+  const { embroidery, print } = includedAmounts(item.included);
+  return embroidery === null && print === null ? null : { embroidery, print };
 };
 
 /** The whole editor content; Catalog prices are never sent (the server keeps or takes them). */
@@ -60,6 +87,8 @@ export function toSaveQuoteInput(draft: QuoteDraft): Schemas['SaveQuoteInput'] {
               costCode: line.costCode,
             }))
           : null,
+      decoration: decorationInput(item),
+      included: includedInput(item),
     })),
   };
 }

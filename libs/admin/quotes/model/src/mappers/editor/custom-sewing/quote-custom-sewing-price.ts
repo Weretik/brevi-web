@@ -1,5 +1,6 @@
 import { nextKey, numberText, parseCustomQuantity, tiers } from './quote-custom-sewing-draft';
 import { quoteChangedModelSubtitle, quoteItemSubtitles } from '../../../forms/editor/quote-draft';
+import { emptyIncludedDraft } from '../draft/quote-decoration-draft';
 
 import type {
   QuoteCustomSewingPrice,
@@ -184,5 +185,7 @@ export function customSewingItemDraft(
     supplierUrl: '',
     options,
     lines,
+    decoration: null,
+    included: previous?.included ?? emptyIncludedDraft(),
   };
 }
