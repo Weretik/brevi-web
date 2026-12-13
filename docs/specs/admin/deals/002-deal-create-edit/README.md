@@ -30,3 +30,7 @@
 ## Open (questions to the client)
 
 The client's text was cut off: which other fields does a deal need (payment, delivery date, link to a КП or a production order)? Should stages and funnels be a fixed list, «Відповідальний» a Brevi user, and may deals be deleted?
+
+## Audit 2026-12-13
+
+Final audit against the frontend rules: the deals libraries keep `model` (pure form rules with specs) → `data-access` (typed `openapi-fetch` client only) → `feature`; every new file is under the size limits (components < 150 lines, hooks and models < 200) and every folder holds at most six production files (`architecture:structure` passed); editing is in `ReferenceEditorDrawer`; every new button follows «Права доступу» on `deals` (page and client card); a create keeps one `requestId` per attempt and the save button is locked while pending; no catch-all folders. Evidence: 116 tests, typecheck, lint, docs check.
