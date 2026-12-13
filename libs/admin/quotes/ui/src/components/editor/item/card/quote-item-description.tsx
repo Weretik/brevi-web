@@ -12,7 +12,10 @@ export function QuoteItemDescription({
   onChange: (patch: Partial<QuoteItemDraft>) => void;
 }) {
   const own =
-    item.kind === 'OneOffPpe' || item.kind === 'CustomSewing' || item.kind === 'Embroidery';
+    item.kind === 'OneOffPpe' ||
+    item.kind === 'CustomSewing' ||
+    item.kind === 'Embroidery' ||
+    item.kind === 'Decoration';
   return (
     <Box sx={{ px: 2, pt: 1.5 }}>
       <TextField

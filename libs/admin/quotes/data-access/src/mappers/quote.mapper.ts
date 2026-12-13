@@ -1,5 +1,6 @@
 import type {
   Quote,
+  QuoteDecorationKind,
   QuoteEvent,
   QuoteEventKind,
   QuoteItem,
@@ -71,6 +72,21 @@ const item = (value: Schemas['QuoteItemResponse']): QuoteItem => ({
     manualMinutes: line.manualMinutes ?? null,
     costCode: line.costCode ?? null,
   })),
+  decoration: value.decoration
+    ? {
+        kind: value.decoration.kind as QuoteDecorationKind,
+        quantity: value.decoration.quantity,
+        unitPrice: value.decoration.unitPrice,
+        total: value.decoration.total,
+      }
+    : null,
+  included: value.included
+    ? {
+        embroidery: value.included.embroidery ?? null,
+        print: value.included.print ?? null,
+        perUnit: value.included.perUnit,
+      }
+    : null,
 });
 
 export const mapQuote = (value: Schemas['QuoteResponse']): Quote => ({

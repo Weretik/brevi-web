@@ -31,7 +31,12 @@ export function quoteDraftSummary(draft: QuoteDraft) {
       ).length,
     0,
   );
-  return { items: draft.items.length, options: options.length, shownPrices };
+  const rows = draft.items.filter((item) => item.kind === 'Decoration').length;
+  return {
+    items: draft.items.length,
+    options: options.length + rows,
+    shownPrices: shownPrices + rows,
+  };
 }
 
 const itemLabel = (index: number, name: string) =>

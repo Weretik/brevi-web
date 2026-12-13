@@ -1,3 +1,4 @@
+import { decorationDraft, emptyIncludedDraft, includedDraft } from './quote-decoration-draft';
 import { priceInputText } from './quote-price-text';
 import { quoteItemSubtitles } from '../../../forms/editor/quote-draft';
 
@@ -76,6 +77,8 @@ function itemDraft(item: QuoteItem): QuoteItemDraft {
     supplierUrl: item.supplierUrl ?? '',
     options: item.options.map(optionDraft),
     lines: item.lines,
+    decoration: decorationDraft(item.decoration),
+    included: includedDraft(item.included),
   };
 }
 
@@ -97,6 +100,23 @@ const catalogPrice = (source: number | null): QuotePriceDraft => ({
   source,
   manual: '',
   shown: true,
+});
+
+/** The one price row of a PPE item. */
+const priceRowDraft = (prices: QuoteOptionDraft['prices']): QuoteOptionDraft => ({
+  key: nextKey('option'),
+  id: null,
+  articleId: null,
+  fabricId: null,
+  title: 'Ціна',
+  details: null,
+  fabricInfo: null,
+  isRecommended: false,
+  prices,
+  manualReason: '',
+  manualBy: null,
+  fabrics: [],
+  fullCost: null,
 });
 
 /** A new fabric row of a sewing model; its prices come from the Catalog on save. */
@@ -121,23 +141,6 @@ export function variantOptionDraft(
   };
 }
 
-/** The single «Ціна» row of a PPE item. */
-const priceOptionDraft = (prices: QuoteOptionDraft['prices']): QuoteOptionDraft => ({
-  key: nextKey('option'),
-  id: null,
-  articleId: null,
-  fabricId: null,
-  title: 'Ціна',
-  details: null,
-  fabricInfo: null,
-  isRecommended: false,
-  prices,
-  manualReason: '',
-  manualBy: null,
-  fabrics: [],
-  fullCost: null,
-});
-
 /** A new item from the «Додати товар» panel: a model with the chosen fabrics, or a PPE. */
 export function catalogItemDraft(
   product: QuoteCatalogProduct,
@@ -148,7 +151,7 @@ export function catalogItemDraft(
       ? variants.map((variant, index) =>
           variantOptionDraft(variant, index === 0 && variants.length > 1),
         )
-      : [priceOptionDraft(tiers((tier) => catalogPrice(product.prices?.[tier] ?? null)))];
+      : [priceRowDraft(tiers((tier) => catalogPrice(product.prices?.[tier] ?? null)))];
   return {
     key: nextKey('item'),
     id: null,
@@ -164,6 +167,8 @@ export function catalogItemDraft(
     supplierUrl: '',
     options,
     lines: [],
+    decoration: null,
+    included: emptyIncludedDraft(),
   };
 }
 
@@ -182,7 +187,9 @@ export function oneOffItemDraft(): QuoteItemDraft {
     photoUrl: null,
     season: null,
     supplierUrl: '',
-    options: [priceOptionDraft(tiers(() => ({ source: null, manual: '', shown: true })))],
+    options: [priceRowDraft(tiers(() => ({ source: null, manual: '', shown: true })))],
     lines: [],
+    decoration: null,
+    included: emptyIncludedDraft(),
   };
 }
