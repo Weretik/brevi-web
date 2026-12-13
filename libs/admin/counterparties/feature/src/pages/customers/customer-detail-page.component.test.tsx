@@ -165,6 +165,7 @@ const noRights: CustomerCardAccess = {
   embroidery: false,
   finance: false,
   deals: false,
+  calls: false,
 };
 
 function Where() {
