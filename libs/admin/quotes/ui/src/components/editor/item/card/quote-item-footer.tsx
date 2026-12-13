@@ -1,5 +1,5 @@
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
-import { Box, Button, Collapse, Stack, TextField } from '@mui/material';
+import { Autocomplete, Box, Button, Collapse, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
 
 import type { QuoteItemDraft } from '@admin/quotes/model';
@@ -10,13 +10,17 @@ export function QuoteItemFooter({
   onChange,
   onAddFabric,
   onEditComposition,
+  supplierNames = [],
 }: {
   item: QuoteItemDraft;
   onChange: (patch: Partial<QuoteItemDraft>) => void;
   onAddFabric: () => void;
   onEditComposition: () => void;
+  /** Names of the existing suppliers to pick from; any other name can be typed. */
+  supplierNames?: readonly string[];
 }) {
   const custom = item.kind === 'CustomSewing';
+  const oneOff = item.kind === 'OneOffPpe';
   const ppe = item.kind === 'Ppe' || item.kind === 'OneOffPpe';
   const [supplier, setSupplier] = useState(false);
   return (
@@ -42,6 +46,28 @@ export function QuoteItemFooter({
           </Button>
         )}
       </Stack>
+      {oneOff && (
+        <Box sx={{ px: 2, pb: 2 }}>
+          <Autocomplete
+            freeSolo
+            size="small"
+            options={supplierNames as string[]}
+            inputValue={item.supplierName}
+            onInputChange={(_event, value) => onChange({ supplierName: value })}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Постачальник"
+                helperText="Оберіть зі списку або введіть назву. Бачите лише ви."
+                slotProps={{
+                  ...params.slotProps,
+                  htmlInput: { ...params.slotProps.htmlInput, maxLength: 200 },
+                }}
+              />
+            )}
+          />
+        </Box>
+      )}
       {ppe && (
         <Collapse in={supplier} unmountOnExit>
           <Box sx={{ px: 2, pb: 2 }}>

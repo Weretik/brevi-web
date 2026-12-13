@@ -75,6 +75,7 @@ export interface QuoteItem {
   readonly photoUrl: string | null;
   readonly season: string | null;
   readonly supplierUrl: string | null;
+  readonly supplierName: string | null;
   readonly options: readonly QuoteOption[];
   /** Accessories and operations of a «Виріб з нуля»; empty for other items. */
   readonly lines: readonly QuoteItemLine[];

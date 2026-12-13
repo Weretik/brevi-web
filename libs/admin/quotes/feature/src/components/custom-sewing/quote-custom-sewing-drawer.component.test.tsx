@@ -184,6 +184,7 @@ describe('«Виріб з нуля» panel', () => {
       photoUrl: null,
       season: 'Літо',
       supplierUrl: '',
+      supplierName: '',
       options: [{ key: 'o-1', id: 70, articleId: 100, title: 'Саржа' }],
       lines: [],
     } as unknown as QuoteItemDraft;

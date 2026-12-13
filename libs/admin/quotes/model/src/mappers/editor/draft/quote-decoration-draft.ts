@@ -58,6 +58,7 @@ export function decorationItemDraft(kind: QuoteDecorationKind = 'Embroidery'): Q
     photoUrl: null,
     season: null,
     supplierUrl: '',
+    supplierName: '',
     options: [],
     lines: [],
     decoration: { kind, quantity: '', unitPrice: '' },
