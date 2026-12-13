@@ -5547,6 +5547,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/telephony/customers/{customerId}/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page of a client's calls, newest first
+         * @description Client card tab «Дзвінки» (TEL-001 R-06), page access:calls. The calls of every phone of the client's contacts, matched by the last 9 digits. kind: all (default), incoming, outgoing or missed (incoming and not answered). connected and hasPhones explain an empty list.
+         */
+        get: operations["getCustomerCalls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/calls/{id}/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A fresh link to a call recording
+         * @description «Слухати» on the client card tab «Дзвінки» (TEL-001 R-08), page access:calls. Asks Binotel for the recording link at this moment (its links expire). 409 when the call has no recording; 503 when Binotel is not connected or fails.
+         */
+        get: operations["getCallRecording"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Internal numbers of managers and numbers seen without one
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings: each mapping with its call count and the employee name Binotel sent last, and the numbers seen in calls that no staff member is tied to.
+         */
+        get: operations["getInternalLines"];
+        put?: never;
+        /**
+         * Tie an internal number to a manager
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings, action edit. The number is unique (409 when already tied); the staff member must be an active user.
+         */
+        post: operations["createInternalLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/lines/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff an internal number can be tied to
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings: active users with the Admin or Manager role, by name.
+         */
+        get: operations["getTelephonyStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/lines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tie an internal number to another manager
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings, action edit.
+         */
+        put: operations["updateInternalLine"];
+        post?: never;
+        /**
+         * Untie an internal number
+         * @description «Телефонія Binotel» (TEL-001 R-09), page access:telephony-settings, action edit. Calls of the number show Binotel's employee name again.
+         */
+        delete: operations["deleteInternalLine"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telephony/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Binotel connection and how far calls are loaded
+         * @description «Телефонія Binotel» (TEL-001 R-10), page access:telephony-settings: whether key, secret and webhook token are set (never their values), up to when recent calls are loaded, how far back the history reached, the last run and its error, and the number of calls.
+         */
+        get: operations["getTelephonyStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/overview": {
         parameters: {
             query?: never;
@@ -7511,6 +7639,9 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        CallRecordingDto: {
+            url: string;
+        };
         CancelProductionOrderInput: {
             /** Format: int32 */
             version: number;
@@ -7809,6 +7940,15 @@ export interface components {
             id: number;
             name: string;
         };
+        CreateInternalLineRequest: {
+            number: string;
+            /** Format: int32 */
+            staffUserId: number;
+        };
+        CreateInternalLineResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         CreateLeadInput: {
             /** Format: uuid */
             requestId: null | string;
@@ -8051,6 +8191,34 @@ export interface components {
         CrmCustomerPageResponse: {
             value: components["schemas"]["CustomerSummary"][];
             pagedInfo: components["schemas"]["PagedInfo"];
+        };
+        CustomerCallDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
+            direction: string;
+            missed: boolean;
+            outcome: string;
+            externalNumber: string;
+            internalNumber: null | string;
+            managerName: null | string;
+            /** Format: int32 */
+            waitSeconds: number;
+            /** Format: int32 */
+            talkSeconds: number;
+            hasRecording: boolean;
+        };
+        CustomerCallsDto: {
+            items: components["schemas"]["CustomerCallDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+            connected: boolean;
+            hasPhones: boolean;
         };
         CustomerChangeFieldView: {
             field: string;
@@ -10189,6 +10357,21 @@ export interface components {
             textRu: string;
             /** Format: int32 */
             sortOrder: number;
+        };
+        InternalLineDto: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: int32 */
+            staffUserId: number;
+            staffName: string;
+            /** Format: int32 */
+            callCount: number;
+            binotelName: null | string;
+        };
+        InternalLinesDto: {
+            lines: components["schemas"]["InternalLineDto"][];
+            unassigned: components["schemas"]["UnassignedLineDto"][];
         };
         IssueFabricInput: {
             /** Format: uuid */
@@ -12981,6 +13164,22 @@ export interface components {
             prices: null | components["schemas"]["QuoteTierPricesResponse"];
             problems: string[];
         };
+        QuoteDecorationInput: {
+            kind: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+        };
+        QuoteDecorationResponse: {
+            kind: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: double */
+            total: number;
+        };
         QuoteEmailTemplateDto: {
             subject: string;
             body: string;
@@ -13036,6 +13235,20 @@ export interface components {
             number: string;
             item: null | string;
             message: string;
+        };
+        QuoteIncludedDecorationInput: {
+            /** Format: double */
+            embroidery: null | number;
+            /** Format: double */
+            print: null | number;
+        };
+        QuoteIncludedDecorationResponse: {
+            /** Format: double */
+            embroidery: null | number;
+            /** Format: double */
+            print: null | number;
+            /** Format: double */
+            perUnit: number;
         };
         QuoteIntroductionResponse: {
             layout: string;
@@ -13126,6 +13339,8 @@ export interface components {
             options: components["schemas"]["QuoteOptionInput"][];
             lines?: null | components["schemas"]["QuoteItemLineInput"][];
             supplierName?: null | string;
+            decoration?: null | components["schemas"]["QuoteDecorationInput"];
+            included?: null | components["schemas"]["QuoteIncludedDecorationInput"];
         };
         QuoteItemLineInput: {
             kind: string;
@@ -13170,6 +13385,8 @@ export interface components {
             /** Format: int64 */
             embroideryCalculationId: null | number;
             supplierName: null | string;
+            decoration: null | components["schemas"]["QuoteDecorationResponse"];
+            included: null | components["schemas"]["QuoteIncludedDecorationResponse"];
         };
         QuoteLetterResponse: {
             name: string;
@@ -15055,6 +15272,25 @@ export interface components {
             createdAt: string;
             isFromKeepinCrm: boolean;
         };
+        TelephonyStaffDto: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+        };
+        TelephonyStatusDto: {
+            apiConfigured: boolean;
+            webhookConfigured: boolean;
+            /** Format: date-time */
+            recentUntil: null | string;
+            /** Format: date-time */
+            historyReachedAt: null | string;
+            historyComplete: boolean;
+            /** Format: date-time */
+            lastRunAt: null | string;
+            lastError: null | string;
+            /** Format: int32 */
+            callCount: number;
+        };
         TimesheetChangeResponse: {
             /** Format: int32 */
             id: number;
@@ -15120,6 +15356,12 @@ export interface components {
             /** Format: int32 */
             version: null | number;
         };
+        UnassignedLineDto: {
+            number: string;
+            /** Format: int32 */
+            callCount: number;
+            binotelName: null | string;
+        };
         UpdateFabricRequest: {
             name: string;
             /** Format: double */
@@ -15162,6 +15404,10 @@ export interface components {
         };
         UpdateGarmentPartRequest: {
             name: string;
+        };
+        UpdateInternalLineRequest: {
+            /** Format: int32 */
+            staffUserId: number;
         };
         UpdatePpeMarkupRuleRequest: {
             /** Format: double */
@@ -24209,6 +24455,281 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCustomerCalls: {
+        parameters: {
+            query?: {
+                kind?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerCallsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCallRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallRecordingDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getInternalLines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalLinesDto"];
+                };
+            };
+        };
+    };
+    createInternalLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInternalLineRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateInternalLineResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getTelephonyStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelephonyStaffDto"][];
+                };
+            };
+        };
+    };
+    updateInternalLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateInternalLineRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteInternalLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getTelephonyStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelephonyStatusDto"];
                 };
             };
         };
