@@ -57,6 +57,7 @@ function optionDraft(option: QuoteOption): QuoteOptionDraft {
     manualReason: option.manualReason ?? '',
     manualBy: option.manualByName,
     fabrics: option.fabrics,
+    fullCost: option.fullCost,
   };
 }
 
@@ -116,6 +117,7 @@ const priceRowDraft = (prices: QuoteOptionDraft['prices']): QuoteOptionDraft => 
   manualReason: '',
   manualBy: null,
   fabrics: [],
+  fullCost: null,
 });
 
 /** A new fabric row of a sewing model; its prices come from the Catalog on save. */
@@ -136,6 +138,7 @@ export function variantOptionDraft(
     manualReason: '',
     manualBy: null,
     fabrics: [],
+    fullCost: null,
   };
 }
 

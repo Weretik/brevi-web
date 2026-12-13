@@ -27,6 +27,7 @@ const option = (patch: Partial<QuoteOptionDraft>): QuoteOptionDraft => ({
   manualReason: '',
   manualBy: null,
   fabrics: [],
+  fullCost: null,
   ...patch,
 });
 

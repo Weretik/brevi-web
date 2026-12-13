@@ -1,6 +1,8 @@
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { Autocomplete, IconButton, Stack, TextField, Tooltip, Typography } from '@mui/material';
 
+import type { ReactNode } from 'react';
+
 /** A choice in an «Додати…» search: a reference row with its hint (price, norm). */
 export interface QuoteCustomChoice {
   readonly id: number;
@@ -30,6 +32,8 @@ interface Props {
   onQuantity: (key: string, value: string) => void;
   onMinutes?: (key: string, value: string) => void;
   onRemove: (key: string) => void;
+  /** Draws the row name in place of plain text (a fabric of a variant is a search to swap it). */
+  renderName?: (row: QuoteCustomRow) => ReactNode;
 }
 
 /** «Тканини», «Фурнітура» or «Операції» of a «Виріб з нуля»: chosen rows and a search to add one more. */
@@ -44,6 +48,7 @@ export function QuoteCustomRows({
   onQuantity,
   onMinutes,
   onRemove,
+  renderName,
 }: Props) {
   return (
     <Stack component="section" aria-label={title} sx={{ gap: 1 }}>
@@ -58,9 +63,13 @@ export function QuoteCustomRows({
           direction={{ xs: 'column', sm: 'row' }}
           sx={{ gap: 1, alignItems: { sm: 'center' } }}
         >
-          <Typography variant="body2" sx={{ flex: 1, minWidth: 0 }}>
-            {row.name}
-          </Typography>
+          {renderName ? (
+            renderName(row)
+          ) : (
+            <Typography variant="body2" sx={{ flex: 1, minWidth: 0 }}>
+              {row.name}
+            </Typography>
+          )}
           <TextField
             size="small"
             label={row.quantityLabel}

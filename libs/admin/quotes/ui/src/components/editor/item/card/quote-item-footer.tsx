@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import type { QuoteItemDraft } from '@admin/quotes/model';
 
-/** «Тканина», «Змінити склад» on a phone, and the supplier link of a PPE item that only the manager sees. */
+/** «Тканина» (a «Виріб з нуля»: «Варіант тканини», R-36), «Змінити склад» on a phone, and the supplier link of a PPE item that only the manager sees. */
 export function QuoteItemFooter({
   item,
   onChange,
@@ -26,9 +26,9 @@ export function QuoteItemFooter({
   return (
     <>
       <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', px: 1, py: 1 }}>
-        {item.kind === 'Sewing' && (
+        {(item.kind === 'Sewing' || custom) && (
           <Button startIcon={<AddOutlinedIcon />} onClick={onAddFabric}>
-            Тканина
+            {custom ? 'Варіант тканини' : 'Тканина'}
           </Button>
         )}
         {(item.kind === 'Sewing' || custom) && (

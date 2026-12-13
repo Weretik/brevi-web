@@ -16,9 +16,19 @@ const mapVariant = (
   variants: draft.variants.map((x) => (x.key === key ? change(x) : x)),
 });
 
-/** One more variant; it starts empty, the manager adds its fabrics. */
+/**
+ * One more variant (R-36): a copy of the last one with its fabrics and metres, so the manager only swaps a fabric
+ * («варіант 2 з Марафону»); empty when there is nothing to copy.
+ */
 export function addCustomVariant(draft: QuoteCustomSewingDraft): QuoteCustomSewingDraft {
-  return { ...draft, variants: [...draft.variants, emptyVariant()] };
+  const last = draft.variants.at(-1);
+  const variant = last
+    ? {
+        ...emptyVariant(),
+        fabrics: last.fabrics.map((x) => ({ ...x, key: nextKey('fabric') })),
+      }
+    : emptyVariant();
+  return { ...draft, variants: [...draft.variants, variant] };
 }
 
 export function removeCustomVariant(
@@ -65,6 +75,25 @@ export function setCustomFabricMeters(
     ...variant,
     fabrics: variant.fabrics.map((x) => (x.key === fabricKey ? { ...x, meters } : x)),
   }));
+}
+
+/** Another fabric in place of one in a variant, with the same metres; a fabric the variant has is ignored. */
+export function replaceCustomFabric(
+  draft: QuoteCustomSewingDraft,
+  variantKey: string,
+  fabricKey: string,
+  fabric: { readonly id: number; readonly name: string },
+): QuoteCustomSewingDraft {
+  return mapVariant(draft, variantKey, (variant) =>
+    variant.fabrics.some((x) => x.fabricId === fabric.id)
+      ? variant
+      : {
+          ...variant,
+          fabrics: variant.fabrics.map((x) =>
+            x.key === fabricKey ? { ...x, fabricId: fabric.id, name: fabric.name } : x,
+          ),
+        },
+  );
 }
 
 export function removeCustomFabric(

@@ -56,6 +56,7 @@ const quote: Quote = {
           pricesTakenAt: null,
           fabricMeters: null,
           fabrics: [],
+          fullCost: null,
         },
       ],
       lines: [],
@@ -370,6 +371,53 @@ describe('КП editor', () => {
     renderEditor();
     fireEvent.click(await screen.findByRole('button', { name: 'Новий виріб' }));
     expect(await screen.findByRole('dialog', { name: 'Виріб з нуля' })).toBeVisible();
+  });
+
+  it('«Варіант тканини» of a «Новий виріб» opens its composition with a new variant and shows each cost', async () => {
+    api.quote.current = {
+      ...quote,
+      items: [
+        {
+          ...quote.items[0],
+          id: 11,
+          kind: 'CustomSewing',
+          productId: null,
+          code: null,
+          name: 'Куртка',
+          subtitle: 'Швейна продукція · виріб з нуля',
+          options: [
+            {
+              ...quote.items[0].options[0],
+              id: 21,
+              fabricId: 31,
+              title: 'Грета',
+              fabricMeters: 1.5,
+              fabrics: [{ fabricId: 31, name: 'Грета', meters: 1.5 }],
+              fullCost: 512.4,
+            },
+          ],
+          lines: [
+            {
+              id: 1,
+              kind: 'Operation',
+              referenceId: 5,
+              name: 'Пошив',
+              unit: 'хв',
+              quantity: 1,
+              manualMinutes: null,
+              costCode: null,
+            },
+          ],
+        },
+      ],
+    };
+    renderEditor();
+
+    expect(await screen.findByText('Собівартість 512,40 грн')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Варіант тканини' }));
+    const panel = await screen.findByRole('dialog', { name: 'Склад виробу з нуля' });
+    expect(within(panel).getByRole('region', { name: 'Варіант 2' })).toBeVisible();
+    expect(within(panel).getByLabelText('Тканина: Грета, Варіант 2')).toHaveValue('Грета');
   });
 
   it('adds a saved embroidery calculation with its one price from the «Розрахунок вишивки» tile', async () => {
