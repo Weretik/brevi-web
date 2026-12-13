@@ -88,6 +88,11 @@ vi.mock('@admin/quotes/feature', () => ({
 }));
 vi.mock('@admin/production/feature', () => ({ CustomerProductionOrders: () => <p>Цех</p> }));
 vi.mock('@admin/tasks/feature', () => ({ CustomerTasks: () => <p>Завдання</p> }));
+vi.mock('@admin/telephony/feature', () => ({
+  CustomerCalls: ({ customerPublicId }: { customerPublicId: string }) => (
+    <p>Дзвінки клієнта {customerPublicId}</p>
+  ),
+}));
 vi.mock('@admin/deals/feature', () => ({
   CustomerDeals: ({ customerPublicId }: { customerPublicId: string }) => (
     <p>Угоди клієнта {customerPublicId}</p>
@@ -109,6 +114,7 @@ const all: CustomerCardAccess = {
   embroidery: true,
   finance: true,
   deals: true,
+  calls: true,
 };
 
 function Where() {
@@ -181,6 +187,13 @@ describe('client card (CARD-001)', () => {
     openCard(all, '?tab=finance');
     expect(screen.getByText(`Фінанси Client ${fixture.customer.publicId}`)).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Період' })).not.toBeInTheDocument();
+  });
+
+  it('opens «Дзвінки» of this client for all time', () => {
+    openCard(all, '?tab=calls');
+    expect(screen.getByRole('tab', { name: 'Дзвінки' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(`Дзвінки клієнта ${fixture.customer.publicId}`)).toBeInTheDocument();
+    expect(screen.getByText('«Дзвінки» показано за весь час.')).toBeInTheDocument();
   });
 
   it('opens «Угоди» of this client for all time', () => {

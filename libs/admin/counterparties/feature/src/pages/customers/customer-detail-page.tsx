@@ -6,6 +6,7 @@ import { CustomerQuotes } from '@admin/quotes/feature';
 import { useCardPeriod } from '@admin/shared/routing';
 import { CardPeriodFilter } from '@admin/shared/ui';
 import { CustomerTasks } from '@admin/tasks/feature';
+import { CustomerCalls } from '@admin/telephony/feature';
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
@@ -21,6 +22,12 @@ import { counterpartiesTabPath } from '../../model/counterparty-paths';
 
 import type { CustomerCardAccess } from '../../counterparties.routes';
 
+const allTimeNotes = {
+  deals: '«Угоди» показано за весь час.',
+  calls: '«Дзвінки» показано за весь час.',
+  finance: '«Фінанси» мають свій період у фільтрах нижче.',
+} as const;
+
 const noAccess: CustomerCardAccess = {
   quotes: false,
   productionOrders: false,
@@ -28,6 +35,7 @@ const noAccess: CustomerCardAccess = {
   embroidery: false,
   finance: false,
   deals: false,
+  calls: false,
 };
 
 /**
@@ -79,11 +87,9 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
               Клієнта збережено.
             </Alert>
           )}
-          {tab === 'finance' || tab === 'deals' ? (
+          {tab === 'finance' || tab === 'deals' || tab === 'calls' ? (
             <Typography variant="body2" color="text.secondary">
-              {tab === 'deals'
-                ? '«Угоди» показано за весь час.'
-                : '«Фінанси» мають свій період у фільтрах нижче.'}
+              {allTimeNotes[tab]}
             </Typography>
           ) : (
             <CardPeriodFilter value={period} onChange={setPeriod} />
@@ -113,6 +119,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
             <CustomerEmbroidery customerPublicId={customer.publicId} from={from} to={to} />
           )}
           {tab === 'deals' && <CustomerDeals customerPublicId={customer.publicId} />}
+          {tab === 'calls' && <CustomerCalls customerPublicId={customer.publicId} />}
           {tab === 'finance' && <CounterpartyFinance kind="Client" id={customer.publicId} />}
         </Stack>
       )}
