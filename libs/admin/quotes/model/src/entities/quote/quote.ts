@@ -39,6 +39,8 @@ export interface QuoteOption {
   readonly pricesTakenAt: string | null;
   /** Metres of the first fabric; null for a Catalog variant and a PPE. */
   readonly fabricMeters: number | null;
+  /** Full cost of one product of a row priced by the sewing formula, for the manager only; null otherwise. */
+  readonly fullCost: number | null;
   /** The fabrics of a «Виріб з нуля» variant or of a model row in another fabric; empty otherwise. */
   readonly fabrics: readonly QuoteOptionFabric[];
 }
@@ -75,6 +77,7 @@ export interface QuoteItem {
   readonly photoUrl: string | null;
   readonly season: string | null;
   readonly supplierUrl: string | null;
+  readonly supplierName: string | null;
   readonly options: readonly QuoteOption[];
   /** Accessories and operations of a «Виріб з нуля»; empty for other items. */
   readonly lines: readonly QuoteItemLine[];

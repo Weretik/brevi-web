@@ -34,6 +34,8 @@ interface Props {
   hideSummary?: boolean;
   /** Files of «Розміри» (create form only). */
   sizesAttachments?: ReactNode;
+  /** Any other files of the item (create form only). */
+  otherAttachments?: ReactNode;
   onChange: (values: ProductionItemFormValues) => void;
 }
 
@@ -49,6 +51,7 @@ export function ProductionItemForm({
   embroidery,
   hideSummary = false,
   sizesAttachments,
+  otherAttachments,
   onChange,
 }: Props) {
   const set = <K extends keyof ProductionItemFormValues>(
@@ -102,6 +105,7 @@ export function ProductionItemForm({
         sizesAttachments={sizesAttachments}
         onChange={onChange}
       />
+      {otherAttachments}
       <ProductionItemApplications
         idPrefix={idPrefix}
         applications={values.applications}

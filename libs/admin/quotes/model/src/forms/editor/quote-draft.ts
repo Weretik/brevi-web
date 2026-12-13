@@ -33,6 +33,11 @@ export interface QuoteOptionDraft {
    * fabric; empty for a Catalog variant and a PPE.
    */
   readonly fabrics: readonly QuoteOptionFabric[];
+  /**
+   * Full cost of one product of a «Виріб з нуля» variant or a model row in another fabric (saved, or from the
+   * preview); the manager sees it under the row, the PDF never does. Null for a Catalog variant and a PPE.
+   */
+  readonly fullCost: number | null;
 }
 
 export interface QuoteItemDraft {
@@ -48,6 +53,8 @@ export interface QuoteItemDraft {
   readonly photoUrl: string | null;
   readonly season: string | null;
   readonly supplierUrl: string;
+  /** «Постачальник» of a one-off PPE: a name picked from the suppliers or typed. */
+  readonly supplierName: string;
   readonly options: readonly QuoteOptionDraft[];
   /** Accessories and operations of a «Виріб з нуля», changed only in its composition panel. */
   readonly lines: readonly QuoteItemLine[];

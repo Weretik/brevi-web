@@ -10,6 +10,7 @@ import {
   recommendCustomVariant,
   removeCustomFabric,
   removeCustomVariant,
+  replaceCustomFabric,
   setCustomFabricMeters,
 } from '@admin/quotes/model';
 import {
@@ -34,8 +35,17 @@ const money = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
  * The «Виріб з нуля» panel: the composition the manager builds, reference choices, and the price the server
  * recalculates a moment after every change.
  */
-export function useQuoteCustomSewing(item?: QuoteItemDraft, model?: QuoteModelComposition) {
-  const [draft, setDraft] = useState<QuoteCustomSewingDraft>(() => customSewingDraft(item, model));
+export function useQuoteCustomSewing(
+  item?: QuoteItemDraft,
+  model?: QuoteModelComposition,
+  addVariant = false,
+) {
+  const [draft, setDraft] = useState<QuoteCustomSewingDraft>(() => {
+    const start = customSewingDraft(item, model);
+    return addVariant ? addCustomVariant(start) : start;
+  });
+  /** The variant the panel scrolls to when it opens from «Варіант тканини»; null otherwise. */
+  const [focusKey] = useState(() => (addVariant ? (draft.variants.at(-1)?.key ?? null) : null));
   const fabrics = useListFabricsQuery();
   const accessories = useListGarmentAccessoriesQuery();
   const operations = useListGarmentPartOperationsQuery();
@@ -105,6 +115,7 @@ export function useQuoteCustomSewing(item?: QuoteItemDraft, model?: QuoteModelCo
 
   return {
     draft,
+    focusKey,
     price,
     missing,
     error,
@@ -126,6 +137,10 @@ export function useQuoteCustomSewing(item?: QuoteItemDraft, model?: QuoteModelCo
       ),
     setMeters: (variantKey: string, fabricKey: string, meters: string) =>
       setDraft((current) => setCustomFabricMeters(current, variantKey, fabricKey, meters)),
+    replaceFabric: (variantKey: string, fabricKey: string, choice: QuoteCustomChoice) =>
+      setDraft((current) =>
+        replaceCustomFabric(current, variantKey, fabricKey, { id: choice.id, name: choice.label }),
+      ),
     removeFabric: (variantKey: string, fabricKey: string) =>
       setDraft((current) => removeCustomFabric(current, variantKey, fabricKey)),
     addAccessory: (choice: QuoteCustomChoice) =>

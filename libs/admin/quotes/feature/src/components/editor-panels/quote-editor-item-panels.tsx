@@ -12,7 +12,7 @@ export type QuoteEditorPanel =
   | { kind: 'catalog' }
   | { kind: 'embroidery' }
   | { kind: 'fabric'; itemKey: string }
-  | { kind: 'custom'; itemKey?: string }
+  | { kind: 'custom'; itemKey?: string; addVariant?: boolean }
   | { kind: 'photo'; itemKey: string }
   | { kind: 'changes'; itemKey: string }
   | { kind: 'responsible' }
@@ -74,6 +74,7 @@ export function QuoteEditorItemPanels({ panel, editor, onClose }: Props) {
       return (
         <QuoteCustomSewingDrawer
           item={item}
+          addVariant={panel.addVariant}
           onClose={onClose}
           onDone={(next) => {
             if (item) editor.updateItem(item.key, { ...next, key: item.key });

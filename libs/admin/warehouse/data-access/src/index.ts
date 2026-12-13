@@ -17,6 +17,7 @@ export {
   useVoidFabricMovementMutation,
 } from './api/fabric-movement-revisions.api';
 export {
+  useGetFabricAvailabilityQuery,
   useGetFabricIssueItemsQuery,
   useGetItemFabricQuery,
   useIssueFabricToItemMutation,

@@ -76,6 +76,7 @@ export function toSaveQuoteInput(draft: QuoteDraft): Schemas['SaveQuoteInput'] {
       description: text(item.description),
       photoUrl: item.photoUrl,
       supplierUrl: text(item.supplierUrl),
+      supplierName: item.kind === 'OneOffPpe' ? text(item.supplierName) : null,
       options: item.options.map((option) => optionInput(option, isFixedPriceKind(item.kind))),
       lines:
         item.kind === 'CustomSewing'

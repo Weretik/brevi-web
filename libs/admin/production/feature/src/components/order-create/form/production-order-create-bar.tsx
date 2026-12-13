@@ -4,14 +4,12 @@ interface Props {
   filled: number;
   total: number;
   saving: boolean;
-  /** The order already exists; only its files are left. */
-  created: boolean;
-  /** The КП has no sewing items. */
+  /** Nothing is added to the task yet. */
   noItems: boolean;
 }
 
-/** The sticky bottom bar: «Заповнено X з Y» and «Передати в цех» (locked while it works). */
-export function ProductionOrderCreateBar({ filled, total, saving, created, noItems }: Props) {
+/** The sticky bottom bar: «Заповнено X з Y» and «Попередній перегляд» (the task is sent from the preview). */
+export function ProductionOrderCreateBar({ filled, total, saving, noItems }: Props) {
   return (
     <Paper
       elevation={3}
@@ -32,10 +30,10 @@ export function ProductionOrderCreateBar({ filled, total, saving, created, noIte
       <Button
         type="submit"
         variant="contained"
-        disabled={saving || created || noItems}
+        disabled={saving || noItems}
         startIcon={saving ? <CircularProgress size={16} /> : undefined}
       >
-        Передати в цех
+        Попередній перегляд
       </Button>
     </Paper>
   );

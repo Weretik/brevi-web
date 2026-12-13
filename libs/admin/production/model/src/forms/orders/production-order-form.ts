@@ -1,11 +1,10 @@
 import {
   createProductionItemFormValues,
-  emptyItemApplication,
   parseMoney,
   productionItemDetails,
   validateProductionItem,
 } from './production-item-form';
-import { defaultDueDate, noEditedFields } from '../order-create/order-create-bulk';
+import { createOrderLine } from '../order-create/items/order-create-lines';
 
 import type { ProductionItemErrors, ProductionItemFormValues } from './production-item-form';
 import type { ProductionOrder, ReportPriceTier } from '../../entities/orders/production-order';
@@ -15,7 +14,7 @@ import type {
   ProductionQuoteDraft,
   UpdateProductionOrderBody,
 } from '../../entities/orders/production-order-inputs';
-import type { BulkValues, EditedFields } from '../order-create/order-create-bulk';
+import type { CreateOrderLine } from '../order-create/items/order-create-lines';
 
 export interface ProductionOrderHeaderValues {
   clientName: string;
@@ -25,22 +24,8 @@ export interface ProductionOrderHeaderValues {
 
 export type ProductionOrderHeaderErrors = Partial<Record<'clientName' | 'orderDate', string>>;
 
-/** A КП item in the create form: whether it goes to the workshop and in which fabric. */
-export interface CreateOrderLine {
-  quoteItemId: number;
-  include: boolean;
-  optionId: number | null;
-  values: ProductionItemFormValues;
-  /** «Готово до» and the colour the manager typed in this item by hand: «Для всіх» keeps them. */
-  edited: EditedFields;
-  /** «Розміри» files; uploaded after the order is created. */
-  sizeFiles: File[];
-}
-
 export interface CreateOrderFormValues {
   header: ProductionOrderHeaderValues;
-  /** «Для всіх позицій». */
-  bulk: BulkValues;
   lines: CreateOrderLine[];
   /** «Інші документи»; uploaded after the order is created. */
   extraFiles: File[];
@@ -63,29 +48,10 @@ export function createOrderFormValues(
   draft: ProductionQuoteDraft,
   today: string,
 ): CreateOrderFormValues {
-  const dueDate = defaultDueDate(today);
-  // One application by default: the first embroidery of the КП, else an empty one. The other
-  // embroideries are picked in «Розрахунок вишивки» of the item.
-  const first = draft.embroideries[0]?.calculation;
-  const application = first
-    ? {
-        ...emptyItemApplication(),
-        description: first.name,
-        embroidery: { id: first.id, number: first.number, name: first.name },
-      }
-    : emptyItemApplication();
   return {
     header: { clientName: draft.clientName, orderDate: today, comment: '' },
-    bulk: { dueDate, mainColor: '' },
     extraFiles: [],
-    lines: draft.items.map((item) => ({
-      quoteItemId: item.quoteItemId,
-      include: true,
-      optionId: item.options.length === 1 ? item.options[0].optionId : null,
-      values: { ...createProductionItemFormValues(null, dueDate), applications: [application] },
-      edited: noEditedFields(),
-      sizeFiles: [],
-    })),
+    lines: draft.items.map((item) => createOrderLine(draft, item, today)),
   };
 }
 
@@ -101,7 +67,7 @@ export function validateOrderHeader(
 export function validateCreateOrder(values: CreateOrderFormValues): CreateOrderErrors {
   const errors: CreateOrderErrors = { header: validateOrderHeader(values.header), lines: {} };
   const included = values.lines.filter((line) => line.include);
-  if (included.length === 0) errors.form = 'Оберіть хоча б одну позицію.';
+  if (included.length === 0) errors.form = 'Додайте хоча б один товар із КП.';
   for (const line of included) {
     const lineErrors: ProductionItemErrors & { optionId?: string } = validateProductionItem(
       line.values,

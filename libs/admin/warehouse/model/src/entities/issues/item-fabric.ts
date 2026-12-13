@@ -149,3 +149,15 @@ export interface RefreshItemPlanBody {
   orderVersion: number;
   planVersion: number;
 }
+
+/** What the stock can give a new task for one asked fabric and colour (blank colour: the fabric of every colour). */
+export interface FabricAvailabilityPair {
+  fabricCode: string;
+  color: string;
+  /** Physical balance. */
+  stock: number;
+  /** Held by open tasks created earlier. */
+  reserved: number;
+  /** Stock minus what is held, not below zero. */
+  free: number;
+}
