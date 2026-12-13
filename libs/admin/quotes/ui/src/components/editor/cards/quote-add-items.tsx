@@ -2,6 +2,7 @@ import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import ContentCutOutlinedIcon from '@mui/icons-material/ContentCutOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
 import { Box, ButtonBase, Paper, Typography } from '@mui/material';
 
 import type { ReactNode } from 'react';
@@ -11,7 +12,9 @@ interface Props {
   onAddProduct: () => void;
   onAddOneOff: () => void;
   onAddCustom: () => void;
-  /** «Вишивка» from a saved «Ціна вишивки» calculation; no tile without it. */
+  /** «Вишивка або нанесення» as a row of its own with a typed price (QTE-001 R-36). */
+  onAddDecoration: () => void;
+  /** «Розрахунок вишивки» from a saved «Ціна вишивки» calculation; no tile without it. */
   onAddEmbroidery?: () => void;
 }
 
@@ -22,12 +25,13 @@ interface Tile {
   onClick: () => void;
 }
 
-/** «Додати позицію»: three ways to add an item, each with a line on when to use it. */
+/** «Додати позицію»: the ways to add an item, each with a line on when to use it. */
 export function QuoteAddItems({
   empty,
   onAddProduct,
   onAddOneOff,
   onAddCustom,
+  onAddDecoration,
   onAddEmbroidery,
 }: Props) {
   const tiles: Tile[] = [
@@ -49,10 +53,16 @@ export function QuoteAddItems({
       icon: <Inventory2OutlinedIcon />,
       onClick: onAddOneOff,
     },
+    {
+      title: 'Вишивка або нанесення',
+      text: 'Окремим рядком: ціна за 1 шт. вручну й кількість, сума порахується. Щоб включити в ціну виробу — галочка в самому виробі.',
+      icon: <PaletteOutlinedIcon />,
+      onClick: onAddDecoration,
+    },
   ];
   if (onAddEmbroidery)
     tiles.push({
-      title: 'Вишивка',
+      title: 'Розрахунок вишивки',
       text: 'Збережений розрахунок з «Ціна вишивки»: рядок з обраною ціною.',
       icon: <AutoAwesomeOutlinedIcon />,
       onClick: onAddEmbroidery,
@@ -70,7 +80,7 @@ export function QuoteAddItems({
           gridTemplateColumns: {
             xs: '1fr',
             md: `repeat(${tiles.length > 3 ? 2 : tiles.length}, minmax(0, 1fr))`,
-            xl: `repeat(${tiles.length}, minmax(0, 1fr))`,
+            xl: `repeat(${Math.min(tiles.length, 3)}, minmax(0, 1fr))`,
           },
         }}
       >

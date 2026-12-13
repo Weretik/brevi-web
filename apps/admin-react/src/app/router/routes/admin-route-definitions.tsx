@@ -19,6 +19,7 @@ import { createReferencesRoutes } from '@admin/references/feature';
 import { remindersRoutes } from '@admin/reminders/feature';
 import { backgroundTasksRoutes } from '@admin/scheduling/feature';
 import { createTasksRoutes } from '@admin/tasks/feature';
+import { telephonyRoutes } from '@admin/telephony/feature';
 import { createWarehouseRoutes } from '@admin/warehouse/feature';
 
 import { useSiteCategoriesViewer } from '../../slots/content/site/use-site-categories-viewer';
@@ -104,6 +105,7 @@ export const adminRouteDefinitions = [
   ...createWarehouseRoutes({ useAccess: useWarehouseAccess }),
   ...backgroundTasksRoutes,
   ...activityLogRoutes,
+  ...telephonyRoutes,
 ];
 
 /** «Ціна вишивки» is for Admin and Manager, so the router wraps it too. */

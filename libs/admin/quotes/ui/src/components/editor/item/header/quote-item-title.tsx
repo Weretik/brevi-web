@@ -8,6 +8,7 @@ const kindLabel = (item: QuoteItemDraft) => {
   if (item.kind === 'Sewing') return 'Модель';
   if (item.kind === 'CustomSewing') return item.productId ? 'Змінена модель' : 'Новий виріб';
   if (item.kind === 'Embroidery') return 'Вишивка';
+  if (item.kind === 'Decoration') return 'Окремий рядок';
   return item.kind === 'Ppe' ? 'ЗІЗ' : 'Разовий ЗІЗ';
 };
 
@@ -25,8 +26,10 @@ export function QuoteItemTitle({
 }) {
   const oneOff = item.kind === 'OneOffPpe';
   const meta =
-    item.kind === 'Embroidery'
-      ? (item.subtitle ?? '')
+    item.kind === 'Embroidery' || item.kind === 'Decoration'
+      ? item.kind === 'Embroidery'
+        ? (item.subtitle ?? '')
+        : ''
       : [item.season, item.code].filter(Boolean).join(' · ');
   return (
     <Box sx={{ flex: 1, minWidth: 0 }}>

@@ -31,6 +31,8 @@ export interface CustomerCardAccess {
   readonly finance: boolean;
   /** «Угоди»: the tab «Угоди» (deals from KeepinCRM). */
   readonly deals: boolean;
+  /** «Дзвінки»: the tab «Дзвінки» (calls from Binotel). */
+  readonly calls: boolean;
 }
 
 /** The pages of «Права доступу» a supplier card's tabs follow (CARD-001). */
