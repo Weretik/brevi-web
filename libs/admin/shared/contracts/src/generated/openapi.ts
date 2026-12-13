@@ -706,23 +706,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/warehouse/orders/fabric-availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stock, held by open tasks and free for the asked fabric and colour pairs; reads only */
-        get: operations["getFabricAvailability"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/warehouse/orders/{id}/items/{itemId}/fabric-issues": {
         parameters: {
             query?: never;
@@ -2381,7 +2364,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload a file of the order or of one item to the CDN (up to 100 MB, any type) */
+        /** Upload a file of the order or of one item to the CDN (up to 20 MB, any type) */
         post: operations["uploadProductionOrderFile"];
         delete?: never;
         options?: never;
@@ -5325,6 +5308,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/counterparties/customers/{customerId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get customer change history
+         * @description Admin or Manager (owned clients). Every change of the card, newest first: when, who (a staff account, or KeepinCRM for the sync), what (changed fields with before and after). Kept for the life of the client.
+         */
+        get: operations["getCounterpartyCustomerHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get customer notes
+         * @description Admin or Manager (owned clients). The client's notes, such as KeepinCRM comments and extra fields, newest first, at most 500.
+         */
+        get: operations["getCounterpartyCustomerNotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/counterparties/customers/{customerId}/merge": {
         parameters: {
             query?: never;
@@ -8012,6 +8035,21 @@ export interface components {
             value: components["schemas"]["CustomerSummary"][];
             pagedInfo: components["schemas"]["PagedInfo"];
         };
+        CustomerChangeFieldView: {
+            field: string;
+            from: null | string;
+            to: null | string;
+        };
+        CustomerChangeView: {
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: int32 */
+            authorUserId: null | number;
+            authorName: string;
+            action: string;
+            subject: null | string;
+            changes: components["schemas"]["CustomerChangeFieldView"][];
+        };
         CustomerContactView: {
             /** Format: uuid */
             publicId: string;
@@ -8039,6 +8077,17 @@ export interface components {
             canMerge: boolean;
             contacts: components["schemas"]["CustomerContactView"][];
             externalIdentities: components["schemas"]["ExternalIdentityView"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CustomerHistoryPage: {
+            items: components["schemas"]["CustomerChangeView"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
         };
         CustomerInput: {
             kind: string;
@@ -8046,6 +8095,15 @@ export interface components {
             legalName: null | string;
             taxIdentity: null | string;
             externalIdentities: components["schemas"]["ExternalIdentityInput"][];
+        };
+        CustomerNoteView: {
+            /** Format: uuid */
+            publicId: string;
+            text: string;
+            source: string;
+            /** Format: date-time */
+            writtenAt: null | string;
+            authorName: null | string;
         };
         CustomerSummary: {
             /** Format: uuid */
@@ -8471,19 +8529,6 @@ export interface components {
             isPrimary: boolean;
             /** Format: int32 */
             sortOrder: number;
-        };
-        FabricAvailabilityPairResponse: {
-            fabricCode: string;
-            color: string;
-            /** Format: double */
-            stock: number;
-            /** Format: double */
-            reserved: number;
-            /** Format: double */
-            free: number;
-        };
-        FabricAvailabilityResponse: {
-            pairs: components["schemas"]["FabricAvailabilityPairResponse"][];
         };
         FabricBookingItemResponse: {
             /** Format: int32 */
@@ -10181,6 +10226,16 @@ export interface components {
             hiddenInUse: string[];
             /** Format: date-time */
             syncedAt: null | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            keptBreviEdits: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            withoutCreatedAt: number;
         };
         KeepinCrmSupplierSyncResult: {
             /** Format: int32 */
@@ -11934,13 +11989,6 @@ export interface components {
             norm: null | components["schemas"]["FabricNormInput"];
             options: components["schemas"]["ProductionQuoteDraftOption"][];
         };
-        ProductionQuoteDraftLayer: {
-            purpose: string;
-            code: null | string;
-            name: null | string;
-            /** Format: double */
-            perItem: number;
-        };
         ProductionQuoteDraftOption: {
             /** Format: int64 */
             optionId: number;
@@ -11955,7 +12003,6 @@ export interface components {
             large: null | number;
             /** Format: double */
             sewingRate: null | number;
-            layers: components["schemas"]["ProductionQuoteDraftLayer"][];
         };
         ProductionQuoteDraftResponse: {
             /** Format: int64 */
@@ -13040,6 +13087,7 @@ export interface components {
             supplierUrl: null | string;
             options: components["schemas"]["QuoteOptionInput"][];
             lines?: null | components["schemas"]["QuoteItemLineInput"][];
+            supplierName?: null | string;
         };
         QuoteItemLineInput: {
             kind: string;
@@ -13083,6 +13131,7 @@ export interface components {
             lines: components["schemas"]["QuoteItemLineResponse"][];
             /** Format: int64 */
             embroideryCalculationId: null | number;
+            supplierName: null | string;
         };
         QuoteLetterResponse: {
             name: string;
@@ -13169,6 +13218,8 @@ export interface components {
             /** Format: double */
             fabricMeters: null | number;
             fabrics: components["schemas"]["QuoteOptionFabricResponse"][];
+            /** Format: double */
+            fullCost: null | number;
         };
         QuotePageResponse: {
             items: components["schemas"]["QuoteSummaryResponse"][];
@@ -16539,28 +16590,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionItemFabricResponse"];
-                };
-            };
-        };
-    };
-    getFabricAvailability: {
-        parameters: {
-            query: {
-                pair: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FabricAvailabilityResponse"];
                 };
             };
         };
@@ -23715,6 +23744,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    getCounterpartyCustomerHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerHistoryPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCounterpartyCustomerNotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNoteView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
