@@ -8,6 +8,7 @@ import {
   RadioGroup,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
 
 import type { EmbroideryPrice } from '@admin/embroidery/model';
@@ -34,7 +35,10 @@ interface Props {
   onChange: (values: EmbroiderySaveValues) => void;
 }
 
-/** «Зберегти розрахунок»: one price category is chosen; the name and the client are optional. */
+/**
+ * «Зберегти розрахунок»: the price is kept (one price since 2026-12-13; a choice only if the settings have several);
+ * the name and the client are optional.
+ */
 export function EmbroiderySaveForm({
   values,
   prices,
@@ -45,7 +49,12 @@ export function EmbroiderySaveForm({
 }: Props) {
   return (
     <Stack sx={{ gap: 2 }}>
-      <FormControl disabled={disabled}>
+      {prices.length === 1 && (
+        <Typography>
+          Ціна для клієнта: <strong>{formatEmbroideryUnitPrice(prices[0])}</strong>
+        </Typography>
+      )}
+      <FormControl disabled={disabled} sx={{ display: prices.length > 1 ? undefined : 'none' }}>
         <FormLabel id="embroidery-save-category">Категорія ціни</FormLabel>
         <RadioGroup
           aria-labelledby="embroidery-save-category"

@@ -47,7 +47,7 @@ export const embroiderySettingsSections: readonly {
   title: string;
 }[] = [
   { id: 'rates', title: 'Ставки' },
-  { id: 'markups', title: 'Націнки' },
+  { id: 'markups', title: 'Націнка' },
   { id: 'materials', title: 'Матеріали' },
   { id: 'hoops', title: 'П’яльця' },
   { id: 'expenses', title: 'Додаткові витрати' },
