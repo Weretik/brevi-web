@@ -11,17 +11,23 @@ interface Props {
   onChange: (index: number, patch: Partial<EmbroiderySettingsDraft['markups'][number]>) => void;
 }
 
-/** «Націнки»: always two price categories («Категорія 1», «Категорія 2»); a Manager sees only their names. */
+/**
+ * «Націнка»: one price with its markup (100 % by default since 2026-12-13: the price is the cost × 2, then the tax);
+ * a Manager sees only its name.
+ */
 export function EmbroideryMarkupsSection({ markups, errors, onChange }: Props) {
   return (
-    <EmbroideryFormCard title="Націнки" id="embroidery-settings-markups">
+    <EmbroideryFormCard
+      title={markups.length === 1 ? 'Націнка' : 'Націнки'}
+      id="embroidery-settings-markups"
+    >
       {markups.map((markup, index) => (
         <Box
           key={index}
           sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' } }}
         >
           <TextField
-            label={`Назва ${index + 1}`}
+            label={markups.length === 1 ? 'Назва ціни' : `Назва ${index + 1}`}
             value={markup.name}
             error={Boolean(errors[`markups.${index}.name`])}
             helperText={errors[`markups.${index}.name`]}
