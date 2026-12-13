@@ -1,4 +1,4 @@
-import { catalogItemDraft, emptyQuoteDraft } from '@admin/quotes/model';
+import { catalogItemDraft, decorationItemDraft, emptyQuoteDraft } from '@admin/quotes/model';
 import { describe, expect, it } from 'vitest';
 
 import { toSaveQuoteInput } from './quote-input.mapper';
@@ -56,5 +56,30 @@ describe('toSaveQuoteInput', () => {
     expect(input.internalName).toBe('Агро');
     expect(input.recipientName).toBeNull();
     expect(input.items[0].options[0]).toMatchObject({ articleId: 5, retail: { manual: null } });
+  });
+
+  it('sends a decoration row with its price and quantity, and no price rows', () => {
+    const row = decorationItemDraft('Print');
+    const input = save({
+      ...row,
+      decoration: { kind: 'Print', quantity: '50', unitPrice: '45,5' },
+    });
+    expect(input.items[0]).toMatchObject({
+      kind: 'Decoration',
+      options: [],
+      decoration: { kind: 'Print', quantity: 50, unitPrice: 45.5 },
+      included: null,
+    });
+  });
+
+  it('sends embroidery and print included in a product price', () => {
+    const ppe = catalogItemDraft(product('Ppe'));
+    const input = save({
+      ...ppe,
+      included: { embroidery: true, embroideryPrice: '30', print: true, printPrice: '' },
+    });
+    expect(input.items[0].included).toEqual({ embroidery: 30, print: 0 });
+    expect(input.items[0].decoration).toBeNull();
+    expect(save(ppe).items[0].included).toBeNull();
   });
 });

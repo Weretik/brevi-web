@@ -1,4 +1,5 @@
 import { quoteTiers } from '../forms/editor/quote-draft';
+import { decorationError, includedError } from '../mappers/editor/draft/quote-decoration-draft';
 import { parseQuotePrice } from '../mappers/editor/draft/quote-price-text';
 
 import type {
@@ -43,10 +44,13 @@ function optionError(item: QuoteItemDraft, option: QuoteOptionDraft): string | n
 }
 
 function itemError(item: QuoteItemDraft): string | null {
+  if (item.kind === 'Decoration') return decorationError(item.decoration) ?? descriptionError(item);
+  const included = includedError(item.included);
+  if (included) return included;
   if (item.kind === 'OneOffPpe' && !item.name.trim()) return 'Вкажіть назву разової позиції.';
   if (item.kind === 'CustomSewing' && !item.name.trim()) return 'Вкажіть назву виробу з нуля.';
   if (item.options.length === 0) return 'Додайте хоча б один варіант тканини.';
-  if (item.description.length > quoteTextMaxLength) return 'Опис задовгий.';
+  if (descriptionError(item)) return descriptionError(item);
   const shows = item.options.some((option) =>
     quoteTiers.some(
       (tier) => option.prices[tier].shown && (draftPriceAmount(option.prices[tier]) ?? 0) > 0,
@@ -54,6 +58,9 @@ function itemError(item: QuoteItemDraft): string | null {
   );
   return shows ? null : 'Покажіть клієнту хоча б одну ціну більше нуля.';
 }
+
+const descriptionError = (item: QuoteItemDraft): string | null =>
+  item.description.length > quoteTextMaxLength ? 'Опис задовгий.' : null;
 
 export function quoteDraftErrors(draft: QuoteDraft): QuoteDraftErrors {
   const errors: Record<string, string> = {};

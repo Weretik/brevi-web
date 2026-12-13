@@ -12858,6 +12858,22 @@ export interface components {
             prices: null | components["schemas"]["QuoteTierPricesResponse"];
             problems: string[];
         };
+        QuoteDecorationInput: {
+            kind: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+        };
+        QuoteDecorationResponse: {
+            kind: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: double */
+            total: number;
+        };
         QuoteEmailTemplateDto: {
             subject: string;
             body: string;
@@ -12913,6 +12929,20 @@ export interface components {
             number: string;
             item: null | string;
             message: string;
+        };
+        QuoteIncludedDecorationInput: {
+            /** Format: double */
+            embroidery: null | number;
+            /** Format: double */
+            print: null | number;
+        };
+        QuoteIncludedDecorationResponse: {
+            /** Format: double */
+            embroidery: null | number;
+            /** Format: double */
+            print: null | number;
+            /** Format: double */
+            perUnit: number;
         };
         QuoteIntroductionResponse: {
             layout: string;
@@ -13002,6 +13032,8 @@ export interface components {
             supplierUrl: null | string;
             options: components["schemas"]["QuoteOptionInput"][];
             lines?: null | components["schemas"]["QuoteItemLineInput"][];
+            decoration?: null | components["schemas"]["QuoteDecorationInput"];
+            included?: null | components["schemas"]["QuoteIncludedDecorationInput"];
         };
         QuoteItemLineInput: {
             kind: string;
@@ -13045,6 +13077,8 @@ export interface components {
             lines: components["schemas"]["QuoteItemLineResponse"][];
             /** Format: int64 */
             embroideryCalculationId: null | number;
+            decoration: null | components["schemas"]["QuoteDecorationResponse"];
+            included: null | components["schemas"]["QuoteIncludedDecorationResponse"];
         };
         QuoteLetterResponse: {
             name: string;

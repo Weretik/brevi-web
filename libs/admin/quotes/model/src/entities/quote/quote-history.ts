@@ -1,4 +1,25 @@
-import type { QuoteEventKind } from './quote';
+import type { QuotePerson } from './quote';
+
+export type QuoteEventKind =
+  | 'Created'
+  | 'Saved'
+  | 'Sent'
+  | 'Repriced'
+  | 'ResponsibleChanged'
+  | 'Archived'
+  | 'Restored'
+  | 'Copied'
+  | 'Imported'
+  | 'EmbroideryAdded';
+
+/** A line of «Історія змін». */
+export interface QuoteEvent {
+  readonly id: number;
+  readonly kind: QuoteEventKind;
+  readonly at: string;
+  readonly actor: QuotePerson;
+  readonly details: string | null;
+}
 
 /** What a line of «Історія змін» says happened. */
 export const quoteEventLabels: Readonly<Record<QuoteEventKind, string>> = {
