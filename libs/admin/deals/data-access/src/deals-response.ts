@@ -1,6 +1,7 @@
 import type {
   DealDetail,
   DealLine,
+  DealOptions,
   DealsImportResult,
   DealsPage,
   DealSummary,
@@ -47,6 +48,8 @@ export const mapDealDetail = (value: Schemas['DealDetailDto']): DealDetail => ({
   keepinCrmUpdatedAt: value.keepinCrmUpdatedAt ?? null,
   createdAt: value.createdAt,
   updatedAt: value.updatedAt,
+  version: value.version,
+  changedInBrevi: value.changedInBrevi,
   lines: [...value.lines].sort((a, b) => a.position - b.position).map(mapDealLine),
 });
 
@@ -58,5 +61,12 @@ export const mapDealsImportResult = (
   updated: value.updated,
   unchanged: value.unchanged,
   customerNotFound: value.customerNotFound,
+  changedInBrevi: value.changedInBrevi,
   skipped: [...value.skipped],
+});
+
+export const mapDealOptions = (value: Schemas['DealOptionsDto']): DealOptions => ({
+  responsibleNames: [...value.responsibleNames],
+  funnelNames: [...value.funnelNames],
+  stageNames: [...value.stageNames],
 });

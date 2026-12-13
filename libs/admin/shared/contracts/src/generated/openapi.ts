@@ -5443,6 +5443,30 @@ export interface paths {
          */
         get: operations["getDeals"];
         put?: never;
+        /**
+         * Create a deal
+         * @description Page access:deals, action create. A deal of an active client of «Клієнти» (customerId required; 404 when there is no such active client). Lines are priced quantity × price; with lines the deal's total is their sum, without lines the typed total. No openedAt means now. `requestId` is new for every form: a repeat returns the first deal (200), the same id with other data answers 409.
+         */
+        post: operations["createDeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Names already used in deals
+         * @description «Угоди» (DEAL-002 R-06), page access:deals. Distinct responsible, funnel and stage names in use, each sorted, at most 200: suggestions of the deal form and the stage filter.
+         */
+        get: operations["getDealOptions"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -5462,7 +5486,11 @@ export interface paths {
          * @description «Угоди» (DEAL-001), page access:deals. Every field of the deal and its lines in order; 404 when there is no such deal.
          */
         get: operations["getDeal"];
-        put?: never;
+        /**
+         * Edit a deal
+         * @description Page access:deals, action edit. Replaces every field and the lines; sums as on create. A stale version answers 409 «Угоду вже змінив хтось інший…»; nothing different writes nothing. A newly chosen client must be active (404 otherwise); a deal linked to a client cannot lose it; an imported deal whose client was never found may stay unlinked. The first change of an imported deal stops «Оновити з KeepinCRM» from overwriting it.
+         */
+        put: operations["editDeal"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7687,6 +7715,26 @@ export interface components {
             code: null | string;
             priceSaved: boolean;
         };
+        CreateDealRequest: {
+            /** Format: uuid */
+            requestId: null | string;
+            title: string;
+            /** Format: uuid */
+            customerId: null | string;
+            responsibleName: null | string;
+            funnelName: null | string;
+            stageName: null | string;
+            /** Format: double */
+            total: number;
+            currency: null | string;
+            comment: null | string;
+            result: null | string;
+            /** Format: date-time */
+            openedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            lines: components["schemas"]["DealLineInput"][];
+        };
         CreateFabricIssueInput: {
             /** Format: uuid */
             operationId: string;
@@ -8107,6 +8155,9 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: int32 */
+            version: number;
+            changedInBrevi: boolean;
             lines: components["schemas"]["DealLineDto"][];
         };
         DealLineDto: {
@@ -8120,6 +8171,19 @@ export interface components {
             price: number;
             /** Format: double */
             total: number;
+        };
+        DealLineInput: {
+            title: string;
+            sku: null | string;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            price: number;
+        };
+        DealOptionsDto: {
+            responsibleNames: string[];
+            funnelNames: string[];
+            stageNames: string[];
         };
         DealsPageDto: {
             items: components["schemas"]["DealSummaryDto"][];
@@ -8157,6 +8221,26 @@ export interface components {
             dueDate: string;
             /** Format: date */
             remindFrom: string;
+        };
+        EditDealRequest: {
+            /** Format: int32 */
+            version: number;
+            title: string;
+            /** Format: uuid */
+            customerId: null | string;
+            responsibleName: null | string;
+            funnelName: null | string;
+            stageName: null | string;
+            /** Format: double */
+            total: number;
+            currency: null | string;
+            comment: null | string;
+            result: null | string;
+            /** Format: date-time */
+            openedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            lines: components["schemas"]["DealLineInput"][];
         };
         EditFabricMovementInput: {
             /** Format: uuid */
@@ -9879,6 +9963,8 @@ export interface components {
             unchanged: number;
             /** Format: int32 */
             customerNotFound: number;
+            /** Format: int32 */
+            changedInBrevi: number;
             skipped: string[];
         };
         ImportEventInput: {
@@ -23912,6 +23998,86 @@ export interface operations {
             };
         };
     };
+    createDeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDealRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealDetailDto"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealDetailDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getDealOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealOptionsDto"];
+                };
+            };
+        };
+    };
     getDeal: {
         parameters: {
             query?: never;
@@ -23943,6 +24109,59 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    editDeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditDealRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealDetailDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
