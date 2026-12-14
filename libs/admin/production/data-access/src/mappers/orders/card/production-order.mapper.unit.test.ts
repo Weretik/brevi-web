@@ -95,6 +95,7 @@ const order = {
       stages: ['FabricAvailable', 'Cutting'],
       currentStage: 'Cutting',
       shippedQuantity: 4,
+      shipmentUnconfirmed: false,
       shipments: [
         {
           id: 1,
@@ -204,6 +205,7 @@ describe('production order mappers', () => {
     expect(mapped.items[0]).toMatchObject({
       currentStage: 'Cutting',
       shippedQuantity: 4,
+      shipmentUnconfirmed: false,
       shipments: [{ quantity: 4, shippedOn: '2026-11-05' }],
     });
     expect(mapped.files[0]).toMatchObject({ kind: 'Sizes', isOldLink: true, itemId: 3 });
@@ -264,6 +266,8 @@ describe('production order mappers', () => {
               mainColor: 'Синій',
               additionalColors: ['Білий'],
               applications: ['Embroidery', 'Print'],
+              shippedQuantity: 0,
+              shipmentUnconfirmed: true,
             },
           ],
         },
@@ -289,6 +293,8 @@ describe('production order mappers', () => {
         mainColor: 'Синій',
         additionalColors: ['Білий'],
         applications: ['Embroidery', 'Print'],
+        shippedQuantity: 0,
+        shipmentUnconfirmed: true,
       },
     ]);
     expect(page.stages).toEqual([{ stage: 'Cutting', count: 1, overdue: 0 }]);

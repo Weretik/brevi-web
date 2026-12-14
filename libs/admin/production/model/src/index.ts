@@ -486,5 +486,15 @@ export {
 } from './mappers/sheet-format';
 export { applicationRows, compositionRows, sheetRemarks } from './mappers/sheet-rows';
 export type { SheetApplicationRow, SheetCompositionRow } from './mappers/sheet-rows';
-export { anyPassport, noPassportPages } from './mappers/sheet-passport';
-export type { PassportPage, PassportPagesSource } from './mappers/sheet-passport';
+export {
+  missingPassportText,
+  noPassportPages,
+  passportCaption,
+  passportName,
+} from './mappers/sheet-passport';
+export type {
+  ItemPassportInfo,
+  PassportPage,
+  PassportPagesSource,
+  SheetPassport,
+} from './mappers/sheet-passport';

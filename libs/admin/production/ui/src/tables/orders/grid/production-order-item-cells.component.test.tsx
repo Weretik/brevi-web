@@ -33,6 +33,8 @@ const row: ProductionOrderSummary = {
       mainColor: 'Синій',
       additionalColors: ['Білий'],
       applications: ['Embroidery'],
+      shippedQuantity: 5,
+      shipmentUnconfirmed: false,
     },
     {
       modelCode: 'MOD-2',
@@ -43,6 +45,8 @@ const row: ProductionOrderSummary = {
       mainColor: 'Синій',
       additionalColors: [],
       applications: ['Embroidery', 'Print'],
+      shippedQuantity: 0,
+      shipmentUnconfirmed: false,
     },
   ],
 };

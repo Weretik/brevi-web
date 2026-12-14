@@ -36,6 +36,10 @@ export interface ProductionOrderSummaryItem {
   additionalColors: string[];
   /** Kinds of the item's «нанесення», each once. */
   applications: ItemApplicationKind[];
+  /** Pieces of this item shipped. */
+  shippedQuantity: number;
+  /** Shipped by its stage but with no shipment on record (an old order): «Кількість не підтверджена». */
+  shipmentUnconfirmed: boolean;
 }
 
 /** A stage of the «конвеєр»: «Нове» orders whose slowest item is at it, and how many of them are overdue. */

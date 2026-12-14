@@ -59,6 +59,7 @@ export {
   useGetWorkChoicesQuery,
   useGetWorkLogQuery,
   useImportProductionWorkMutation,
+  useRecalculateProductionWorkMutation,
   useSaveSewingForecastQueueMutation,
   useVoidProductionWorkMutation,
 } from './api/work/production-work.api';
@@ -92,3 +93,8 @@ export {
   fetchProductionTaskFileContent,
   useGetProductionTaskFilesQuery,
 } from './api/reports/production-task-files.api';
+export {
+  fetchProductionItemPassport,
+  useGetProductionOrderPassportsQuery,
+} from './api/passports/production-passports.api';
+export { renderPassportPages } from './api/passports/passport-pdf-pages';

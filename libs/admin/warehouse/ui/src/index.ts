@@ -18,6 +18,7 @@ export { FabricMovementEditForm } from './forms/movement-edit/fabric-movement-ed
 export { ItemFabricCard } from './panels/item-fabric/item-fabric-card';
 export { ItemIssueForm } from './forms/item-issue/item-issue-form';
 export { ItemIssuePreviewPanel } from './forms/item-issue/item-issue-preview';
+export { ItemReturnForm } from './forms/item-issue/item-return-form';
 export { FabricIssueItemList } from './components/issue-items/fabric-issue-item-list';
 export { PlanFactDeviation } from './tables/reports/plan-fact/plan-fact-deviation';
 export { PlanFactTable } from './tables/reports/plan-fact/plan-fact-table';

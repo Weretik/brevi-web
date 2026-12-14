@@ -65,6 +65,12 @@ function mapSummaryItem(value: unknown): ProductionOrderSummaryItem {
         : list(row['applications'], 'нанесення').map((kind) =>
             oneOf(kind, ['Embroidery', 'Print'] as const, 'вид нанесення'),
           ),
+    shippedQuantity:
+      row['shippedQuantity'] === undefined ? 0 : integer(row['shippedQuantity'], 'відвантажено'),
+    shipmentUnconfirmed:
+      row['shipmentUnconfirmed'] === undefined
+        ? false
+        : boolean(row['shipmentUnconfirmed'], 'кількість не підтверджена'),
   };
 }
 

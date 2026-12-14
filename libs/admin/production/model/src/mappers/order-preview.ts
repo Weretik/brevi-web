@@ -91,6 +91,7 @@ export function previewOrder(
         stages: ['New'],
         currentStage: 'New',
         shippedQuantity: 0,
+        shipmentUnconfirmed: false,
         shipments: [],
         description: {
           category: item.name.trim().split(/\s+/)[0] ?? '',

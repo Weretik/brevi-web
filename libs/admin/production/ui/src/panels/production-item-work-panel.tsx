@@ -3,6 +3,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 
 import { ProductionWorkMonthTotals } from '../components/order-items/production-work-month-totals';
+import { ProductionWorkRateNotice } from '../components/work/production-work-rate-notice';
 import { ProductionWorkTable } from '../tables/work/production-work-table';
 
 import type { ProductionItemWorkCard, ProductionWork } from '@admin/production/model';
@@ -14,6 +15,8 @@ interface Props {
   withPay?: boolean;
   onRecord?: () => void;
   onVoid?: (row: ProductionWork) => void;
+  /** Moves the open-month records to the current rate; absent when the person may not. */
+  onRecalculate?: () => void;
 }
 
 /** «Робота» of an item: pieces sewn and cut, who did it, the salary by record and by month. */
@@ -23,6 +26,7 @@ export function ProductionItemWorkPanel({
   withPay = false,
   onRecord,
   onVoid,
+  onRecalculate,
 }: Props) {
   return (
     <Stack sx={{ gap: 1.5 }}>
@@ -45,6 +49,9 @@ export function ProductionItemWorkPanel({
       </Stack>
       {work.cannotRecord && work.sewingRate === null && (
         <Alert severity="warning">{work.cannotRecord}</Alert>
+      )}
+      {withPay && (
+        <ProductionWorkRateNotice work={work} busy={busy} onRecalculate={onRecalculate} />
       )}
       <ProductionWorkTable
         rows={work.rows}

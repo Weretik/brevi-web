@@ -79,15 +79,34 @@ describe('ProductionOrderPrint', () => {
     expect(screen.getAllByText('94,50 грн/шт.')).toHaveLength(2);
   });
 
-  it('adds the passport pages after the sheet of an item that has them', () => {
+  it('adds the passport pages after the sheet of an item and names a model without one', () => {
     render_('passport', ((x: ProductionItem) =>
-      x.id === 1 ? [{ url: '/passport-1.png', kind: 'image' }] : null) as never);
+      x.id === 1
+        ? { name: '911-912', pages: [{ url: 'data:image/png;base64,AA' }] }
+        : null) as never);
     expect(screen.getAllByRole('img', { hidden: true })).toHaveLength(1);
-    expect(screen.getAllByText('Паспорт моделі: на наступних сторінках')).toHaveLength(1);
+    expect(screen.getByText('Паспорт моделі: 911-912 · 1 стор.')).toBeTruthy();
+    expect(screen.getByText('Для моделі «Штани 2» (MOD-061) немає паспорта.')).toBeTruthy();
+    expect(document.querySelectorAll('.po-sheet')).toHaveLength(2);
   });
 
   it('leaves the passport out in the plain mode', () => {
-    render_('plain', (() => [{ url: '/p.png', kind: 'image' }]) as never);
+    render_('plain', (() => ({ name: 'x', pages: [{ url: 'data:a' }] })) as never);
     expect(screen.queryAllByRole('img', { hidden: true })).toHaveLength(0);
+    expect(screen.queryByText(/Паспорт моделі|немає паспорта/)).toBeNull();
+  });
+
+  it('prints the main and the additional colours on their own rows', () => {
+    render(
+      <ProductionOrderPrint
+        order={{ ...order, items: [item(1, { additionalColors: ['Чорний', 'Хакі'] })] }}
+        mode="plain"
+        passportPages={() => null}
+        printedAt={new Date(2026, 11, 9, 14, 31)}
+        today="2026-12-09"
+      />,
+    );
+    expect(screen.getByText('Колір додатковий')).toBeTruthy();
+    expect(screen.getByText('Чорний, Хакі')).toBeTruthy();
   });
 });

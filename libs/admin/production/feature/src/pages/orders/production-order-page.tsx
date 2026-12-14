@@ -1,4 +1,3 @@
-import { anyPassport, noPassportPages } from '@admin/production/model';
 import { ReferenceListAlerts, ReferencePageHeader } from '@admin/references/ui';
 import { Alert, Box, CircularProgress } from '@mui/material';
 import { useState } from 'react';
@@ -7,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ProductionOrderContent } from './production-order-content';
 import { ProductionOrderActions } from '../../components/orders/page/actions/production-order-actions';
 import { ProductionOrderDialogs } from '../../components/orders/page/actions/production-order-dialogs';
-import { ProductionOrderPrintSheets } from '../../components/orders/page/actions/production-order-print-sheets';
+import { ProductionOrderPrintPreview } from '../../components/orders/page/actions/production-order-print-preview';
 import { ProductionOrderEditDrawers } from '../../components/orders/page/drawers/production-order-edit-drawers';
 import { ProductionOrderHistoryDrawer } from '../../components/orders/page/drawers/production-order-history-drawer';
 import { useProductionOrderFiles } from '../../hooks/files/use-production-order-files';
@@ -19,9 +18,6 @@ import { useProductionItemPanel } from '../../hooks/order-items/use-production-i
 import { useProductionTelegram } from '../../hooks/telegram/use-production-telegram';
 import { useProductionItemTracking } from '../../hooks/tracking/use-production-item-tracking';
 import { useProductionOrderStatus } from '../../hooks/tracking/use-production-order-status';
-
-/** Model passports are built in another branch: until the API has the field, no item has one. */
-const passportPages = noPassportPages;
 
 const parseId = (value: string | undefined) =>
   value && /^\d+$/.test(value) ? Number(value) : null;
@@ -86,7 +82,6 @@ export function ProductionOrderPage() {
           <ProductionOrderActions
             permissions={permissions}
             copying={actions.copying}
-            passportAvailable={anyPassport(order.items, passportPages)}
             onPrint={printing.print}
             statusBusy={status.busy}
             onBack={() => navigate('/production/orders')}
@@ -135,7 +130,7 @@ export function ProductionOrderPage() {
         />
       )}
       <ProductionOrderEditDrawers order={order} editor={editor} tracking={tracking} />
-      <ProductionOrderPrintSheets order={order} printing={printing} passportPages={passportPages} />
+      <ProductionOrderPrintPreview order={order} printing={printing} />
     </Box>
   );
 }

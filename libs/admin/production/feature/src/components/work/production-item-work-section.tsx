@@ -1,6 +1,7 @@
 import {
   useGetProductionItemWorkQuery,
   useGetWorkChoicesQuery,
+  useRecalculateProductionWorkMutation,
   useVoidProductionWorkMutation,
 } from '@admin/production/data-access';
 import { ProductionItemWorkPanel } from '@admin/production/ui';
@@ -30,11 +31,21 @@ export function ProductionItemWorkSection({ order, item, onMessage }: Props) {
   const [recording, setRecording] = useState(false);
   const choices = useGetWorkChoicesQuery(undefined, { skip: !recording });
   const [voidWork] = useVoidProductionWorkMutation();
+  const [recalculate, recalculation] = useRecalculateProductionWorkMutation();
   const reversal = useStockReason<ProductionWork>(
     (work, reason) => voidWork({ workId: work.id, reason }).unwrap(),
     onMessage,
     'Не вдалося сторнувати роботу.',
   );
+
+  const onRecalculate = async () => {
+    try {
+      await recalculate({ orderId: order.id, itemId: item.id }).unwrap();
+      onMessage('Роботу перераховано за поточною розцінкою.');
+    } catch {
+      onMessage('Не вдалося перерахувати роботу.');
+    }
+  };
 
   if (isLoading) return <LinearProgress />;
   if (error || !data) return <Alert severity="error">Не вдалося завантажити роботу.</Alert>;
@@ -42,12 +53,15 @@ export function ProductionItemWorkSection({ order, item, onMessage }: Props) {
     <>
       <ProductionItemWorkPanel
         work={data}
-        busy={reversal.busy}
+        busy={reversal.busy || recalculation.isLoading}
         withPay={order.permissions.seesSewingRate}
         onRecord={
           data.canRecord && can('create', 'work-log') ? () => setRecording(true) : undefined
         }
         onVoid={data.canRecord && can('edit', 'work-log') ? reversal.request : undefined}
+        onRecalculate={
+          data.canRecalculate && can('edit', 'work-log') ? () => void onRecalculate() : undefined
+        }
       />
       {recording && choices.isFetching && <LinearProgress />}
       {recording && choices.error && (

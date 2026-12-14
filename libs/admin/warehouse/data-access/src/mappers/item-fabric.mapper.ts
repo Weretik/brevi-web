@@ -24,6 +24,7 @@ import type {
   FabricLayer,
   FabricPlanPart,
   ItemFabric,
+  ItemFabricPair,
 } from '@admin/warehouse/model';
 
 const nullableLayer = (value: unknown): FabricLayer | null =>
@@ -44,6 +45,22 @@ const planPart = (value: unknown): FabricPlanPart => {
     stockMeters: decimal(row['stockMeters'], 'на складі'),
     stockAvailable: decimal(row['stockAvailable'], 'доступно'),
     missing: decimal(row['missing'], 'ще не розкроєно'),
+    returned: decimal(row['returned'], 'повернено'),
+    consumed: decimal(row['consumed'], 'використано'),
+    cutPlan: decimal(row['cutPlan'], 'план розкроєного'),
+    overuse: decimal(row['overuse'], 'перевитрата'),
+  };
+};
+
+const pairFlow = (value: unknown): ItemFabricPair => {
+  const row = record(value, 'тканина позиції по парі');
+  return {
+    fabricCode: nonEmptyText(row['fabricCode'], 'код тканини'),
+    colorKey: nonEmptyText(row['colorKey'], 'ключ кольору'),
+    color: nonEmptyText(row['color'], 'колір'),
+    issued: decimal(row['issued'], 'видано'),
+    returned: decimal(row['returned'], 'повернено'),
+    consumed: decimal(row['consumed'], 'використано'),
   };
 };
 
@@ -114,6 +131,10 @@ export function mapItemFabric(value: unknown): ItemFabric {
     issued: decimal(row['issued'], 'видано'),
     issues: list(row['issues'], 'видачі').map(issue),
     canIssue: boolean(row['canIssue'], 'можна видати'),
+    cut: integer(row['cut'], 'розкроєно'),
+    returned: decimal(row['returned'], 'повернено'),
+    pairs: list(row['pairs'], 'пари тканини').map(pairFlow),
+    canReturn: boolean(row['canReturn'], 'можна повернути'),
   };
 }
 

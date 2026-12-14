@@ -20,6 +20,8 @@ const item = (change: Partial<ProductionOrderSummaryItem>): ProductionOrderSumma
   mainColor: 'Синій',
   additionalColors: [],
   applications: [],
+  shippedQuantity: 0,
+  shipmentUnconfirmed: false,
   ...change,
 });
 

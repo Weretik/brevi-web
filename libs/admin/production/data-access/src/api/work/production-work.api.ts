@@ -123,6 +123,24 @@ export const productionWorkApi = productionBaseApi.injectEndpoints({
         ),
       invalidatesTags: workChanged,
     }),
+    recalculateProductionWork: build.mutation<
+      ProductionItemWorkCard,
+      { orderId: number; itemId: number }
+    >({
+      queryFn: ({ orderId, itemId }, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/production/orders/{id}/items/{itemId}/work/recalculate', {
+            params: { path: { id: orderId, itemId: itemId } },
+            signal,
+          }),
+          mapProductionItemWork,
+          workErrors,
+        ),
+      invalidatesTags: (result, error, { orderId }) =>
+        error
+          ? []
+          : [...workChanged(result, error), { type: 'ProductionOrder' as const, id: orderId }],
+    }),
     importProductionWork: build.mutation<
       ProductionImportResult,
       { file: ProductionWorkImportFile; dryRun: boolean }
@@ -174,6 +192,7 @@ export const {
   useGetWorkChoicesQuery,
   useGetWorkLogQuery,
   useImportProductionWorkMutation,
+  useRecalculateProductionWorkMutation,
   useSaveSewingForecastQueueMutation,
   useVoidProductionWorkMutation,
 } = productionWorkApi;

@@ -85,7 +85,9 @@ export function ProductionItemRow({
         </TableCell>
       )}
       <TableCell align="right" sx={{ ...mono, whiteSpace: 'nowrap' }}>
-        {item.shippedQuantity} / {item.quantity}
+        {item.shipmentUnconfirmed
+          ? 'Не підтверджено'
+          : `${item.shippedQuantity} / ${item.quantity}`}
       </TableCell>
       {onNextStage && (
         <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>

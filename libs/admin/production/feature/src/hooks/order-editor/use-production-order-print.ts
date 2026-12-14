@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type { ProductionOrderPrintMode } from '@admin/production/ui';
 
@@ -7,28 +7,22 @@ export const localDay = (at: Date) =>
   `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
 
 /**
- * «Роздрукувати»: the chosen mode is rendered into the print sheets first, then the browser print dialog opens.
- * The time stamp of the sheets is the moment of the click.
+ * «Роздрукувати»: the chosen mode opens the preview first; «Друкувати» there opens the browser print dialog. The
+ * time stamp of the sheets is the moment the preview opened.
  */
 export function useProductionOrderPrint() {
-  const [state, setState] = useState<{
-    mode: ProductionOrderPrintMode;
-    at: Date;
-    active: boolean;
-  }>(() => ({ mode: 'plain', at: new Date(), active: false }));
-
-  // The sheets exist in the page only while the print dialog is open.
-  useEffect(() => {
-    if (!state.active) return;
-    window.print();
-    setState((current) => ({ ...current, active: false }));
-  }, [state.active]);
+  const [state, setState] = useState<{ mode: ProductionOrderPrintMode; at: Date; open: boolean }>(
+    () => ({ mode: 'plain', at: new Date(), open: false }),
+  );
 
   return {
-    active: state.active,
+    open: state.open,
     mode: state.mode,
     printedAt: state.at,
     today: localDay(state.at),
-    print: (mode: ProductionOrderPrintMode) => setState({ mode, at: new Date(), active: true }),
+    print: (mode: ProductionOrderPrintMode) => setState({ mode, at: new Date(), open: true }),
+    /** The print sheets are already in the page while the preview is open. */
+    confirm: () => window.print(),
+    close: () => setState((current) => ({ ...current, open: false })),
   };
 }

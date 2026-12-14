@@ -70,11 +70,19 @@ const card: ItemFabric = {
       stockMeters: 10,
       stockAvailable: -20,
       missing: 30,
+      returned: 0,
+      consumed: 0,
+      cutPlan: 0,
+      overuse: 0,
     },
   ],
   issued: 0,
   issues: [],
   canIssue: true,
+  cut: 0,
+  returned: 0,
+  pairs: [],
+  canReturn: false,
 };
 
 describe('ItemIssueDrawer', () => {

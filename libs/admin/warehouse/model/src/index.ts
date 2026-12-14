@@ -197,6 +197,15 @@ export type {
   ItemIssueLineValues,
 } from './forms/item-issue/item-issue-form';
 export type { ItemIssuePreview } from './forms/item-issue/item-issue-preview';
+export type { ItemFabricPair, ReturnItemFabricBody } from './entities/issues/item-fabric-return';
+export {
+  createItemReturnValues,
+  itemPairKey,
+  itemReturnBody,
+  returnablePairs,
+  validateItemReturn,
+} from './forms/item-issue/item-return-form';
+export type { ItemReturnErrors, ItemReturnFormValues } from './forms/item-issue/item-return-form';
 export { hardwareUnitLabel, hardwareUnitLabels } from './entities/reports/stock-valuation-reports';
 export { planFactResultLabels, planFactResults } from './entities/reports/stock-reports';
 export type {

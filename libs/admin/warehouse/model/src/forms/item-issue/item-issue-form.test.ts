@@ -68,6 +68,10 @@ const part = (color: string, planned: number, missing = planned): FabricPlanPart
   stockMeters: 10,
   stockAvailable: 3,
   missing,
+  returned: 0,
+  consumed: 0,
+  cutPlan: 0,
+  overuse: 0,
 });
 
 const card: ItemFabric = {
@@ -88,6 +92,10 @@ const card: ItemFabric = {
   issued: 0,
   issues: [],
   canIssue: true,
+  cut: 0,
+  returned: 0,
+  pairs: [],
+  canReturn: false,
 };
 
 describe('item issue form', () => {

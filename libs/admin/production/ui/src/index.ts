@@ -31,7 +31,10 @@ export { ProductionOrderHistory } from './details/orders/production-order-histor
 export { ProductionOrderFacts } from './details/orders/production-order-facts';
 export { ProductionOrderDueAlert } from './feedback/production-order-due-alert';
 export { ProductionOrderPrintMenu } from './components/orders/production-order-print-menu';
-export { ProductionOrderPrint } from './details/order-sheet/production-order-print';
+export {
+  ProductionOrderPrint,
+  ProductionOrderPrintPages,
+} from './details/order-sheet/production-order-print';
 export type { ProductionOrderPrintMode } from './details/order-sheet/production-order-print';
 export { ProductionOrderSheet } from './details/order-sheet/production-order-sheet';
 export { ProductionOrderStatusPill } from './components/orders/production-order-status';

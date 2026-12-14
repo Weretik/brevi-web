@@ -24,8 +24,8 @@ interface Props {
   printedAt: Date;
   /** Today as «2026-12-09», for the overdue remark. */
   today: string;
-  /** The passport pages follow this sheet: the form prints the «Паспорт моделі» line. */
-  withPassport?: boolean;
+  /** «Паспорт моделі: … · 1 стор.» before its pages, or why the model has none; absent in the plain print. */
+  passportLine?: string | null;
   /** Replaces «Ц-00071» while the task has no number yet (the preview before «Відправити в цех»). */
   taskNumber?: string;
 }
@@ -40,11 +40,10 @@ export function ProductionOrderSheet({
   item,
   printedAt,
   today,
-  withPassport = false,
+  passportLine = null,
   taskNumber,
 }: Props) {
   const { description } = item;
-  const colors = [item.mainColor, ...item.additionalColors];
   return (
     <Box component="section" className="po-sheet" sx={sheetSx}>
       <div className="po-head">
@@ -78,7 +77,8 @@ export function ProductionOrderSheet({
             'Розцінка',
             formatSheetRate(item.sewingRate),
           ],
-          ['Тканина', formatSheetFabric(item), 'Колір основний', colors.join(' + ')],
+          ['Тканина', formatSheetFabric(item), 'Колір основний', item.mainColor],
+          ['Колір додатковий', item.additionalColors.join(', ') || '—'],
         ]}
       />
       <SheetComposition item={item} remarks={sheetRemarks(item, today)} />
@@ -88,7 +88,7 @@ export function ProductionOrderSheet({
       <SheetText title="Технічні зміни" text={item.technicalChanges} className="po-changes" />
       <SheetText title="Додаткова інформація" text={item.comment ?? order.comment} />
       <SheetText title="Розміри" text={item.sizesText} />
-      {withPassport && <div className="po-cap">Паспорт моделі: на наступних сторінках</div>}
+      {passportLine && <div className="po-cap">{passportLine}</div>}
       <div className="po-foot">
         Позиція {item.position} з {order.items.length}
       </div>

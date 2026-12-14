@@ -88,6 +88,12 @@ export interface ProductionItemWorkCard {
   canRecord: boolean;
   /** Why work cannot be recorded here; null when it can, or for people who cannot record anyway. */
   cannotRecord: string | null;
+  /** Records of open months paid at a rate other than the item's current one. */
+  staleRateRows: number;
+  /** Records paid at an old rate in closed months: they keep that rate. */
+  closedRateRows: number;
+  /** Whether this person may move the open-month records to the current rate. */
+  canRecalculate: boolean;
 }
 
 export interface CreateProductionWorkBody {
