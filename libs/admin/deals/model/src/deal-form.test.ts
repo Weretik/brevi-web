@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   dealFormFromDetail,
-  dealFormTotal,
   dealInputFromForm,
-  dealLineSum,
   emptyDealForm,
   emptyDealLine,
   validateDealForm,
@@ -19,11 +17,14 @@ const detail: DealDetail = {
   title: 'Куртки',
   customerId: null,
   customerName: 'Клієнт з KeepinCRM',
+  responsibleUserId: null,
   responsibleName: 'Олена',
   funnelName: 'Продажі',
   stageName: 'Нове',
   total: 500,
   currency: 'UAH',
+  retroBonus: 0,
+  salaryBase: 500,
   result: null,
   openedAt: '2026-12-01T09:30:00Z',
   closedAt: null,
@@ -38,15 +39,6 @@ const detail: DealDetail = {
 };
 
 describe('deal form', () => {
-  it('counts line sums in kopecks and the deal sum from its lines, else the typed sum', () => {
-    const line = { ...emptyDealLine(), quantity: '3', price: '10,005' };
-    expect(dealLineSum(line)).toBe(30.03);
-    expect(dealFormTotal({ ...emptyDealForm(client), total: '999', lines: [line, line] })).toBe(
-      60.06,
-    );
-    expect(dealFormTotal({ ...emptyDealForm(client), total: '1 500,5' })).toBe(1500.5);
-  });
-
   it('needs a title, a client for a new deal, valid numbers and closed not before opened', () => {
     const errors = validateDealForm(
       {
@@ -88,10 +80,13 @@ describe('deal form', () => {
     const values = dealFormFromDetail(detail);
     expect(values.customer).toBeNull();
     expect(values.unlinkedCustomerName).toBe('Клієнт з KeepinCRM');
+    expect(values.unlinkedResponsibleName).toBe('Олена');
     expect(validateDealForm(values, false)).toEqual({});
     const input = dealInputFromForm({ ...values, stageName: ' Оплачено ' });
     expect(input).toMatchObject({
       customerId: null,
+      responsibleUserId: null,
+      retroBonus: 0,
       stageName: 'Оплачено',
       openedAt: '2026-12-01T09:30:00Z',
       closedAt: null,
@@ -107,5 +102,25 @@ describe('deal form', () => {
     expect(input.closedAt).toBe('2026-12-19T22:00:00.000Z');
     expect(input.customerId).toBe('c-1');
     expect(input.comment).toBeNull();
+  });
+
+  it('sends the chosen employee and the retro bonus, which cannot be above the sum (DEAL-003)', () => {
+    const values = { ...emptyDealForm(client), title: 'А', total: '1000', responsibleUserId: 5 };
+    expect(dealInputFromForm({ ...values, retroBonus: '100,5' })).toMatchObject({
+      responsibleUserId: 5,
+      retroBonus: 100.5,
+      total: 1000,
+    });
+    expect(validateDealForm({ ...values, retroBonus: '1000,01' }, true).retroBonus).toBe(
+      'Ретробонус не може бути більшим за суму угоди.',
+    );
+    expect(validateDealForm({ ...values, retroBonus: '-1' }, true).retroBonus).toBe(
+      'Ретробонус — число, не менше 0.',
+    );
+    expect(dealFormFromDetail({ ...detail, responsibleUserId: 5, retroBonus: 20 })).toMatchObject({
+      responsibleUserId: 5,
+      unlinkedResponsibleName: null,
+      retroBonus: '20',
+    });
   });
 });

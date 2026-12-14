@@ -29,6 +29,8 @@
 
 ## Open (questions to the client)
 
+_Answered 2026-12-14 (п. 5–8): see [003](../003-deal-retro-bonus-stages-staff-delete/README.md)._
+
 The client's text was cut off: which other fields does a deal need (payment, delivery date, link to a КП or a production order)? Should stages and funnels be a fixed list, «Відповідальний» a Brevi user, and may deals be deleted?
 
 ## Audit 2026-12-13

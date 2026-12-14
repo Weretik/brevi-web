@@ -5582,7 +5582,7 @@ export interface paths {
         put?: never;
         /**
          * Create a deal
-         * @description Page access:deals, action create. A deal of an active client of «Клієнти» (customerId required; 404 when there is no such active client). Lines are priced quantity × price; with lines the deal's total is their sum, without lines the typed total. No openedAt means now. `requestId` is new for every form: a repeat returns the first deal (200), the same id with other data answers 409.
+         * @description Page access:deals, action create. A deal of an active client of «Клієнти» (customerId required; 404 when there is no such active client). Lines are priced quantity × price; with lines the deal's total is their sum, without lines the typed total. No openedAt means now. `requestId` is new for every form: a repeat returns the first deal (200), the same id with other data answers 409. DEAL-003: responsibleUserId is an active Manager or Admin (404 otherwise), stageName one of «Етапи угод» (400 otherwise), retroBonus from 0 to the total (400 otherwise).
          */
         post: operations["createDeal"];
         delete?: never;
@@ -5625,9 +5625,53 @@ export interface paths {
         get: operations["getDeal"];
         /**
          * Edit a deal
-         * @description Page access:deals, action edit. Replaces every field and the lines; sums as on create. A stale version answers 409 «Угоду вже змінив хтось інший…»; nothing different writes nothing. A newly chosen client must be active (404 otherwise); a deal linked to a client cannot lose it; an imported deal whose client was never found may stay unlinked. The first change of an imported deal stops «Оновити з KeepinCRM» from overwriting it.
+         * @description Page access:deals, action edit. Replaces every field and the lines; sums as on create. A stale version answers 409 «Угоду вже змінив хтось інший…»; nothing different writes nothing. A newly chosen client must be active (404 otherwise); a deal linked to a client cannot lose it; an imported deal whose client was never found may stay unlinked. The first change of an imported deal stops «Оновити з KeepinCRM» from overwriting it. DEAL-003: a newly chosen responsibleUserId must be an active Manager or Admin (the same one stays even if blocked; none keeps an imported name never linked); a new stageName must be one of «Етапи угод», the deal's own stage may stay; retroBonus from 0 to the total.
          */
         put: operations["editDeal"];
+        post?: never;
+        /**
+         * Delete a deal
+         * @description Page access:deals, action delete (Admin by default). Hides the deal from the list, the card and the client card; «Оновити з KeepinCRM» does not bring it back. Records of other modules linked to it are not touched (read getDealLinks first to warn). `version` is the one the card showed: a stale one answers 409; an unknown or deleted deal 404.
+         */
+        delete: operations["deleteDeal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/{id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Records linked to a deal
+         * @description Page access:deals. The kinds of records other modules link to the deal (payments, production orders) with their counts, only those above zero, so the delete dialog can warn. Empty while no module links records to deals. 404 when there is no such deal.
+         */
+        get: operations["getDealLinks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/stages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the list of deal stages
+         * @description Page access:deals, action edit. Replaces «Етапи угод» with the names in order: trimmed, empty ones dropped, a name twice (case ignored) answers 400, at most 100 of up to 300 characters. Deals keep the stage they have. Answers the saved list; a save racing another answers 409.
+         */
+        put: operations["saveDealStages"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7989,12 +8033,15 @@ export interface components {
             title: string;
             /** Format: uuid */
             customerId: null | string;
-            responsibleName: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
             funnelName: null | string;
             stageName: null | string;
             /** Format: double */
             total: number;
             currency: null | string;
+            /** Format: double */
+            retroBonus: number;
             comment: null | string;
             result: null | string;
             /** Format: date-time */
@@ -8475,12 +8522,18 @@ export interface components {
             /** Format: uuid */
             customerId: null | string;
             customerName: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
             responsibleName: null | string;
             funnelName: null | string;
             stageName: null | string;
             /** Format: double */
             total: number;
             currency: string;
+            /** Format: double */
+            retroBonus: number;
+            /** Format: double */
+            salaryBase: number;
             comment: null | string;
             result: null | string;
             /** Format: date-time */
@@ -8520,10 +8573,21 @@ export interface components {
             /** Format: double */
             price: number;
         };
+        DealLinkCount: {
+            kind: string;
+            label: string;
+            /** Format: int32 */
+            count: number;
+        };
         DealOptionsDto: {
-            responsibleNames: string[];
+            responsibles: components["schemas"]["DealResponsibleOptionDto"][];
             funnelNames: string[];
             stageNames: string[];
+        };
+        DealResponsibleOptionDto: {
+            /** Format: int32 */
+            id: number;
+            name: string;
         };
         DealsPageDto: {
             items: components["schemas"]["DealSummaryDto"][];
@@ -8534,6 +8598,9 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        DealStagesDto: {
+            names: string[];
+        };
         DealSummaryDto: {
             /** Format: uuid */
             id: string;
@@ -8541,12 +8608,18 @@ export interface components {
             /** Format: uuid */
             customerId: null | string;
             customerName: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
             responsibleName: null | string;
             funnelName: null | string;
             stageName: null | string;
             /** Format: double */
             total: number;
             currency: string;
+            /** Format: double */
+            retroBonus: number;
+            /** Format: double */
+            salaryBase: number;
             result: null | string;
             /** Format: date-time */
             openedAt: string;
@@ -8568,12 +8641,15 @@ export interface components {
             title: string;
             /** Format: uuid */
             customerId: null | string;
-            responsibleName: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
             funnelName: null | string;
             stageName: null | string;
             /** Format: double */
             total: number;
             currency: null | string;
+            /** Format: double */
+            retroBonus: number;
             comment: null | string;
             result: null | string;
             /** Format: date-time */
@@ -10326,6 +10402,8 @@ export interface components {
             customerNotFound: number;
             /** Format: int32 */
             changedInBrevi: number;
+            /** Format: int32 */
+            deletedInBrevi: number;
             skipped: string[];
         };
         ImportEventInput: {
@@ -14200,6 +14278,9 @@ export interface components {
             /** Format: int64 */
             expectedRevision: number;
             input: components["schemas"]["ContactInput"];
+        };
+        SaveDealStagesRequest: {
+            names: string[];
         };
         SavedSewingCalculation: {
             /** Format: uuid */
@@ -24915,6 +24996,137 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteDeal: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getDealLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealLinkCount"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    saveDealStages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDealStagesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealStagesDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

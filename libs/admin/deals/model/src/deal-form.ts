@@ -1,3 +1,5 @@
+import { dealFormRetroBonus, dealFormTotal, parseDealNumber } from './deal-sums';
+
 import type { DealDetail, DealInput } from './deal';
 
 /** A client chosen in the form: from «Клієнти», or the name of an imported deal without a client. */
@@ -15,17 +17,22 @@ export interface DealFormLine {
   price: string;
 }
 
-/** The deal form (DEAL-002): numbers and dates are kept as typed until «Зберегти». */
+/** The deal form (DEAL-002, DEAL-003): numbers and dates are kept as typed until «Зберегти». */
 export interface DealFormValues {
   title: string;
   customer: DealCustomerOption | null;
   /** The client name of an imported deal without a client of «Клієнти»; kept when none is chosen. */
   unlinkedCustomerName: string | null;
-  responsibleName: string;
+  /** A Brevi employee (DEAL-003 D3); null for none. */
+  responsibleUserId: number | null;
+  /** The responsible name of an imported deal that matched no employee; kept when none is chosen. */
+  unlinkedResponsibleName: string | null;
   funnelName: string;
   stageName: string;
   total: string;
   currency: string;
+  /** Retro bonus as typed; empty is 0. */
+  retroBonus: string;
   comment: string;
   result: string;
   /** Day of opening (`yyyy-mm-dd`); empty means today for a new deal. */
@@ -37,7 +44,7 @@ export interface DealFormValues {
 }
 
 export type DealFormErrors = Partial<
-  Record<'title' | 'customer' | 'total' | 'currency' | 'closedOn' | 'lines', string>
+  Record<'title' | 'customer' | 'total' | 'currency' | 'retroBonus' | 'closedOn' | 'lines', string>
 >;
 
 let lineSeed = 0;
@@ -58,11 +65,13 @@ export function emptyDealForm(customer: DealCustomerOption | null = null): DealF
     title: '',
     customer,
     unlinkedCustomerName: null,
-    responsibleName: '',
+    responsibleUserId: null,
+    unlinkedResponsibleName: null,
     funnelName: '',
     stageName: '',
     total: '0',
     currency: 'UAH',
+    retroBonus: '',
     comment: '',
     result: '',
     openedOn: '',
@@ -79,11 +88,13 @@ export function dealFormFromDetail(deal: DealDetail): DealFormValues {
     title: deal.title,
     customer: deal.customerId ? { publicId: deal.customerId, name: deal.customerName ?? '' } : null,
     unlinkedCustomerName: deal.customerId ? null : deal.customerName,
-    responsibleName: deal.responsibleName ?? '',
+    responsibleUserId: deal.responsibleUserId,
+    unlinkedResponsibleName: deal.responsibleUserId ? null : deal.responsibleName,
     funnelName: deal.funnelName ?? '',
     stageName: deal.stageName ?? '',
     total: String(deal.total),
     currency: deal.currency,
+    retroBonus: deal.retroBonus ? String(deal.retroBonus) : '',
     comment: deal.comment ?? '',
     result: deal.result ?? '',
     openedOn,
@@ -97,29 +108,6 @@ export function dealFormFromDetail(deal: DealDetail): DealFormValues {
       price: String(line.price),
     })),
   };
-}
-
-/** A typed number: a comma works as the decimal point; NaN when it is not a number. */
-export function parseDealNumber(text: string): number {
-  const value = text.trim().replace(/\s/g, '').replace(',', '.');
-  return value === '' ? Number.NaN : Number(value);
-}
-
-const kopecks = (value: number) => Math.round(value * 100) / 100;
-
-/** A line's sum as BreviERP counts it: quantity × price rounded to kopecks; 0 while not a number. */
-export function dealLineSum(line: DealFormLine): number {
-  const quantity = parseDealNumber(line.quantity);
-  const price = kopecks(parseDealNumber(line.price));
-  return Number.isFinite(quantity) && Number.isFinite(price) ? kopecks(quantity * price) : 0;
-}
-
-/** The deal's sum: of its lines when it has any, else the typed one (DEAL-002 D3). */
-export function dealFormTotal(values: DealFormValues): number {
-  if (values.lines.length > 0)
-    return kopecks(values.lines.reduce((sum, line) => sum + dealLineSum(line), 0));
-  const typed = parseDealNumber(values.total);
-  return Number.isFinite(typed) ? kopecks(typed) : 0;
 }
 
 const notNegative = (text: string) => {
@@ -137,6 +125,10 @@ export function validateDealForm(
   if (customerRequired && !values.customer) errors.customer = 'Оберіть клієнта.';
   if (values.lines.length === 0 && !notNegative(values.total))
     errors.total = 'Сума угоди не може бути від’ємною.';
+  const bonus = dealFormRetroBonus(values);
+  if (!Number.isFinite(bonus) || bonus < 0) errors.retroBonus = 'Ретробонус — число, не менше 0.';
+  else if (bonus > 0 && bonus > dealFormTotal(values))
+    errors.retroBonus = 'Ретробонус не може бути більшим за суму угоди.';
   if (!/^[A-Za-z]{3}$/.test(values.currency.trim()))
     errors.currency = 'Валюта — три латинські літери, наприклад UAH.';
   if (values.openedOn && values.closedOn && values.closedOn < values.openedOn)
@@ -161,11 +153,12 @@ export function dealInputFromForm(values: DealFormValues): DealInput {
   return {
     title: values.title.trim(),
     customerId: values.customer?.publicId ?? null,
-    responsibleName: text(values.responsibleName),
+    responsibleUserId: values.responsibleUserId,
     funnelName: text(values.funnelName),
     stageName: text(values.stageName),
     total: dealFormTotal(values),
     currency: values.currency.trim().toUpperCase(),
+    retroBonus: dealFormRetroBonus(values),
     comment: text(values.comment),
     result: text(values.result),
     openedAt: momentOf(values.openedOn, values.saved.openedOn, values.saved.openedAt),

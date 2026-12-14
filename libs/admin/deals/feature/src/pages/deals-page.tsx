@@ -2,22 +2,25 @@ import { ReferencePageHeader, ReferenceSearchBar } from '@admin/references/ui';
 import { KeepinCrmImportButton, usePageRights } from '@admin/shared/ui';
 import AddIcon from '@mui/icons-material/Add';
 import { Alert, Box, Button, Stack } from '@mui/material';
+import { useState } from 'react';
 
 import { newDeal, useDealsPage } from './use-deals-page';
 import { DealDrawer } from '../components/editor/deal-drawer';
 import { DealsEmpty } from '../components/import/deals-empty';
 import { DealStageFilter } from '../components/list/deal-stage-filter';
 import { DealsTable } from '../components/list/deals-table';
+import { DealStagesDrawer } from '../components/stages/deal-stages-drawer';
 
 /**
- * «Менеджер сервісу › Угоди» (DEAL-001, DEAL-002): deals made in Brevi or imported from KeepinCRM.
- * «Нова угода» needs «Створювати», editing and «Оновити з KeepinCRM» need «Редагувати» on `deals`;
- * a row opens the deal in the side panel.
+ * «Менеджер сервісу › Угоди» (DEAL-001–DEAL-003): deals made in Brevi or imported from KeepinCRM.
+ * «Нова угода» needs «Створювати»; editing, «Етапи угод» and «Оновити з KeepinCRM» need
+ * «Редагувати»; «Видалити» in the card needs «Видаляти» on `deals`. A row opens the deal.
  */
 export function DealsPage() {
   const page = useDealsPage();
   const { imports } = page;
   const { canCreate, canEdit } = usePageRights();
+  const [stagesOpen, setStagesOpen] = useState(false);
   return (
     <Box sx={{ minWidth: 0 }}>
       <ReferencePageHeader
@@ -26,6 +29,7 @@ export function DealsPage() {
         subtitle="Угоди з клієнтами: етап, сума і товари. Створюються тут або в картці клієнта."
         actions={
           <Stack direction="row" sx={{ gap: 1 }}>
+            {canEdit && <Button onClick={() => setStagesOpen(true)}>Етапи угод</Button>}
             {canEdit && !page.nothingImported && (
               <KeepinCrmImportButton
                 pending={imports.pending}
@@ -106,6 +110,7 @@ export function DealsPage() {
           onCreated={page.open}
         />
       )}
+      {stagesOpen && <DealStagesDrawer onClose={() => setStagesOpen(false)} />}
     </Box>
   );
 }

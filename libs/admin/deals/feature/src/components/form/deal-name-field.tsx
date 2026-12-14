@@ -3,13 +3,13 @@ import { Autocomplete, TextField } from '@mui/material';
 interface Props {
   label: string;
   value: string;
-  /** Names already used in deals; a new one may be typed too (DEAL-002 D5). */
+  /** Names already used in deals; a new one may be typed too (the funnel, DEAL-002 D5). */
   names: readonly string[];
   disabled: boolean;
   onChange: (value: string) => void;
 }
 
-/** A name field with the names in use as suggestions: responsible, funnel or stage. */
+/** A name field with the names in use as suggestions: the funnel. */
 export function DealNameField({ label, value, names, disabled, onChange }: Props) {
   return (
     <Autocomplete

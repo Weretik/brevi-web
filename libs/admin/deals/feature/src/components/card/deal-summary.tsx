@@ -1,11 +1,14 @@
 import { dealResultLabel, formatDealMoney } from '@admin/deals/model';
-import { Chip, Paper, Stack, Typography } from '@mui/material';
+import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
 
 import type { DealDetail } from '@admin/deals/model';
 
 const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabular-nums' };
 
-/** The head of the deal card: the sum large, the stage and the funnel beside it. */
+/**
+ * The head of the deal card: the sum large, the stage and the funnel beside it; with a retro bonus
+ * also the sum the manager's salary is counted from (DEAL-003 D1).
+ */
 export function DealSummary({ deal }: { deal: DealDetail }) {
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
@@ -20,6 +23,14 @@ export function DealSummary({ deal }: { deal: DealDetail }) {
           <Typography component="p" variant="h4" sx={mono}>
             {formatDealMoney(deal.total, deal.currency)}
           </Typography>
+          {deal.retroBonus > 0 && (
+            <Typography variant="body2" color="text.secondary">
+              Ретробонус {formatDealMoney(deal.retroBonus, deal.currency)} · для зарплати{' '}
+              <Box component="span" sx={mono}>
+                {formatDealMoney(deal.salaryBase, deal.currency)}
+              </Box>
+            </Typography>
+          )}
         </Stack>
         <Stack sx={{ gap: 0.5, alignItems: { sm: 'flex-end' } }}>
           {deal.stageName && <Chip label={deal.stageName} />}

@@ -9,10 +9,11 @@ import type { DealFormValues } from '@admin/deals/model';
 
 const twoColumns = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } };
 
-/** Funnel, stage, result and the dates of a deal. */
+/** Funnel, stage (only from «Етапи угод», DEAL-003 D2), result and the dates of a deal. */
 export function DealStageFields({ editor }: { editor: DealEditor }) {
   const { values, errors, saving, names } = editor;
   const set = (patch: Partial<DealFormValues>) => editor.change({ ...values, ...patch });
+  const knownStage = !values.stageName || names.stageNames.includes(values.stageName);
   const knownResult = !values.result || dealResults.some((item) => item.value === values.result);
   return (
     <ReferenceFormSection title="Етап і результат">
@@ -24,13 +25,24 @@ export function DealStageFields({ editor }: { editor: DealEditor }) {
           disabled={saving}
           onChange={(funnelName) => set({ funnelName })}
         />
-        <DealNameField
+        <TextField
+          select
           label="Етап"
           value={values.stageName}
-          names={names.stageNames}
           disabled={saving}
-          onChange={(stageName) => set({ stageName })}
-        />
+          helperText={
+            knownStage ? undefined : 'Етапу немає в «Етапи угод»; можна залишити або обрати інший'
+          }
+          onChange={(event) => set({ stageName: event.target.value })}
+        >
+          <MenuItem value="">Не обрано</MenuItem>
+          {names.stageNames.map((stage) => (
+            <MenuItem key={stage} value={stage}>
+              {stage}
+            </MenuItem>
+          ))}
+          {!knownStage && <MenuItem value={values.stageName}>{values.stageName}</MenuItem>}
+        </TextField>
         <TextField
           select
           label="Результат"
