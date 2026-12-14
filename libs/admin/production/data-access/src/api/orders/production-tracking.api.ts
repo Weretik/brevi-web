@@ -67,6 +67,23 @@ export const productionTrackingApi = productionBaseApi.injectEndpoints({
         ),
       invalidatesTags: changed,
     }),
+    /** «Вказати кількість»: the real pieces of an old unconfirmed shipment, in place (PRD-D78). */
+    confirmProductionShipment: build.mutation<
+      ProductionOrder,
+      { id: number; itemId: number; body: CreateProductionShipmentBody }
+    >({
+      queryFn: ({ id, itemId, body }, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/production/orders/{id}/items/{itemId}/shipments/confirm', {
+            params: { path: { id: id, itemId: itemId } },
+            body: shipmentInput(body),
+            signal,
+          }),
+          mapProductionOrder,
+          errors,
+        ),
+      invalidatesTags: changed,
+    }),
     cancelProductionShipment: build.mutation<
       ProductionOrder,
       { id: number; shipmentId: number; version: number }
@@ -122,6 +139,7 @@ export const productionTrackingApi = productionBaseApi.injectEndpoints({
 export const {
   useCancelProductionShipmentMutation,
   useChangeProductionOrderStatusMutation,
+  useConfirmProductionShipmentMutation,
   useCreateProductionShipmentMutation,
   useSetProductionItemStagesMutation,
 } = productionTrackingApi;

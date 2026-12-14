@@ -5,6 +5,7 @@ import {
   timesheetErrors,
   toProductionApiError,
 } from '../../errors/production-api-error';
+import { mapPayrollPaymentImportResult } from '../../mappers/people/payroll-import.mapper';
 import { mapPayrollEmployee, mapPayrollYear } from '../../mappers/people/payroll-year.mapper';
 import { mapPayrollMonth } from '../../mappers/people/payroll.mapper';
 import { mapTimesheetDay } from '../../mappers/people/timesheet.mapper';
@@ -13,7 +14,9 @@ import { productionBaseApi } from '../base/production-base-api';
 import type {
   PayrollEmployee,
   PayrollMonth,
+  PayrollPaymentImportFile,
   PayrollYear,
+  ProductionImportResult,
   SaveTimesheetDayBody,
   TimesheetDay,
 } from '@admin/production/model';
@@ -84,6 +87,25 @@ export const payrollApi = productionBaseApi.injectEndpoints({
         ),
       providesTags: (_result, _error, year) => [{ type: 'Payroll', id: `year:${year}` }],
     }),
+    /** «Імпорт виплат» of the old «Цех»: a preview first, then the save (PRD-D79). */
+    importPayrollPayments: build.mutation<
+      ProductionImportResult,
+      { file: PayrollPaymentImportFile; dryRun: boolean }
+    >({
+      queryFn: ({ file, dryRun }, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/production/payroll/payments/import', {
+            params: { query: { dryRun } },
+            // The uploaded file passes through as it is; the backend validates every row.
+            body: file as Schemas['PayrollPaymentImportInput'],
+            signal,
+          }),
+          mapPayrollPaymentImportResult,
+          payErrors,
+        ),
+      invalidatesTags: (result, error) =>
+        error || !result || result.dryRun ? [] : [{ type: 'Payroll' }],
+    }),
   }),
 });
 
@@ -92,5 +114,6 @@ export const {
   useGetPayrollMonthQuery,
   useGetPayrollYearQuery,
   useGetTimesheetDayQuery,
+  useImportPayrollPaymentsMutation,
   useSaveTimesheetDayMutation,
 } = payrollApi;

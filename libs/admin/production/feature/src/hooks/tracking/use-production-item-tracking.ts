@@ -1,5 +1,6 @@
 import {
   useCancelProductionShipmentMutation,
+  useConfirmProductionShipmentMutation,
   useCreateProductionShipmentMutation,
   useSetProductionItemStagesMutation,
 } from '@admin/production/data-access';
@@ -24,6 +25,8 @@ import type {
 interface Shipping {
   item: ProductionItem;
   values: ProductionShipmentFormValues;
+  /** An old shipment without its pieces: «Вказати кількість» fills it in place instead of a new one. */
+  confirm: boolean;
 }
 
 /** Етапи and «Відвантажити» of the items; the server answers with the whole card. */
@@ -33,6 +36,7 @@ export function useProductionItemTracking(
 ) {
   const [setStages, settingStages] = useSetProductionItemStagesMutation();
   const [createShipment, creating] = useCreateProductionShipmentMutation();
+  const [confirmShipment, confirming] = useConfirmProductionShipmentMutation();
   const [cancelShipment, cancelling] = useCancelProductionShipmentMutation();
   const [shipping, setShipping] = useState<Shipping | null>(null);
   const [errors, setErrors] = useState<ProductionShipmentErrors>({});
@@ -56,6 +60,7 @@ export function useProductionItemTracking(
     setShipping({
       item,
       values: createShipmentFormValues(item.quantity - item.shippedQuantity, todayIso()),
+      confirm: item.shipmentUnconfirmed,
     });
     setErrors({});
     setMessage(null);
@@ -69,13 +74,14 @@ export function useProductionItemTracking(
     if (Object.keys(found).length > 0) return;
     setMessage(null);
     try {
-      await createShipment({
+      const send = shipping.confirm ? confirmShipment : createShipment;
+      await send({
         id: order.id,
         itemId: shipping.item.id,
         body: shipmentBody(shipping.values, order.version),
       }).unwrap();
       setShipping(null);
-      onMessage('Відвантаження записано.');
+      onMessage(shipping.confirm ? 'Кількість відвантаження вказано.' : 'Відвантаження записано.');
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося записати відвантаження.'));
     }
@@ -92,11 +98,12 @@ export function useProductionItemTracking(
   }
 
   return {
-    busy: settingStages.isLoading || creating.isLoading || cancelling.isLoading,
+    busy:
+      settingStages.isLoading || creating.isLoading || confirming.isLoading || cancelling.isLoading,
     shipping,
     errors,
     message,
-    saving: creating.isLoading,
+    saving: creating.isLoading || confirming.isLoading,
     toggle,
     openShipping,
     changeShipping: (values: ProductionShipmentFormValues) =>

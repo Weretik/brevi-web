@@ -132,6 +132,7 @@ const api = vi.hoisted(() => {
     update: vi.fn(),
     stages: vi.fn(),
     ship: vi.fn(),
+    confirm: vi.fn(),
     status: vi.fn(),
   };
 });
@@ -232,6 +233,10 @@ vi.mock('@admin/production/data-access', () => {
     }),
     useCreateProductionShipmentMutation: mutation((arg) => {
       api.ship(arg);
+      return api.current;
+    }),
+    useConfirmProductionShipmentMutation: mutation((arg) => {
+      api.confirm(arg);
       return api.current;
     }),
     useCancelProductionShipmentMutation: mutation(() => api.current),
@@ -431,6 +436,25 @@ describe('ProductionOrderPage', () => {
       itemId: 3,
       body: { version: 2, quantity: 6, comment: null },
     });
+  });
+
+  it('gives the pieces of an old unconfirmed shipment in place', async () => {
+    const order = api.order(true);
+    api.current = {
+      ...order,
+      items: order.items.map((item) => ({ ...item, shipmentUnconfirmed: true })),
+    };
+    api.ship.mockClear();
+    renderPage();
+    openItem();
+    openTab('Стадії');
+    fireEvent.click(await screen.findByRole('button', { name: /Вказати кількість позицію 1/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
+    expect(
+      await screen.findByText('Кількість відвантаження вказано.', {}, { timeout: 3000 }),
+    ).toBeTruthy();
+    expect(api.confirm.mock.calls[0][0]).toMatchObject({ id: 5, itemId: 3, body: { version: 2 } });
+    expect(api.ship).not.toHaveBeenCalled();
   });
 
   it('ticks the next stage from the row only after a confirmation', async () => {

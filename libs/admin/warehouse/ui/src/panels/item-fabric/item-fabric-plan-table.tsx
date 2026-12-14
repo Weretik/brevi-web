@@ -21,7 +21,7 @@ const stockTitle = (part: FabricPlanPart) =>
 
 /**
  * The plan of an item by material and colour, each layer (main fabric, lining, insulation) on its own
- * row: plan, issued, returned, used, overuse against the plan of the products cut, and the stock.
+ * row: plan, issued, returned, used, overuse above the whole plan of the item (PRD-D77), and the stock.
  */
 export function ItemFabricPlanTable({ plan }: { plan: readonly FabricPlanPart[] }) {
   return (
@@ -59,7 +59,7 @@ export function ItemFabricPlanTable({ plan }: { plan: readonly FabricPlanPart[] 
                   align="right"
                   title={
                     part.overuse > 0
-                      ? `План розкроєних виробів ${formatMeters(part.cutPlan)}`
+                      ? `Понад план усього замовлення ${formatMeters(part.planned)}; план розкроєних ${formatMeters(part.cutPlan)}`
                       : undefined
                   }
                   sx={{ color: part.overuse > 0 ? 'error.main' : undefined }}

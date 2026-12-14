@@ -9,7 +9,10 @@ import {
   validateProductionWork,
   workLeft,
 } from './production-work-form';
-import { parseProductionWorkImportFile } from '../../validators/production-work-import-file';
+import {
+  parsePayrollPaymentImportFile,
+  parseProductionWorkImportFile,
+} from '../../validators/rows-import-file';
 
 const today = '2026-11-05';
 
@@ -57,5 +60,11 @@ describe('production work form', () => {
       error: null,
     });
     expect(parseProductionWorkImportFile('[]').error).toBe('Потрібен список rows.');
+  });
+
+  it('reads the old payments file', () => {
+    expect(parsePayrollPaymentImportFile('{"rows":[{"legacyId":"1"}]}').rows).toHaveLength(1);
+    expect(parsePayrollPaymentImportFile('{"rows":[]}').error).toBe('У файлі немає виплат.');
+    expect(parsePayrollPaymentImportFile('ні').error).toBe('Файл не схожий на JSON.');
   });
 });
