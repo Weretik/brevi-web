@@ -19,11 +19,14 @@ vi.mock('@admin/deals/data-access', () => ({
             title: 'Куртки для СТО',
             customerId: 'c-1',
             customerName: 'ТОВ «Мрія»',
-            responsibleName: null,
+            responsibleUserId: 5,
+            responsibleName: 'Олена Коваль',
             funnelName: null,
             stageName: 'Оплачено',
             total: 100,
             currency: 'UAH',
+            retroBonus: 0,
+            salaryBase: 100,
             result: null,
             openedAt: '2026-12-01T10:00:00Z',
             closedAt: null,
@@ -42,6 +45,8 @@ vi.mock('@admin/deals/data-access', () => ({
   useGetDealOptionsQuery: () => ({ data: undefined }),
   useCreateDealMutation: () => [fixture.createDeal, { isLoading: false }],
   useEditDealMutation: () => [vi.fn(), { isLoading: false }],
+  useDeleteDealMutation: () => [vi.fn(), { isLoading: false }],
+  useGetDealLinksQuery: () => ({ data: [], isFetching: false, isError: false }),
 }));
 
 vi.mock('@admin/counterparties/data-access', () => ({
@@ -70,6 +75,8 @@ describe('CustomerDeals', () => {
     expect(fixture.queries.at(-1)).toEqual({ page: 1, pageSize: 20, customerId: 'c-1' });
     const grid = await screen.findByRole('grid', { name: 'Угоди' });
     expect(within(grid).queryByText('ТОВ «Мрія»')).not.toBeInTheDocument();
+    // DEAL-003 SC-03: the responsible employee is on the client card tab too.
+    expect(within(grid).getByText('Олена Коваль')).toBeInTheDocument();
 
     await userEvent.click(within(grid).getByText('Куртки для СТО'));
     expect(screen.getByRole('status', { name: 'Адреса' })).toHaveTextContent('/crm/deals?deal=d1');

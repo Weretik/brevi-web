@@ -20,7 +20,7 @@ vi.mock('@admin/deals/data-access', () => ({
     };
   },
   useGetDealOptionsQuery: () => ({
-    data: { responsibleNames: [], funnelNames: [], stageNames: [] },
+    data: { responsibles: [], funnelNames: [], stageNames: [] },
   }),
   useImportDealsFromKeepinCrmMutation: () => [vi.fn(), { isLoading: false }],
 }));

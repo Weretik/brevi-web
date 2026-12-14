@@ -3,7 +3,9 @@ export type {
   DealLine,
   DealInput,
   DealLineInput,
+  DealLink,
   DealOptions,
+  DealResponsibleOption,
   DealsImportResult,
   DealsPage,
   DealsQuery,
@@ -26,11 +28,16 @@ export {
 export type { DealCustomerOption, DealFormErrors, DealFormLine, DealFormValues } from './deal-form';
 export {
   dealFormFromDetail,
-  dealFormTotal,
   dealInputFromForm,
-  dealLineSum,
   emptyDealForm,
   emptyDealLine,
   validateDealForm,
 } from './deal-form';
+export {
+  dealFormRetroBonus,
+  dealFormSalaryBase,
+  dealFormTotal,
+  dealLineSum,
+  parseDealNumber,
+} from './deal-sums';
 export { dealResultLabel, dealResults } from './deal-result';

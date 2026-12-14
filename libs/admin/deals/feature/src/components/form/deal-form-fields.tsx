@@ -1,10 +1,10 @@
-import { dealFormTotal, formatDealMoney } from '@admin/deals/model';
+import { dealFormSalaryBase, dealFormTotal, formatDealMoney } from '@admin/deals/model';
 import { ReferenceFormSection } from '@admin/references/ui';
 import { Box, Stack, TextField } from '@mui/material';
 
 import { DealCustomerField } from './deal-customer-field';
 import { DealLinesEditor } from './deal-lines-editor';
-import { DealNameField } from './deal-name-field';
+import { DealResponsibleField } from './deal-responsible-field';
 import { DealStageFields } from './deal-stage-fields';
 
 import type { DealEditor } from '../editor/use-deal-editor';
@@ -12,7 +12,10 @@ import type { DealFormValues } from '@admin/deals/model';
 
 const twoColumns = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } };
 
-/** The form of «Нова угода» and «Редагувати» (DEAL-002): the fields an imported deal has. */
+/**
+ * The form of «Нова угода» and «Редагувати» (DEAL-002, DEAL-003): the fields an imported deal has,
+ * the responsible employee and the retro bonus with the sum for the manager's salary.
+ */
 export function DealFormFields({ editor }: { editor: DealEditor }) {
   const { values, errors, saving, names } = editor;
   const set = (patch: Partial<DealFormValues>) => editor.change({ ...values, ...patch });
@@ -42,12 +45,13 @@ export function DealFormFields({ editor }: { editor: DealEditor }) {
           onSearch={editor.searchCustomers}
           onChange={(customer) => set({ customer })}
         />
-        <DealNameField
-          label="Відповідальний"
-          value={values.responsibleName}
-          names={names.responsibleNames}
+        <DealResponsibleField
+          value={values.responsibleUserId}
+          unlinkedName={values.unlinkedResponsibleName}
+          options={names.responsibles}
+          savedName={editor.deal?.responsibleName ?? null}
           disabled={saving}
-          onChange={(responsibleName) => set({ responsibleName })}
+          onChange={(responsibleUserId) => set({ responsibleUserId })}
         />
       </ReferenceFormSection>
       <DealStageFields editor={editor} />
@@ -79,6 +83,21 @@ export function DealFormFields({ editor }: { editor: DealEditor }) {
             helperText={errors.currency}
             slotProps={{ htmlInput: { maxLength: 3 } }}
             onChange={(event) => set({ currency: event.target.value.toUpperCase() })}
+          />
+          <TextField
+            label="Ретробонус"
+            value={values.retroBonus}
+            disabled={saving}
+            error={Boolean(errors.retroBonus)}
+            helperText={errors.retroBonus ?? 'Віднімається від суми для зарплати менеджера'}
+            slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+            onChange={(event) => set({ retroBonus: event.target.value })}
+          />
+          <TextField
+            label="Сума для зарплати"
+            value={formatDealMoney(dealFormSalaryBase(values), values.currency)}
+            disabled
+            helperText="Сума угоди без ретробонусу"
           />
         </Box>
       </ReferenceFormSection>

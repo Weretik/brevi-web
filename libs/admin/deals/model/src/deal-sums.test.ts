@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+
+import { emptyDealForm, emptyDealLine } from './deal-form';
+import { dealFormSalaryBase, dealFormTotal, dealLineSum } from './deal-sums';
+
+const client = { publicId: 'c-1', name: 'ТОВ «Мрія»' };
+
+describe('deal sums', () => {
+  it('counts line sums in kopecks and the deal sum from its lines, else the typed sum', () => {
+    const line = { ...emptyDealLine(), quantity: '3', price: '10,005' };
+    expect(dealLineSum(line)).toBe(30.03);
+    expect(dealFormTotal({ ...emptyDealForm(client), total: '999', lines: [line, line] })).toBe(
+      60.06,
+    );
+    expect(dealFormTotal({ ...emptyDealForm(client), total: '1 500,5' })).toBe(1500.5);
+  });
+
+  it('counts the salary sum as the deal sum without the retro bonus (DEAL-003 D1)', () => {
+    const values = { ...emptyDealForm(client), total: '10 000' };
+    expect(dealFormSalaryBase({ ...values, retroBonus: '1000' })).toBe(9000);
+    expect(dealFormSalaryBase({ ...values, retroBonus: '' })).toBe(10000);
+    expect(dealFormSalaryBase({ ...values, retroBonus: 'abc' })).toBe(10000);
+  });
+});
