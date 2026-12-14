@@ -119,10 +119,14 @@ const api = vi.hoisted(() => {
     ],
     canRecord: true,
     cannotRecord: null,
+    staleRateRows: 0,
+    closedRateRows: 0,
+    canRecalculate: false,
   };
   return {
     order,
     workCard,
+    passports: [] as unknown[],
     current: order(false),
     issued: 0,
     update: vi.fn(),
@@ -167,11 +171,19 @@ vi.mock('@admin/warehouse/data-access', () => {
             stockMeters: 10,
             stockAvailable: -5,
             missing: 15,
+            returned: 0,
+            consumed: 0,
+            cutPlan: 0,
+            overuse: 0,
           },
         ],
         issued: api.issued,
         issues: [],
         canIssue: api.current.permissions.canTrack,
+        cut: 0,
+        returned: 0,
+        pairs: [],
+        canReturn: false,
       },
       isLoading: false,
     }),
@@ -179,6 +191,7 @@ vi.mock('@admin/warehouse/data-access', () => {
     useIssueFabricToItemMutation: mutation(),
     useRefreshItemFabricPlanMutation: mutation(),
     useReverseFabricIssueMutation: mutation(),
+    useReturnItemFabricMutation: mutation(),
   };
 });
 
@@ -236,6 +249,14 @@ vi.mock('@admin/production/data-access', () => {
     }),
     useGetWorkChoicesQuery: () => ({ data: undefined, isFetching: false }),
     useVoidProductionWorkMutation: mutation(() => undefined),
+    useRecalculateProductionWorkMutation: mutation(() => api.workCard),
+    useGetProductionOrderPassportsQuery: (_id: number, options: { skip: boolean }) => ({
+      data: options.skip ? undefined : api.passports,
+      isFetching: false,
+      error: undefined,
+    }),
+    fetchProductionItemPassport: () => Promise.resolve(new Blob(['%PDF'])),
+    renderPassportPages: () => Promise.resolve([{ url: 'data:image/png;base64,AA' }]),
   };
 });
 
@@ -258,23 +279,59 @@ const renderPage = () =>
   );
 
 describe('ProductionOrderPage print', () => {
-  it('prints without a passport and keeps «З паспортом моделі» disabled with a hint', () => {
+  const passport = (hasPassport: boolean) => [
+    {
+      itemId: 3,
+      position: 1,
+      modelCode: 'MOD-025',
+      modelName: 'Куртка',
+      hasPassport,
+      fileName: hasPassport ? 'ВЕРДЕ 246-247 — паспорт моделі.pdf' : null,
+      pageCount: hasPassport ? 1 : null,
+    },
+  ];
+
+  it('shows the preview first and prints the task from it', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     api.current = api.order(false);
     renderPage();
     expect(document.querySelector('.production-order-print')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Роздрукувати/ }));
-    expect(
-      screen.getByRole('menuitem', { name: /З паспортом моделі/ }).getAttribute('aria-disabled'),
-    ).toBe('true');
-    expect(screen.getByText('Для моделі немає паспорта')).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Друк завдання' }));
+    expect(print).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Друк завдання · № 12' })).toBeTruthy();
     print.mockImplementation(() => {
       expect(document.querySelector('.production-order-print')).not.toBeNull();
     });
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Без паспорта' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Друкувати' }));
     expect(print).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Скасувати' }));
     expect(document.querySelector('.production-order-print')).toBeNull();
     print.mockRestore();
+  });
+
+  it('puts the model passport after the sheet of its item', async () => {
+    api.current = api.order(false);
+    api.passports = passport(true);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Роздрукувати/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Друк завдання + паспорт моделі' }));
+    expect(
+      (await screen.findAllByText('Паспорт моделі: ВЕРДЕ 246-247 · 1 стор.')).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Друкувати' })).not.toHaveProperty('disabled', true);
+  });
+
+  it('names a model without a passport and still prints the task', () => {
+    api.current = api.order(false);
+    api.passports = passport(false);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Роздрукувати/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Друк завдання + паспорт моделі' }));
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Для моделі «Куртка» (MOD-025) немає паспорта.',
+    );
+    expect(screen.getByRole('button', { name: 'Друкувати' })).not.toHaveProperty('disabled', true);
   });
 });
 

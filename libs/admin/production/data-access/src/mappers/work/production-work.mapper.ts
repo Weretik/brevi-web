@@ -110,6 +110,9 @@ export function mapProductionItemWork(value: unknown): ProductionItemWorkCard {
     rows: list(row['rows'], 'записи').map(mapProductionWork),
     canRecord: boolean(row['canRecord'], 'можна записати'),
     cannotRecord: nullableText(row['cannotRecord'], 'чому не можна'),
+    staleRateRows: integer(row['staleRateRows'], 'записи за старою розцінкою'),
+    closedRateRows: integer(row['closedRateRows'], 'записи закритих місяців'),
+    canRecalculate: boolean(row['canRecalculate'], 'можна перерахувати'),
   };
 }
 

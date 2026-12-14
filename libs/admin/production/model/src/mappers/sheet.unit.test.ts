@@ -8,7 +8,12 @@ import {
   formatSheetTimestamp,
   formatTaskNumber,
 } from './sheet-format';
-import { anyPassport, noPassportPages } from './sheet-passport';
+import {
+  missingPassportText,
+  noPassportPages,
+  passportCaption,
+  passportName,
+} from './sheet-passport';
 import { applicationRows, compositionRows, sheetRemarks } from './sheet-rows';
 
 import type { ItemDescription, ProductionItem } from '../entities/orders/production-order';
@@ -134,8 +139,22 @@ describe('print sheet rows', () => {
 });
 
 describe('passport source', () => {
-  it('has no passport until a data source is wired', () => {
-    expect(anyPassport([item()], noPassportPages)).toBe(false);
-    expect(anyPassport([item()], () => [{ url: '/a.png', kind: 'image' }])).toBe(true);
+  it('gives the plain print no passport', () => {
+    expect(noPassportPages(item())).toBeNull();
+  });
+
+  it('names the passport as on the workshop sample', () => {
+    const name = passportName('ВЕРДЕ 911-912 — паспорт моделі.pdf');
+    expect(name).toBe('ВЕРДЕ 911-912');
+    expect(passportCaption({ name, pages: [{ url: 'data:a' }] })).toBe(
+      'Паспорт моделі: ВЕРДЕ 911-912 · 1 стор.',
+    );
+    expect(passportName('911-912.PDF')).toBe('911-912');
+  });
+
+  it('names the model that has no passport', () => {
+    expect(missingPassportText({ modelName: 'Куртка', modelCode: 'MOD-1' })).toBe(
+      'Для моделі «Куртка» (MOD-1) немає паспорта.',
+    );
   });
 });

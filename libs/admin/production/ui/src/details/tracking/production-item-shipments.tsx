@@ -20,7 +20,9 @@ export function ProductionItemShipments({ item, onShip, onCancel, busy = false }
     <Stack sx={{ gap: 0.5 }}>
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography variant="body2" sx={{ fontFamily: 'var(--admin-font-mono)' }}>
-          Відвантажено {item.shippedQuantity} з {item.quantity} шт.
+          {item.shipmentUnconfirmed
+            ? 'Відвантажено, кількість не підтверджена'
+            : `Відвантажено ${item.shippedQuantity} з ${item.quantity} шт.`}
         </Typography>
         {onShip && remaining > 0 && (
           <Button

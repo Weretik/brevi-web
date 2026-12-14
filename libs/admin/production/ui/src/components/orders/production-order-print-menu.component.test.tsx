@@ -8,30 +8,21 @@ afterEach(cleanup);
 const open = () => fireEvent.click(screen.getByRole('button', { name: /Роздрукувати/ }));
 
 describe('ProductionOrderPrintMenu', () => {
-  it('prints without a passport', () => {
+  it('prints the task alone', () => {
     const onPrint = vi.fn();
-    render(<ProductionOrderPrintMenu passportAvailable={false} onPrint={onPrint} />);
+    render(<ProductionOrderPrintMenu onPrint={onPrint} />);
     open();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Без паспорта' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Друк завдання' }));
     expect(onPrint).toHaveBeenCalledWith('plain');
   });
 
-  it('disables «З паспортом моделі» with a hint while no model has a passport', () => {
+  it('prints the task with the model passports, always on', () => {
     const onPrint = vi.fn();
-    render(<ProductionOrderPrintMenu passportAvailable={false} onPrint={onPrint} />);
+    render(<ProductionOrderPrintMenu onPrint={onPrint} />);
     open();
-    const entry = screen.getByRole('menuitem', { name: /З паспортом моделі/ });
-    expect(entry.getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getByText('Для моделі немає паспорта')).toBeTruthy();
+    const entry = screen.getByRole('menuitem', { name: 'Друк завдання + паспорт моделі' });
+    expect(entry.getAttribute('aria-disabled')).not.toBe('true');
     fireEvent.click(entry);
-    expect(onPrint).not.toHaveBeenCalled();
-  });
-
-  it('prints with the passport when a model has one', () => {
-    const onPrint = vi.fn();
-    render(<ProductionOrderPrintMenu passportAvailable onPrint={onPrint} />);
-    open();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'З паспортом моделі' }));
     expect(onPrint).toHaveBeenCalledWith('passport');
   });
 });

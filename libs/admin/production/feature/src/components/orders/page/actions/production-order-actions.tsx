@@ -18,8 +18,6 @@ import type { ProductionOrderPrintMode } from '@admin/production/ui';
 interface Props {
   permissions: ProductionOrderPermissions;
   copying: boolean;
-  /** True when the model of an item has a passport (none yet: the API has no such field). */
-  passportAvailable: boolean;
   onPrint: (mode: ProductionOrderPrintMode) => void;
   statusBusy: boolean;
   onBack: () => void;
@@ -40,7 +38,6 @@ interface Props {
 export function ProductionOrderActions({
   permissions,
   copying,
-  passportAvailable,
   onPrint,
   statusBusy,
   onBack,
@@ -106,7 +103,7 @@ export function ProductionOrderActions({
           <ArrowBackIcon />
         </IconButton>
       </Tooltip>
-      <ProductionOrderPrintMenu passportAvailable={passportAvailable} onPrint={onPrint} />
+      <ProductionOrderPrintMenu onPrint={onPrint} />
       <ProductionOrderMoreMenu common={common} dangerous={dangerous} buttonSx={iconSx} />
       {permissions.canEdit && (
         <Button variant="contained" startIcon={<EditOutlinedIcon />} onClick={onEdit}>

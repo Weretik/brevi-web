@@ -65,6 +65,7 @@ function mapItem(value: unknown): ProductionItem {
     stages: stages(row['stages']),
     currentStage: stage(row['currentStage'], 'поточний етап'),
     shippedQuantity: integer(row['shippedQuantity'], 'відвантажено'),
+    shipmentUnconfirmed: boolean(row['shipmentUnconfirmed'], 'кількість не підтверджена'),
     shipments: list(row['shipments'], 'відвантаження').map(mapShipment),
     description: mapItemDescription(row['description']),
   };

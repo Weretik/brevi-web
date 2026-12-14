@@ -44,8 +44,16 @@ describe('production work mappers', () => {
       rows: [work],
       canRecord: false,
       cannotRecord: 'Завдання вже не «Нове»',
+      staleRateRows: 2,
+      closedRateRows: 1,
+      canRecalculate: true,
     };
     expect(mapProductionItemWork(card).rows[0]).toMatchObject({ overPlan: true, rate: 196.62 });
+    expect(mapProductionItemWork(card)).toMatchObject({
+      staleRateRows: 2,
+      closedRateRows: 1,
+      canRecalculate: true,
+    });
     expect(() =>
       mapProductionItemWork({ ...card, rows: [{ ...work, kind: 'Ironing' }] }),
     ).toThrow();

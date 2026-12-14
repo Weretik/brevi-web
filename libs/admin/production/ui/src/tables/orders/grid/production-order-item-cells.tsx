@@ -31,7 +31,11 @@ export function OrderCell({
   return (
     <Box
       sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0, py: 0.5 }}
-      title={`Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт.`}
+      title={
+        row.items.some((item) => item.shipmentUnconfirmed)
+          ? `Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт. · кількість не підтверджена`
+          : `Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт.`
+      }
     >
       <Box component="span" sx={{ fontWeight: 600, lineHeight: 1.3 }} className="order-ellipsis">
         {models || row.clientName}

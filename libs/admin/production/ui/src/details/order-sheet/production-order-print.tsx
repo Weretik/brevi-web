@@ -1,3 +1,4 @@
+import { missingPassportText, passportCaption } from '@admin/production/model';
 import { Box, GlobalStyles } from '@mui/material';
 import { Fragment } from 'react';
 import { createPortal } from 'react-dom';
@@ -7,6 +8,7 @@ import { SheetPassportPages } from './sheet-passport-pages';
 
 import type { PassportPagesSource, ProductionOrder } from '@admin/production/model';
 
+/** «Друк завдання» or «Друк завдання + паспорт моделі». */
 export type ProductionOrderPrintMode = 'plain' | 'passport';
 
 interface Props {
@@ -26,10 +28,39 @@ const printStyles = {
 } as const;
 
 /**
- * The order on paper for the workshop: hidden on screen, the only thing printed. One A4 sheet per item, each on
- * a new page; in the `passport` mode the passport pages of an item (when its model has them) follow its sheet.
+ * The sheets in print order: one A4 sheet per item, each on a new page; in the `passport` mode the passport pages
+ * of an item follow its sheet, or the sheet names the model that has none. The preview shows the same pages.
  */
-export function ProductionOrderPrint({ order, mode, passportPages, printedAt, today }: Props) {
+export function ProductionOrderPrintPages({ order, mode, passportPages, printedAt, today }: Props) {
+  return (
+    <>
+      {order.items.map((item) => {
+        const passport = mode === 'passport' ? passportPages(item) : null;
+        const line =
+          mode !== 'passport'
+            ? null
+            : passport
+              ? passportCaption(passport)
+              : missingPassportText(item);
+        return (
+          <Fragment key={item.id}>
+            <ProductionOrderSheet
+              order={order}
+              item={item}
+              printedAt={printedAt}
+              today={today}
+              passportLine={line}
+            />
+            {passport && <SheetPassportPages pages={passport.pages} />}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+/** The order on paper for the workshop: hidden on screen, the only thing printed. */
+export function ProductionOrderPrint(props: Props) {
   return createPortal(
     <>
       <GlobalStyles styles={printStyles} />
@@ -37,21 +68,7 @@ export function ProductionOrderPrint({ order, mode, passportPages, printedAt, to
         className="production-order-print"
         sx={{ display: 'none', '@media print': { display: 'block' } }}
       >
-        {order.items.map((item) => {
-          const pages = mode === 'passport' ? passportPages(item) : null;
-          return (
-            <Fragment key={item.id}>
-              <ProductionOrderSheet
-                order={order}
-                item={item}
-                printedAt={printedAt}
-                today={today}
-                withPassport={Boolean(pages?.length)}
-              />
-              {pages && <SheetPassportPages pages={pages} />}
-            </Fragment>
-          );
-        })}
+        <ProductionOrderPrintPages {...props} />
       </Box>
     </>,
     document.body,
