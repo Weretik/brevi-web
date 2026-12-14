@@ -232,6 +232,7 @@ describe('production order forms', () => {
       stages: ['New'],
       currentStage: 'New',
       shippedQuantity: 0,
+      shipmentUnconfirmed: false,
       shipments: [],
       description: null,
     } satisfies ProductionItem;
@@ -284,6 +285,8 @@ describe('production order forms', () => {
           modelName: 'Куртка',
           quantity: 20,
           stage: 'Cutting',
+          shippedQuantity: 10,
+          shipmentUnconfirmed: false,
         },
         {
           modelCode: null,
@@ -294,6 +297,8 @@ describe('production order forms', () => {
           modelName: 'Штани',
           quantity: 10,
           stage: 'Sewing',
+          shippedQuantity: 0,
+          shipmentUnconfirmed: false,
         },
       ],
     };
