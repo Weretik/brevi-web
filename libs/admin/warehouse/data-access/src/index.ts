@@ -22,6 +22,7 @@ export {
   useGetItemFabricQuery,
   useIssueFabricToItemMutation,
   useRefreshItemFabricPlanMutation,
+  useReturnItemFabricMutation,
   useReverseFabricIssueMutation,
 } from './api/item-fabric.api';
 export type { ItemFabricScope } from './api/item-fabric.api';

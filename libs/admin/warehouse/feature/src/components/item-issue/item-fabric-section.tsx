@@ -4,12 +4,13 @@ import {
   useGetItemFabricQuery,
   useRefreshItemFabricPlanMutation,
 } from '@admin/warehouse/data-access';
-import { formatDay } from '@admin/warehouse/model';
+import { formatDay, returnablePairs } from '@admin/warehouse/model';
 import { ItemFabricCard, StockReasonDialog } from '@admin/warehouse/ui';
 import { Alert, LinearProgress } from '@mui/material';
 import { useState } from 'react';
 
 import { ItemIssueDrawer } from './item-issue-drawer';
+import { ItemReturnDrawer } from './item-return-drawer';
 import { useIssueReversal } from '../../hooks/item-issue/use-issue-reversal';
 
 import type { ItemFabricScope } from '@admin/warehouse/data-access';
@@ -26,6 +27,7 @@ interface Props {
 export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) {
   const { data, isLoading, error } = useGetItemFabricQuery({ orderId, itemId, scope });
   const [issuing, setIssuing] = useState(false);
+  const [returning, setReturning] = useState(false);
   const stock = useGetFabricStockQuery(undefined, { skip: !issuing });
   const [refresh, refreshing] = useRefreshItemFabricPlanMutation();
   const reversal = useIssueReversal(data, onMessage);
@@ -55,7 +57,22 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         onIssue={data.canIssue ? () => setIssuing(true) : undefined}
         onRefreshPlan={data.canIssue ? () => void refreshPlan() : undefined}
         onReverse={data.canIssue ? reversal.request : undefined}
+        onReturn={
+          data.canReturn && returnablePairs(data.pairs).length > 0
+            ? () => setReturning(true)
+            : undefined
+        }
       />
+      {returning && (
+        <ItemReturnDrawer
+          card={data}
+          onClose={() => setReturning(false)}
+          onSaved={(message) => {
+            setReturning(false);
+            onMessage(message);
+          }}
+        />
+      )}
       {issuing && stock.isFetching && <LinearProgress />}
       {issuing && stock.error && <Alert severity="error">Не вдалося завантажити залишки.</Alert>}
       {issuing && stock.data && (

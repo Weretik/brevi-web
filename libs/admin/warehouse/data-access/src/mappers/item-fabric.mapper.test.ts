@@ -30,6 +30,10 @@ const card = {
       stockMeters: 40,
       stockAvailable: 22,
       missing: 18,
+      returned: 0.5,
+      consumed: 12,
+      cutPlan: 12,
+      overuse: 0,
     },
   ],
   issued: 13.5,
@@ -77,6 +81,19 @@ const card = {
     },
   ],
   canIssue: true,
+  cut: 4,
+  returned: 0.5,
+  pairs: [
+    {
+      fabricCode: 'FAB-023',
+      colorKey: 'темно-сірий',
+      color: 'Темно-сірий',
+      issued: 12.5,
+      returned: 0.5,
+      consumed: 12,
+    },
+  ],
+  canReturn: true,
 };
 
 describe('item fabric mappers', () => {
@@ -90,6 +107,13 @@ describe('item fabric mappers', () => {
       perProduct: 3.125,
     });
     expect(result.issues[0]?.lines[0]).toMatchObject({ layer: 'Lining', isVoided: false });
+  });
+
+  it('maps what came back to the stock and what the item used by pair', () => {
+    const result = mapItemFabric(card);
+    expect(result).toMatchObject({ cut: 4, returned: 0.5, canReturn: true });
+    expect(result.plan[0]).toMatchObject({ returned: 0.5, consumed: 12, cutPlan: 12, overuse: 0 });
+    expect(result.pairs[0]).toMatchObject({ issued: 12.5, returned: 0.5, consumed: 12 });
   });
 
   it('refuses an unknown layer', () => {

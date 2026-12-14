@@ -1,3 +1,5 @@
+import type { ItemFabricPair } from './item-fabric-return';
+
 export const FABRIC_ISSUE_MAX_LINES = 20;
 export const FABRIC_ISSUE_LINE_NOTE_MAX_LENGTH = 500;
 export const FABRIC_ISSUE_ITEM_SEARCH_MAX_LENGTH = 100;
@@ -39,6 +41,14 @@ export interface FabricPlanPart {
   stockAvailable: number;
   /** Plan minus covered. */
   missing: number;
+  /** Returned to the stock from this part. */
+  returned: number;
+  /** Issued minus returned: what the item used. */
+  consumed: number;
+  /** The plan of the products cut so far. */
+  cutPlan: number;
+  /** Used above the plan of the products cut; 0 when within it. */
+  overuse: number;
 }
 
 export interface FabricIssueLine {
@@ -107,6 +117,14 @@ export interface ItemFabric {
   issued: number;
   issues: FabricIssue[];
   canIssue: boolean;
+  /** Products cut by the issues. */
+  cut: number;
+  /** Metres returned to the stock over every pair. */
+  returned: number;
+  /** Every pair issued to the item, with what came back. */
+  pairs: ItemFabricPair[];
+  /** The person may return unused fabric of this item. */
+  canReturn: boolean;
 }
 
 /** An item of an open order found for «Видача на завдання». */

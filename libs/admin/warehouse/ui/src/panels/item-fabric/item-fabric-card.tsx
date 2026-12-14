@@ -1,22 +1,11 @@
-import { fabricLayerLabels, formatMeters } from '@admin/warehouse/model';
+import { formatMeters } from '@admin/warehouse/model';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
-import {
-  Alert,
-  Button,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
+import { Alert, Button, Stack, Typography } from '@mui/material';
 
 import { ItemFabricIssueCard } from './item-fabric-issue-card';
+import { ItemFabricPlanTable } from './item-fabric-plan-table';
 
-import type { FabricIssue, FabricPlanPart, ItemFabric } from '@admin/warehouse/model';
+import type { FabricIssue, ItemFabric } from '@admin/warehouse/model';
 
 interface Props {
   fabric: ItemFabric;
@@ -25,24 +14,22 @@ interface Props {
   onIssue?: () => void;
   onRefreshPlan?: () => void;
   onReverse?: (issue: FabricIssue) => void;
+  /** «Повернути на склад»; absent when the person may not or nothing is left to return. */
+  onReturn?: () => void;
 }
-
-/** Fact minus plan; «—» before the first issue. */
-const deviation = (part: FabricPlanPart) =>
-  part.issued === 0
-    ? '—'
-    : `${part.issued > part.planned ? '+' : ''}${formatMeters(Math.round((part.issued - part.planned) * 100) / 100)}`;
-
-const short = (part: FabricPlanPart) =>
-  part.reserved > 0 && part.stockAvailable < 0
-    ? `На складі не вистачає ${formatMeters(-part.stockAvailable)}`
-    : null;
 
 /**
  * The fabric card of an item: the plan by part (saved at the first issue), what issues covered, and
  * the issues with plan and fact.
  */
-export function ItemFabricCard({ fabric, busy = false, onIssue, onRefreshPlan, onReverse }: Props) {
+export function ItemFabricCard({
+  fabric,
+  busy = false,
+  onIssue,
+  onRefreshPlan,
+  onReverse,
+  onReturn,
+}: Props) {
   return (
     <Stack sx={{ gap: 1.5 }}>
       <Stack
@@ -55,6 +42,7 @@ export function ItemFabricCard({ fabric, busy = false, onIssue, onRefreshPlan, o
             : 'Тканина не вказана'}{' '}
           · {fabric.quantity} шт.
           {fabric.issued > 0 && ` · видано ${formatMeters(fabric.issued)}`}
+          {fabric.returned > 0 && ` · повернено ${formatMeters(fabric.returned)}`}
           {fabric.planVersion > 0 && ` · збережений план, версія ${fabric.planVersion}`}
         </Typography>
         <Stack direction="row" sx={{ gap: 1 }}>
@@ -68,6 +56,11 @@ export function ItemFabricCard({ fabric, busy = false, onIssue, onRefreshPlan, o
               Оновити план
             </Button>
           )}
+          {onReturn && (
+            <Button size="small" disabled={busy} onClick={onReturn}>
+              Повернути на склад
+            </Button>
+          )}
           {onIssue && (
             <Button size="small" variant="outlined" disabled={busy} onClick={onIssue}>
               Видати тканину
@@ -79,54 +72,7 @@ export function ItemFabricCard({ fabric, busy = false, onIssue, onRefreshPlan, o
         <Alert severity="info">Завдання вже не «Нове»: тканину на нього не видають.</Alert>
       )}
       {fabric.planMissing && <Alert severity="warning">{fabric.planMissing}</Alert>}
-      {fabric.plan.length > 0 && (
-        <TableContainer component={Paper} variant="outlined">
-          <Table size="small" aria-label="План тканини">
-            <TableHead>
-              <TableRow>
-                <TableCell>Тканина й колір</TableCell>
-                <TableCell align="right">План</TableCell>
-                <TableCell align="right">Списано (факт)</TableCell>
-                <TableCell align="right">Відхилення</TableCell>
-                <TableCell align="right">Ще розкроїти</TableCell>
-                <TableCell align="right">Склад</TableCell>
-                <TableCell align="right">Бронь</TableCell>
-                <TableCell align="right">Доступно</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {fabric.plan.map((part) => {
-                const problem = short(part);
-                return (
-                  <TableRow key={`${part.fabricCode}|${part.colorKey}`}>
-                    <TableCell>
-                      {part.fabricCode} · {part.color}
-                      {part.layer !== 'Upper' ? ` (${fabricLayerLabels[part.layer]})` : ''}
-                    </TableCell>
-                    <TableCell align="right">{formatMeters(part.planned)}</TableCell>
-                    <TableCell align="right">{formatMeters(part.issued)}</TableCell>
-                    <TableCell align="right">{deviation(part)}</TableCell>
-                    <TableCell align="right">{formatMeters(part.missing)}</TableCell>
-                    <TableCell align="right">
-                      {part.stockId === null ? '—' : formatMeters(part.stockMeters)}
-                    </TableCell>
-                    <TableCell align="right">{formatMeters(part.reserved)}</TableCell>
-                    <TableCell
-                      align="right"
-                      title={problem ?? undefined}
-                      sx={{ color: problem ? 'error.main' : undefined }}
-                    >
-                      {part.stockId === null
-                        ? 'немає на складі'
-                        : formatMeters(part.stockAvailable)}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
+      {fabric.plan.length > 0 && <ItemFabricPlanTable plan={fabric.plan} />}
       {fabric.canIssue && (
         <Typography variant="caption" color="text.secondary">
           Списання не може перевищити залишок складу й потрапляє в «Рух тканини» як «На завдання Ц-

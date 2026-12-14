@@ -15,12 +15,14 @@ import type {
   FabricIssueItems,
   ItemFabric,
   RefreshItemPlanBody,
+  ReturnItemFabricBody,
 } from '@admin/warehouse/model';
 
 type Schemas = components['schemas'];
 
 /** The model bodies must stay assignable to the backend contract. */
 const issueInput = (body: CreateItemIssueBody): Schemas['CreateFabricIssueInput'] => body;
+const returnInput = (body: ReturnItemFabricBody): Schemas['ReturnItemFabricInput'] => body;
 const refreshInput = (body: RefreshItemPlanBody): Schemas['RefreshItemFabricPlanInput'] => body;
 
 /**
@@ -116,6 +118,19 @@ export const itemFabricApi = warehouseBaseApi.injectEndpoints({
         ),
       invalidatesTags: itemChanged,
     }),
+    returnItemFabric: build.mutation<ItemFabric, ItemRef & { body: ReturnItemFabricBody }>({
+      queryFn: ({ orderId, itemId, body }, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/warehouse/orders/{id}/items/{itemId}/fabric-returns', {
+            params: { path: { id: orderId, itemId: itemId } },
+            body: returnInput(body),
+            signal,
+          }),
+          mapItemFabric,
+          warehouseApiError,
+        ),
+      invalidatesTags: itemChanged,
+    }),
     reverseFabricIssue: build.mutation<
       ItemFabric,
       { orderId: number; issueId: number; orderVersion: number; reason: string }
@@ -141,5 +156,6 @@ export const {
   useGetItemFabricQuery,
   useIssueFabricToItemMutation,
   useRefreshItemFabricPlanMutation,
+  useReturnItemFabricMutation,
   useReverseFabricIssueMutation,
 } = itemFabricApi;
