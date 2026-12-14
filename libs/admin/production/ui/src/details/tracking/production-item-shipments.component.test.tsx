@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProductionItemShipments } from './production-item-shipments';
 
@@ -29,5 +29,13 @@ describe('ProductionItemShipments', () => {
   it('shows the shipped pieces when shipments are on record', () => {
     render(<ProductionItemShipments item={item(false)} />);
     expect(screen.getByText('Відвантажено 0 з 5 шт.')).toBeInTheDocument();
+  });
+
+  it('asks for the real pieces of an old shipment instead of a new one', () => {
+    const onShip = vi.fn();
+    render(<ProductionItemShipments item={item(true)} onShip={onShip} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Вказати кількість позицію 1: Куртка' }));
+    expect(onShip).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: /^Відвантажити/ })).not.toBeInTheDocument();
   });
 });

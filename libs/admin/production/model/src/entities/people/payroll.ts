@@ -182,3 +182,8 @@ export interface CreatePayrollAdjustmentBody {
   /** One per attempt: a repeated press returns the saved entry instead of a second one. */
   requestId?: string;
 }
+
+/** payroll-payments.json of the old «Цех»: `rows` of legacyId, employeeName, month, paidOn, kind, amount, comment, at, voidedAt, voidReason. */
+export interface PayrollPaymentImportFile {
+  rows: unknown[];
+}

@@ -11,6 +11,8 @@ import type {
 interface Props {
   item: ProductionItem;
   values: ProductionShipmentFormValues;
+  /** «Вказати кількість» of an old unconfirmed shipment instead of a new one. */
+  confirm?: boolean;
   errors: ProductionShipmentErrors;
   message: string | null;
   saving: boolean;
@@ -19,10 +21,11 @@ interface Props {
   onSubmit: () => void;
 }
 
-/** «Відвантажити»: how much of the item went to the client and when. */
+/** «Відвантажити» or «Вказати кількість»: how much of the item went to the client and when. */
 export function ProductionShipmentDrawer({
   item,
   values,
+  confirm = false,
   errors,
   message,
   saving,
@@ -33,7 +36,7 @@ export function ProductionShipmentDrawer({
   return (
     <ReferenceEditorDrawer
       titleId="production-shipment-title"
-      title="Відвантажити"
+      title={confirm ? 'Вказати кількість' : 'Відвантажити'}
       description={`${item.position}. ${item.modelName}`}
       formId="production-shipment-form"
       paperWidth={480}
@@ -45,6 +48,12 @@ export function ProductionShipmentDrawer({
     >
       <Stack sx={{ gap: 2 }}>
         {message && <Alert severity="error">{message}</Alert>}
+        {confirm && (
+          <Alert severity="info">
+            Стадія «Фактично відвантажено» перенесена без кількості. Вкажіть, скільки вже
+            відвантажено: запис оновиться, тканина повторно не списується.
+          </Alert>
+        )}
         <ReferenceFormSection title="Відвантаження">
           <ProductionShipmentForm
             values={values}

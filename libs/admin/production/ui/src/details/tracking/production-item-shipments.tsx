@@ -7,7 +7,7 @@ import type { ProductionItem } from '@admin/production/model';
 
 interface Props {
   item: ProductionItem;
-  /** Absent: the person may not ship. */
+  /** Absent: the person may not ship. An unconfirmed old shipment asks «Вказати кількість» instead. */
   onShip?: () => void;
   onCancel?: (shipmentId: number) => void;
   busy?: boolean;
@@ -29,10 +29,10 @@ export function ProductionItemShipments({ item, onShip, onCancel, busy = false }
             size="small"
             startIcon={<LocalShippingOutlinedIcon />}
             disabled={busy}
-            aria-label={`Відвантажити позицію ${item.position}: ${item.modelName}`}
+            aria-label={`${item.shipmentUnconfirmed ? 'Вказати кількість' : 'Відвантажити'} позицію ${item.position}: ${item.modelName}`}
             onClick={onShip}
           >
-            Відвантажити
+            {item.shipmentUnconfirmed ? 'Вказати кількість' : 'Відвантажити'}
           </Button>
         )}
       </Stack>

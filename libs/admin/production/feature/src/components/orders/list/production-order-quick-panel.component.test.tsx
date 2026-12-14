@@ -58,6 +58,7 @@ vi.mock('@admin/production/data-access', () => {
     useGetProductionOrderHistoryQuery: () => ({ data: [], isLoading: false, isFetching: false }),
     useSetProductionItemStagesMutation: mutation((arg) => api.stages(arg)),
     useCreateProductionShipmentMutation: mutation(() => undefined),
+    useConfirmProductionShipmentMutation: mutation(() => undefined),
     useCancelProductionShipmentMutation: mutation(() => undefined),
   };
 });

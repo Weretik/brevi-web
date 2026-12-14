@@ -339,7 +339,10 @@ export type {
   ProductionWorkErrors,
   ProductionWorkFormValues,
 } from './forms/work/production-work-form';
-export { parseProductionWorkImportFile } from './validators/production-work-import-file';
+export {
+  parsePayrollPaymentImportFile,
+  parseProductionWorkImportFile,
+} from './validators/rows-import-file';
 export {
   forecastReasonLabels,
   forecastReasons,
@@ -391,6 +394,7 @@ export type {
   PayrollLine,
   PayrollMonth,
   PayrollPayment,
+  PayrollPaymentImportFile,
   PayrollPaymentKind,
   PayrollPermissions,
   PayrollPerson,

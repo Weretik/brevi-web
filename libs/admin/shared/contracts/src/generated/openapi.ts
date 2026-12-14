@@ -2324,6 +2324,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/production/orders/{id}/items/{itemId}/shipments/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give an old «Фактично відвантажено» without pieces its real quantity
+         * @description Only while the item is shipped by its stage and no shipment is on record; 409 otherwise. The stage stays and no stock moves.
+         */
+        post: operations["confirmProductionShipment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/production/orders/{id}/shipments/{shipmentId}": {
         parameters: {
             query?: never;
@@ -2786,6 +2806,26 @@ export interface paths {
         put?: never;
         /** Cancels a payment with a reason (Admin) */
         post: operations["voidPayrollPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/production/payroll/payments/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Moves the payments of the old «Цех» (Admin); nothing is saved unless every row is fine
+         * @description Each payment keeps its worker, month, day, kind, amount and comment; a repeat of the file skips payments already moved. A closed month refuses its rows.
+         */
+        post: operations["importPayrollPayments"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7892,6 +7932,15 @@ export interface components {
             uk: string;
             ru: string;
         };
+        ConfirmProductionShipmentInput: {
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: date */
+            shippedOn: string;
+            comment: null | string;
+        };
         ContactChannelInput: {
             kind: string;
             value: string;
@@ -11536,6 +11585,46 @@ export interface components {
             payments: components["schemas"]["PayrollPaymentResponse"][];
             adjustments: components["schemas"]["PayrollAdjustmentResponse"][];
             permissions: components["schemas"]["PayrollPermissionsResponse"];
+        };
+        PayrollPaymentImportInput: {
+            rows: components["schemas"]["PayrollPaymentImportRow"][];
+        };
+        PayrollPaymentImportLine: {
+            legacyId: string;
+            employeeName: string;
+            month: string;
+            /** Format: date */
+            paidOn: string;
+            /** Format: double */
+            amount: number;
+            action: string;
+            error: null | string;
+        };
+        PayrollPaymentImportResult: {
+            dryRun: boolean;
+            /** Format: int32 */
+            created: number;
+            /** Format: int32 */
+            unchanged: number;
+            /** Format: int32 */
+            errors: number;
+            lines: components["schemas"]["PayrollPaymentImportLine"][];
+        };
+        PayrollPaymentImportRow: {
+            legacyId: string;
+            employeeName: string;
+            month: null | string;
+            /** Format: date */
+            paidOn: string;
+            kind: null | string;
+            /** Format: double */
+            amount: number;
+            comment: null | string;
+            /** Format: date-time */
+            at: null | string;
+            /** Format: date-time */
+            voidedAt: null | string;
+            voidReason: null | string;
         };
         PayrollPaymentResponse: {
             /** Format: int32 */
@@ -19787,6 +19876,33 @@ export interface operations {
             };
         };
     };
+    confirmProductionShipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                itemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmProductionShipmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionOrderResponse"];
+                };
+            };
+        };
+    };
     cancelProductionShipment: {
         parameters: {
             query?: {
@@ -20533,6 +20649,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayrollMonthResponse"];
+                };
+            };
+        };
+    };
+    importPayrollPayments: {
+        parameters: {
+            query?: {
+                dryRun?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollPaymentImportInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPaymentImportResult"];
                 };
             };
         };

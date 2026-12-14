@@ -36,6 +36,7 @@ export {
 export {
   useCancelProductionShipmentMutation,
   useChangeProductionOrderStatusMutation,
+  useConfirmProductionShipmentMutation,
   useCreateProductionShipmentMutation,
   useSetProductionItemStagesMutation,
 } from './api/orders/production-tracking.api';
@@ -68,6 +69,7 @@ export {
   useGetPayrollMonthQuery,
   useGetPayrollYearQuery,
   useGetTimesheetDayQuery,
+  useImportPayrollPaymentsMutation,
   useSaveTimesheetDayMutation,
 } from './api/people/payroll.api';
 export {

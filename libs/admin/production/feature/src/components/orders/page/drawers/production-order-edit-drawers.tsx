@@ -48,6 +48,7 @@ export function ProductionOrderEditDrawers({
         <ProductionShipmentDrawer
           item={tracking.shipping.item}
           values={tracking.shipping.values}
+          confirm={tracking.shipping.confirm}
           errors={tracking.errors}
           message={tracking.message}
           saving={tracking.saving}
