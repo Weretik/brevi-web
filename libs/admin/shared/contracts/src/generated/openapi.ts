@@ -757,6 +757,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/warehouse/orders/{id}/items/{itemId}/fabric-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * «Повернення на склад»: unused fabric of an item comes back to its pair
+         * @description Admin and the head of the workshop; the order may be closed. Never more than the item got of that pair and did not return yet (400). The operationId makes a repeat return nothing twice. Returns the item's «Тканина».
+         */
+        post: operations["returnItemFabric"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/warehouse/reports/plan-fact": {
         parameters: {
             query?: never;
@@ -3065,6 +3085,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/production/orders/{id}/items/{itemId}/work/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * «Перерахувати»: work of an item in open payroll months takes the item's current sewing rate
+         * @description Admin and the head of the workshop, on an order that is not deleted. Records of closed payroll months keep their rate; cancelled records are left alone. A repeat finds nothing to change and returns the same «Робота». 409 when the item has no rate.
+         */
+        post: operations["recalculateProductionWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/production/work/import": {
         parameters: {
             query?: never;
@@ -3114,6 +3154,46 @@ export interface paths {
          * @description Page production-files or production-orders. Only a PDF or a JPEG, PNG, WebP or GIF picture; any other file, a deleted one or an old Google Drive link is 404 and opens by its link. Streams the file from the CDN through the API, up to 20 MB, so the Upload rate limit applies.
          */
         get: operations["getProductionFileContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/production/orders/{id}/passports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which items of a task have a model passport, for the print
+         * @description Page production-orders. Items in card order; an item without a passport has hasPassport=false so the print names its model and still prints the task sheet. An order moved from the old «Цех» without a Catalog product finds the model by its code.
+         */
+        get: operations["getProductionOrderPassports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/production/orders/{id}/items/{itemId}/passport": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The PDF bytes of an item's model passport
+         * @description Page production-orders. 404 when the model has no passport. Streams the library PDF from the CDN through the API, so the Upload rate limit applies.
+         */
+        get: operations["getProductionItemPassport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9295,6 +9375,14 @@ export interface components {
             stockAvailable: number;
             /** Format: double */
             missing: number;
+            /** Format: double */
+            returned: number;
+            /** Format: double */
+            consumed: number;
+            /** Format: double */
+            cutPlan: number;
+            /** Format: double */
+            overuse: number;
         };
         FabricRowDTO: {
             /** Format: int32 */
@@ -10508,6 +10596,17 @@ export interface components {
             fabricDensity: null | string;
             compositionConfirmed: boolean;
             composition: components["schemas"]["ItemCompositionRowResponse"][];
+        };
+        ItemPairFlowResponse: {
+            fabricCode: string;
+            colorKey: string;
+            color: string;
+            /** Format: double */
+            issued: number;
+            /** Format: double */
+            returned: number;
+            /** Format: double */
+            consumed: number;
         };
         JsonElement: unknown;
         KeepinCrmClientSyncResult: {
@@ -11988,6 +12087,12 @@ export interface components {
             issued: number;
             issues: components["schemas"]["FabricIssueResponse"][];
             canIssue: boolean;
+            /** Format: int32 */
+            cut: number;
+            /** Format: double */
+            returned: number;
+            pairs: components["schemas"]["ItemPairFlowResponse"][];
+            canReturn: boolean;
         };
         ProductionItemImportRow: {
             modelCode: null | string;
@@ -11997,6 +12102,18 @@ export interface components {
             /** Format: double */
             sewingRate: null | number;
             details: components["schemas"]["ProductionItemDetailsInput"];
+        };
+        ProductionItemPassportResponse: {
+            /** Format: int32 */
+            itemId: number;
+            /** Format: int32 */
+            position: number;
+            modelCode: null | string;
+            modelName: string;
+            hasPassport: boolean;
+            fileName: null | string;
+            /** Format: int32 */
+            pageCount: null | number;
         };
         ProductionItemProgressImportRow: {
             /** Format: int32 */
@@ -12039,6 +12156,7 @@ export interface components {
             /** Format: int32 */
             shippedQuantity: number;
             shipments: components["schemas"]["ProductionShipmentResponse"][];
+            shipmentUnconfirmed: boolean;
             description: null | components["schemas"]["ItemDescriptionResponse"];
         };
         ProductionItemWorkResponse: {
@@ -12060,6 +12178,11 @@ export interface components {
             rows: components["schemas"]["ProductionWorkResponse"][];
             canRecord: boolean;
             cannotRecord: null | string;
+            /** Format: int32 */
+            staleRateRows: number;
+            /** Format: int32 */
+            closedRateRows: number;
+            canRecalculate: boolean;
         };
         ProductionModelSummaryResponse: {
             rows: components["schemas"]["ProductionModelSummaryRow"][];
@@ -12160,6 +12283,11 @@ export interface components {
             /** Format: int32 */
             totalQuantity: number;
         };
+        ProductionOrderPassportsResponse: {
+            /** Format: int32 */
+            orderId: number;
+            items: components["schemas"]["ProductionItemPassportResponse"][];
+        };
         ProductionOrderPermissions: {
             canEdit: boolean;
             canCopy: boolean;
@@ -12214,6 +12342,13 @@ export interface components {
             mainColor: string;
             additionalColors: string[];
             applications: string[];
+            /**
+             * Format: int32
+             * @default 0
+             */
+            shippedQuantity: number;
+            /** @default false */
+            shipmentUnconfirmed: boolean;
         };
         ProductionOrderSummaryResponse: {
             /** Format: int32 */
@@ -13997,6 +14132,17 @@ export interface components {
             operationId: string;
             /** Format: int32 */
             expectedRevision: number;
+        };
+        ReturnItemFabricInput: {
+            /** Format: uuid */
+            operationId: string;
+            fabricCode: string;
+            color: string;
+            /** Format: double */
+            meters: number;
+            /** Format: date */
+            returnedOn: string;
+            note: null | string;
         };
         ReverseFabricIssueInput: {
             /** Format: int32 */
@@ -17036,6 +17182,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionItemFabricResponse"];
+                };
+            };
+        };
+    };
+    returnItemFabric: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                itemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnItemFabricInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionItemFabricResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -20764,6 +20955,47 @@ export interface operations {
             };
         };
     };
+    recalculateProductionWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                itemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionItemWorkResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     importProductionWork: {
         parameters: {
             query?: {
@@ -20830,6 +21062,67 @@ export interface operations {
             header?: never;
             path: {
                 id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getProductionOrderPassports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionOrderPassportsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getProductionItemPassport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                itemId: number;
             };
             cookie?: never;
         };

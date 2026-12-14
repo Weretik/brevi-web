@@ -2,8 +2,8 @@
 
 - Repository: `Weretik/BreviERP`
 - Source: `docs/sdd/contracts/openapi.json` (generated from the backend code on every build)
-- Ref: `master`
-- Commit: `bf009f9c4df28f76d2a0d6b86191f77c222db5df`
+- Ref: `feat/production-task-fabric-work-print`
+- Commit: `ba1452c1e2599e288e26bb77819ec86ba0dfb08a`
 
 This directory is machine-managed; do not edit it by hand. Refresh it from the backend default branch with:
 
