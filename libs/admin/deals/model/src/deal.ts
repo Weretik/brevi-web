@@ -1,15 +1,21 @@
-/** One deal in the list «Угоди» (BreviERP DEAL-001, DEAL-002): made in Brevi or imported from KeepinCRM. */
+/** One deal in the list «Угоди» (BreviERP DEAL-001–DEAL-003): made in Brevi or imported from KeepinCRM. */
 export interface DealSummary {
   id: string;
   title: string;
   /** Public id of the client in «Клієнти»; null when KeepinCRM's client was not found in Brevi. */
   customerId: string | null;
   customerName: string | null;
+  /** The Brevi employee responsible (DEAL-003); null for a KeepinCRM name that matched no one. */
+  responsibleUserId: number | null;
   responsibleName: string | null;
   funnelName: string | null;
   stageName: string | null;
   total: number;
   currency: string;
+  /** Retro bonus in the deal's currency (DEAL-003 D1). */
+  retroBonus: number;
+  /** The sum the manager's salary is counted from: the total without the retro bonus. */
+  salaryBase: number;
   result: string | null;
   openedAt: string;
   closedAt: string | null;
@@ -40,11 +46,24 @@ export interface DealDetail extends DealSummary {
   lines: DealLine[];
 }
 
-/** Names already used in deals: suggestions of the form and the stage filter. */
+/** An employee of the «Відповідальний» list: an active manager or admin of Brevi. */
+export interface DealResponsibleOption {
+  id: number;
+  name: string;
+}
+
+/** What the form and the stage filter offer (DEAL-003 R-05): employees, funnels in use, «Етапи угод». */
 export interface DealOptions {
-  responsibleNames: string[];
+  responsibles: DealResponsibleOption[];
   funnelNames: string[];
   stageNames: string[];
+}
+
+/** Records of one kind linked to a deal, for the warning before «Видалити» (DEAL-003 R-08). */
+export interface DealLink {
+  kind: string;
+  label: string;
+  count: number;
 }
 
 /** A line as the form sends it: the server counts its sum as quantity × price. */
@@ -55,15 +74,16 @@ export interface DealLineInput {
   price: number;
 }
 
-/** What «Нова угода» and «Зберегти» send (DEAL-002); no dates mean now (new) or the saved ones. */
+/** What «Нова угода» and «Зберегти» send (DEAL-002, DEAL-003); no dates mean now (new) or the saved ones. */
 export interface DealInput {
   title: string;
   customerId: string | null;
-  responsibleName: string | null;
+  responsibleUserId: number | null;
   funnelName: string | null;
   stageName: string | null;
   total: number;
   currency: string;
+  retroBonus: number;
   comment: string | null;
   result: string | null;
   openedAt: string | null;
@@ -96,5 +116,7 @@ export interface DealsImportResult {
   customerNotFound: number;
   /** Deals changed in Brevi: left as they are. */
   changedInBrevi: number;
+  /** Deals deleted in Brevi: they stay deleted. */
+  deletedInBrevi: number;
   skipped: string[];
 }

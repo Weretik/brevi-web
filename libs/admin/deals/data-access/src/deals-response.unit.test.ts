@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { dealsApiError } from './deals-api';
 import {
   mapDealDetail,
+  mapDealLinks,
   mapDealOptions,
+  mapDealStages,
   mapDealsImportResult,
   mapDealsPage,
 } from './deals-response';
@@ -14,11 +16,14 @@ const summary = {
   title: 'Угода #1042',
   customerId: null,
   customerName: 'ТОВ «Мрія»',
+  responsibleUserId: 5,
   responsibleName: 'Олена',
   funnelName: 'Продажі',
   stageName: 'Оплачено',
   total: 12500,
   currency: 'UAH',
+  retroBonus: 500,
+  salaryBase: 12000,
   result: null,
   openedAt: '2026-12-01T10:00:00Z',
   closedAt: null,
@@ -66,18 +71,25 @@ describe('deals responses', () => {
       unchanged: 1,
       customerNotFound: 0,
       changedInBrevi: 2,
+      deletedInBrevi: 1,
       skipped: ['#7: понад 500 рядків'],
     };
     expect(mapDealsImportResult(result)).toEqual(result);
   });
 
-  it('maps the names in use', () => {
+  it('maps the employees, the funnels in use and the stage list', () => {
     const options = {
-      responsibleNames: ['Олена'],
+      responsibles: [{ id: 5, name: 'Олена' }],
       funnelNames: ['Продажі'],
       stageNames: ['Нове', 'Оплачено'],
     };
     expect(mapDealOptions(options)).toEqual(options);
+  });
+
+  it('maps the linked records and the saved stage list', () => {
+    const links = [{ kind: 'payments', label: 'Оплати', count: 2 }];
+    expect(mapDealLinks(links)).toEqual(links);
+    expect(mapDealStages({ names: ['Нове'] })).toEqual(['Нове']);
   });
 });
 

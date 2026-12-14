@@ -36,6 +36,7 @@ describe('deal format', () => {
       unchanged: 5,
       customerNotFound: 1,
       changedInBrevi: 0,
+      deletedInBrevi: 0,
       skipped: [],
     };
     expect(describeDealsImport(result)).toBe(
@@ -47,6 +48,9 @@ describe('deal format', () => {
     );
     expect(describeDealsImport({ ...result, changedInBrevi: 2 })).toBe(
       'Отримано 10: додано 3, оновлено 2, без змін 5, клієнта не знайдено 1, змінені в Brevi залишено 2.',
+    );
+    expect(describeDealsImport({ ...result, deletedInBrevi: 1 })).toBe(
+      'Отримано 10: додано 3, оновлено 2, без змін 5, клієнта не знайдено 1, видалені в Brevi не повернуто 1.',
     );
   });
 
@@ -60,6 +64,7 @@ describe('deal format', () => {
         unchanged: 0,
         customerNotFound: 0,
         changedInBrevi: 0,
+        deletedInBrevi: 0,
         skipped,
       }),
     ).toBe(

@@ -1,6 +1,7 @@
 import type {
   DealDetail,
   DealLine,
+  DealLink,
   DealOptions,
   DealsImportResult,
   DealsPage,
@@ -15,11 +16,14 @@ export const mapDealSummary = (value: Schemas['DealSummaryDto']): DealSummary =>
   title: value.title,
   customerId: value.customerId ?? null,
   customerName: value.customerName ?? null,
+  responsibleUserId: value.responsibleUserId ?? null,
   responsibleName: value.responsibleName ?? null,
   funnelName: value.funnelName ?? null,
   stageName: value.stageName ?? null,
   total: value.total,
   currency: value.currency,
+  retroBonus: value.retroBonus,
+  salaryBase: value.salaryBase,
   result: value.result ?? null,
   openedAt: value.openedAt,
   closedAt: value.closedAt ?? null,
@@ -62,11 +66,17 @@ export const mapDealsImportResult = (
   unchanged: value.unchanged,
   customerNotFound: value.customerNotFound,
   changedInBrevi: value.changedInBrevi,
+  deletedInBrevi: value.deletedInBrevi,
   skipped: [...value.skipped],
 });
 
 export const mapDealOptions = (value: Schemas['DealOptionsDto']): DealOptions => ({
-  responsibleNames: [...value.responsibleNames],
+  responsibles: value.responsibles.map((item) => ({ id: item.id, name: item.name })),
   funnelNames: [...value.funnelNames],
   stageNames: [...value.stageNames],
 });
+
+export const mapDealLinks = (value: Schemas['DealLinkCount'][]): DealLink[] =>
+  value.map((item) => ({ kind: item.kind, label: item.label, count: item.count }));
+
+export const mapDealStages = (value: Schemas['DealStagesDto']): string[] => [...value.names];

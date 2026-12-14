@@ -1,13 +1,14 @@
 # Admin: Угоди
 
-**Status:** implemented 2026-12-09, create and edit 2026-12-13. The requirements are in specifications [001](../../specs/admin/deals/001-deals-page/README.md) (list, card, import) and [002](../../specs/admin/deals/002-deal-create-edit/README.md) (create, edit). The backend decisions are in the BreviERP specifications DEAL-001 and DEAL-002. The consumed contract is the [OpenAPI snapshot](../../contracts/openapi/openapi.json) (`getDeals`, `getDeal`, `getDealOptions`, `createDeal`, `editDeal`, `importDealsFromKeepinCrm`).
+**Status:** implemented 2026-12-09, create and edit 2026-12-13, retro bonus, stage list, responsible employee and delete 2026-12-14. The requirements are in specifications [001](../../specs/admin/deals/001-deals-page/README.md) (list, card, import), [002](../../specs/admin/deals/002-deal-create-edit/README.md) (create, edit) and [003](../../specs/admin/deals/003-deal-retro-bonus-stages-staff-delete/README.md) (retro bonus, «Етапи угод», employee, delete). The backend decisions are in the BreviERP specifications DEAL-001–DEAL-003. The consumed contract is the [OpenAPI snapshot](../../contracts/openapi/openapi.json) (`getDeals`, `getDeal`, `getDealOptions`, `createDeal`, `editDeal`, `deleteDeal`, `getDealLinks`, `saveDealStages`, `importDealsFromKeepinCrm`).
 
-`/crm/deals` («Менеджер сервісу → Угоди») is the page `deals` of «Права доступу»: «Бачить», «Створювати угоди», «Змінювати угоди і оновлювати їх з KeepinCRM». By default Admin and Manager have all three, and the Director always. A deal is made in Brevi (here or on the client card) or imported from KeepinCRM; every deal is edited in Brevi, and an edited imported deal is not overwritten by the import.
+`/crm/deals` («Менеджер сервісу → Угоди») is the page `deals` of «Права доступу»: «Бачить», «Створювати угоди», «Змінювати угоди, етапи угод і оновлювати угоди з KeepinCRM», «Видаляти угоди». By default Admin has all four, Manager the first three, and the Director always. A deal is made in Brevi (here or on the client card) or imported from KeepinCRM; every deal is edited and can be deleted in Brevi, and an edited or deleted imported deal is not overwritten or brought back by the import.
 
 - **Table:** «Угода» (title and KeepinCRM number), «Клієнт» (a link to the client card; KeepinCRM's name with «клієнта не знайдено в Brevi» when the client is not in Brevi), «Стадія» (with the result), «Сума» with the currency, «Відповідальний», «Створено». Newest first, 50 rows per page from the server.
 - **Filters:** search by title or client (300 ms pause) and the chip «Стадія» with the stages in use (`getDealOptions`) and those seen in the list. Search, stage, page and the open deal live in the URL (`?q=&stage=&page=&deal=`). The filter row has no «Знайдено: N із M» (the server gives no unfiltered total); the pager shows the count.
-- **Side panel:** a row opens the deal in `ReferenceEditorDrawer` (`DealDrawer`), split into blocks: a head with the sum large, the stage, funnel and result; «Клієнт і відповідальний»; «Дати» (створено, закрито, оновлено, № у KeepinCRM); «Товари (N)» with назва, артикул, кількість, ціна, сума and «Разом»; «Коментар». The description says whether the deal was made in Brevi, came from KeepinCRM or was changed in Brevi. «Редагувати» (right «Редагувати») turns it into the form.
-- **«Нова угода» and the form:** «Нова угода» (right «Створювати», `?deal=new`) and «Редагувати» use one form: назва, клієнт (active client of «Контрагенти», required; an imported deal without a found client keeps KeepinCRM's name), відповідальний, воронка, етап (names in use as suggestions, new ones allowed), результат, dates, товари (к-сть × ціна), сума (of the goods, typed only without goods), валюта, коментар. A new deal keeps one `requestId` per attempt; an edit sends the card's `version` and shows the server's 409 text.
+- **Side panel:** a row opens the deal in `ReferenceEditorDrawer` (`DealDrawer`), split into blocks: a head with the sum large, the stage, funnel and result; «Клієнт і відповідальний»; «Дати» (створено, закрито, оновлено, № у KeepinCRM); «Товари (N)» with назва, артикул, кількість, ціна, сума and «Разом»; «Коментар». With a retro bonus the head also shows «Ретробонус … · для зарплати …». The description says whether the deal was made in Brevi, came from KeepinCRM or was changed in Brevi. «Редагувати» (right «Редагувати») turns it into the form; «Видалити» (right «Видаляти») asks for a confirmation that warns about records other modules link to the deal (`getDealLinks`), then sends the version.
+- **«Нова угода» and the form:** «Нова угода» (right «Створювати», `?deal=new`) and «Редагувати» use one form: назва, клієнт (active client of «Контрагенти», required; an imported deal without a found client keeps KeepinCRM's name), відповідальний (an active manager or admin of Brevi; an unmatched KeepinCRM name stays until one is chosen), воронка (names in use as suggestions), етап (only from «Етапи угод»; an imported deal may keep its own), результат, dates, товари (к-сть × ціна), сума (of the goods, typed only without goods), валюта, ретробонус (not above the sum) and the read-only «Сума для зарплати», коментар. A new deal keeps one `requestId` per attempt; an edit sends the card's `version` and shows the server's 409 text.
+- **«Етапи угод»:** a button on the page (right «Редагувати») opens the list in a side panel: rename, up, down, remove, «Додати етап»; a name twice is refused; «Зберегти» sends the whole list. Deals keep their stage when it is removed.
 - **«Оновити з KeepinCRM»:** only with «Редагувати»; locked while running; then the line «Отримано N: додано N, оновлено N, без змін N, клієнта не знайдено N.» (with «Пропущено N: » and the first three reasons, the rest as «і ще N», when deals were skipped) and the list refreshes. On 409 (another import runs) or 503 (KeepinCRM failed, nothing changed) the server's text is shown.
 - **Empty:** with no deal yet the page says how to make one or bring them from KeepinCRM and shows the import button to those who may press it.
 - **Client card:** the tab «Угоди» (with «Бачить» on `deals`) lists the client's deals for all time, 20 per page; a row opens the deal on this page; «Нова угода» (right «Створювати» on `deals`) opens the same form with this client. See [clients](counterparties/clients.md).
@@ -28,18 +29,21 @@ flowchart LR
 ```text
 libs/admin/deals/
 ├── model/src/deal.ts                         # deal, line, page, query, import result, options, input
-├── model/src/deal-form.ts                    # form values, sums (к-сть × ціна), checks, form → input
+├── model/src/deal-form.ts                    # form values, checks (retro bonus), form → input
+├── model/src/deal-sums.ts                    # line and deal sums (к-сть × ціна), retro bonus, salary sum
 ├── model/src/deal-result.ts                  # results in Ukrainian
 ├── model/src/deal-query.ts                   # URL ↔ query, 50 per page, stages seen so far
 ├── model/src/deal-format.ts                  # sums, quantities, Kyiv dates, the import result line
-├── data-access/src/deals-api.ts              # list, card, options, create (requestId), edit (version), import; Ukrainian errors
+├── data-access/src/deals-api.ts              # list, card, options, create (requestId), edit and delete (version), links, stages, import
 ├── data-access/src/deals-response.ts         # contract → model
 └── feature/src/
     ├── pages/deals-page.tsx, use-deals-page.ts            # the page and its controller (URL state, import)
     ├── components/list/                                     # table, client cell, stage chip, client card tab with «Нова угода»
     ├── components/card/                                     # card blocks: head, facts, lines
     ├── components/editor/                                   # DealDrawer, use-deal-editor (view/edit/new, requestId), client search
-    ├── components/form/                                     # form fields, stage block, lines editor, client and name fields
+    ├── components/form/                                     # form fields, stage block (stage select), lines editor, client, responsible and funnel fields
+    ├── components/delete/                                   # «Видалити»: hook (links, version) and the confirmation
+    ├── components/stages/                                   # «Етапи угод»: hook (rows, duplicate check, save) and the side panel
     ├── components/import/                                   # import hook (mutation and texts), the empty view
     └── deals.routes.tsx                                     # /crm/deals, dealPath()
 libs/admin/shared/ui/src/keepin-crm/                     # shared «Оновити з KeepinCRM» button and import hook
@@ -51,8 +55,8 @@ apps/admin-react/src/app/slots/counterparties/use-counterparty-card-access.ts   
 
 `npx nx test admin-deals-feature`, `admin-deals-data-access`, `admin-deals-model`:
 
-- `feature/src/pages/deals-page.component.test.tsx`: list, missing client note, empty view, import button by right, pending lock, result line, server error text, stage and search, side panel, load error, «Нова угода» with goods and `requestId`, the button by right, edit with the version.
+- `feature/src/pages/deals-page.component.test.tsx`: list, missing client note, empty view, import button by right, pending lock, result line, server error text, stage and search, side panel, load error, «Нова угода» with goods and `requestId`, the button by right, edit with the version, stage and employee selects and retro bonus, delete with the links warning, «Етапи угод», buttons by right.
 - `feature/src/pages/use-deals-page.unit.test.tsx` (URL ↔ query, search pause) and `feature/src/components/import/use-deals-import.unit.test.ts` (one import at a time, result line, server text on 409/503).
 - `feature/src/components/list/customer-deals.component.test.tsx`: the client card tab, «Нова угода» with the client chosen, the button by right on `deals`.
-- `data-access/src/deals-response.unit.test.ts`, `model/src/deal-query.test.ts`, `model/src/deal-format.test.ts`, `model/src/deal-form.test.ts`, `model/src/deal-result.test.ts`.
+- `data-access/src/deals-response.unit.test.ts`, `model/src/deal-query.test.ts`, `model/src/deal-format.test.ts`, `model/src/deal-form.test.ts`, `model/src/deal-sums.test.ts`, `model/src/deal-result.test.ts`.
 - `libs/admin/counterparties/feature/src/pages/customers/customer-detail-page.component.test.tsx` and `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts`: the tab and the menu item.

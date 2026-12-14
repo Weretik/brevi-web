@@ -19,6 +19,9 @@ const fixture = vi.hoisted(() => ({
   refetch: vi.fn(),
   createDeal: vi.fn(),
   editDeal: vi.fn(),
+  deleteDeal: vi.fn(),
+  saveStages: vi.fn(),
+  links: [] as unknown[],
 }));
 
 vi.mock('@admin/deals/data-access', () => ({
@@ -46,13 +49,19 @@ vi.mock('@admin/deals/data-access', () => ({
   ],
   useGetDealOptionsQuery: () => ({
     data: {
-      responsibleNames: ['Олена Коваль'],
+      responsibles: [
+        { id: 5, name: 'Олена Коваль' },
+        { id: 6, name: 'Петро Шевчук' },
+      ],
       funnelNames: ['Продажі'],
-      stageNames: ['Оплачено'],
+      stageNames: ['Оплачено', 'Відвантажено'],
     },
   }),
   useCreateDealMutation: () => [fixture.createDeal, { isLoading: false }],
   useEditDealMutation: () => [fixture.editDeal, { isLoading: false }],
+  useDeleteDealMutation: () => [fixture.deleteDeal, { isLoading: false }],
+  useGetDealLinksQuery: () => ({ data: fixture.links, isFetching: false, isError: false }),
+  useSaveDealStagesMutation: () => [fixture.saveStages, { isLoading: false }],
 }));
 
 vi.mock('@admin/counterparties/data-access', () => ({
@@ -68,11 +77,14 @@ const paid: DealSummary = {
   title: 'Куртки для СТО',
   customerId: 'c-1',
   customerName: 'ТОВ «Мрія»',
+  responsibleUserId: 5,
   responsibleName: 'Олена Коваль',
   funnelName: 'Продажі',
   stageName: 'Оплачено',
   total: 12500,
   currency: 'UAH',
+  retroBonus: 0,
+  salaryBase: 12500,
   result: null,
   openedAt: '2026-12-01T10:00:00Z',
   closedAt: null,
@@ -107,7 +119,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   Object.assign(fixture, { items: [], total: undefined, error: undefined, queries: [] });
-  Object.assign(fixture, { detail: undefined, importing: false });
+  Object.assign(fixture, { detail: undefined, importing: false, links: [] });
 });
 
 describe('DealsPage', () => {
@@ -293,9 +305,14 @@ describe('DealsPage', () => {
     renderPage(['view', 'edit'], '/crm/deals?deal=d1');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Редагувати' }));
-    const stage = screen.getByRole('combobox', { name: 'Етап' });
-    await userEvent.clear(stage);
-    await userEvent.type(stage, 'Відвантажено');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Етап' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Відвантажено' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'Відповідальний' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Петро Шевчук' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Ретробонус' }), '500');
+    expect(
+      (screen.getByRole('textbox', { name: 'Сума для зарплати' }) as HTMLInputElement).value,
+    ).toMatch(/^12\s000,00 ₴$/);
     await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
 
     await waitFor(() => expect(fixture.editDeal).toHaveBeenCalledTimes(1));
@@ -304,10 +321,70 @@ describe('DealsPage', () => {
       version: 5,
       input: {
         stageName: 'Відвантажено',
+        responsibleUserId: 6,
+        retroBonus: 500,
         customerId: 'c-1',
         total: 12500,
         openedAt: paid.openedAt,
       },
     });
   });
+
+  it('deletes a deal after a confirmation that warns about linked records (DEAL-003 SC-04)', async () => {
+    fixture.items = [paid];
+    fixture.detail = { ...detailOf(paid), version: 7 };
+    fixture.links = [{ kind: 'payments', label: 'Оплати', count: 2 }];
+    fixture.deleteDeal.mockReturnValue({ unwrap: () => Promise.resolve(undefined) });
+    renderPage(['view', 'delete'], '/crm/deals?deal=d1');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Видалити' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Видалити угоду?' });
+    expect(within(dialog).getByText(/До угоди прив’язано: Оплати: 2/)).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Видалити' }));
+
+    await waitFor(() => expect(fixture.deleteDeal).toHaveBeenCalledWith({ id: 'd1', version: 7 }));
+  });
+
+  it('offers «Видалити» only with «Видаляти» and «Етапи угод» only with «Редагувати» (DEAL-003 SC-05)', async () => {
+    fixture.items = [paid];
+    fixture.detail = detailOf(paid);
+    renderPage(['view', 'create'], '/crm/deals?deal=d1');
+
+    expect(await screen.findByText('Куртки для СТО', { selector: 'h2' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Видалити' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Етапи угод' })).not.toBeInTheDocument();
+  });
+
+  it('saves «Етапи угод» in the typed order (DEAL-003 SC-02)', async () => {
+    fixture.items = [paid];
+    fixture.saveStages.mockReturnValue({ unwrap: () => Promise.resolve([]) });
+    renderPage(['view', 'edit']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Етапи угод' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Додати етап' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Етап 3' }), 'Узгодження макету');
+    await userEvent.click(screen.getByRole('button', { name: 'Вище: Узгодження макету' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
+
+    await waitFor(() =>
+      expect(fixture.saveStages).toHaveBeenCalledWith([
+        'Оплачено',
+        'Узгодження макету',
+        'Відвантажено',
+      ]),
+    );
+  });
 });
+
+function detailOf(summary: DealSummary): DealDetail {
+  return {
+    ...summary,
+    comment: null,
+    keepinCrmUpdatedAt: null,
+    createdAt: '2026-12-01T10:00:00Z',
+    updatedAt: '2026-12-01T10:00:00Z',
+    version: 1,
+    changedInBrevi: false,
+    lines: [],
+  };
+}

@@ -2,7 +2,9 @@ import { adminApi, apiCall, apiClient, toAdminApiError } from '@admin/shared/api
 
 import {
   mapDealDetail,
+  mapDealLinks,
   mapDealOptions,
+  mapDealStages,
   mapDealsImportResult,
   mapDealsPage,
 } from './deals-response';
@@ -10,6 +12,7 @@ import {
 import type {
   DealDetail,
   DealInput,
+  DealLink,
   DealOptions,
   DealsImportResult,
   DealsPage,
@@ -31,7 +34,7 @@ export function dealsApiError(value: unknown): AdminApiError {
 
 const dealsApiBase = adminApi.enhanceEndpoints({ addTagTypes: ['DealList', 'Deal'] });
 
-/** «Угоди» (DEAL-001, DEAL-002): a save or the import refreshes every list and the card. */
+/** «Угоди» (DEAL-001–DEAL-003): a save, a delete or the import refreshes every list and the card. */
 export const dealsApi = dealsApiBase.injectEndpoints({
   endpoints: (build) => ({
     getDeals: build.query<DealsPage, DealsQuery>({
@@ -92,6 +95,40 @@ export const dealsApi = dealsApiBase.injectEndpoints({
       invalidatesTags: (_result, error, { id }) =>
         error ? [] : ['DealList', { type: 'Deal', id }],
     }),
+    /** «Видалити» (DEAL-003): the deal is hidden; a stale version is 409. */
+    deleteDeal: build.mutation<void, { id: string; version: number }>({
+      queryFn: ({ id, version }, { signal }) =>
+        apiCall(
+          apiClient.DELETE('/api/deals/{id}', {
+            params: { path: { id }, query: { version } },
+            signal,
+          }),
+          () => undefined,
+          dealsApiError,
+        ),
+      invalidatesTags: (_result, error, { id }) =>
+        error ? [] : ['DealList', { type: 'Deal', id }],
+    }),
+    /** Records of other modules linked to the deal, read when «Видалити» opens. */
+    getDealLinks: build.query<DealLink[], string>({
+      queryFn: (id, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/deals/{id}/links', { params: { path: { id } }, signal }),
+          mapDealLinks,
+          dealsApiError,
+        ),
+      keepUnusedDataFor: 0,
+    }),
+    /** «Етапи угод»: the whole list in order. */
+    saveDealStages: build.mutation<string[], string[]>({
+      queryFn: (names, { signal }) =>
+        apiCall(
+          apiClient.PUT('/api/deals/stages', { body: { names }, signal }),
+          mapDealStages,
+          dealsApiError,
+        ),
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: 'DealList', id: 'OPTIONS' }]),
+    }),
     importDealsFromKeepinCrm: build.mutation<DealsImportResult, void>({
       queryFn: (_arg, { signal }) =>
         apiCall(
@@ -110,5 +147,8 @@ export const {
   useGetDealOptionsQuery,
   useCreateDealMutation,
   useEditDealMutation,
+  useDeleteDealMutation,
+  useGetDealLinksQuery,
+  useSaveDealStagesMutation,
   useImportDealsFromKeepinCrmMutation,
 } = dealsApi;

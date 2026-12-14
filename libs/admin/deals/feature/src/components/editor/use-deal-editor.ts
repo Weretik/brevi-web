@@ -81,7 +81,7 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
     error,
     saving: createState.isLoading || editState.isLoading,
     customerRequired,
-    names: options.data ?? { responsibleNames: [], funnelNames: [], stageNames: [] },
+    names: options.data ?? { responsibles: [], funnelNames: [], stageNames: [] },
     customers: customers.options,
     searchCustomers: customers.search,
     change: setValues,

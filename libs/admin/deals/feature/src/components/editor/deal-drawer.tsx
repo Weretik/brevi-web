@@ -1,10 +1,13 @@
 import { ReferenceEditorDrawer, ReferenceFormSection } from '@admin/references/ui';
+import { usePageRights } from '@admin/shared/ui';
 import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material';
 
 import { useDealEditor } from './use-deal-editor';
 import { DealFacts } from '../card/deal-facts';
 import { DealLines } from '../card/deal-lines';
 import { DealSummary } from '../card/deal-summary';
+import { DealDeleteDialog } from '../delete/deal-delete-dialog';
+import { useDealDelete } from '../delete/use-deal-delete';
 import { DealFormFields } from '../form/deal-form-fields';
 
 import type { DealDrawerTarget, DealEditor } from './use-deal-editor';
@@ -31,10 +34,15 @@ function description(editor: DealEditor): string {
   return editor.deal?.keepinCrmAgreementId ? 'Угода з KeepinCRM' : 'Угода, створена в Brevi';
 }
 
-/** One deal in the side panel (ReferenceEditorDrawer): view, «Редагувати» and «Зберегти», or a new deal. */
+/**
+ * One deal in the side panel (ReferenceEditorDrawer): view, «Редагувати» and «Зберегти», a new deal,
+ * and «Видалити» with the right Delete (DEAL-003).
+ */
 export function DealDrawer({ target, onClose, onCreated }: Props) {
   const editor = useDealEditor(target, onCreated);
   const deal = editor.deal;
+  const { canDelete } = usePageRights();
+  const remove = useDealDelete(deal, onClose);
   return (
     <ReferenceEditorDrawer
       titleId="deal-drawer-title"
@@ -46,6 +54,13 @@ export function DealDrawer({ target, onClose, onCreated }: Props) {
       saving={editor.saving}
       submitLabel={editor.creating ? 'Створити угоду' : 'Зберегти'}
       editLabel={deal ? 'Редагувати' : null}
+      readActions={
+        canDelete && deal ? (
+          <Button color="error" onClick={remove.start}>
+            Видалити
+          </Button>
+        ) : undefined
+      }
       onClose={editor.editing && !editor.creating ? editor.cancelEdit : onClose}
       onEdit={editor.edit}
       onSubmit={editor.submit}
@@ -86,6 +101,7 @@ export function DealDrawer({ target, onClose, onCreated }: Props) {
           )}
         </>
       )}
+      {deal && <DealDeleteDialog title={deal.title} remove={remove} />}
     </ReferenceEditorDrawer>
   );
 }
