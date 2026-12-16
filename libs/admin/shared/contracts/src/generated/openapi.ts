@@ -1460,6 +1460,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profile/access-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List own CLI access tokens
+         * @description «Мій кабінет → Токени CLI». Session cookie only (a token gets 401). Newest first; revoked and expired tokens are listed too. Never returns the token or its hash.
+         */
+        get: operations["getMyAccessTokens"];
+        put?: never;
+        /**
+         * Create a CLI access token
+         * @description Session cookie only (a token gets 401). Needs CLI access, which the director turns on in «Користувачі» (403 otherwise). Lifetime 7, 30 or 90 days (30 when empty); at most 5 active tokens (409). The token is returned once and never again. Rate-limited by the AuthLogin policy.
+         */
+        post: operations["createMyAccessToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/access-tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke an own CLI access token
+         * @description Session cookie only (a token gets 401). The token stops working at once. Someone else's or a missing token answers 404; revoking again answers 204.
+         */
+        delete: operations["revokeMyAccessToken"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/access": {
         parameters: {
             query?: never;
@@ -1660,6 +1704,66 @@ export interface paths {
          * @description Removes the account and its sessions for good. Nobody deletes their own account (400). Only the director deletes the director (403).
          */
         delete: operations["deleteStaffAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/cli-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Allow or deny CLI access of a staff account
+         * @description «Доступ через CLI» on «Користувачі». Director only, session cookie only. A target value: a repeat changes nothing. Turning it off stops the person's tokens at the next call; the director always has CLI access.
+         */
+        put: operations["setStaffCliAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/access-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List CLI access tokens of a staff account
+         * @description Director only, session cookie only. Never returns the token or its hash.
+         */
+        get: operations["getStaffAccessTokens"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/access-tokens/{tokenId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke a CLI access token of a staff account
+         * @description Director only, session cookie only. The token stops working at once; revoking again answers 204. A token of another account answers 404.
+         */
+        delete: operations["revokeStaffAccessToken"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7401,6 +7505,20 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        AccessTokenResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prefix: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            lastUsedAt: null | string;
+            /** Format: date-time */
+            revokedAt: null | string;
+        };
         AccountingSettingsResponse: {
             /** Format: date */
             cutoverDate: string;
@@ -8052,6 +8170,11 @@ export interface components {
         };
         /** @enum {unknown} */
         CounterpartyKind: "Financial" | "Client" | "Supplier";
+        CreateAccessTokenRequest: {
+            name: string;
+            /** Format: int32 */
+            lifetimeDays: null | number;
+        };
         CreateCatalogProductRequest: {
             type: string;
             code: null | string;
@@ -8068,6 +8191,15 @@ export interface components {
             /** Format: uuid */
             requestId: string;
             input: components["schemas"]["CustomerInput"];
+        };
+        CreatedAccessTokenResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            token: string;
+            prefix: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         CreatedCatalogProduct: {
             /** Format: int32 */
@@ -14682,6 +14814,9 @@ export interface components {
         SetStaffBlockedRequest: {
             blocked: boolean;
         };
+        SetStaffCliAccessRequest: {
+            allowed: boolean;
+        };
         SetStaffPasswordRequest: {
             password: string;
         };
@@ -15408,6 +15543,7 @@ export interface components {
             isBlocked: boolean;
             avatarUrl: null | string;
             phoneNumber: null | string;
+            cliAccessAllowed: boolean;
         };
         StockTransferCurrent: {
             /** Format: int32 */
@@ -18469,6 +18605,70 @@ export interface operations {
             };
         };
     };
+    getMyAccessTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenResponse"][];
+                };
+            };
+        };
+    };
+    createMyAccessToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAccessTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedAccessTokenResponse"];
+                };
+            };
+        };
+    };
+    revokeMyAccessToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getAccessRights: {
         parameters: {
             query?: never;
@@ -18731,6 +18931,73 @@ export interface operations {
             header?: never;
             path: {
                 userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setStaffCliAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetStaffCliAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getStaffAccessTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenResponse"][];
+                };
+            };
+        };
+    };
+    revokeStaffAccessToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+                tokenId: string;
             };
             cookie?: never;
         };

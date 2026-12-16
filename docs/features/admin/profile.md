@@ -4,10 +4,11 @@
 
 The avatar at the right of the top bar opens the profile menu: photo, name, email and role of the signed-in person, «Мій кабінет» (`/profile`) and «Вийти». Without a photo the avatar shows the first letter of the name on a colour derived from the name (`UserAvatar` in `libs/admin/shared/ui`); the same avatar appears on «Користувачі».
 
-«Мій кабінет» is open to every staff role and has two cards:
+«Мій кабінет» is open to every staff role and has three cards:
 
 - **Фото профілю:** upload (JPG, PNG or WebP, up to 2 MB, at least 128×128; the server crops it to a 256×256 square) or remove with a confirmation. The browser checks type, size and dimensions first. Photos go to the same CDN storage as «Фото», folder `avatars/`; a server without that storage answers 503 and the card says so.
 - **Особисті дані:** name, phone, email (login), role and password. Each change opens a right side panel.
+- **Токени CLI:** personal access tokens for the Brevi CLI and an agent in a terminal (BreviERP CLI-001, ADR-0026). The list shows name, `brv_` and the first 8 characters, expiry and last use; only a revoked or expired token is marked. «Створити токен» opens a side panel (name, 7, 30 or 90 days); the token is shown once in a dialog with «Скопіювати», the server keeps only its hash. «Відкликати» asks for confirmation and stops the token at once. Up to 5 active tokens (the button is off at the limit). Without «Доступ через CLI», which the director turns on in [«Користувачі»](users.md), the server answers 403 and the panel says so. These calls work only with the browser session, never with a token.
 
 Who changes what (the backend checks the same):
 
@@ -53,6 +54,15 @@ libs/admin/users/
   feature/src/hooks/use-profile-actions.ts
   feature/src/model/check-avatar-file.ts       # decodes the photo to check its size
   feature/src/errors/profile-error-message.ts  # wrong password, 413, 503 → Ukrainian text
+  model/src/entities/access-token.ts           # token, lifetimes, status, limit of 5
+  model/src/validators/access-token-rules.ts   # name 1–60 characters
+  data-access/src/api/access-tokens.api.ts     # own tokens; the director's view of anyone's
+  data-access/src/mappers/access-token.mapper.ts
+  ui/src/details/cli-tokens/                   # card, token list, «token created» dialog
+  ui/src/panels/tokens/                        # new token panel, the director's tokens panel
+  feature/src/components/cli-tokens-section.tsx
+  feature/src/hooks/tokens/                    # own token actions, the director's token actions
+  feature/src/errors/token-error-message.ts    # 403 no CLI access, 409 limit, 429
 ```
 
 ## Tests
@@ -61,6 +71,10 @@ libs/admin/users/
 - `libs/admin/users/data-access/src/mappers/staff-profile.mapper.unit.test.ts`
 - `libs/admin/users/ui/src/details/profile/profile-details-card.component.test.tsx`
 - `libs/admin/users/feature/src/errors/profile-error-message.unit.test.ts`
+- `libs/admin/users/model/src/entities/access-token.unit.test.ts`, `validators/access-token-rules.unit.test.ts`
+- `libs/admin/users/data-access/src/mappers/access-token.mapper.unit.test.ts`
+- `libs/admin/users/ui/src/details/cli-tokens/cli-tokens-card.component.test.tsx`
+- `libs/admin/users/feature/src/errors/token-error-message.unit.test.ts`
 - `libs/admin/shared/ui/src/data-display/user-avatar.component.test.tsx`
 - `libs/admin/core/shell/src/layout/admin-layout.component.test.tsx` (profile menu)
 
