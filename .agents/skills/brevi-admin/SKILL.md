@@ -9,12 +9,12 @@ The `brevi` CLI (`apps/brevi-cli`, guide `docs/features/cli/brevi-cli.md`) calls
 user's personal access token. The token carries exactly the user's role: what the admin forbids them, the API
 forbids here too. Every change is a real change in the production admin.
 
-Run it from the brevi-web root as `npm run -s brevi -- <command>`. Output is JSON on stdout; a failure is one line on
+Run it from the brevi-web root as `node apps/brevi-cli/src/cli/main.ts <command>` (Node 24 runs it as is, no `npm install`; the same on Windows PowerShell, macOS and Linux). Output is JSON on stdout; a failure is one line on
 stderr with the HTTP status; exit code 0 done, 1 the API refused, 2 the command was typed wrong.
 
 ## Before the first call
 
-1. `npm run -s brevi -- whoami`. Exit 1 "Токена немає" or 401: ask the user to run `npm run brevi -- login`
+1. `node apps/brevi-cli/src/cli/main.ts whoami`. Exit 1 "Токена немає" or 401: ask the user to run `node apps/brevi-cli/src/cli/main.ts login`
    themselves (the token is made in «Мій кабінет → Токени CLI» and is never typed into chat or a command line).
 2. Read [the domain map](references/domain-map.md) (how sections link), then the section file of the task:
 
@@ -34,10 +34,10 @@ stderr with the HTTP status; exit code 0 done, 1 the API refused, 2 the command 
 
 The CLI knows every operation of the API from `docs/contracts/openapi/openapi.json`:
 
-- `npm run -s brevi -- api list --tag <Tag>` or `--search "<words>"`: operationId, method, path, summary.
-- `npm run -s brevi -- api describe <operationId>`: parameters, body fields with types, the response shape, and
+- `node apps/brevi-cli/src/cli/main.ts api list --tag <Tag>` or `--search "<words>"`: operationId, method, path, summary.
+- `node apps/brevi-cli/src/cli/main.ts api describe <operationId>`: parameters, body fields with types, the response shape, and
   the access rule in `description`. Read it before every call you have not made in this session.
-- `npm run -s brevi -- api call <operationId> -p name=value … [--body '<json>' | --body @file.json] [--yes]`.
+- `node apps/brevi-cli/src/cli/main.ts api call [--yes] <operationId> -p name=value … [--body '<json>' | --body @file.json]`.
 
 Shortcut for a common read: `fabrics list [--search <words>] [--all] [--table]`.
 
@@ -55,7 +55,8 @@ Ukrainian or Russian, by business names, not ids.
 1. Call **without** `--yes` first. It sends nothing and prints the method, URL and body (`dryRun: true`).
 2. Show the user what will change in plain words (which record, old value → new value). For several records,
    show the whole list and the count.
-3. Only after the user's explicit "yes" for exactly that change, repeat the same call with `--yes` at the end.
+3. Only after the user's explicit "yes" for exactly that change, repeat the same call with `--yes` **right after
+   `call`** (`api call --yes <operationId> …`), so the agent's approval rules can recognise a change by its start.
 4. Report the result from the API answer. A 400 lists field errors: fix the body, show it again.
 
 Every change made with the token is recorded in «Журнал дій» under the user's name with the mark «(агент)», so the

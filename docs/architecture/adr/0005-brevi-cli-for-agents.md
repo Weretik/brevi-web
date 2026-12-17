@@ -20,7 +20,7 @@ The owner and the director want an agent in a terminal (Claude Code) to read and
 
 ## Decision and reason
 
-- `apps/brevi-cli` is a Node app in TypeScript. Node runs it directly (type stripping), so there is no build: `npm run brevi -- <command>`.
+- `apps/brevi-cli` is a Node app in TypeScript. Node runs it directly (type stripping), so there is no build: `node apps/brevi-cli/src/cli/main.ts <command>` (or `npm run brevi -- <command>`).
 - It calls the API with the built-in `fetch`, typed with `paths` from `@admin/shared/contracts`, the same generated types as the Admin, with `Authorization: Bearer <token>` instead of the cookie. The types are a type-only import that Node strips, so the CLI imports no npm package and runs with Node alone: the director uses it on her own computer from a clone of this repository without `npm install` (owner 2026-12-17; first version used `openapi-fetch`).
 - The token is asked by `brevi login` without echo, checked against `GET /api/auth/session/me` and saved in `~/.brevi/credentials.json` (file mode 600); `BREVI_API_TOKEN` and `BREVI_API_URL` override it. It is never a command argument, so it stays out of the shell history.
 - Commands are thin: one API call or a filter of its answer, no business rules. JSON output by default for the agent, `--table` for people; exit code 0 done, 1 the API refused, 2 typed wrong.

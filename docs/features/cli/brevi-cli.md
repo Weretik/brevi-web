@@ -12,8 +12,8 @@ Only people whose «Доступ через CLI» the director turned on in «К
 
 1. Node 24 and a clone of this repository (GitHub Desktop is enough). The CLI needs no `npm install`: it imports no npm package. Developers who also work on the code run `npm ci` as usual.
 2. In the admin: «Мій кабінет → Токени CLI → Створити токен», pick a name (for example «Ноутбук») and 7, 30 or 90 days, press «Скопіювати». The token is shown only once.
-3. In a terminal at the repository root: `npm run brevi -- login`, paste the token (it is not shown on screen) and press Enter. The CLI checks it with the API and saves it to `~/.brevi/credentials.json` (on Windows `C:\Users\<name>\.brevi\credentials.json`).
-4. Check: `npm run brevi -- whoami`.
+3. In a terminal at the repository root (PowerShell on Windows): `node apps/brevi-cli/src/cli/main.ts login`, paste the token (it is not shown on screen) and press Enter. The CLI checks it with the API and saves it to `~/.brevi/credentials.json` (on Windows `C:\Users\<name>\.brevi\credentials.json`).
+4. Check: `node apps/brevi-cli/src/cli/main.ts whoami`.
 
 ## Commands
 
@@ -28,17 +28,17 @@ Only people whose «Доступ через CLI» the director turned on in «К
 | `brevi api call <operationId> [-p k=v] [--body <json>\|@file] [--yes]` | runs it; a change without `--yes` only shows what would be sent          |
 | any list command with `--table`                                        | a table for a person instead of JSON                                     |
 
-`brevi` here means `npm run brevi --` from the repository root. JSON is the default because the agent reads it. Exit codes: 0 done, 1 the API refused (one line with the reason on stderr), 2 the command was typed wrong. `brevi --help` lists everything.
+`brevi` here means `node apps/brevi-cli/src/cli/main.ts` from the repository root (`npm run brevi --` does the same for developers; agents use the `node` form because PowerShell can drop the `--` that npm needs). JSON is the default because the agent reads it. Exit codes: 0 done, 1 the API refused (one line with the reason on stderr), 2 the command was typed wrong. `brevi --help` lists everything.
 
 Environment variables: `BREVI_API_TOKEN` uses another token for one run; `BREVI_API_URL` points to another server (default `https://api.brevi.com.ua`), for example a local API.
 
 ## Whole API and changes
 
-`brevi api …` reads the operations from `docs/contracts/openapi/openapi.json`, the copy of the BreviERP contract this repository keeps in sync with `master`. So every operation the admin can call is reachable with the same rights, without a separate command. A read runs at once. A change (`POST`, `PUT`, `PATCH`, `DELETE`) prints `dryRun: true` with the method, URL and body and changes nothing; it runs only when the same call ends with `--yes`. A validation error prints the field errors. File uploads are not supported; use the admin.
+`brevi api …` reads the operations from `docs/contracts/openapi/openapi.json`, the copy of the BreviERP contract this repository keeps in sync with `master`. So every operation the admin can call is reachable with the same rights, without a separate command. A read runs at once. A change (`POST`, `PUT`, `PATCH`, `DELETE`) prints `dryRun: true` with the method, URL and body and changes nothing; it runs only when the same call has `--yes`; agents put it right after `call` (`api call --yes <operationId> …`) so approval rules match the start of the command. A validation error prints the field errors. File uploads are not supported; use the admin.
 
 ## Skill for Claude Code and Codex
 
-`.agents/skills/brevi-admin/` teaches an agent in this repository to use the CLI. Codex finds skills in `.agents/skills/` itself; Claude Code finds `.claude/skills/brevi-admin/SKILL.md`, a short pointer to the same files, so the skill is written once. `AGENTS.md` (which `CLAUDE.md` includes) names it in its task routing. The skill holds `SKILL.md` (how to find and call an operation, the rules for changes), `references/domain-map.md` (sections, their API tags and how records link: supplier → fabric → product composition → price → КП → production order → stock) and `references/workflows.md` (the order of calls in common tasks). Ask in plain words, for example «покажи ткани поставщика X» or «подними цены тканей поставщика X на 5 %»; Claude shows each change and waits for «да» before `--yes`. `.claude/settings.json` lets Claude Code run reads, `api list`, `api describe` and dry runs without a prompt, and always asks before any `brevi` command with `--yes`, `login` or `logout` (owner's choice, 2026-12-17). Codex asks before commands by its own approval settings; `brevi` needs network access, so allow it when Codex asks, or set `[sandbox_workspace_write] network_access = true` in your own `~/.codex/config.toml`.
+`.agents/skills/brevi-admin/` teaches an agent in this repository to use the CLI. Codex finds skills in `.agents/skills/` itself; Claude Code finds `.claude/skills/brevi-admin/SKILL.md`, a short pointer to the same files, so the skill is written once. `AGENTS.md` (which `CLAUDE.md` includes) names it in its task routing. The skill holds `SKILL.md` (how to find and call an operation, the rules for changes), `references/domain-map.md` (sections, their API tags and how records link: supplier → fabric → product composition → price → КП → production order → stock) and `references/workflows.md` (the order of calls in common tasks). Ask in plain words, for example «покажи ткани поставщика X» or «подними цены тканей поставщика X на 5 %»; Claude shows each change and waits for «да» before `--yes`. `.claude/settings.json` lets Claude Code run reads, `api list`, `api describe` and dry runs without a prompt, and always asks before any `brevi` command with `--yes`, `login` or `logout` (owner's choice, 2026-12-17). Codex asks before commands by its own approval settings; `brevi` needs network access, which the Codex sandbox blocks, so approve the command when Codex asks to run it outside the sandbox.
 
 ## Safety
 

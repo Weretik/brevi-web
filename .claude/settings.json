@@ -1,17 +1,18 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run -s brevi -- whoami)",
-      "Bash(npm run -s brevi -- --help)",
-      "Bash(npm run -s brevi -- fabrics list*)",
-      "Bash(npm run -s brevi -- api list*)",
-      "Bash(npm run -s brevi -- api describe *)",
-      "Bash(npm run -s brevi -- api call *)"
+      "Bash(node apps/brevi-cli/src/cli/main.ts whoami)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts --help)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts fabrics list*)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts api list*)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts api describe *)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts api call *)"
     ],
     "ask": [
-      "Bash(npm run -s brevi -- * --yes*)",
-      "Bash(npm run -s brevi -- login*)",
-      "Bash(npm run -s brevi -- logout*)"
+      "Bash(node apps/brevi-cli/src/cli/main.ts api call --yes*)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts * --yes*)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts login*)",
+      "Bash(node apps/brevi-cli/src/cli/main.ts logout*)"
     ]
   },
   "hooks": {
