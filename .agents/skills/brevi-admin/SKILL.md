@@ -1,0 +1,70 @@
+---
+name: brevi-admin
+description: Use when the user asks to look up or change anything in the Brevi admin (fabrics, products, prices, КП, clients, leads, deals, production orders, stock, accounting, site content) from the terminal. Works through the brevi CLI over the BreviERP API with the user's own access token and rights.
+---
+
+# Brevi admin through the CLI
+
+The `brevi` CLI (`apps/brevi-cli`, guide `docs/features/cli/brevi-cli.md`) calls the live BreviERP API with the
+user's personal access token. The token carries exactly the user's role: what the admin forbids them, the API
+forbids here too. Every change is a real change in the production admin.
+
+Run it from the brevi-web root as `npm run -s brevi -- <command>`. Output is JSON on stdout; a failure is one line on
+stderr with the HTTP status; exit code 0 done, 1 the API refused, 2 the command was typed wrong.
+
+## Before the first call
+
+1. `npm run -s brevi -- whoami`. Exit 1 "Токена немає" or 401: ask the user to run `npm run brevi -- login`
+   themselves (the token is made in «Мій кабінет → Токени CLI» and is never typed into chat or a command line).
+2. Read [the domain map](references/domain-map.md) for the section the task touches: which API tag holds it and
+   how its data links to other sections.
+
+## Finding and calling an operation
+
+The CLI knows every operation of the API from `docs/contracts/openapi/openapi.json`:
+
+- `npm run -s brevi -- api list --tag <Tag>` or `--search "<words>"`: operationId, method, path, summary.
+- `npm run -s brevi -- api describe <operationId>`: parameters, body fields with types, the response shape, and
+  the access rule in `description`. Read it before every call you have not made in this session.
+- `npm run -s brevi -- api call <operationId> -p name=value … [--body '<json>' | --body @file.json] [--yes]`.
+
+Shortcut for a common read: `fabrics list [--search <words>] [--all] [--table]`.
+
+## Reads
+
+A `GET` runs at once. Prefer list operations with their own filters (`search`, `page`, `pageSize`, status) over
+fetching everything. Large lists: page with `-p page=N -p pageSize=50`. Summarize results for the user in
+Ukrainian or Russian, by business names, not ids.
+
+## Changes (POST, PUT, PATCH, DELETE)
+
+1. Call **without** `--yes` first. It sends nothing and prints the method, URL and body (`dryRun: true`).
+2. Show the user what will change in plain words (which record, old value → new value). For several records,
+   show the whole list and the count.
+3. Only after the user's explicit "yes" for exactly that change, repeat the same call with `--yes` at the end.
+4. Report the result from the API answer. A 400 lists field errors: fix the body, show it again.
+
+Rules:
+
+- **Delete** (`DELETE`, or an operation named `delete…`/`remove…`) only when the user asked to delete that
+  record by name, and confirmed after the dry run. Never as a side step of another task.
+- A `PUT` replaces the whole record: `GET` it first, change only the asked fields, send the rest unchanged.
+- Creates that take a `requestId` (КП, money, stock operations, orders): make one new GUID per intended create and
+  reuse it if you retry the same create, so a retry never makes a second record.
+- Imports, `…/refresh`, sync, «Оновити з KeepinCRM» and `run` operations touch many records or outside systems:
+  treat them as changes, dry run and confirm first.
+- Bulk changes: one confirmation covers the list you showed; do not add records to it afterwards.
+- Never change access rights, users, roles, the AI key or tokens from the CLI unless the user asks for exactly
+  that; token management answers 401 to a token by design.
+- Operations whose body is `multipart/form-data` (file uploads) are not supported by the CLI: tell the user to
+  upload in the admin.
+
+## Typical tasks
+
+See [workflows](references/workflows.md) for the order of calls in common tasks (raise a supplier's fabric
+prices, find a client and their КП, check stock for a production order, a lead's history).
+
+## When the contract is old
+
+`openapi.json` follows BreviERP `master` (daily sync). A 404 on an operation the contract has, or a field the API
+rejects as unknown, means the API changed: tell the user and suggest `npm run contracts:sync`.
