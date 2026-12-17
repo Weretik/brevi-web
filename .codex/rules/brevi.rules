@@ -1,0 +1,39 @@
+# Codex approval rules for the brevi CLI (docs/features/cli/brevi-cli.md).
+# Reads, `api describe` and dry runs run without a prompt and outside the sandbox, so they reach the API.
+# A change (`api call --yes …`), `login` and `logout` always ask the person first. The most restrictive matching
+# rule wins, so `api call --yes` asks although `api call` is allowed.
+
+prefix_rule(
+    pattern = ["node", "apps/brevi-cli/src/cli/main.ts", ["whoami", "--help"]],
+    decision = "allow",
+    justification = "brevi CLI: who am I and help",
+    match = ["node apps/brevi-cli/src/cli/main.ts whoami"],
+)
+
+prefix_rule(
+    pattern = ["node", "apps/brevi-cli/src/cli/main.ts", ["fabrics", "api"], ["list", "describe"]],
+    decision = "allow",
+    justification = "brevi CLI: reads from the contract and the API",
+    match = ["node apps/brevi-cli/src/cli/main.ts api list --search fabric"],
+)
+
+prefix_rule(
+    pattern = ["node", "apps/brevi-cli/src/cli/main.ts", "api", "call"],
+    decision = "allow",
+    justification = "brevi CLI: a read, or a dry run of a change that sends nothing",
+    match = ["node apps/brevi-cli/src/cli/main.ts api call getFabrics"],
+)
+
+prefix_rule(
+    pattern = ["node", "apps/brevi-cli/src/cli/main.ts", "api", "call", "--yes"],
+    decision = "prompt",
+    justification = "brevi CLI: a real change in the Brevi admin needs the person's yes",
+    match = ["node apps/brevi-cli/src/cli/main.ts api call --yes updateFabric -p id=1"],
+)
+
+prefix_rule(
+    pattern = ["node", "apps/brevi-cli/src/cli/main.ts", ["login", "logout"]],
+    decision = "prompt",
+    justification = "brevi CLI: the person signs in or out",
+    match = ["node apps/brevi-cli/src/cli/main.ts logout"],
+)

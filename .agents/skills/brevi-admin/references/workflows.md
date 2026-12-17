@@ -8,7 +8,7 @@ may change, so confirm with `api list --search`.
 1. `api call getFabrics` (or `fabrics list --all`) → keep rows whose `providerName` is that supplier.
 2. For each, new price = round(price × (1 + N/100), 2). Show the table old → new and the count; ask once.
 3. After "yes": for each fabric `api call updateFabric -p id=<id> --body '<the full fabric with the new price>'`
-   without `--yes`, check one dry run, then the same calls with `--yes`.
+   without `--yes`, check one dry run, then the same calls with `--yes` right after `call`.
 4. Effect: Sewing products that use these fabrics get a new cost; mention that КП already saved keep their prices.
 
 ## Find a client and their КП
