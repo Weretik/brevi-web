@@ -4,6 +4,10 @@
 
 In each feature card, “Structure diagram” shows relationships between parts, “Code structure” shows actual directories and key files with their roles, and “Tests” lists test files with the focused run command. Separate trees for `apps/` and `libs/` do not replace architecture documentation.
 
+## Brevi CLI (`apps/brevi-cli`)
+
+- [Brevi CLI: the admin from a terminal for a person or an agent, signed in with a personal access token](cli/brevi-cli.md).
+
 ## Admin React (`apps/admin-react`)
 
 - Service manager: [«КП»: list, «Товари та ціни» editor, «КП для знайомства» with ready templates, PDF, Gmail sending and «Налаштування КП»](admin/quotes.md); [manager tasks: «Завдання менеджерам» (with «Оновити з KeepinCRM») and the task board, now the tab «Усі завдання» of «Мій день»](admin/tasks.md); [«Угоди»: deals made, edited and deleted in Brevi (also from the client card) with retro bonus, «Етапи угод» and a responsible employee, or imported with «Оновити з KeepinCRM»](admin/deals.md); [«Дзвінки Binotel»: the client card tab «Дзвінки» and «Телефонія Binotel» with internal numbers](admin/telephony.md); [«Мій день» (tabs «Сьогодні»: own leads and tasks of today, and «Усі завдання»), «Ліди» from the Google Sheet, KeepinCRM and «Додати ліда» with the lead card, «Статистика лідів», plus «Заявки з сайту» from the site form](admin/leads.md); [«Ціна вишивки»: embroidery and chevron price with «Налаштування»](admin/embroidery.md); [«Контрагенти»: clients and suppliers from KeepinCRM, `/crm/counterparties`](admin/counterparties/README.md) with the [client card](admin/counterparties/clients.md) (with «Нотатки» and «Історія змін») and the [supplier list and card](admin/counterparties/suppliers.md).

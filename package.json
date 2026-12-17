@@ -7,6 +7,7 @@
   },
   "scripts": {
     "ng": "ng",
+    "brevi": "node apps/brevi-cli/src/cli/main.ts",
     "start": "nx serve",
     "build": "nx build",
     "watch": "nx build --watch --configuration development",
