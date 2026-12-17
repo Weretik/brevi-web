@@ -38,7 +38,7 @@ Environment variables: `BREVI_API_TOKEN` uses another token for one run; `BREVI_
 
 ## Claude Code skill
 
-`.claude/skills/brevi-admin/` teaches Claude Code in this repository to use the CLI: `SKILL.md` (how to find and call an operation, the rules for changes), `references/domain-map.md` (sections, their API tags and how records link: supplier → fabric → product composition → price → КП → production order → stock) and `references/workflows.md` (the order of calls in common tasks). Ask in plain words, for example «покажи ткани поставщика X» or «подними цены тканей поставщика X на 5 %»; Claude shows each change and waits for «да» before `--yes`.
+`.claude/skills/brevi-admin/` teaches Claude Code in this repository to use the CLI: `SKILL.md` (how to find and call an operation, the rules for changes), `references/domain-map.md` (sections, their API tags and how records link: supplier → fabric → product composition → price → КП → production order → stock) and `references/workflows.md` (the order of calls in common tasks). Ask in plain words, for example «покажи ткани поставщика X» or «подними цены тканей поставщика X на 5 %»; Claude shows each change and waits for «да» before `--yes`. `.claude/settings.json` lets Claude Code run reads, `api list`, `api describe` and dry runs without a prompt, and always asks before any `brevi` command with `--yes`, `login` or `logout` (owner's choice, 2026-12-17).
 
 ## Safety
 

@@ -1,4 +1,19 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(npm run -s brevi -- whoami)",
+      "Bash(npm run -s brevi -- --help)",
+      "Bash(npm run -s brevi -- fabrics list*)",
+      "Bash(npm run -s brevi -- api list*)",
+      "Bash(npm run -s brevi -- api describe *)",
+      "Bash(npm run -s brevi -- api call *)"
+    ],
+    "ask": [
+      "Bash(npm run -s brevi -- * --yes*)",
+      "Bash(npm run -s brevi -- login*)",
+      "Bash(npm run -s brevi -- logout*)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
