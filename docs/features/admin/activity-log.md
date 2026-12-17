@@ -6,7 +6,7 @@
 
 - **Table:**
   - «Коли»: Kyiv time, mono font.
-  - «Хто»: avatar, name and roles.
+  - «Хто»: avatar, name and roles; a change made through the admin CLI (an agent with the person's token, BreviERP CLI-001 D9) reads «Ім'я (агент)» (`activityActorLabel`).
   - «Дія».
   - «Об'єкт»: type and number or name.
   - «Що змінено»: the summary and the first two «Поле: було → стало», plus «ще N».

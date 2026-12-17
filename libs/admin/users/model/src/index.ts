@@ -83,3 +83,19 @@ export {
   setAccessView,
 } from './mappers/access-grants';
 export { validateRoleTitle } from './validators/role-title-rules';
+export {
+  accessTokenLifetimes,
+  accessTokenStatusOf,
+  countActiveAccessTokens,
+  defaultAccessTokenLifetime,
+  formatAccessTokenDate,
+  maxActiveAccessTokens,
+} from './entities/access-token';
+export type {
+  AccessToken,
+  AccessTokenLifetime,
+  AccessTokenStatus,
+  CreateAccessTokenInput,
+  CreatedAccessToken,
+} from './entities/access-token';
+export { accessTokenNameMaxLength, validateAccessTokenName } from './validators/access-token-rules';

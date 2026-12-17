@@ -10,6 +10,7 @@ const row = {
   isBlocked: false,
   avatarUrl: 'https://cdn.brevi.test/avatars/3/a.webp',
   phoneNumber: null,
+  cliAccessAllowed: true,
 };
 
 describe('staff account mapper', () => {
@@ -27,6 +28,7 @@ describe('staff account mapper', () => {
     expect(() => mapStaffAccount({ ...row, role: '' })).toThrow();
     expect(() => mapStaffAccount({ ...row, role: 3 })).toThrow();
     expect(() => mapStaffAccount({ ...row, id: '3' })).toThrow();
+    expect(() => mapStaffAccount({ ...row, cliAccessAllowed: undefined })).toThrow();
     expect(() => mapStaffAccounts(null)).toThrow();
   });
 

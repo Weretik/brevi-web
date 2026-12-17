@@ -16,6 +16,11 @@ const actionLabels: Readonly<Record<string, string>> = {
   Imported: 'Імпорт',
 };
 
+/** «Олена (агент)» for a change made through the admin CLI, else the name as stored. */
+export function activityActorLabel(entry: Pick<ActivityEntry, 'actorName' | 'viaAgent'>): string {
+  return entry.viaAgent ? `${entry.actorName} (агент)` : entry.actorName;
+}
+
 /** «Змінено» for `Changed`; an unknown action stays as the backend wrote it. */
 export function activityActionLabel(action: string): string {
   return actionLabels[action] ?? action;

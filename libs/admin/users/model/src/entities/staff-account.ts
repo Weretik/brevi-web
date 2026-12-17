@@ -23,6 +23,8 @@ export interface StaffAccount {
   /** Photo on the CDN; null shows the first letter of the name. */
   avatarUrl: string | null;
   phoneNumber: string | null;
+  /** «Доступ через CLI», switched by the director; the director always has it. */
+  cliAccessAllowed: boolean;
 }
 
 /** What an administrator or the director changes in someone's account from the users page. */

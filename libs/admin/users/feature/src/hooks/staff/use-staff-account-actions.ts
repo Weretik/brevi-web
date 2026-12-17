@@ -3,6 +3,7 @@ import {
   useCreateStaffAccountMutation,
   useDeleteStaffAccountMutation,
   useSetStaffBlockedMutation,
+  useSetStaffCliAccessMutation,
   useSetStaffPasswordMutation,
   useUpdateStaffDetailsMutation,
 } from '@admin/users/data-access';
@@ -23,10 +24,12 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
   const [setPassword, setPasswordState] = useSetStaffPasswordMutation();
   const [deleteStaff, deleteState] = useDeleteStaffAccountMutation();
   const [updateDetails, updateDetailsState] = useUpdateStaffDetailsMutation();
+  const [setCliAccess, setCliAccessState] = useSetStaffCliAccessMutation();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [passwordTarget, setPasswordTarget] = useState<StaffAccount | null>(null);
   const [detailsTarget, setDetailsTarget] = useState<StaffAccount | null>(null);
+  const [tokensTarget, setTokensTarget] = useState<StaffAccount | null>(null);
   const [confirmation, setConfirmation] = useState<PendingConfirmation | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +37,7 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
     setIsCreateOpen(false);
     setPasswordTarget(null);
     setDetailsTarget(null);
+    setTokensTarget(null);
     setConfirmation(null);
     setError(null);
   };
@@ -49,6 +53,8 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
       setPasswordTarget(account);
     } else if (action.type === 'editDetails') {
       setDetailsTarget(account);
+    } else if (action.type === 'showTokens') {
+      setTokensTarget(account);
     } else {
       setConfirmation(describeConfirmation(account, action));
     }
@@ -103,6 +109,8 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
         await changeRole({ userId: account.id, role: action.role }).unwrap();
       } else if (action.type === 'setBlocked') {
         await setBlocked({ userId: account.id, blocked: action.blocked }).unwrap();
+      } else if (action.type === 'setCliAccess') {
+        await setCliAccess({ userId: account.id, allowed: action.allowed }).unwrap();
       } else {
         await deleteStaff(account.id).unwrap();
       }
@@ -120,7 +128,11 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
     closeDialogs,
     confirm,
     confirmation,
-    confirming: changeRoleState.isLoading || setBlockedState.isLoading || deleteState.isLoading,
+    confirming:
+      changeRoleState.isLoading ||
+      setBlockedState.isLoading ||
+      setCliAccessState.isLoading ||
+      deleteState.isLoading,
     creating: createState.isLoading,
     detailsTarget,
     error,
@@ -133,5 +145,6 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
     submitDetails,
     updatingDetails: updateDetailsState.isLoading,
     submitPassword,
+    tokensTarget,
   };
 }

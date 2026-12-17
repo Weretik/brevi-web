@@ -22,3 +22,7 @@ export type { AccessListView, AccessRoleEditing } from './details/access-rights/
 export { CopyRolePanel } from './panels/access/copy-role-panel';
 export { NewRolePanel } from './panels/access/new-role-panel';
 export { RenameRolePanel } from './panels/access/rename-role-panel';
+export { CliTokensCard } from './details/cli-tokens/cli-tokens-card';
+export { TokenCreatedDialog } from './details/cli-tokens/token-created-dialog';
+export { CreateTokenPanel } from './panels/tokens/create-token-panel';
+export { StaffTokensPanel } from './panels/tokens/staff-tokens-panel';

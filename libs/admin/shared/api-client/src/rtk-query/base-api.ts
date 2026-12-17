@@ -8,6 +8,7 @@ export const adminApi = createApi({
   baseQuery: fakeBaseQuery<ApiError>(),
   tagTypes: [
     'AccessRights',
+    'AccessToken',
     'PricingParameter',
     'PpeMarkupRule',
     'PriceSource',

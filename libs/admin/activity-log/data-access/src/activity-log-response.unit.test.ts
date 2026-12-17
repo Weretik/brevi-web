@@ -15,6 +15,7 @@ const entry = {
   subjectTitle: 'КП-1048',
   summary: null,
   changes: [{ field: 'Клієнт', from: null, to: 'ТОВ «Мрія»' }],
+  viaAgent: false,
 };
 
 describe('activity log responses', () => {
@@ -25,6 +26,28 @@ describe('activity log responses', () => {
       pageSize: 50,
       total: 1,
     });
+  });
+
+  it('keeps the agent mark of a change made through the CLI', () => {
+    const page = mapActivityEntriesPage({
+      items: [{ ...entry, viaAgent: true }],
+      page: 1,
+      pageSize: 50,
+      total: 1,
+    });
+
+    expect(page.items[0]?.viaAgent).toBe(true);
+  });
+
+  it('refuses an entry whose agent mark is not a flag', () => {
+    expect(() =>
+      mapActivityEntriesPage({
+        items: [{ ...entry, viaAgent: 'yes' }],
+        page: 1,
+        pageSize: 50,
+        total: 1,
+      }),
+    ).toThrow('Некоректна відповідь API журналу дій: агент.');
   });
 
   it('refuses an entry without its changes', () => {

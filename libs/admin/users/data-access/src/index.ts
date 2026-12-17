@@ -5,6 +5,7 @@ export {
   useGetStaffAccountsQuery,
   useGetStaffRoleOptionsQuery,
   useSetStaffBlockedMutation,
+  useSetStaffCliAccessMutation,
   useSetStaffPasswordMutation,
   useUpdateStaffDetailsMutation,
 } from './api/admin-users.api';
@@ -25,3 +26,10 @@ export {
   useSaveRoleAccessMutation,
 } from './api/access-rights.api';
 export type { RenameRoleInput, SaveRoleAccessInput } from './api/access-rights.api';
+export {
+  useCreateMyAccessTokenMutation,
+  useGetMyAccessTokensQuery,
+  useGetStaffAccessTokensQuery,
+  useRevokeMyAccessTokenMutation,
+  useRevokeStaffAccessTokenMutation,
+} from './api/access-tokens.api';

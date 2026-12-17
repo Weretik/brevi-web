@@ -11,6 +11,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Alert, Button, Card, Snackbar, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
+import { StaffTokensDrawer } from '../components/staff-tokens-drawer';
 import { useStaffAccountActions } from '../hooks/staff/use-staff-account-actions';
 
 import type { StaffActor } from '@admin/users/model';
@@ -81,6 +82,7 @@ export default function UsersPage({ actor }: UsersPageProps) {
         onSubmit={actions.submitDetails}
         submitting={actions.updatingDetails}
       />
+      <StaffTokensDrawer account={actions.tokensTarget} onClose={actions.closeDialogs} />
       <ConfirmActionDialog
         confirmLabel={actions.confirmation?.confirmLabel ?? ''}
         description={actions.confirmation?.description ?? ''}

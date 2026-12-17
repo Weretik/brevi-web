@@ -31,6 +31,11 @@ function integer(value: unknown, what: string): number {
   return value;
 }
 
+function flag(value: unknown, what: string): boolean {
+  if (typeof value !== 'boolean') throw invalid(what);
+  return value;
+}
+
 function mapChange(value: unknown): ActivityChange {
   const row = record(value, 'зміна');
   return {
@@ -55,6 +60,7 @@ export function mapActivityEntry(value: unknown): ActivityEntry {
     subjectTitle: text(row['subjectTitle'], 'об’єкт'),
     summary: nullableText(row['summary'], 'опис'),
     changes: list(row['changes'], 'зміни').map(mapChange),
+    viaAgent: flag(row['viaAgent'], 'агент'),
   };
 }
 
