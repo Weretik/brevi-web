@@ -10,7 +10,7 @@ Only people whose «Доступ через CLI» the director turned on in «К
 
 ## Set up (once per computer)
 
-1. Node 24 and this repository with `npm ci`.
+1. Node 24 and a clone of this repository (GitHub Desktop is enough). The CLI needs no `npm install`: it imports no npm package. Developers who also work on the code run `npm ci` as usual.
 2. In the admin: «Мій кабінет → Токени CLI → Створити токен», pick a name (for example «Ноутбук») and 7, 30 or 90 days, press «Скопіювати». The token is shown only once.
 3. In a terminal at the repository root: `npm run brevi -- login`, paste the token (it is not shown on screen) and press Enter. The CLI checks it with the API and saves it to `~/.brevi/credentials.json` (on Windows `C:\Users\<name>\.brevi\credentials.json`).
 4. Check: `npm run brevi -- whoami`.
@@ -58,7 +58,7 @@ flowchart LR
   Main --> OpenApi["openapi: list, describe, call"]
   OpenApi --> Spec["docs/contracts/openapi/openapi.json"]
   OpenApi --> Client
-  Commands --> Client["runtime/client.ts: openapi-fetch + Bearer"]
+  Commands --> Client["runtime/client.ts: fetch + Bearer, typed by the contract"]
   Client --> Contract["@admin/shared/contracts (types only)"]
   Client --> API["BreviERP API"]
   Commands --> Output["runtime/output.ts: JSON, table, one-line errors"]

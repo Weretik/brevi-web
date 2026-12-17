@@ -1,19 +1,38 @@
-import createClient from 'openapi-fetch';
-
 import type { Credentials } from './credentials.ts';
 import type { paths } from '@admin/shared/contracts';
 
+/** Paths of the API that answer GET. */
+type GetPath = { [P in keyof paths]: paths[P] extends { get: object } ? P : never }[keyof paths];
+
+/** The JSON body of a successful (200) GET of path `P`, as the contract describes it. */
+type GetData<P extends GetPath> = paths[P] extends {
+  get: { responses: { 200: { content: { 'application/json': infer T } } } };
+}
+  ? T
+  : never;
+
+/** What a typed call returns: the data on success, otherwise the error body, and the HTTP status. */
+export interface ApiResult<T> {
+  data?: T;
+  error?: unknown;
+  response: { status: number };
+}
+
 /**
- * The same typed client as the admin, generated from BreviERP `openapi.json`, but signed in with the
- * token (`Authorization: Bearer brv_…`) instead of the browser cookie. A path or a field that the API no
- * longer has breaks `typecheck`, not a run.
+ * A typed client over BreviERP `openapi.json`, signed in with the token (`Authorization: Bearer brv_…`)
+ * instead of the browser cookie. Only types come from `@admin/shared/contracts`: Node strips them, so the
+ * CLI runs with plain Node and no `npm install`. A path or a field that the API no longer has breaks
+ * `typecheck`, not a run.
  */
 export function createApiClient(credentials: Credentials, fetchImpl: typeof fetch = fetch) {
-  return createClient<paths>({
-    baseUrl: credentials.apiUrl,
-    headers: { Authorization: `Bearer ${credentials.token}`, 'User-Agent': 'brevi-cli' },
-    fetch: fetchImpl,
-  });
+  return {
+    async GET<P extends GetPath>(path: P): Promise<ApiResult<GetData<P>>> {
+      const { status, body } = await sendRequest(credentials, { method: 'GET', path }, fetchImpl);
+      return status >= 200 && status < 300
+        ? { data: body as GetData<P>, response: { status } }
+        : { error: body, response: { status } };
+    },
+  };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
@@ -35,7 +54,7 @@ export function requestUrl(apiUrl: string, request: RawRequest): string {
 
 /**
  * Any operation of the API, for `brevi api call`: the same token header, a JSON body. Typed commands such
- * as `fabrics list` use `createApiClient`; this is the general way in for everything else.
+ * as `fabrics list` use `createApiClient` on top of it; this is the general way in for everything else.
  */
 export async function sendRequest(
   credentials: Credentials,

@@ -23,8 +23,8 @@ const fabric = (id: number, name: string, isActive = true) => ({
 /** A fake API: remembers the request and answers with the given status and body. */
 const fakeApi = (status: number, body: unknown) => {
   const requests: Request[] = [];
-  const fetchImpl = async (input: Request) => {
-    requests.push(input);
+  const fetchImpl = async (input: string, init?: RequestInit) => {
+    requests.push(new Request(input, init));
     return new Response(JSON.stringify(body), {
       status,
       headers: { 'Content-Type': 'application/json' },
