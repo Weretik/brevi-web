@@ -7,6 +7,7 @@
   },
   "scripts": {
     "ng": "ng",
+    "brevi": "node apps/brevi-cli/src/cli/main.ts",
     "start": "nx serve",
     "build": "nx build",
     "watch": "nx build --watch --configuration development",
@@ -22,7 +23,7 @@
     "test:web:integration": "nx test admin-react -- .integration.test. --passWithNoTests",
     "test:web:coverage": "nx test admin-react --coverage",
     "test:stack:e2e": "playwright test -c apps/stack-e2e/playwright.config.ts",
-    "check:admin-libs": "nx run-many -t lint,typecheck,typecheck-tests,test --projects=admin-* --exclude=admin-react --parallel=2",
+    "check:admin-libs": "nx run-many -t lint,typecheck,typecheck-tests,test --projects=admin-*,brevi-cli --exclude=admin-react --parallel=2",
     "test:site": "nx run-many -t test --parallel=1 --projects=site-*",
     "lint:site": "nx run-many -t lint --projects=site,site-*",
     "typecheck:tests:web": "nx run admin-react:typecheck-tests",
