@@ -42,6 +42,8 @@ Environment variables: `BREVI_API_TOKEN` uses another token for one run; `BREVI_
 
 ## Safety
 
+- Every change made through the CLI is recorded in «Журнал дій» under the person's name as «Ім'я (агент)»: the backend marks requests signed in with a personal access token (BreviERP CLI-001 D9).
+
 - The token gives the same rights as the person in the admin. Keep it like a password; never paste it into a chat, a file in a repository or a command line.
 - Every change is first shown as a dry run; the agent sends it with `--yes` only after the person's «да».
 - A token cannot create or revoke tokens and cannot switch CLI access: those work only in the browser.

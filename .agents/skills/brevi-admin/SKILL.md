@@ -58,6 +58,9 @@ Ukrainian or Russian, by business names, not ids.
 3. Only after the user's explicit "yes" for exactly that change, repeat the same call with `--yes` at the end.
 4. Report the result from the API answer. A 400 lists field errors: fix the body, show it again.
 
+Every change made with the token is recorded in «Журнал дій» under the user's name with the mark «(агент)», so the
+team can tell it from a change made by hand in the admin.
+
 Rules:
 
 - **Delete** (`DELETE`, or an operation named `delete…`/`remove…`) only when the user asked to delete that
