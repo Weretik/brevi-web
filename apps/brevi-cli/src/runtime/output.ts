@@ -41,7 +41,11 @@ export const apiFailure = (status: number, problem: unknown): CommandResult => {
       : status === 403
         ? 'Немає прав на цю дію у вашої ролі.'
         : (detail ?? 'Запит не виконано.');
-  return { exitCode: 1, stderr: `Помилка ${status}: ${hint}` };
+  // Validation answers carry the field errors: the agent fixes the body by them.
+  const errors =
+    problem && typeof problem === 'object' ? (problem as { errors?: unknown }).errors : undefined;
+  const fields = errors ? `\n${JSON.stringify(errors)}` : '';
+  return { exitCode: 1, stderr: `Помилка ${status}: ${hint}${fields}` };
 };
 
 export const usageError = (message: string): CommandResult => ({

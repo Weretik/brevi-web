@@ -1,6 +1,6 @@
 # Brevi CLI: the admin from a terminal
 
-**Status:** first version, checked 2026-12-17 against a local BreviERP API. Decision: [ADR-0005](../../architecture/adr/0005-brevi-cli-for-agents.md). Backend: BreviERP CLI-001 and ADR-0026.
+**Status:** whole API reachable (`brevi api …`), checked 2026-12-17 against a local BreviERP API. Decision: [ADR-0005](../../architecture/adr/0005-brevi-cli-for-agents.md). Backend: BreviERP CLI-001 and ADR-0026.
 
 The Brevi CLI lets a person, or an agent in a terminal such as Claude Code, work with the Brevi admin through the API with that person's rights. It signs in with a personal access token, never with a password.
 
@@ -17,21 +17,33 @@ Only people whose «Доступ через CLI» the director turned on in «К
 
 ## Commands
 
-| Command                                         | What it does                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| `brevi login`                                   | asks for the token, checks it, saves it                                  |
-| `brevi whoami`                                  | the name, email and roles of the signed-in person (JSON)                 |
-| `brevi logout`                                  | removes the token from this computer (revoke it in the admin to stop it) |
-| `brevi fabrics list [--search <words>] [--all]` | fabrics of «Довідники → Тканини»; `--all` adds those not in use          |
-| any command with `--table`                      | a table for a person instead of JSON                                     |
+| Command                                                                | What it does                                                             |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `brevi login`                                                          | asks for the token, checks it, saves it                                  |
+| `brevi whoami`                                                         | the name, email and roles of the signed-in person (JSON)                 |
+| `brevi logout`                                                         | removes the token from this computer (revoke it in the admin to stop it) |
+| `brevi fabrics list [--search <words>] [--all]`                        | fabrics of «Довідники → Тканини»; `--all` adds those not in use          |
+| `brevi api list [--tag <Tag>] [--search <words>]`                      | every API operation: operationId, method, path, section, summary         |
+| `brevi api describe <operationId>`                                     | its parameters, body fields and answer, with the types inlined           |
+| `brevi api call <operationId> [-p k=v] [--body <json>\|@file] [--yes]` | runs it; a change without `--yes` only shows what would be sent          |
+| any list command with `--table`                                        | a table for a person instead of JSON                                     |
 
 `brevi` here means `npm run brevi --` from the repository root. JSON is the default because the agent reads it. Exit codes: 0 done, 1 the API refused (one line with the reason on stderr), 2 the command was typed wrong. `brevi --help` lists everything.
 
 Environment variables: `BREVI_API_TOKEN` uses another token for one run; `BREVI_API_URL` points to another server (default `https://api.brevi.com.ua`), for example a local API.
 
+## Whole API and changes
+
+`brevi api …` reads the operations from `docs/contracts/openapi/openapi.json`, the copy of the BreviERP contract this repository keeps in sync with `master`. So every operation the admin can call is reachable with the same rights, without a separate command. A read runs at once. A change (`POST`, `PUT`, `PATCH`, `DELETE`) prints `dryRun: true` with the method, URL and body and changes nothing; it runs only when the same call ends with `--yes`. A validation error prints the field errors. File uploads are not supported; use the admin.
+
+## Claude Code skill
+
+`.claude/skills/brevi-admin/` teaches Claude Code in this repository to use the CLI: `SKILL.md` (how to find and call an operation, the rules for changes), `references/domain-map.md` (sections, their API tags and how records link: supplier → fabric → product composition → price → КП → production order → stock) and `references/workflows.md` (the order of calls in common tasks). Ask in plain words, for example «покажи ткани поставщика X» or «подними цены тканей поставщика X на 5 %»; Claude shows each change and waits for «да» before `--yes`.
+
 ## Safety
 
 - The token gives the same rights as the person in the admin. Keep it like a password; never paste it into a chat, a file in a repository or a command line.
+- Every change is first shown as a dry run; the agent sends it with `--yes` only after the person's «да».
 - A token cannot create or revoke tokens and cannot switch CLI access: those work only in the browser.
 - Lost the computer or the token: «Мій кабінет → Токени CLI → Відкликати», or the director revokes it in «Користувачі → Токени CLI».
 
@@ -41,6 +53,9 @@ Environment variables: `BREVI_API_TOKEN` uses another token for one run; `BREVI_
 flowchart LR
   Agent["person or agent"] --> Main["cli/main.ts → router.ts"]
   Main --> Commands["commands: auth, fabrics"]
+  Main --> OpenApi["openapi: list, describe, call"]
+  OpenApi --> Spec["docs/contracts/openapi/openapi.json"]
+  OpenApi --> Client
   Commands --> Client["runtime/client.ts: openapi-fetch + Bearer"]
   Client --> Contract["@admin/shared/contracts (types only)"]
   Client --> API["BreviERP API"]
@@ -58,7 +73,12 @@ apps/brevi-cli/
   src/cli/help.ts                # --help text, written for the agent too
   src/commands/auth.ts           # login, whoami, logout
   src/commands/fabrics.ts        # fabrics list
-  src/runtime/client.ts          # typed API client with the token
+  src/openapi/spec.ts            # reads openapi.json, lists and finds operations
+  src/openapi/schema.ts          # inlines $ref types for describe
+  src/openapi/list.ts            # api list
+  src/openapi/describe.ts        # api describe
+  src/openapi/call.ts            # api call: parameters, body, dry run unless --yes
+  src/runtime/client.ts          # typed API client with the token; raw request for api call
   src/runtime/credentials.ts     # where the token is kept, env overrides
   src/runtime/output.ts          # JSON, table, one-line API errors and exit codes
   src/runtime/prompt.ts          # reads the token without echo
@@ -67,6 +87,7 @@ apps/brevi-cli/
 ## Tests
 
 - `apps/brevi-cli/src/commands/fabrics.unit.test.ts` (token header, filters, 401 → one line)
+- `apps/brevi-cli/src/openapi/openapi.unit.test.ts` (list, describe, the real contract loads, read runs, change is a dry run without `--yes`, field errors, bad parameters)
 - `apps/brevi-cli/src/runtime/output.unit.test.ts`
 - `apps/brevi-cli/src/runtime/credentials.unit.test.ts`
 

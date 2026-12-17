@@ -23,12 +23,15 @@ The owner and the director want an agent in a terminal (Claude Code) to read and
 - `apps/brevi-cli` is a Node app in TypeScript. Node runs it directly (type stripping), so there is no build: `npm run brevi -- <command>`.
 - It calls the API through `openapi-fetch` typed with `paths` from `@admin/shared/contracts`, the same generated types as the Admin, with `Authorization: Bearer <token>` instead of the cookie. The types are a type-only import, so nothing from the Admin runs in the CLI.
 - The token is asked by `brevi login` without echo, checked against `GET /api/auth/session/me` and saved in `~/.brevi/credentials.json` (file mode 600); `BREVI_API_TOKEN` and `BREVI_API_URL` override it. It is never a command argument, so it stays out of the shell history.
-- Commands are thin: one API call or a filter of its answer, no business rules. JSON output by default for the agent, `--table` for people; exit code 0 done, 1 the API refused, 2 typed wrong. Write commands will have `--dry-run`; there is no delete command without its own decision.
+- Commands are thin: one API call or a filter of its answer, no business rules. JSON output by default for the agent, `--table` for people; exit code 0 done, 1 the API refused, 2 typed wrong.
+- The whole API is reachable without a hand-written command per endpoint (the owner asked for full access on 2026-12-17): `brevi api list|describe|call` read the operations from the contract copy `docs/contracts/openapi/openapi.json`. A read (`GET`) runs at once; a change (`POST`, `PUT`, `PATCH`, `DELETE`) only prints the method, URL and body until `--yes` is given, so the agent shows it to the person first. Hand-written commands (`fabrics list`) stay for frequent reads that need filtering.
+- The domain skill `.claude/skills/brevi-admin/` tells the agent which section and operation fit a task, how the records link, and the rules for changes (dry run, the person's yes, deletes only on a direct request).
 - The owner chose this option on 2026-12-17.
 
 ## Consequences and verification
 
 - A contract change that removes a path or a field the CLI uses fails `brevi-cli:typecheck` in CI, like the Admin.
 - The CLI has the person's rights and no more: the API checks every call; turning off «Доступ через CLI» or revoking the token stops it at the next call.
-- The domain skill (when to call which command) is written next to it in a later step.
+- `brevi api call` checks parameters against the contract but not body types; the API validates the body and its field errors are printed for the agent to fix.
+- File uploads (`multipart/form-data`, 9 operations) are not supported; they stay in the admin.
 - Checked by `brevi-cli:typecheck`, `brevi-cli:lint` and `brevi-cli:test` (a fake API checks the token header, filtering and the one-line errors).

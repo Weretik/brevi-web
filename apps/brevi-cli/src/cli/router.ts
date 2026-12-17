@@ -3,6 +3,10 @@ import { parseArgs } from 'node:util';
 import { mainHelp, version } from './help.ts';
 import { login, logout, whoami } from '../commands/auth.ts';
 import { listFabrics } from '../commands/fabrics.ts';
+import { apiCall } from '../openapi/call.ts';
+import { apiDescribe } from '../openapi/describe.ts';
+import { apiList } from '../openapi/list.ts';
+import { loadSpec } from '../openapi/spec.ts';
 import { createApiClient } from '../runtime/client.ts';
 import { loadCredentials } from '../runtime/credentials.ts';
 import { usageError } from '../runtime/output.ts';
@@ -14,6 +18,10 @@ const options = {
   search: { type: 'string' },
   all: { type: 'boolean' },
   table: { type: 'boolean' },
+  tag: { type: 'string' },
+  param: { type: 'string', short: 'p', multiple: true },
+  body: { type: 'string' },
+  yes: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
 } as const;
@@ -28,7 +36,7 @@ export async function route(argv: readonly string[]): Promise<CommandResult> {
   }
 
   const { positionals, values } = parsed;
-  const [group, action] = positionals;
+  const [group, action, target] = positionals;
   if (values.version) return { exitCode: 0, stdout: version };
   if (values.help || !group) return { exitCode: 0, stdout: mainHelp };
 
@@ -43,6 +51,15 @@ export async function route(argv: readonly string[]): Promise<CommandResult> {
       const credentials = await loadCredentials();
       if (!credentials) return { exitCode: 1, stderr: 'Токена немає. Запустіть `brevi login`.' };
       return listFabrics(createApiClient(credentials), values);
+    }
+    case 'api list':
+      return apiList(await loadSpec(), values);
+    case 'api describe':
+      return apiDescribe(await loadSpec(), target);
+    case 'api call': {
+      const credentials = await loadCredentials();
+      if (!credentials) return { exitCode: 1, stderr: 'Токена немає. Запустіть `brevi login`.' };
+      return apiCall(await loadSpec(), credentials, target, values);
     }
     default:
       return usageError(`Невідома команда: ${positionals.join(' ')}`);
