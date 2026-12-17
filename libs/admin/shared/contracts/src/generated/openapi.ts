@@ -7561,6 +7561,7 @@ export interface components {
             subjectTitle: string;
             summary: null | string;
             changes: components["schemas"]["ActivityChangeDto"][];
+            viaAgent: boolean;
         };
         ActivityFiltersDto: {
             actors: components["schemas"]["ActivityActorDto"][];
