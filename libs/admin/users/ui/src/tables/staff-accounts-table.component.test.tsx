@@ -15,6 +15,7 @@ const accounts: StaffAccount[] = [
     isBlocked: false,
     avatarUrl: null,
     phoneNumber: null,
+    cliAccessAllowed: false,
   },
   {
     id: 3,
@@ -24,6 +25,7 @@ const accounts: StaffAccount[] = [
     isBlocked: false,
     avatarUrl: null,
     phoneNumber: null,
+    cliAccessAllowed: false,
   },
   {
     id: 2,
@@ -33,6 +35,7 @@ const accounts: StaffAccount[] = [
     isBlocked: true,
     avatarUrl: null,
     phoneNumber: '+380 50 123 45 67',
+    cliAccessAllowed: true,
   },
   {
     id: 4,
@@ -42,6 +45,7 @@ const accounts: StaffAccount[] = [
     isBlocked: false,
     avatarUrl: null,
     phoneNumber: null,
+    cliAccessAllowed: false,
   },
 ];
 
@@ -124,6 +128,21 @@ describe('StaffAccountsTable', () => {
       type: 'changeRole',
       role: 'custom-0123456789ab',
       roleTitle: 'Склад',
+    });
+  });
+
+  it('lets only the director switch CLI access and open tokens', () => {
+    const onAction = vi.fn();
+    renderTable(onAction, { id: 3, isDirector: true });
+
+    expect(screen.getByText('доступ через CLI')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Дії для manager@brevi.com.ua' }));
+    expect(screen.getByRole('menuitem', { name: 'Токени CLI' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Вимкнути доступ через CLI' }));
+
+    expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }), {
+      type: 'setCliAccess',
+      allowed: false,
     });
   });
 });

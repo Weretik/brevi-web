@@ -87,6 +87,18 @@ export const adminUsersApi = adminApi.injectEndpoints({
         ),
       invalidatesTags: ['StaffAccount'],
     }),
+    /** «Доступ через CLI» (director only): a target value, so a repeat changes nothing. */
+    setStaffCliAccess: build.mutation<void, { userId: number; allowed: boolean }>({
+      queryFn: ({ userId, allowed }, { signal }) =>
+        apiCall(
+          apiClient.PUT('/api/admin/users/{userId}/cli-access', {
+            params: { path: { userId: userId } },
+            body: { allowed },
+            signal,
+          }),
+        ),
+      invalidatesTags: ['StaffAccount'],
+    }),
     setStaffPassword: build.mutation<void, { userId: number; password: string }>({
       queryFn: ({ userId, password }, { signal }) =>
         apiCall(
@@ -117,6 +129,7 @@ export const {
   useGetStaffAccountsQuery,
   useGetStaffRoleOptionsQuery,
   useSetStaffBlockedMutation,
+  useSetStaffCliAccessMutation,
   useSetStaffPasswordMutation,
   useUpdateStaffDetailsMutation,
 } = adminUsersApi;

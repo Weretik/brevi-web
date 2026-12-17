@@ -16,6 +16,10 @@ export interface StaffAccountPermissions {
   canEditDetails: boolean;
   canBlock: boolean;
   canDelete: boolean;
+  /** «Доступ через CLI»: only the director switches it, and not for the director, who always has it. */
+  canSwitchCliAccess: boolean;
+  /** Someone's CLI tokens: only the director sees and revokes them. */
+  canSeeAccessTokens: boolean;
 }
 
 export const hasDirector = (accounts: readonly StaffAccount[]): boolean =>
@@ -45,5 +49,7 @@ export const getStaffAccountPermissions = (
     canEditDetails: canChange,
     canBlock: canChange && !isSelf,
     canDelete: canChange && !isSelf,
+    canSwitchCliAccess: actor.isDirector && account.role !== directorRole,
+    canSeeAccessTokens: actor.isDirector,
   };
 };

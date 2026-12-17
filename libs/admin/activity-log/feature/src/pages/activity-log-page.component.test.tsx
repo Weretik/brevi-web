@@ -50,6 +50,7 @@ const quoteChanged: ActivityEntry = {
     { field: 'Назва', from: 'Фартухи', to: 'Фартухи кухарські' },
     { field: 'Коментар', from: 'старий', to: null },
   ],
+  viaAgent: false,
 };
 
 function lastQuery(): ActivityQuery {

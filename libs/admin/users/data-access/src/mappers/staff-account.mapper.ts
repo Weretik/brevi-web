@@ -18,6 +18,7 @@ const isStaffAccountResponse = (value: unknown): value is StaffAccountResponse =
     typeof row.email === 'string' &&
     typeof row.fullName === 'string' &&
     typeof row.isBlocked === 'boolean' &&
+    typeof row.cliAccessAllowed === 'boolean' &&
     isNullableString(row.avatarUrl) &&
     isNullableString(row.phoneNumber) &&
     isRoleName(row.role)
@@ -35,6 +36,7 @@ export const mapStaffAccount = (value: unknown): StaffAccount => {
     isBlocked: value.isBlocked,
     avatarUrl: value.avatarUrl,
     phoneNumber: value.phoneNumber,
+    cliAccessAllowed: value.cliAccessAllowed,
   };
 };
 

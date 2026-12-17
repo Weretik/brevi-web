@@ -10,6 +10,8 @@ export type StaffAccountAction =
   | { type: 'setBlocked'; blocked: boolean }
   | { type: 'setPassword' }
   | { type: 'editDetails' }
+  | { type: 'setCliAccess'; allowed: boolean }
+  | { type: 'showTokens' }
   | { type: 'delete' };
 
 interface StaffAccountActionsMenuProps {
@@ -31,7 +33,9 @@ export function StaffAccountActionsMenu({
     permissions.canSetPassword ||
     permissions.canEditDetails ||
     permissions.canBlock ||
-    permissions.canDelete;
+    permissions.canDelete ||
+    permissions.canSwitchCliAccess ||
+    permissions.canSeeAccessTokens;
 
   const run = (action: StaffAccountAction) => {
     setAnchorElement(null);
@@ -70,6 +74,16 @@ export function StaffAccountActionsMenu({
         ))}
         {permissions.canSetPassword ? (
           <MenuItem onClick={() => run({ type: 'setPassword' })}>Встановити новий пароль</MenuItem>
+        ) : null}
+        {permissions.canSwitchCliAccess ? (
+          <MenuItem
+            onClick={() => run({ type: 'setCliAccess', allowed: !account.cliAccessAllowed })}
+          >
+            {account.cliAccessAllowed ? 'Вимкнути доступ через CLI' : 'Увімкнути доступ через CLI'}
+          </MenuItem>
+        ) : null}
+        {permissions.canSeeAccessTokens ? (
+          <MenuItem onClick={() => run({ type: 'showTokens' })}>Токени CLI</MenuItem>
         ) : null}
         {permissions.canBlock ? (
           <MenuItem

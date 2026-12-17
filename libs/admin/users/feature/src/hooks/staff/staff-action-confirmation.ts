@@ -4,7 +4,7 @@ import type { StaffAccountAction } from '@admin/users/ui';
 /** Text of the confirmation dialog for a role change, blocking or deletion. */
 export type ConfirmableAction = Extract<
   StaffAccountAction,
-  { type: 'changeRole' | 'setBlocked' | 'delete' }
+  { type: 'changeRole' | 'setBlocked' | 'setCliAccess' | 'delete' }
 >;
 
 export interface PendingConfirmation {
@@ -29,6 +29,26 @@ export const describeConfirmation = (
       confirmLabel: 'Змінити роль',
       destructive: false,
     };
+  }
+
+  if (action.type === 'setCliAccess') {
+    return action.allowed
+      ? {
+          account,
+          action,
+          title: 'Увімкнути доступ через CLI?',
+          description: `${account.email} зможе створювати токени та працювати з кабінетом через Brevi CLI з тими самими правами.`,
+          confirmLabel: 'Увімкнути',
+          destructive: false,
+        }
+      : {
+          account,
+          action,
+          title: 'Вимкнути доступ через CLI?',
+          description: `Усі токени ${account.email} одразу перестануть працювати. Вхід у кабінет через браузер залишиться.`,
+          confirmLabel: 'Вимкнути',
+          destructive: true,
+        };
   }
 
   if (action.type === 'delete') {

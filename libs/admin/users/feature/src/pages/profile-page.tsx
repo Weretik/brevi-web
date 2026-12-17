@@ -11,6 +11,7 @@ import {
 import { Alert, Box, Button, CircularProgress, Snackbar, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
+import { CliTokensSection } from '../components/cli-tokens-section';
 import { useProfileActions } from '../hooks/staff/use-profile-actions';
 
 interface ProfilePageProps {
@@ -70,6 +71,7 @@ export default function ProfilePage({ onProfileChanged }: ProfilePageProps) {
         />
         <ProfileDetailsCard onEdit={actions.openPanel} profile={profile} />
       </Box>
+      <CliTokensSection />
       <EditTextPanel
         description="Імʼя видно в шапці та на сторінці «Користувачі»."
         error={actions.error}

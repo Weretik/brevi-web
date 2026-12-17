@@ -12,6 +12,7 @@ const account = (id: number, role: StaffAccount['role']): StaffAccount => ({
   isBlocked: false,
   avatarUrl: null,
   phoneNumber: null,
+  cliAccessAllowed: false,
 });
 
 const admin = { id: 1, isDirector: false };
@@ -58,6 +59,8 @@ describe('getStaffAccountPermissions', () => {
       canEditDetails: false,
       canBlock: false,
       canDelete: false,
+      canSwitchCliAccess: false,
+      canSeeAccessTokens: false,
     });
   });
 
@@ -67,6 +70,17 @@ describe('getStaffAccountPermissions', () => {
     expect(names(permissions.roleChoices)).toEqual(['Admin', 'Manager', 'custom-0123456789ab']);
     expect(permissions.canSetPassword).toBe(true);
     expect(permissions.canBlock || permissions.canDelete).toBe(false);
+  });
+
+  it('lets only the director switch CLI access and see tokens, never for the director', () => {
+    const byAdmin = getStaffAccountPermissions(account(3, 'Admin'), admin, true, roles);
+    const byDirector = getStaffAccountPermissions(account(3, 'Admin'), director, true, roles);
+    const ofDirector = getStaffAccountPermissions(account(2, 'Director'), director, true, roles);
+
+    expect(byAdmin.canSwitchCliAccess || byAdmin.canSeeAccessTokens).toBe(false);
+    expect(byDirector.canSwitchCliAccess && byDirector.canSeeAccessTokens).toBe(true);
+    expect(ofDirector.canSwitchCliAccess).toBe(false);
+    expect(ofDirector.canSeeAccessTokens).toBe(true);
   });
 
   it('does not let an admin change their own role', () => {

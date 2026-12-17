@@ -1,5 +1,6 @@
 import {
   activityActionLabel,
+  activityActorLabel,
   activityRoleLabel,
   formatActivityTime,
 } from '@admin/activity-log/model';
@@ -47,7 +48,7 @@ const columns: GridColDef<ActivityEntry>[] = [
         <UserAvatar name={row.actorName} size={28} />
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {row.actorName}
+            {activityActorLabel(row)}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             {row.actorRoles.map(activityRoleLabel).join(', ')}

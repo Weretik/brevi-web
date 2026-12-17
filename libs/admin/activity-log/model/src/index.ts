@@ -9,6 +9,7 @@ export type {
 } from './activity-entry';
 export {
   activityActionLabel,
+  activityActorLabel,
   activityRoleLabel,
   activityRoles,
   activitySubjectPath,

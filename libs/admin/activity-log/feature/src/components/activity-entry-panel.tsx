@@ -1,5 +1,6 @@
 import {
   activityActionLabel,
+  activityActorLabel,
   activityRoleLabel,
   activitySubjectPath,
   formatActivityTime,
@@ -55,7 +56,7 @@ export function ActivityEntryPanel({ entry, onClose }: Props) {
         </Line>
         <Line label="Хто">
           <Typography variant="body2">
-            {entry.actorName}
+            {activityActorLabel(entry)}
             {entry.actorRoles.length > 0 &&
               ` · ${entry.actorRoles.map(activityRoleLabel).join(', ')}`}
           </Typography>

@@ -1,5 +1,10 @@
 import { UserAvatar } from '@admin/shared/ui';
-import { getStaffAccountPermissions, getStaffRoleTitle, hasDirector } from '@admin/users/model';
+import {
+  directorRole,
+  getStaffAccountPermissions,
+  getStaffRoleTitle,
+  hasDirector,
+} from '@admin/users/model';
 import {
   Alert,
   Button,
@@ -98,7 +103,14 @@ export function StaffAccountsTable({
                 </TableCell>
                 <TableCell>{account.email}</TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{account.phoneNumber ?? '—'}</TableCell>
-                <TableCell>{getStaffRoleTitle(account.role, roleOptions)}</TableCell>
+                <TableCell>
+                  {getStaffRoleTitle(account.role, roleOptions)}
+                  {account.cliAccessAllowed && account.role !== directorRole ? (
+                    <Typography color="text.secondary" component="div" variant="caption">
+                      доступ через CLI
+                    </Typography>
+                  ) : null}
+                </TableCell>
                 <TableCell>
                   <StaffStatusPill blocked={account.isBlocked} />
                 </TableCell>

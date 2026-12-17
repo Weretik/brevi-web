@@ -19,6 +19,8 @@ export interface ActivityEntry {
   subjectTitle: string;
   summary: string | null;
   changes: ActivityChange[];
+  /** The person acted through the admin CLI an agent drives (BreviERP CLI-001 D9). */
+  viaAgent: boolean;
 }
 
 export interface ActivityEntriesPage {
