@@ -1,7 +1,8 @@
 # Brevi domain map for the CLI
 
 Each section: what it is in the admin, its API tags (`brevi api list --tag <Tag>`), and how it links to others.
-Source: BreviERP feature map and glossary; the code wins where they differ.
+Source: BreviERP feature map and glossary; the code wins where they differ. Details, rules and operations of each
+section are in [sections/](sections/).
 
 ## Products and pricing (the core)
 

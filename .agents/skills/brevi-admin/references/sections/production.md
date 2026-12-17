@@ -1,0 +1,57 @@
+# Production («Швейний цех»)
+
+Source: BreviERP feature cards `production/*`. Roles: head of the workshop (`WorkshopChief`), Admin, Director;
+managers see their orders and dates.
+
+## Production orders («Виробничі завдання», `ProductionOrders`, `ProductionOrderTracking`)
+
+- An order is made from a **saved КП «під запит»** («Передати в цех»: `getProductionQuoteSources`,
+  `getProductionQuoteDraft`, then `createProductionOrder`). It keeps a snapshot of the КП items, the sewing rate and
+  the planned fabric; Admin and the Director also see the КП price kept for reports. Orders keep the client of the КП.
+- **Item stages** in order: Нове → Тканина замовлена → Тканина в наявності → Крій → Нанесення → Пошив → Готово до
+  відвантаження → Фактично відвантажено → Завершено. Ticking «Завершено» ticks every earlier stage
+  (`setProductionItemStages`).
+- **Shipments** (`createProductionShipment`, `cancelProductionShipment`; `confirmProductionShipment` gives the real
+  pieces of old orders marked «Кількість не підтверджена»). An order closes when everything is shipped
+  (`closeProductionOrder`) or is cancelled with a reason (`cancelProductionOrder`); `reopenProductionOrder`.
+- Item colours only from «Кольори» (`getProductionColors`). Files on the CDN per order and item
+  (`uploadProductionOrderFile`, multipart: admin only). One Telegram message to the workshop group
+  (`sendProductionOrderTelegram`). Print with model passports (`getProductionOrderPassports`).
+- Lists: `getProductionOrders` (client, period, model, fabric, colour, season, `sort`), `getProductionModelSummary`
+  («Зведення за моделями»), `getProductionOrder`, `getProductionOrderHistory`. Soft delete and copy:
+  `deleteProductionOrder`, `copyProductionOrder`.
+
+## Workshop references (`WorkshopStaff`, `FabricNorms`)
+
+- Workers of the workshop (they do not sign in): `getWorkshopStaff`, `createWorkshopEmployee`,
+  `setWorkshopEmployeeActive`.
+- **Fabric norms** per sewing model (metres per product): `getFabricNorms`, `saveFabricNorm`; model compositions
+  (lining, insulation, fleece…) `getModelCompositions`. Norms drive the stock booking of open orders.
+
+## Work log, forecast, hours, pay
+
+- **«Журнал робіт»** (`ProductionWork`): a worker sewed or cut pieces of an item on a day; the item's sewing rate is
+  kept with the record. Above the item quantity it is «понад план» with a reason. A record is never edited: a wrong one
+  is cancelled with «Сторно» and a reason (`voidProductionWork`). After a rate change `recalculateProductionWork`
+  moves open months to the new rate. `getWorkLog`, `createProductionWork`, `getProductionItemWork`.
+- **«Прогноз пошиття»** (`ProductionForecast`): «Нове» orders still being sewn in a saved queue with the approximate
+  end date from work left and capacity; `getSewingForecast`, `saveSewingForecastQueue`.
+- **«Робочий час»** (`Timesheet`): hours per worker per day in 15-minute steps; `getTimesheetDay`, `saveTimesheetDay`.
+- **«Зарплата»** (`Payroll`): per month what each worker earned from the work log (sewing, cutting, bonus, master and
+  chief shares, embroidery, adjustments), was paid and is due; shares from «Параметри ціноутворення». Payments,
+  adjustments, «Видано» and closing are Admin only; a closed month is locked (`closePayrollMonth`,
+  `reopenPayrollMonth`). `getPayrollMonth`, `getPayrollEmployee`, `createPayrollPayment`, `createPayrollAdjustment`.
+
+## Reports
+
+- «Звіти цеху» (`getWorkshopReport`, Admin, whole months, at most 12): output at the КП price, pay, pay per 8 hours,
+  fabric issued, stock value; optionally against a second period.
+- «Огляд виробництва» (`getWorkshopDashboard`): «Нове» orders by their slowest item, late ones, ready to ship, hours.
+- «Архів цеху» (`getWorkshopArchive`): read-only old «Цех» lines.
+
+## Rules for changes
+
+- Stages, shipments, closing and cancelling change what the workshop and the director see at once: confirm each.
+- Payroll payments and closing a month are money: show worker, month, sum and get an explicit «да».
+- Imports (`importProductionOrders`, `importProductionWork`, `importPayrollPayments`, …) are one-time transfers from
+  the old «Цех»: not for daily work.

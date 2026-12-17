@@ -16,8 +16,19 @@ stderr with the HTTP status; exit code 0 done, 1 the API refused, 2 the command 
 
 1. `npm run -s brevi -- whoami`. Exit 1 "Токена немає" or 401: ask the user to run `npm run brevi -- login`
    themselves (the token is made in «Мій кабінет → Токени CLI» and is never typed into chat or a command line).
-2. Read [the domain map](references/domain-map.md) for the section the task touches: which API tag holds it and
-   how its data links to other sections.
+2. Read [the domain map](references/domain-map.md) (how sections link), then the section file of the task:
+
+| Task about                                                                         | Read                                                              |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| products, sewing models, PPE, prices, price import, passports                      | [catalog-and-pricing](references/sections/catalog-and-pricing.md) |
+| fabrics, colours, accessories, operations, pricing parameters, sections            | [materials](references/sections/materials.md)                     |
+| КП, «Ціна вишивки»                                                                 | [quotes](references/sections/quotes.md)                           |
+| clients, suppliers, leads, «Мій день», tasks, deals, site requests, calls          | [clients-and-sales](references/sections/clients-and-sales.md)     |
+| production orders, stages, norms, work log, forecast, hours, pay, workshop reports | [production](references/sections/production.md)                   |
+| fabric stock, movements, issues to orders, booking, stock reports                  | [warehouse](references/sections/warehouse.md)                     |
+| «Бухгалтерія», bank statements, «Рахунки на закупку»                               | [finance](references/sections/finance.md)                         |
+| site pages, categories, articles, redirects, SEO, media                            | [site-content](references/sections/site-content.md)               |
+| users, roles and rights, «Журнал дій», background tasks, AI, reminders             | [administration](references/sections/administration.md)           |
 
 ## Finding and calling an operation
 
@@ -29,6 +40,9 @@ The CLI knows every operation of the API from `docs/contracts/openapi/openapi.js
 - `npm run -s brevi -- api call <operationId> -p name=value … [--body '<json>' | --body @file.json] [--yes]`.
 
 Shortcut for a common read: `fabrics list [--search <words>] [--all] [--table]`.
+
+Not for this CLI: `Public…` tags (the anonymous site API), `CookieAuth` and `TelegramWebhook` (browser sign-in and the
+bot), and one-time transfers from the old systems (`…Import`, `importOldSite…`, `transferSite…`, `LegacyFinanceImport`).
 
 ## Reads
 
