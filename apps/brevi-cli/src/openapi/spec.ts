@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { isSea } from 'node:sea';
 
 /** The parts of BreviERP `openapi.json` the CLI reads. */
 export interface OpenApiSpec {
@@ -42,9 +44,17 @@ const methods = ['get', 'post', 'put', 'patch', 'delete'];
  * The contract the admin is built on: brevi-web keeps a copy of BreviERP `openapi.json` from `master`
  * (`npm run contracts:sync`), so the CLI knows every endpoint without a hand-written list.
  */
-export const specUrl = new URL('../../../../docs/contracts/openapi/openapi.json', import.meta.url);
+/**
+ * Where the contract is: in this repository, or, for the Windows `brevi.exe` (a Node single executable), the
+ * `openapi.json` the release puts next to the exe. The repository path is built only outside the exe, where
+ * `import.meta.url` exists.
+ */
+export function defaultSpecPath(): URL | string {
+  if (isSea()) return join(dirname(process.execPath), 'openapi.json');
+  return new URL('../../../../docs/contracts/openapi/openapi.json', import.meta.url);
+}
 
-export async function loadSpec(path: URL | string = specUrl): Promise<OpenApiSpec> {
+export async function loadSpec(path: URL | string = defaultSpecPath()): Promise<OpenApiSpec> {
   return JSON.parse(await readFile(path, 'utf8')) as OpenApiSpec;
 }
 
