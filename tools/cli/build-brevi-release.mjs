@@ -4,7 +4,15 @@
 // written as `.\brevi.exe`. Run on Windows for a Windows exe (the release workflow does); elsewhere it builds
 // an exe for the current system, which is enough to test the folder.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 
 import { build } from 'esbuild';
@@ -15,6 +23,8 @@ const work = path.join(root, 'dist/brevi-sea');
 const exe = path.join(out, process.platform === 'win32' ? 'brevi.exe' : 'brevi');
 const repoCommand = 'node apps/brevi-cli/src/cli/main.ts';
 const releaseCommand = '.\\brevi.exe';
+// The release workflow passes 0.3.<run number>; a local build is marked as such.
+const version = process.env.BREVI_CLI_VERSION ?? '0.0.0-local';
 
 rmSync(out, { recursive: true, force: true });
 rmSync(work, { recursive: true, force: true });
@@ -29,6 +39,7 @@ await build({
   platform: 'node',
   format: 'cjs',
   target: 'node24',
+  define: { BREVI_CLI_VERSION: JSON.stringify(version) },
   logLevel: 'warning',
 });
 
@@ -36,7 +47,11 @@ await build({
 const blob = path.join(work, 'brevi.blob');
 writeFileSync(
   path.join(work, 'sea-config.json'),
-  JSON.stringify({ main: path.join(work, 'brevi.cjs'), output: blob, disableExperimentalSEAWarning: true }),
+  JSON.stringify({
+    main: path.join(work, 'brevi.cjs'),
+    output: blob,
+    disableExperimentalSEAWarning: true,
+  }),
 );
 execFileSync(process.execPath, ['--experimental-sea-config', path.join(work, 'sea-config.json')], {
   stdio: 'inherit',
@@ -64,7 +79,10 @@ const skill = path.join(out, '.agents/skills/brevi-admin');
 cpSync(path.join(root, '.agents/skills/brevi-admin'), skill, { recursive: true });
 for (const file of files(skill).filter((name) => name.endsWith('.md'))) {
   const text = readFileSync(file, 'utf8')
-    .replace(/ from the brevi-web root \(Node 24[\s\S]*?`\.\\brevi\.exe <command>`\./, ' from this folder.')
+    .replace(
+      / from the brevi-web root \(Node 24[\s\S]*?`\.\\brevi\.exe <command>`\./,
+      ' from this folder.',
+    )
     .replaceAll(repoCommand, releaseCommand);
   writeFileSync(file, text);
 }
@@ -76,7 +94,7 @@ cpSync(path.join(release, 'update.ps1'), path.join(out, 'update.ps1'));
 mkdirSync(path.join(out, '.codex/rules'), { recursive: true });
 cpSync(path.join(release, 'brevi.rules'), path.join(out, '.codex/rules/brevi.rules'));
 
-console.log(`Built ${path.relative(root, out)}`);
+console.log(`Built ${path.relative(root, out)} (brevi-cli ${version})`);
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {

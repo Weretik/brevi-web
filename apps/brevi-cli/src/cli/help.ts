@@ -34,4 +34,11 @@ export const mainHelp = `Brevi CLI: робота з кабінетом Brevi з 
 
 Коди виходу: 0 готово, 1 API відмовив (рядок з причиною в stderr), 2 команду набрано неправильно.`;
 
-export const version = 'brevi-cli 0.3.0';
+/** Set by the release build (`tools/cli/build-brevi-release.mjs`); absent when Node runs the source. */
+declare const BREVI_CLI_VERSION: string | undefined;
+
+/** The version of a released `brevi.exe`, such as `0.3.57`; null when Node runs the source. */
+export const releaseVersion: string | null =
+  typeof BREVI_CLI_VERSION === 'string' ? BREVI_CLI_VERSION : null;
+
+export const version = `brevi-cli ${releaseVersion ?? 'dev'}`;

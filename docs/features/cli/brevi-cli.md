@@ -19,7 +19,7 @@ Only people whose «Доступ через CLI» the director turned on in «К
 
 The director uses a folder, not a clone. Once: download `brevi-windows.zip` from the [latest release](https://github.com/Weretik/brevi-web/releases/latest), unpack it to a folder (for example `C:\Brevi`), sign in with `.\brevi.exe login` in PowerShell opened there, and open the folder in Codex (trust it, so its rules load). Later updates: `.\update.ps1` in that folder; the token in `%USERPROFILE%\.brevi` stays.
 
-A release is made by pushing a tag: bump `version` in `apps/brevi-cli/src/cli/help.ts`, merge, then `git tag cli-v<version>` and push it. The `Brevi CLI release` workflow builds `brevi.exe` on Windows and publishes the zip.
+A release needs no manual step: every merge to `master` that changes the CLI, the skill or `tools/cli/` runs the `Brevi CLI release` workflow, which builds `brevi.exe` on Windows as version `0.3.<run number>` and publishes `brevi-windows.zip` as release `cli-v0.3.<run number>`. The exe keeps itself current in two ways, each at most once a day and each silent when offline: it downloads the latest `openapi.json` from `master` to `%USERPROFILE%\.brevi\openapi.json` (new API operations reach the director without a new exe), and it asks GitHub for the latest release and, when it is newer, prints a line telling her to run `.\update.ps1`. In the repository (`node .../main.ts`) the version is `dev` and neither check runs.
 
 ## Commands
 
@@ -90,14 +90,18 @@ apps/brevi-cli/
   src/runtime/credentials.ts     # where the token is kept, env overrides
   src/runtime/output.ts          # JSON, table, one-line API errors and exit codes
   src/runtime/prompt.ts          # reads the token without echo
+  src/updates/daily-file.ts      # files in ~/.brevi refreshed at most once a day, short-timeout GET
+  src/updates/contract-refresh.ts  # brevi.exe: latest openapi.json from master
+  src/updates/update-check.ts    # brevi.exe: notice when a newer release exists
   release/                       # AGENTS.md, brevi.rules (Codex rules for the exe), update.ps1 of the director's folder
 tools/cli/build-brevi-release.mjs  # esbuild bundle → brevi.exe (Node single executable) + skill + rules → dist/brevi-release
-.github/workflows/brevi-cli-release.yml  # tag cli-v* → build on Windows → GitHub Release brevi-windows.zip
+.github/workflows/brevi-cli-release.yml  # merge to master (CLI paths) → build on Windows → release cli-v0.3.<run> brevi-windows.zip
 ```
 
 ## Tests
 
 - `apps/brevi-cli/src/commands/fabrics.unit.test.ts` (token header, filters, 401 → one line)
+- `apps/brevi-cli/src/updates/contract-refresh.unit.test.ts` and `update-check.unit.test.ts` (once a day, bad answer kept out, offline is silent, notice only for a newer release)
 - `apps/brevi-cli/src/openapi/openapi.unit.test.ts` (list, describe, the real contract loads, read runs, change is a dry run without `--yes`, field errors, bad parameters)
 - `apps/brevi-cli/src/runtime/output.unit.test.ts`
 - `apps/brevi-cli/src/runtime/credentials.unit.test.ts`

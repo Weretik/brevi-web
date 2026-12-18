@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { releaseVersion } from './help.ts';
 import { route } from './router.ts';
+import { updateNotice } from '../updates/update-check.ts';
 
 /**
  * Entry point: `node apps/brevi-cli/src/cli/main.ts …` (Node runs TypeScript directly, no build),
@@ -11,6 +13,8 @@ async function main(): Promise<void> {
     if (result.stdout) process.stdout.write(`${result.stdout}\n`);
     if (result.stderr) process.stderr.write(`${result.stderr}\n`);
     process.exitCode = result.exitCode;
+    const notice = await updateNotice({ current: releaseVersion });
+    if (notice) process.stderr.write(`${notice}\n`);
   } catch (error) {
     // A network failure or a bug: one line, never a stack trace with request details.
     process.stderr.write(`Помилка: ${(error as Error).message}\n`);
