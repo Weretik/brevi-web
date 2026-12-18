@@ -9,7 +9,8 @@ The `brevi` CLI (`apps/brevi-cli`, guide `docs/features/cli/brevi-cli.md`) calls
 user's personal access token. The token carries exactly the user's role: what the admin forbids them, the API
 forbids here too. Every change is a real change in the production admin.
 
-Run it from the brevi-web root as `node apps/brevi-cli/src/cli/main.ts <command>` (Node 24 runs it as is, no `npm install`; the same on Windows PowerShell, macOS and Linux). Output is JSON on stdout; a failure is one line on
+Run it as `node apps/brevi-cli/src/cli/main.ts <command>` from the brevi-web root (Node 24, no `npm install`; the same
+in Windows PowerShell, macOS and Linux). In the release folder on the director's computer it is `.\brevi.exe <command>`. Output is JSON on stdout; a failure is one line on
 stderr with the HTTP status; exit code 0 done, 1 the API refused, 2 the command was typed wrong.
 
 ## Before the first call
@@ -85,4 +86,5 @@ prices, find a client and their КП, check stock for a production order, a lead
 ## When the contract is old
 
 `openapi.json` follows BreviERP `master` (daily sync). A 404 on an operation the contract has, or a field the API
-rejects as unknown, means the API changed: tell the user and suggest `npm run contracts:sync`.
+rejects as unknown, means the API changed: tell the user and suggest `npm run contracts:sync` (in brevi-web) or
+`.\update.ps1` (in the release folder).

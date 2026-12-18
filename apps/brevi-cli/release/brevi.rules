@@ -1,0 +1,38 @@
+# Codex approval rules for brevi.exe in the director's release folder (the repository's own copy is
+# .codex/rules/brevi.rules). Reads and dry runs run without a prompt and outside the sandbox, so they reach the
+# API; a change (`api call --yes …`), `login` and `logout` always ask. The most restrictive matching rule wins.
+
+prefix_rule(
+    pattern = [[".\\brevi.exe", "./brevi.exe", "brevi.exe", "brevi"], ["whoami", "--help", "--version"]],
+    decision = "allow",
+    justification = "brevi CLI: who am I, help, version",
+    match = [".\\brevi.exe whoami"],
+)
+
+prefix_rule(
+    pattern = [[".\\brevi.exe", "./brevi.exe", "brevi.exe", "brevi"], ["fabrics", "api"], ["list", "describe"]],
+    decision = "allow",
+    justification = "brevi CLI: reads from the contract and the API",
+    match = [".\\brevi.exe api list --search fabric"],
+)
+
+prefix_rule(
+    pattern = [[".\\brevi.exe", "./brevi.exe", "brevi.exe", "brevi"], "api", "call"],
+    decision = "allow",
+    justification = "brevi CLI: a read, or a dry run of a change that sends nothing",
+    match = [".\\brevi.exe api call getFabrics"],
+)
+
+prefix_rule(
+    pattern = [[".\\brevi.exe", "./brevi.exe", "brevi.exe", "brevi"], "api", "call", "--yes"],
+    decision = "prompt",
+    justification = "brevi CLI: a real change in the Brevi admin needs the person's yes",
+    match = [".\\brevi.exe api call --yes updateFabric -p id=1"],
+)
+
+prefix_rule(
+    pattern = [[".\\brevi.exe", "./brevi.exe", "brevi.exe", "brevi"], ["login", "logout"]],
+    decision = "prompt",
+    justification = "brevi CLI: the person signs in or out",
+    match = [".\\brevi.exe logout"],
+)

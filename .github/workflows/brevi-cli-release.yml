@@ -1,0 +1,32 @@
+name: Brevi CLI release
+
+# A tag cli-v<version> (for example cli-v0.3.0) builds brevi.exe on Windows and publishes the folder the director
+# downloads: brevi.exe, openapi.json, the brevi-admin skill, the Codex rules and update.ps1 (ADR-0005).
+on:
+  push:
+    tags: ['cli-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node tools/cli/build-brevi-release.mjs
+      - name: Check the exe and its version match the tag
+        run: |
+          $version = .\dist\brevi-release\brevi.exe --version
+          if ($version -ne "brevi-cli $($env:GITHUB_REF_NAME -replace '^cli-v', '')") { throw "Tag $env:GITHUB_REF_NAME, exe says $version" }
+      - name: Pack the folder
+        run: Get-ChildItem -Force dist/brevi-release | Compress-Archive -DestinationPath brevi-windows.zip
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME brevi-windows.zip --title "Brevi CLI $env:GITHUB_REF_NAME" --notes "brevi.exe, the brevi-admin skill and Codex rules. Update with .\update.ps1."

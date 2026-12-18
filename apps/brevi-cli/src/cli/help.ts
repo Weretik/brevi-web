@@ -34,4 +34,4 @@ export const mainHelp = `Brevi CLI: робота з кабінетом Brevi з 
 
 Коди виходу: 0 готово, 1 API відмовив (рядок з причиною в stderr), 2 команду набрано неправильно.`;
 
-export const version = 'brevi-cli 0.2.0';
+export const version = 'brevi-cli 0.3.0';

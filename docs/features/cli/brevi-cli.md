@@ -15,6 +15,12 @@ Only people whose «Доступ через CLI» the director turned on in «К
 3. In a terminal at the repository root (PowerShell on Windows): `node apps/brevi-cli/src/cli/main.ts login`, paste the token (it is not shown on screen) and press Enter. The CLI checks it with the API and saves it to `~/.brevi/credentials.json` (on Windows `C:\Users\<name>\.brevi\credentials.json`).
 4. Check: `node apps/brevi-cli/src/cli/main.ts whoami`.
 
+## Director's computer: the Windows release
+
+The director uses a folder, not a clone. Once: download `brevi-windows.zip` from the [latest release](https://github.com/Weretik/brevi-web/releases/latest), unpack it to a folder (for example `C:\Brevi`), sign in with `.\brevi.exe login` in PowerShell opened there, and open the folder in Codex (trust it, so its rules load). Later updates: `.\update.ps1` in that folder; the token in `%USERPROFILE%\.brevi` stays.
+
+A release is made by pushing a tag: bump `version` in `apps/brevi-cli/src/cli/help.ts`, merge, then `git tag cli-v<version>` and push it. The `Brevi CLI release` workflow builds `brevi.exe` on Windows and publishes the zip.
+
 ## Commands
 
 | Command                                                                | What it does                                                             |
@@ -75,7 +81,7 @@ apps/brevi-cli/
   src/cli/help.ts                # --help text, written for the agent too
   src/commands/auth.ts           # login, whoami, logout
   src/commands/fabrics.ts        # fabrics list
-  src/openapi/spec.ts            # reads openapi.json, lists and finds operations
+  src/openapi/spec.ts            # reads openapi.json (in the repo, or beside brevi.exe), lists and finds operations
   src/openapi/schema.ts          # inlines $ref types for describe
   src/openapi/list.ts            # api list
   src/openapi/describe.ts        # api describe
@@ -84,6 +90,9 @@ apps/brevi-cli/
   src/runtime/credentials.ts     # where the token is kept, env overrides
   src/runtime/output.ts          # JSON, table, one-line API errors and exit codes
   src/runtime/prompt.ts          # reads the token without echo
+  release/                       # AGENTS.md, brevi.rules (Codex rules for the exe), update.ps1 of the director's folder
+tools/cli/build-brevi-release.mjs  # esbuild bundle → brevi.exe (Node single executable) + skill + rules → dist/brevi-release
+.github/workflows/brevi-cli-release.yml  # tag cli-v* → build on Windows → GitHub Release brevi-windows.zip
 ```
 
 ## Tests

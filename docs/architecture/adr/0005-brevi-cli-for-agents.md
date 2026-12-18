@@ -27,6 +27,7 @@ The owner and the director want an agent in a terminal (Claude Code) to read and
 - The whole API is reachable without a hand-written command per endpoint (the owner asked for full access on 2026-12-17): `brevi api list|describe|call` read the operations from the contract copy `docs/contracts/openapi/openapi.json`. A read (`GET`) runs at once; a change (`POST`, `PUT`, `PATCH`, `DELETE`) only prints the method, URL and body until `--yes` is given, so the agent shows it to the person first. Hand-written commands (`fabrics list`) stay for frequent reads that need filtering.
 - The domain skill `.claude/skills/brevi-admin/` tells the agent which section and operation fit a task, how the records link, and the rules for changes (dry run, the person's yes, deletes only on a direct request).
 - The owner chose this option on 2026-12-17.
+- Delivery to the director (owner 2026-12-18): she does not keep a clone. A tag `cli-v<version>` runs `.github/workflows/brevi-cli-release.yml` on Windows: `tools/cli/build-brevi-release.mjs` bundles the CLI with esbuild into one CommonJS file, makes `brevi.exe` with Node's single executable feature (the same Node as `.nvmrc`, so the exe behaves like the tested code), and publishes `brevi-windows.zip` on GitHub Releases with `openapi.json`, the brevi-admin skill (commands rewritten to `.\brevi.exe`), the Codex rules for the exe (`apps/brevi-cli/release/brevi.rules`), the folder's `AGENTS.md` and `update.ps1`. The repository is public, so `update.ps1` downloads the latest release without a sign-in. Rejected: Bun `--compile` (another runtime than the one CI tests) and a clone with Node (heavier for a non-developer).
 
 ## Consequences and verification
 
@@ -34,4 +35,5 @@ The owner and the director want an agent in a terminal (Claude Code) to read and
 - The CLI has the person's rights and no more: the API checks every call; turning off «Доступ через CLI» or revoking the token stops it at the next call.
 - `brevi api call` checks parameters against the contract but not body types; the API validates the body and its field errors are printed for the agent to fix.
 - File uploads (`multipart/form-data`, 9 operations) are not supported; they stay in the admin.
+- The exe is not code-signed: Windows may warn once about an unknown publisher. The release job fails when the tag and `brevi --version` differ, so bump `version` in `src/cli/help.ts` before tagging.
 - Checked by `brevi-cli:typecheck`, `brevi-cli:lint` and `brevi-cli:test` (a fake API checks the token header, filtering and the one-line errors).
