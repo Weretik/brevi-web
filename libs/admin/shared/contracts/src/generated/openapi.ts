@@ -5646,7 +5646,11 @@ export interface paths {
          */
         get: operations["getCounterpartyCustomerNotes"];
         put?: never;
-        post?: never;
+        /**
+         * Add customer note
+         * @description Admin or Manager (owned clients). Adds a note with the current date and the author's name; requestId replays the same payload.
+         */
+        post: operations["addCounterpartyCustomerNote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7792,6 +7796,11 @@ export interface components {
             key: string;
             title: string;
         };
+        AddCustomerNoteRequest: {
+            /** Format: uuid */
+            requestId: string;
+            text: string;
+        };
         AdditionalReferenceAdminDetail: {
             /** Format: int32 */
             id: number;
@@ -8953,6 +8962,13 @@ export interface components {
             label: string;
             orders: components["schemas"]["DashboardOrderResponse"][];
         };
+        DealCurrencyTotal: {
+            currency: string;
+            /** Format: int32 */
+            count: number;
+            /** Format: double */
+            amount: number;
+        };
         DealDetailDto: {
             /** Format: uuid */
             id: string;
@@ -9035,6 +9051,7 @@ export interface components {
             pageSize: number;
             /** Format: int32 */
             total: number;
+            totals: components["schemas"]["DealCurrencyTotal"][];
         };
         DealStagesDto: {
             names: string[];
@@ -25477,6 +25494,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerNoteView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    addCounterpartyCustomerNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCustomerNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
