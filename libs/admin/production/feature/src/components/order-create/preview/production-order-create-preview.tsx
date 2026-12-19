@@ -1,4 +1,4 @@
-import { addedLines, todayIso } from '@admin/production/model';
+import { addedLines } from '@admin/production/model';
 import { ProductionOrderSheet } from '@admin/production/ui';
 import { Alert, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 
@@ -37,7 +37,6 @@ export function ProductionOrderCreatePreview({ create, order, values }: Props) {
                 order={order}
                 item={item}
                 printedAt={printedAt}
-                today={todayIso()}
                 taskNumber="буде присвоєно"
               />
               {line && (

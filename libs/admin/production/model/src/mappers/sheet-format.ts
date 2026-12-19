@@ -41,7 +41,7 @@ const unitLabels: Record<string, string> = {
 export const formatSheetAmount = (value: number | null, unit: string) =>
   value === null ? '—' : `${amount.format(value)} ${unitLabels[unit] ?? unit}`;
 
-/** «Грета · 100% бавовна · 245 г/м²»: the fabric name, its composition and density; what is not set is left out. */
+/** «Тканина "Грета" · 53% бавовна, 47% поліестер · 220 г/м²»: the fabric, its composition and density, one line. */
 export const formatSheetFabric = (item: ProductionItem) =>
   [
     item.fabricName,
