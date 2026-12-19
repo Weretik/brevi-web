@@ -2,25 +2,35 @@ import { useState } from 'react';
 
 import type { ProductionOrderPrintMode } from '@admin/production/ui';
 
-/** The date as «2026-12-09» in the local time, for the overdue remark of the sheet. */
-export const localDay = (at: Date) =>
-  `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+interface PrintState {
+  mode: ProductionOrderPrintMode;
+  at: Date;
+  open: boolean;
+  /** One item to print; null prints the whole order. */
+  itemId: number | null;
+}
 
 /**
- * «Роздрукувати»: the chosen mode opens the preview first; «Друкувати» there opens the browser print dialog. The
- * time stamp of the sheets is the moment the preview opened.
+ * «Роздрукувати»: the chosen mode opens the preview first, with the whole order; there the manager may pick one
+ * model and switch the passport on or off. «Друкувати» opens the browser print dialog.
  */
 export function useProductionOrderPrint() {
-  const [state, setState] = useState<{ mode: ProductionOrderPrintMode; at: Date; open: boolean }>(
-    () => ({ mode: 'plain', at: new Date(), open: false }),
-  );
+  const [state, setState] = useState<PrintState>(() => ({
+    mode: 'plain',
+    at: new Date(),
+    open: false,
+    itemId: null,
+  }));
 
   return {
     open: state.open,
     mode: state.mode,
     printedAt: state.at,
-    today: localDay(state.at),
-    print: (mode: ProductionOrderPrintMode) => setState({ mode, at: new Date(), open: true }),
+    itemId: state.itemId,
+    print: (mode: ProductionOrderPrintMode) =>
+      setState({ mode, at: new Date(), open: true, itemId: null }),
+    chooseItem: (itemId: number | null) => setState((current) => ({ ...current, itemId })),
+    chooseMode: (mode: ProductionOrderPrintMode) => setState((current) => ({ ...current, mode })),
     /** The print sheets are already in the page while the preview is open. */
     confirm: () => window.print(),
     close: () => setState((current) => ({ ...current, open: false })),

@@ -6,8 +6,12 @@ import {
   Box,
   Button,
   Dialog,
+  FormControlLabel,
   LinearProgress,
+  MenuItem,
   Stack,
+  Switch,
+  TextField,
   Toolbar,
   Typography,
 } from '@mui/material';
@@ -24,9 +28,12 @@ interface Props {
 
 const none: PassportPagesSource = () => null;
 
+const ALL = 'all';
+
 /**
- * The preview before the print: the A4 sheets in print order (and the passport pages in the passport mode), what
- * is missing, then «Друкувати». The hidden print copy exists only while the preview is open.
+ * The preview before the print: «Що друкувати» (the whole order or one model) and «З паспортом моделі», the A4
+ * sheets in print order (each passport from a new page after its sheet), what is missing, then «Друкувати». The
+ * hidden print copy exists only while the preview is open.
  */
 export function ProductionOrderPrintPreview({ order, printing }: Props) {
   const withPassport = printing.open && printing.mode === 'passport';
@@ -38,16 +45,48 @@ export function ProductionOrderPrintPreview({ order, printing }: Props) {
     mode: printing.mode,
     passportPages: source,
     printedAt: printing.printedAt,
-    today: printing.today,
+    itemId: printing.itemId,
   };
   return (
     <>
       <Dialog fullScreen open onClose={printing.close} aria-labelledby="order-print-title">
         <AppBar position="sticky" color="inherit" elevation={1}>
-          <Toolbar sx={{ gap: 1 }}>
-            <Typography id="order-print-title" variant="h6" sx={{ flex: 1 }}>
+          <Toolbar sx={{ gap: 1.5, flexWrap: 'wrap', py: 1 }}>
+            <Typography id="order-print-title" variant="h6" sx={{ flex: 1, minWidth: 220 }}>
               {withPassport ? 'Друк завдання + паспорт моделі' : 'Друк завдання'} · № {order.number}
             </Typography>
+            {order.items.length > 1 && (
+              <TextField
+                select
+                size="small"
+                label="Що друкувати"
+                value={printing.itemId ?? ALL}
+                onChange={(event) =>
+                  printing.chooseItem(
+                    event.target.value === ALL ? null : Number(event.target.value),
+                  )
+                }
+                sx={{ minWidth: 240 }}
+              >
+                <MenuItem value={ALL}>Усе завдання ({order.items.length} моделі)</MenuItem>
+                {order.items.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>
+                    {item.position}. {item.modelName} · {item.quantity} шт.
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+            <FormControlLabel
+              label="З паспортом моделі"
+              control={
+                <Switch
+                  checked={withPassport}
+                  onChange={(event) =>
+                    printing.chooseMode(event.target.checked ? 'passport' : 'plain')
+                  }
+                />
+              }
+            />
             <Button onClick={printing.close}>Скасувати</Button>
             <Button
               variant="contained"

@@ -1,4 +1,3 @@
-import { applicationText } from './format-application';
 import { formatSheetAmount } from './sheet-format';
 import { itemApplicationKindLabels } from '../entities/orders/production-order-applications';
 
@@ -11,34 +10,44 @@ export interface SheetCompositionRow {
   plan: string;
 }
 
-/** The rows of «Збережена комплектація»: the purpose, «код назва колір», the norm per garment and the plan. */
+/**
+ * The rows of «Збережена комплектація» as on the sample Ц-00083: the purpose, «код · назва» with the colour on the
+ * next line, «1,51 м на виріб» and the plan, one row per colour and layer (top, insulation, lining), with units.
+ */
 export const compositionRows = (item: ProductionItem): SheetCompositionRow[] =>
-  (item.description?.composition ?? []).map((row) => ({
-    purpose: row.purpose,
-    material: [row.materialCode, row.materialName, row.color].filter(Boolean).join(' ') || '—',
-    norm: formatSheetAmount(row.normPerItem, row.unit),
-    plan: formatSheetAmount(row.plan, row.unit),
-  }));
+  (item.description?.composition ?? []).map((row) => {
+    const name = [row.materialCode, row.materialName].filter(Boolean).join(' · ');
+    return {
+      purpose: row.purpose,
+      material: [name, row.color].filter(Boolean).join('\n') || '—',
+      norm:
+        row.normPerItem === null ? '—' : `${formatSheetAmount(row.normPerItem, row.unit)} на виріб`,
+      plan: formatSheetAmount(row.plan, row.unit),
+    };
+  });
 
-/** The remarks printed in red under the composition: unconfirmed composition and a past «Термін виконання». */
-export function sheetRemarks(item: ProductionItem, today: string): string[] {
-  const remarks: string[] = [];
-  if (!item.description?.compositionConfirmed)
-    remarks.push('Склад збереженого КП не підтверджено.');
-  if (item.dueDate < today) remarks.push('Термін виконання минув.');
-  return remarks;
-}
+/**
+ * The red remark under the fabric table when the saved КП composition is not confirmed. A past «Термін виконання»
+ * is a warning of the screen only and is not printed on the workshop form.
+ */
+export const sheetRemarks = (item: ProductionItem): string[] =>
+  item.description?.compositionConfirmed ? [] : ['Склад збереженого КП не підтверджено.'];
 
 export interface SheetApplicationRow {
   logo: string;
   kind: string;
 }
 
-/** «Логотип» and «Вид нанесення» of each application; one empty row when the item has none. */
+/**
+ * «Логотип» and «Вид нанесення» of each application exactly as saved: the logo is the embroidery number and the
+ * description, the kind is «Друк · Кишеня · Білий» (kind, place, colour); one «Не зазначено» row when there is none.
+ */
 export const applicationRows = (item: ProductionItem): SheetApplicationRow[] =>
   item.applications.length === 0
-    ? [{ logo: '—', kind: '—' }]
+    ? [{ logo: '', kind: 'Не зазначено' }]
     : item.applications.map((x) => ({
-        logo: [x.embroideryNumber, x.description].filter(Boolean).join(' — ') || applicationText(x),
-        kind: [itemApplicationKindLabels[x.kind], x.place].filter(Boolean).join(' · '),
+        logo: [x.embroideryNumber, x.description?.trim()].filter(Boolean).join(' — '),
+        kind: [itemApplicationKindLabels[x.kind], x.place?.trim(), x.color?.trim()]
+          .filter(Boolean)
+          .join(' · '),
       }));
