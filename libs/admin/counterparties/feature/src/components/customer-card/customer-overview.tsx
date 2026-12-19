@@ -22,7 +22,7 @@ interface Props {
   onTab: (tab: CustomerTab) => void;
 }
 
-/** «Огляд» of a client card (CARD-001): counts of the period, the latest КП, contacts and requisites. */
+/** «Огляд» of a client card (CARD-001): counts of the period, contacts on the left, the latest КП and requisites. */
 export function CustomerOverview(props: Props) {
   const { customer, access, from, to, canEditContacts, onEditContact, onTab } = props;
   const navigate = useNavigate();
@@ -55,14 +55,22 @@ export function CustomerOverview(props: Props) {
   return (
     <Stack spacing={2}>
       {!!metrics.length && <CardMetricStrip metrics={metrics} />}
+      {/* Правка 19.12: contacts and phones first, on the left, as soon as the card opens. */}
       <Box
         sx={{
           display: 'grid',
           gap: 2,
-          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 2fr) minmax(320px, 1fr)' },
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(320px, 1fr) minmax(0, 2fr)' },
           alignItems: 'start',
         }}
       >
+        <CardSection title="Контакти">
+          <CustomerContacts
+            contacts={customer.contacts}
+            canEdit={canEditContacts}
+            onEdit={onEditContact}
+          />
+        </CardSection>
         <Stack spacing={2} sx={{ minWidth: 0 }}>
           {access.quotes && (
             <CustomerRecentQuotes
@@ -75,13 +83,6 @@ export function CustomerOverview(props: Props) {
           )}
           <CustomerRequisites customer={customer} />
         </Stack>
-        <CardSection title="Контакти">
-          <CustomerContacts
-            contacts={customer.contacts}
-            canEdit={canEditContacts}
-            onEdit={onEditContact}
-          />
-        </CardSection>
       </Box>
     </Stack>
   );
