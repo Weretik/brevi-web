@@ -6,7 +6,15 @@ import { createCounterpartiesRoutes } from './counterparties.routes';
 
 afterEach(cleanup);
 
-const none = { quotes: false, productionOrders: false, tasks: false, embroidery: false };
+const none = {
+  quotes: false,
+  productionOrders: false,
+  tasks: false,
+  embroidery: false,
+  deleteNotes: false,
+  addTasks: false,
+  createProductionOrders: false,
+};
 const options = {
   useCustomerCardAccess: () => ({
     ...none,
