@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { customerErrors, contactErrors } from './customer-validation';
-import { customerDraft, contactDraft } from '../mappers/customer-drafts';
+import { customerDraft, contactDraft } from '../mappers/customers/customer-drafts';
 
 describe('client forms', () => {
   it('requires a client name without forcing a legal identity on a person', () => {
