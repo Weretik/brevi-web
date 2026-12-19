@@ -87,6 +87,7 @@ export function ProductionOrderCreateForm({ create, draft, values }: Props) {
                 line={line}
                 errors={errors.lines[item.quoteItemId]}
                 disabled={locked}
+                seesSewingRate={draft.seesSewingRate}
                 onChange={(next) => create.changeLine(item.quoteItemId, next)}
                 onRemove={() => create.removeItem(item.quoteItemId)}
               />
