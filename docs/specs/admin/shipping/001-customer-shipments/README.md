@@ -28,3 +28,4 @@
 - Boundaries: the client card uses only `@admin/shipping/feature` `CustomerShipments`; the API only through the typed `openapi-fetch` client in `data-access`.
 - Access: `shipments` (tab, its controls through `PageRightsScope`) and `nova-poshta-settings` (menu, route) match the backend `AccessCatalog`.
 - UI rules: problems only with their reason, no «all OK» badge; editing in `ReferenceEditorDrawer`; every mutation has a pending lock.
+- Re-audit 2026-12-19 (after merge): the controller hooks `use-address-editor.ts` and `use-shipment-editor.ts` sat in `components/` and had no tests of their own; they moved to `feature/src/hooks/` (code organization: controllers in `hooks/`) and got unit tests for create with a kept `requestId`, edit, «Зробити основною» and delete. The model tests were renamed `*.unit.test.ts` (testing rules). The backend half of the same audit is BreviERP SHP-001, branch `fix/shipping-files-audit-findings`.

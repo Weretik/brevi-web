@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { emptyDealForm, emptyDealLine } from './deal-form';
+import { emptyDealForm } from './deal-form';
+import { emptyDealLine } from './deal-lines';
 import { dealBalance, dealFormSalaryBase, dealFormTotal, dealLineSum } from './deal-sums';
 
 const client = { publicId: 'c-1', name: 'ТОВ «Мрія»' };

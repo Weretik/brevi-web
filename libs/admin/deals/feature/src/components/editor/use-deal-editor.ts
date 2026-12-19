@@ -37,7 +37,8 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const card = useGetDealQuery(target.kind === 'deal' ? target.id : '', { skip: creating });
-  const options = useGetDealOptionsQuery(undefined, { skip: !editing });
+  // Loaded with the card, so «Редагувати» opens with the employees known (правка 27).
+  const options = useGetDealOptionsQuery();
   const customers = useDealCustomers(editing);
   const [createDeal, createState] = useCreateDealMutation();
   const [editDeal, editState] = useEditDealMutation();
@@ -87,7 +88,7 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
     change: setValues,
     edit: () => {
       if (!deal) return;
-      setValues(dealFormFromDetail(deal));
+      setValues(dealFormFromDetail(deal, options.data?.responsibles));
       setShowErrors(false);
       setError(null);
       setEditing(true);
