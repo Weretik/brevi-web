@@ -1,4 +1,4 @@
-import { formatDay, formatMoney } from '@admin/production/model';
+import { formatDay, formatMoney, NOT_SET } from '@admin/production/model';
 import { Box, Typography } from '@mui/material';
 
 import type { ProductionItem, ProductionOrderPermissions } from '@admin/production/model';
@@ -25,7 +25,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * The head of the task as the print form has it: customer, model, category and season, fabric and colours,
- * quantity, due date and, for those who see it, the rate. Empty fields are left out.
+ * quantity, due date and, for those who see it, the rate. A missing season or rate reads «Не вказано»; other empty fields are left out.
  */
 export function ItemDescriptionFacts({ item, clientName, permissions }: Props) {
   const description = item.description;
@@ -37,14 +37,18 @@ export function ItemDescriptionFacts({ item, clientName, permissions }: Props) {
     ['Замовник', clientName],
     ['Модель', [item.modelCode, item.modelName].filter(Boolean).join(' · ')],
     ['Категорія', description?.category || null],
-    ['Сезон', description?.season ?? null],
+    ['Сезон', description?.season ?? NOT_SET],
     ['Тканина', [fabric, fabricExtra && `(${fabricExtra})`].filter(Boolean).join(' ') || null],
     ['Кольори', [item.mainColor, ...item.additionalColors].join(' + ')],
     ['Кількість', `${item.quantity} шт.`],
     ['Готово до', formatDay(item.dueDate)],
     [
       'Розцінка пошиття',
-      permissions.seesSewingRate && item.sewingRate !== null ? formatMoney(item.sewingRate) : null,
+      permissions.seesSewingRate
+        ? item.sewingRate === null
+          ? NOT_SET
+          : formatMoney(item.sewingRate)
+        : null,
     ],
   ];
   return (

@@ -25,7 +25,7 @@ const option = (
   retail: null,
   wholesale: null,
   large: null,
-  sewingRate: null,
+  sewingRate: optionId === 21 ? 94.5 : null,
   layers,
 });
 const draft: ProductionQuoteDraft = {
@@ -33,22 +33,47 @@ const draft: ProductionQuoteDraft = {
   number: '113-10-2026',
   clientName: 'Школа 5',
   managerName: 'Олена',
+  seesSewingRate: true,
   items: [
     {
       quoteItemId: 11,
       name: 'Куртка Віол',
       modelCode: 'MOD-052',
       norm,
+      season: 'Зима',
       options: [
         option(21, [{ purpose: 'Підкладка', code: 'FAB-040', name: 'Підкладка', perItem: 1.9 }]),
       ],
     },
-    { quoteItemId: 12, name: 'Жилет', modelCode: 'MOD-1', norm, options: [option(22)] },
+    {
+      quoteItemId: 12,
+      name: 'Жилет',
+      modelCode: 'MOD-1',
+      norm,
+      options: [option(22)],
+      season: null,
+    },
   ],
   embroideries: [],
 };
 
 describe('task preview', () => {
+  it('shows the season of the model and the rate of the chosen fabric, null when the card has none', () => {
+    const values = createOrderFormValues(draft, '2026-12-13');
+    const lines = addOrderLine(addOrderLine(values.lines, 11), 12).map((line) => ({
+      ...line,
+      optionId: line.quoteItemId === 11 ? 21 : 22,
+      values: { ...line.values, quantity: '1', mainColor: 'Сірий' },
+    }));
+    const order = previewOrder(draft, { ...values, lines }, new Date('2026-12-13T10:00:00Z'));
+
+    expect(order.items.map((x) => [x.description?.season, x.sewingRate])).toEqual([
+      ['Зима', 94.5],
+      [null, null],
+    ]);
+    expect(order.permissions.seesSewingRate).toBe(true);
+  });
+
   it('holds only the added items in the order they were added, as the workshop will see them', () => {
     const values = createOrderFormValues(draft, '2026-12-13');
     const lines = addOrderLine(addOrderLine(values.lines, 12), 11).map((line) => ({

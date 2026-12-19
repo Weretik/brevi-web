@@ -43,6 +43,8 @@ export interface ProductionQuoteDraftItem {
   modelCode: string | null;
   norm: FabricNormValues | null;
   options: ProductionQuoteDraftOption[];
+  /** Season of the Catalog model; null when the model card has none. */
+  season: string | null;
 }
 
 export interface ProductionQuoteDraft {
@@ -51,6 +53,8 @@ export interface ProductionQuoteDraft {
   clientName: string;
   managerName: string;
   items: ProductionQuoteDraftItem[];
+  /** Whether the user sees the sewing rate (head of the workshop, Admin, Director). */
+  seesSewingRate: boolean;
   /** «Вишивка» rows of the КП whose calculation still exists. */
   embroideries: { quoteItemId: number; calculation: ProductionEmbroideryChoice }[];
 }

@@ -73,7 +73,8 @@ describe('print sheet formatting', () => {
   it('formats amounts and the rate, with a dash when unknown', () => {
     expect(formatSheetAmount(1.45, 'Metre')).toBe('1,45 м');
     expect(formatSheetAmount(null, 'Metre')).toBe('—');
-    expect(formatSheetRate(null)).toBe('—');
+    expect(formatSheetRate(null)).toBe('Не вказано');
+    expect(formatSheetRate(94.5, false)).toBe('—');
     expect(formatSheetRate(94.5)).toBe('94,50 грн/шт.');
   });
 

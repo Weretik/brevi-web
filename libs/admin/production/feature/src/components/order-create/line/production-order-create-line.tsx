@@ -5,6 +5,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Alert, Button, Collapse, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 
+import { ProductionOrderCreateFacts } from './production-order-create-facts';
 import { ProductionOrderCreateFiles } from './production-order-create-files';
 import { ProductionOrderCreateSummary } from './production-order-create-summary';
 import { useEmbroideryPicker } from '../../../hooks/order-items/use-embroidery-picker';
@@ -21,6 +22,8 @@ interface Props {
   line: CreateOrderLine;
   errors: (ProductionItemErrors & { optionId?: string }) | undefined;
   disabled: boolean;
+  /** Head of the workshop, Admin and Director see the sewing rate. */
+  seesSewingRate: boolean;
   onChange: (line: CreateOrderLine) => void;
   /** Takes the item out of the task; the КП is not changed. */
   onRemove: () => void;
@@ -32,6 +35,7 @@ export function ProductionOrderCreateLine({
   line,
   errors,
   disabled,
+  seesSewingRate,
   onChange,
   onRemove,
 }: Props) {
@@ -69,6 +73,11 @@ export function ProductionOrderCreateLine({
           </Button>
         </Stack>
         <>
+          <ProductionOrderCreateFacts
+            item={item}
+            optionId={line.optionId}
+            seesSewingRate={seesSewingRate}
+          />
           <ProductionOrderCreateSummary
             id={id}
             item={item}

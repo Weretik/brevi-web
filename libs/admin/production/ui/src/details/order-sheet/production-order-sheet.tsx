@@ -5,6 +5,7 @@ import {
   formatSheetQuantity,
   formatSheetQuote,
   formatSheetRate,
+  NOT_SET,
   formatSheetTimestamp,
   formatTaskNumber,
   sheetRemarks,
@@ -69,13 +70,13 @@ export function ProductionOrderSheet({
       <SheetPairs
         rows={[
           ['Замовник', order.clientName],
-          ['Категорія', description?.category ?? '—', 'Сезон', description?.season ?? '—'],
+          ['Категорія', description?.category ?? '—', 'Сезон', description?.season ?? NOT_SET],
           ['Назва моделі', item.modelName],
           [
             'Кількість',
             formatSheetQuantity(item.quantity),
             'Розцінка',
-            formatSheetRate(item.sewingRate),
+            formatSheetRate(item.sewingRate, order.permissions.seesSewingRate),
           ],
           ['Тканина', formatSheetFabric(item), 'Колір основний', item.mainColor],
           ['Колір додатковий', item.additionalColors.join(', ') || '—'],
