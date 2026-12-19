@@ -13,7 +13,7 @@ vi.mock('@admin/deals/data-access', () => ({
   useGetDealsQuery: (query: unknown) => {
     fixture.queries.push(query);
     return {
-      data: { items: [], page: 1, pageSize: 50, total: 0 },
+      data: { items: [], page: 1, pageSize: 50, total: 0, totals: [] },
       isSuccess: true,
       isFetching: false,
       refetch: vi.fn(),

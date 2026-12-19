@@ -96,6 +96,15 @@ export interface DealsPage {
   page: number;
   pageSize: number;
   total: number;
+  /** Every deal of the filter, not only the page, by currency. */
+  totals: DealCurrencyTotal[];
+}
+
+/** How many deals of the filter are in a currency and their sum in full, retro bonus included. */
+export interface DealCurrencyTotal {
+  currency: string;
+  count: number;
+  amount: number;
 }
 
 /** The request of one page of deals; an absent value does not filter. */
