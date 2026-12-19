@@ -1,12 +1,14 @@
 /** What is put on a product: embroidery or a print (silk-screen). */
 export type QuoteDecorationKind = 'Embroidery' | 'Print';
 
-/** A «Вишивка» or «Нанесення» item of its own: price of one piece × quantity (QTE-001 R-36). */
+/**
+ * A «Вишивка» or «Нанесення» item of its own (QTE-001 R-37): the price of one piece only, with no quantity and no
+ * sum; it adds nothing to the КП. `quantity` is kept only on rows saved before 19.12.2026 and is never shown.
+ */
 export interface QuoteDecorationRow {
   readonly kind: QuoteDecorationKind;
-  readonly quantity: number;
+  readonly quantity: number | null;
   readonly unitPrice: number;
-  readonly total: number;
 }
 
 /**

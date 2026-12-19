@@ -3,32 +3,24 @@ import { describe, expect, it } from 'vitest';
 import {
   decorationError,
   decorationItemDraft,
-  decorationTotal,
   emptyIncludedDraft,
   includedAmounts,
   includedError,
-  includedNote,
+  includedNotes,
   includedPerUnit,
 } from './quote-decoration-draft';
 
 describe('«Вишивка або нанесення» row (QTE-001 R-36)', () => {
-  it('sums the price of one piece by the quantity', () => {
-    expect(decorationTotal({ kind: 'Print', quantity: '50', unitPrice: '45,5' })).toBe(2275);
-    expect(decorationTotal({ kind: 'Print', quantity: '', unitPrice: '45' })).toBeNull();
-  });
-
-  it('needs a positive price and a whole quantity', () => {
+  it('needs only a positive price of one piece, no quantity', () => {
     const row = decorationItemDraft().decoration;
     expect(decorationError(row)).toMatch(/Ціна за 1 шт/);
-    expect(decorationError({ kind: 'Embroidery', quantity: '2,5', unitPrice: '10' })).toMatch(
-      /Кількість/,
-    );
-    expect(decorationError({ kind: 'Embroidery', quantity: '3', unitPrice: '10' })).toBeNull();
+    expect(decorationError({ kind: 'Embroidery', unitPrice: '85' })).toBeNull();
   });
 
-  it('starts as embroidery with no price rows', () => {
+  it('starts as embroidery with no price rows and no quantity', () => {
     const item = decorationItemDraft();
     expect(item).toMatchObject({ kind: 'Decoration', name: 'Вишивка', options: [] });
+    expect(item.decoration).toEqual({ kind: 'Embroidery', unitPrice: '' });
   });
 });
 
@@ -41,11 +33,15 @@ describe('decoration in the product price (QTE-001 R-37)', () => {
     expect(includedPerUnit(both)).toBe(30);
   });
 
-  it('names what the client sees under the product name', () => {
-    expect(includedNote(both)).toBe('У ціну виробу включені вишивка та шовкографія');
-    expect(includedNote({ ...both, print: false })).toBe('У ціну виробу включена вишивка');
-    expect(includedNote({ ...both, embroidery: false })).toBe('У ціну виробу включена шовкографія');
-    expect(includedNote(emptyIncludedDraft())).toBeNull();
+  it('writes the PDF lines under the product name with the price of one piece', () => {
+    expect(includedNotes({ ...both, embroideryPrice: '85' })).toEqual([
+      'У ціну виробу включено вишивку: 85 грн/шт.',
+      'У ціну виробу включено шовкографію',
+    ]);
+    expect(includedNotes({ ...both, embroidery: false, printPrice: '12,5' })).toEqual([
+      'У ціну виробу включено шовкографію: 12,50 грн/шт.',
+    ]);
+    expect(includedNotes(emptyIncludedDraft())).toEqual([]);
   });
 
   it('rejects a cost that is not a price', () => {

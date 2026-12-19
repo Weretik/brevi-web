@@ -17,7 +17,7 @@ export function quotePreviewWarnings(quote: Quote): QuotePreviewWarning[] {
   const warnings: QuotePreviewWarning[] = [];
   quote.items.forEach((item, index) => {
     const priced =
-      (item.decoration?.total ?? 0) > 0 ||
+      (item.decoration?.unitPrice ?? 0) > 0 ||
       item.options.some((option) =>
         Object.values(option.prices).some((price) => price.shown && (price.amount ?? 0) > 0),
       );
