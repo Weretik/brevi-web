@@ -5501,6 +5501,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/counterparties/customers/{customerId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get customer files
+         * @description Every staff member with access to «Контрагенти», for every client. The not deleted files, newest first, at most 500, with who uploaded them.
+         */
+        get: operations["getCounterpartyCustomerFiles"];
+        put?: never;
+        /**
+         * Upload a customer file to the CDN (up to 100 MB, any type)
+         * @description Action Edit of «Контрагенти», for every client. One file per request; at most 500 files per client. No requestId: the Admin locks the button while it runs and a double file can be deleted.
+         */
+        post: operations["uploadCounterpartyCustomerFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/files/{fileId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open or download a customer file
+         * @description Every staff member with access to «Контрагенти». Up to 20 MB the bytes come through the API with the file's own name (a PDF or picture opens in the browser, anything else downloads); a bigger file is a redirect to its CDN address. A deleted file or a file of another client is 404.
+         */
+        get: operations["getCounterpartyCustomerFileContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a customer file
+         * @description Action Edit of «Контрагенти», for every client. Hides the file at once, writes «Файл видалено» to the card's history and removes it from the CDN. A repeat is 404.
+         */
+        delete: operations["deleteCounterpartyCustomerFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/counterparties/customers": {
         parameters: {
             query?: never;
@@ -8800,6 +8864,19 @@ export interface components {
             externalIdentities: components["schemas"]["ExternalIdentityView"][];
             /** Format: date-time */
             createdAt: string;
+        };
+        CustomerFileView: {
+            /** Format: uuid */
+            publicId: string;
+            name: string;
+            contentType: string;
+            /** Format: int64 */
+            bytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+            /** Format: int32 */
+            uploadedById: number;
+            uploadedByName: string;
         };
         CustomerHistoryPage: {
             items: components["schemas"]["CustomerChangeView"][];
@@ -25090,6 +25167,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    getCounterpartyCustomerFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerFileView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    uploadCounterpartyCustomerFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    file?: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerFileView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCounterpartyCustomerFileContent: {
+        parameters: {
+            query?: {
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Found */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteCounterpartyCustomerFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
