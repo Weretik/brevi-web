@@ -12993,6 +12993,7 @@ export interface components {
             modelCode: null | string;
             norm: null | components["schemas"]["FabricNormInput"];
             options: components["schemas"]["ProductionQuoteDraftOption"][];
+            season: null | string;
         };
         ProductionQuoteDraftLayer: {
             purpose: string;
@@ -13025,6 +13026,7 @@ export interface components {
             managerName: string;
             items: components["schemas"]["ProductionQuoteDraftItem"][];
             embroideries: components["schemas"]["ProductionQuoteDraftEmbroidery"][];
+            seesSewingRate: boolean;
         };
         ProductionQuoteSourceResponse: {
             /** Format: int64 */

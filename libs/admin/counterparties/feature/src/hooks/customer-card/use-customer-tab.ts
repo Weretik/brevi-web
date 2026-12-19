@@ -12,11 +12,12 @@ export type CustomerTab =
   | 'calls'
   | 'shipments'
   | 'finance'
+  | 'files'
   | 'notes'
   | 'history';
 
-/** Tabs of the card itself, open to everyone who may open the card (CP-002). */
-type OwnTab = 'overview' | 'notes' | 'history';
+/** Tabs of the card itself, open to everyone who may open the card (CP-002, CP-003). */
+type OwnTab = 'overview' | 'files' | 'notes' | 'history';
 
 const pages: Readonly<Record<Exclude<CustomerTab, OwnTab>, keyof CustomerCardAccess>> = {
   quotes: 'quotes',
@@ -30,13 +31,14 @@ const pages: Readonly<Record<Exclude<CustomerTab, OwnTab>, keyof CustomerCardAcc
 };
 
 /**
- * The tabs of a client card the user may open: «Огляд», «Нотатки» and «Історія змін» always, the
+ * The tabs of a client card the user may open: «Огляд», «Файли», «Нотатки» and «Історія змін» always, the
  * lists of other pages by «Права доступу».
  */
 export function customerTabs(access: CustomerCardAccess): CustomerTab[] {
   return [
     'overview',
     ...(Object.keys(pages) as Exclude<CustomerTab, OwnTab>[]).filter((tab) => access[pages[tab]]),
+    'files',
     'notes',
     'history',
   ];

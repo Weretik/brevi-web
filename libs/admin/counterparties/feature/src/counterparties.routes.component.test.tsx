@@ -14,6 +14,7 @@ const options = {
     deals: false,
     calls: false,
     shipments: false,
+    editFiles: false,
   }),
   useSupplierCardAccess: () => ({
     materials: false,

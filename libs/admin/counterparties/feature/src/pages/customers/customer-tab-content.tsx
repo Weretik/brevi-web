@@ -7,6 +7,7 @@ import { CustomerShipments } from '@admin/shipping/feature';
 import { CustomerTasks } from '@admin/tasks/feature';
 import { CustomerCalls } from '@admin/telephony/feature';
 
+import { CustomerFiles } from '../../components/customer-files/customer-files';
 import { CustomerHistory } from '../../components/customer-timeline/customer-history';
 import { CustomerNotes } from '../../components/customer-timeline/customer-notes';
 
@@ -16,12 +17,21 @@ interface Props {
   tab: CustomerTab;
   customerPublicId: string;
   customerName: string;
+  /** «Контрагенти» Edit: add and delete «Файли». */
+  canEditFiles: boolean;
   from?: string;
   to?: string;
 }
 
 /** The list tabs of a client card; «Огляд» is rendered by the page itself. */
-export function CustomerTabContent({ tab, customerPublicId: id, customerName, from, to }: Props) {
+export function CustomerTabContent({
+  tab,
+  customerPublicId: id,
+  customerName,
+  canEditFiles,
+  from,
+  to,
+}: Props) {
   switch (tab) {
     case 'quotes':
       return <CustomerQuotes customerPublicId={id} from={from} to={to} />;
@@ -39,6 +49,8 @@ export function CustomerTabContent({ tab, customerPublicId: id, customerName, fr
       return <CustomerShipments customerPublicId={id} />;
     case 'finance':
       return <CounterpartyFinance kind="Client" id={id} />;
+    case 'files':
+      return <CustomerFiles customerPublicId={id} canEdit={canEditFiles} />;
     case 'notes':
       return <CustomerNotes customerPublicId={id} />;
     case 'history':

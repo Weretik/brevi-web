@@ -23,6 +23,7 @@ const allTime: Partial<Record<CustomerTab, string>> = {
   calls: '«Дзвінки» показано за весь час.',
   shipments: '«Відправки» показано за весь час.',
   finance: '«Фінанси» мають свій період у фільтрах нижче.',
+  files: '«Файли» показано за весь час.',
   notes: '«Нотатки» показано за весь час.',
   history: '«Історія змін» показано за весь час.',
 };
@@ -36,6 +37,7 @@ const noAccess: CustomerCardAccess = {
   deals: false,
   calls: false,
   shipments: false,
+  editFiles: false,
 };
 
 /**
@@ -110,6 +112,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
             tab={tab}
             customerPublicId={customer.publicId}
             customerName={customer.displayName}
+            canEditFiles={access.editFiles}
             from={from}
             to={to}
           />

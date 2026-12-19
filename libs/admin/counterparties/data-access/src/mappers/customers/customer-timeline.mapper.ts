@@ -22,6 +22,8 @@ const actions: readonly CustomerChangeAction[] = [
   'ContactChanged',
   'Merged',
   'MergedInto',
+  'FileAdded',
+  'FileRemoved',
 ];
 
 function action(value: unknown): CustomerChangeAction {
