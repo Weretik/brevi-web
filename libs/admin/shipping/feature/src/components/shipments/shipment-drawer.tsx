@@ -3,7 +3,7 @@ import { usePageRights } from '@admin/shared/ui';
 import { formatWaybill } from '@admin/shipping/model';
 import { Alert, Button, MenuItem, Stack, TextField } from '@mui/material';
 
-import { useShipmentEditor } from './use-shipment-editor';
+import { useShipmentEditor } from '../../hooks/use-shipment-editor';
 
 import type { DeliveryAddress, Shipment } from '@admin/shipping/model';
 

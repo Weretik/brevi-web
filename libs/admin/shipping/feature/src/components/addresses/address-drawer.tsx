@@ -3,7 +3,7 @@ import { usePageRights } from '@admin/shared/ui';
 import { deliveryKindLabels, pointLabel } from '@admin/shipping/model';
 import { Alert, Button, MenuItem, Stack, TextField } from '@mui/material';
 
-import { useAddressEditor } from './use-address-editor';
+import { useAddressEditor } from '../../hooks/use-address-editor';
 
 import type { DeliveryAddress, DeliveryKind } from '@admin/shipping/model';
 
