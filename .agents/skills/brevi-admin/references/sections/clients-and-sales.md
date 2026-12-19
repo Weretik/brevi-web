@@ -1,20 +1,47 @@
 # Clients, suppliers, leads, tasks, deals and calls
 
 Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-tasks.md`, `crm/site-requests.md`,
-`deals/deals.md`, `telephony/binotel-calls.md`.
+`deals/deals.md`, `telephony/binotel-calls.md`, `shipping/shipments.md`.
 
-## Clients («Контрагенти › Клієнти», `Customers`, `CustomerContacts`)
+## Clients («Контрагенти › Клієнти», `Customers`, `CustomerContacts`, `CustomerFiles`)
 
-- A client is a company with contacts (people with phones), notes and a change history. Clients come from KeepinCRM
+- A client is a company with contacts (people with phones), notes, files and a change history («Історія змін», its
+  oldest line is always «Створено картку»). Clients come from KeepinCRM
   (daily sync and `syncCounterpartyCustomersFromKeepinCrm`); changes made in Brevi are kept.
 - A Manager reads and writes **own** clients; Admin merges duplicates (`mergeCounterpartyCustomers`, keeps the
   survivor). No delete: deactivate instead.
 - Every create or change takes a `requestId` (one GUID per intended change, reused on retry) and the root revision.
 - The client card collects: КП (`getCrmQuotes?customerPublicId=`), tasks (`getCrmTasks?filter=All&customerPublicId=`),
-  embroidery calculations, production orders, calls (`getCustomerCalls`), finance operations.
+  embroidery calculations, production orders, deals (`getDeals?customerId=`), calls (`getCustomerCalls`), shipments
+  (`getCustomerShipments`), files, finance operations. Orders, deals and tasks of clients **merged** into the card
+  show there too, and so do old workshop orders matched by КП number or exact client name and KeepinCRM deals
+  without a client but with the card's name.
+- **«Фінанси»** block of the card: count and sum of deals by currency come from `totals` of `getDeals?customerId=`.
 - Operations: `getCounterpartyCustomers` (`search`, `active`, paging), `getCounterpartyCustomer`,
-  `createCounterpartyCustomer`, `reviseCounterpartyCustomer`, `getCounterpartyCustomerHistory`,
-  `getCounterpartyCustomerNotes`, contacts `createCounterpartyCustomerContact`, `reviseCounterpartyCustomerContact`.
+  `createCounterpartyCustomer`, `reviseCounterpartyCustomer`, `getCounterpartyCustomerHistory`, contacts
+  `createCounterpartyCustomerContact`, `reviseCounterpartyCustomerContact`.
+- **Notes** («Нотатки»): `getCounterpartyCustomerNotes`, `addCounterpartyCustomerNote` (date and author are set by
+  the API), `editCounterpartyCustomerNote` (keeps the first date and author, records who edited and when),
+  `deleteCounterpartyCustomerNote` (needs the Delete action of «Контрагенти»: by default only Admin; the text stays in
+  «Історія змін»). Each takes a `requestId`. The KeepinCRM sync never brings back an edited or deleted note.
+- **Files** («Файли», `CustomerFiles`): every manager sees and changes the files of every client.
+  `getCounterpartyCustomerFiles` lists them (name, size, who and when). Upload (`uploadCounterpartyCustomerFile`,
+  multipart) and open (`getCounterpartyCustomerFileContent`, the bytes or a CDN redirect) are done in the admin, not
+  the CLI. `deleteCounterpartyCustomerFile` hides the file and removes it from the CDN: only on a direct request.
+
+## Shipments («Відправки» in the client card, `Shipping`)
+
+- Nova Poshta only. A client has **delivery addresses** (`kind` `Branch` / `Postomat` / `Courier`, city, branch or
+  street `point`, recipient name and phone, label, comment; at most 20; one is the default) and **shipments**
+  (waybill/ТТН of 14 digits, unique in the CRM, send date, seats, comment, a copy of the address, Nova Poshta status).
+- Reads: `getCustomerAddresses` (default first), `getCustomerShipments` (`filter` `all` / `active` / `received`,
+  paging; `connected` false means the Nova Poshta key is not set and statuses are not refreshed).
+- Changes: `createDeliveryAddress`, `updateDeliveryAddress`, `setDefaultDeliveryAddress`, `deleteDeliveryAddress`;
+  `createShipment` (address must be one of this client's), `updateShipment` (a received one cannot change),
+  `deleteShipment` (removes it from the card only, nothing changes at Nova Poshta). Creates take a `requestId`.
+- `refreshShipmentStatus` asks Nova Poshta now (503 without the key); the background task «Статуси Нової пошти»
+  does it hourly when switched on. Rights: page `shipments` (Admin, Manager).
+- Not linked to production orders or deals yet; changing an address never changes shipments already made.
 
 ## Suppliers («Постачальники», `Suppliers`)
 
@@ -32,7 +59,9 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
 - A recorded call (`recordCrmLeadCall`) keeps the result, outcome and comment; a next contact creates a «Подзвонити»
   task and closes the previous one.
 - «Мій день» (`getCrmMyDay`): the signed-in user's leads to call today and today's tasks; `createCrmMyDayTask` adds an
-  own task. Sync and references: `syncCrmLeads`, `getCrmLeadStats` (Admin).
+  own task, optionally for a client (`customerPublicId`, as from the client card); `editCrmMyDayTask` changes title,
+  description, due time and client of a task the signed-in user both gave and holds (403 otherwise, 409 for a stale
+  `version`). Sync and references: `syncCrmLeads`, `getCrmLeadStats` (Admin).
 
 ## Manager tasks («Завдання менеджерам», «Мої завдання», `ManagerTasks`)
 
@@ -45,11 +74,20 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
 
 - KeepinCRM agreements and deals made in Brevi: client (required), stage from «Етапи угод», funnel, responsible
   employee, total, retro bonus, salary base (total without retro bonus), result, lines.
-- `getDeals` (`search`, `stage`, `customerId`), `getDeal`, `createDeal` (`requestId`, sums from lines), `editDeal`
+- KeepinCRM deals get their responsible by matching the employee's name (word order and apostrophes ignored; a
+  name two employees share links nobody). Lines can come from the catalogue or a КП («з КП») or be one-off goods;
+  the total is Σ quantity × price.
+- `getDeals` (`search`, `stage`, `customerId`; the answer's `totals` = count and sum by currency of the whole
+  filter), `getDeal`, `createDeal` (`requestId`, sums from lines), `editDeal`
   (`version`), `deleteDeal` (`version`; check `getDealLinks` first and warn), `getDealOptions`.
 
 ## Site requests («Заявки з сайту», `SiteRequests`) and calls (`Telephony`)
 
 - The site form saves a request and the bot posts it to Telegram; managers take and close it (done or spam) with
   `changeCrmSiteRequest`; list `getCrmSiteRequests`.
-- Binotel calls of a client's phones: `getCustomerCalls`, recording link `getCallRecording`.
+- Binotel calls of any phone of any contact of the client (a field with several numbers is split):
+  `getCustomerCalls`, recording link `getCallRecording`. Calls load by themselves every hour (background task
+  «Дзвінки Binotel», on by default).
+- Settings page «Телефонія Binotel» (Admin): `getTelephonyStatus` (connected, how far loaded), internal numbers
+  `getInternalLines`, `getTelephonyStaff`, `createInternalLine`, `updateInternalLine`, `deleteInternalLine`.
+  Tying numbers to managers is optional: without it the manager's name comes from Binotel.

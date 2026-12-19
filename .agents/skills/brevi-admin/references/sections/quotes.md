@@ -11,7 +11,10 @@ Source: BreviERP feature cards `crm/clients-and-quotes.md`, `crm/embroidery-pric
 - **Items**: a sewing model with fabric variants, a catalog PPE, a one-off PPE (manual price, optional
   «Постачальник» name never in the PDF), «Виріб з нуля» (custom sewing: name, accessories, operations and variants of
   fabrics with metres, priced by the catalog formula), a model in another fabric, «Вишивка» / «Нанесення» rows or
-  decoration included in a product price.
+  decoration included in a product price. A separate «Вишивка» / «Нанесення» row is a **price of one piece** only:
+  its quantity is optional, it has no sum and adds nothing to the КП total (the PDF shows «Ціна за 1 шт.»).
+  Decoration included in a product price shows in the PDF as the band «У ціну виробу включено …: N грн/шт.».
+- **PDF**: the recommended fabric variant is a plain line under the item name («Рекомендуємо: <variant>.»).
 - **Prices**: each row has three prices (до 9 / 10–40 / від 41 шт.) with a «show» flag; at least one shown price > 0.
   A new catalog row takes the catalog's published prices; a **saved row keeps its prices** (a save never reprices).
   Sewing prices are never typed by hand. A PPE price that differs from the catalog needs a reason.

@@ -7,7 +7,9 @@ managers see their orders and dates.
 
 - An order is made from a **saved КП «під запит»** («Передати в цех»: `getProductionQuoteSources`,
   `getProductionQuoteDraft`, then `createProductionOrder`). It keeps a snapshot of the КП items, the sewing rate and
-  the planned fabric; Admin and the Director also see the КП price kept for reports. Orders keep the client of the КП.
+  the planned fabric. Each item takes its **season and sewing rate from the model** of the catalogue
+  (`getProductionQuoteDraft` items carry `season`; `seesSewingRate` says whether the signed-in user sees the rate);
+  never zero for a catalogue model. Admin and the Director also see the КП price kept for reports. Orders keep the client of the КП.
 - **Item stages** in order: Нове → Тканина замовлена → Тканина в наявності → Крій → Нанесення → Пошив → Готово до
   відвантаження → Фактично відвантажено → Завершено. Ticking «Завершено» ticks every earlier stage
   (`setProductionItemStages`).
@@ -16,7 +18,8 @@ managers see their orders and dates.
   (`closeProductionOrder`) or is cancelled with a reason (`cancelProductionOrder`); `reopenProductionOrder`.
 - Item colours only from «Кольори» (`getProductionColors`). Files on the CDN per order and item
   (`uploadProductionOrderFile`, multipart: admin only). One Telegram message to the workshop group
-  (`sendProductionOrderTelegram`). Print with model passports (`getProductionOrderPassports`).
+  (`sendProductionOrderTelegram`). Print with model passports (`getProductionOrderPassports`): the admin prints the task sheet like the paper
+  workshop form (sample Ц-00083), each passport from a new A4 page; printing is done in the browser, not the CLI.
 - Lists: `getProductionOrders` (client, period, model, fabric, colour, season, `sort`), `getProductionModelSummary`
   («Зведення за моделями»), `getProductionOrder`, `getProductionOrderHistory`. Soft delete and copy:
   `deleteProductionOrder`, `copyProductionOrder`.
