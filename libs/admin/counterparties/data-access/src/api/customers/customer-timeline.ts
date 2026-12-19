@@ -1,21 +1,37 @@
 import { apiCall, apiClient } from '@admin/shared/api-client';
 
-import { customerDetailTag } from '../../cache/customer-cache';
+import { changedCustomerTags, customerDetailTag } from '../../cache/customer-cache';
 import { customerApiError } from '../../errors/customer-api-error';
+import { mapCustomerDetail } from '../../mappers/customers/customer-detail.mapper';
 import {
   mapCustomerHistoryPage,
   mapCustomerNotes,
 } from '../../mappers/customers/customer-timeline.mapper';
 
 import type { CustomerEndpointBuilder } from '../base/customer-endpoint-builder';
-import type { CustomerHistoryPage, CustomerNote } from '@admin/counterparties/model';
+import type {
+  CustomerDetail,
+  CustomerHistoryPage,
+  CustomerNote,
+} from '@admin/counterparties/model';
+import type { operations } from '@admin/shared/contracts';
+
+/** «Додати нотатку»: one requestId per attempt, kept on a retry of the same text. */
+export interface AddCustomerNoteIntent {
+  readonly customerId: string;
+  readonly text: string;
+  readonly requestId: string;
+}
 
 export interface CustomerHistoryQuery {
   readonly customerId: string;
   readonly page: number;
 }
 
-/** «Історія змін» and «Нотатки» of a client card; a change of the client refreshes them (same tag). */
+/**
+ * «Історія змін» and «Нотатки» of a client card and «Додати нотатку»; a change of the client
+ * refreshes them (same tag).
+ */
 export function customerTimeline(build: CustomerEndpointBuilder) {
   return {
     getCustomerHistory: build.query<CustomerHistoryPage, CustomerHistoryQuery>({
@@ -41,6 +57,22 @@ export function customerTimeline(build: CustomerEndpointBuilder) {
           customerApiError,
         ),
       providesTags: (_result, _error, customerId) => [customerDetailTag(customerId)],
+    }),
+    addCustomerNote: build.mutation<CustomerDetail, AddCustomerNoteIntent>({
+      queryFn: ({ customerId, text, requestId }, { signal }) =>
+        apiCall(
+          apiClient.POST('/api/counterparties/customers/{customerId}/notes', {
+            params: { path: { customerId } },
+            body: {
+              requestId,
+              text: text.trim(),
+            } satisfies operations['addCounterpartyCustomerNote']['requestBody']['content']['application/json'],
+            signal,
+          }),
+          mapCustomerDetail,
+          customerApiError,
+        ),
+      invalidatesTags: (_, error, { customerId }) => (error ? [] : changedCustomerTags(customerId)),
     }),
   };
 }
