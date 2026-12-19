@@ -5,6 +5,7 @@ import { CustomerQuotes } from '@admin/quotes/feature';
 import { CustomerTasks } from '@admin/tasks/feature';
 import { CustomerCalls } from '@admin/telephony/feature';
 
+import { CustomerFiles } from '../../components/customer-files/customer-files';
 import { CustomerFinanceTab } from '../../components/customer-finance/customer-finance-tab';
 import { CustomerHistory } from '../../components/customer-timeline/customer-history';
 import { CustomerNotes } from '../../components/customer-timeline/customer-notes';
@@ -17,13 +18,15 @@ interface Props {
   customerName: string;
   /** «Угоди» is open to the user: «Фінанси» then counts the deals against the payments. */
   canSeeDeals: boolean;
+  /** «Контрагенти» Edit: add and delete «Файли». */
+  canEditFiles: boolean;
   from?: string;
   to?: string;
 }
 
 /** The list tabs of a client card; «Огляд» is rendered by the page itself. */
 export function CustomerTabContent(props: Props) {
-  const { tab, customerPublicId: id, customerName, canSeeDeals, from, to } = props;
+  const { tab, customerPublicId: id, customerName, canSeeDeals, canEditFiles, from, to } = props;
   switch (tab) {
     case 'quotes':
       return <CustomerQuotes customerPublicId={id} from={from} to={to} />;
@@ -39,6 +42,8 @@ export function CustomerTabContent(props: Props) {
       return <CustomerCalls customerPublicId={id} />;
     case 'finance':
       return <CustomerFinanceTab customerPublicId={id} canSeeDeals={canSeeDeals} />;
+    case 'files':
+      return <CustomerFiles customerPublicId={id} canEdit={canEditFiles} />;
     case 'notes':
       return <CustomerNotes customerPublicId={id} />;
     case 'history':

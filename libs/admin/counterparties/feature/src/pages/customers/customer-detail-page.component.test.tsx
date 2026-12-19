@@ -74,6 +74,10 @@ vi.mock('@admin/counterparties/data-access', () => ({
     isFetching: false,
     error: undefined,
   }),
+  useGetCustomerFilesQuery: () => ({ currentData: [], isFetching: false, error: undefined }),
+  useUploadCustomerFileMutation: () => [vi.fn()],
+  useDeleteCustomerFileMutation: () => [vi.fn(), { isLoading: false }],
+  customerFileContentUrl: (customerId: string, fileId: string) => `/files/${customerId}/${fileId}`,
   useGetCustomerNotesQuery: () => ({
     currentData: [
       {
@@ -178,6 +182,7 @@ const all: CustomerCardAccess = {
   finance: true,
   deals: true,
   calls: true,
+  editFiles: true,
 };
 
 const noRights: CustomerCardAccess = {
@@ -188,6 +193,7 @@ const noRights: CustomerCardAccess = {
   finance: false,
   deals: false,
   calls: false,
+  editFiles: false,
 };
 
 function Where() {
@@ -324,6 +330,16 @@ describe('client card (CARD-001)', () => {
     openCard(noRights, '?tab=notes');
     expect(screen.getByText('Постійний клієнт з 2021')).toBeInTheDocument();
     expect(screen.getByText('06.05.2021, 11:30 · Аня · з KeepinCRM')).toBeInTheDocument();
+  });
+
+  it('opens «Файли» for everyone, adding only with the edit right (CP-003)', () => {
+    openCard(noRights, '?tab=files');
+    expect(screen.getByRole('tab', { name: 'Файли' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Файлів немає.')).toBeInTheDocument();
+    expect(screen.queryByText('Додати файли')).not.toBeInTheDocument();
+    cleanup();
+    openCard(all, '?tab=files');
+    expect(screen.getByText('Додати файли')).toBeInTheDocument();
   });
 
   it('starts a new КП linked to this client', () => {

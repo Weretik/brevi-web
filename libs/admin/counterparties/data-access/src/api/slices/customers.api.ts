@@ -1,4 +1,5 @@
 import { customerBaseApi } from '../base/customer-base-api';
+import { customerFiles } from '../customer-files/customer-files';
 import { customerContacts } from '../customers/customer-contacts';
 import { customerKeepinSync } from '../customers/customer-keepin-sync';
 import { customerMerge } from '../customers/customer-merge';
@@ -14,6 +15,7 @@ export const customersApi = customerBaseApi.injectEndpoints({
     ...customerMerge(build),
     ...customerKeepinSync(build),
     ...customerTimeline(build),
+    ...customerFiles(build),
   }),
 });
 
@@ -28,4 +30,7 @@ export const {
   useGetCustomerHistoryQuery,
   useGetCustomerNotesQuery,
   useAddCustomerNoteMutation,
+  useGetCustomerFilesQuery,
+  useUploadCustomerFileMutation,
+  useDeleteCustomerFileMutation,
 } = customersApi;
