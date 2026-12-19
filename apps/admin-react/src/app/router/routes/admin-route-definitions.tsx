@@ -18,6 +18,7 @@ import { createQuotesRoutes } from '@admin/quotes/feature';
 import { createReferencesRoutes } from '@admin/references/feature';
 import { remindersRoutes } from '@admin/reminders/feature';
 import { backgroundTasksRoutes } from '@admin/scheduling/feature';
+import { shippingRoutes } from '@admin/shipping/feature';
 import { createTasksRoutes } from '@admin/tasks/feature';
 import { telephonyRoutes } from '@admin/telephony/feature';
 import { createWarehouseRoutes } from '@admin/warehouse/feature';
@@ -106,6 +107,7 @@ export const adminRouteDefinitions = [
   ...backgroundTasksRoutes,
   ...activityLogRoutes,
   ...telephonyRoutes,
+  ...shippingRoutes,
 ];
 
 /** «Ціна вишивки» is for Admin and Manager, so the router wraps it too. */

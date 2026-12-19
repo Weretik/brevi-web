@@ -69,6 +69,12 @@ export const adminGroups: readonly LegacyNavigationGroup[] = [
         access: 'telephony-settings',
       },
       {
+        id: 'nova-poshta-settings',
+        label: 'Нова пошта',
+        path: '/admin/nova-poshta',
+        access: 'nova-poshta-settings',
+      },
+      {
         id: 'access-rights',
         label: 'Права доступу',
         path: '/admin/access',

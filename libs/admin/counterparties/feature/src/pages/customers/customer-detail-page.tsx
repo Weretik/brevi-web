@@ -21,6 +21,7 @@ import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
 const allTime: Partial<Record<CustomerTab, string>> = {
   deals: '«Угоди» показано за весь час.',
   calls: '«Дзвінки» показано за весь час.',
+  shipments: '«Відправки» показано за весь час.',
   finance: '«Фінанси» мають свій період у фільтрах нижче.',
   notes: '«Нотатки» показано за весь час.',
   history: '«Історія змін» показано за весь час.',
@@ -34,6 +35,7 @@ const noAccess: CustomerCardAccess = {
   finance: false,
   deals: false,
   calls: false,
+  shipments: false,
 };
 
 /**

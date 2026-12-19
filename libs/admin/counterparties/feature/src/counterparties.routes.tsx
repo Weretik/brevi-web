@@ -33,6 +33,8 @@ export interface CustomerCardAccess {
   readonly deals: boolean;
   /** «Дзвінки»: the tab «Дзвінки» (calls from Binotel). */
   readonly calls: boolean;
+  /** «Відправки»: the tab «Відправки» (delivery addresses and Nova Poshta waybills). */
+  readonly shipments: boolean;
 }
 
 /** The pages of «Права доступу» a supplier card's tabs follow (CARD-001). */
