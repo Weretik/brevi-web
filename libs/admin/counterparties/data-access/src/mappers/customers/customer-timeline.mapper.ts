@@ -24,6 +24,8 @@ const actions: readonly CustomerChangeAction[] = [
   'MergedInto',
   'FileAdded',
   'FileRemoved',
+  'NoteChanged',
+  'NoteRemoved',
 ];
 
 function action(value: unknown): CustomerChangeAction {
@@ -72,6 +74,8 @@ export function mapCustomerNotes(value: unknown): CustomerNote[] {
       source: row['source'] === 'keepincrm' ? 'keepincrm' : 'brevi',
       writtenAt: nullableText(row['writtenAt']),
       authorName: nullableText(row['authorName']),
+      editedAt: nullableText(row['editedAt'] ?? null),
+      editedByName: nullableText(row['editedByName'] ?? null),
     };
   });
 }

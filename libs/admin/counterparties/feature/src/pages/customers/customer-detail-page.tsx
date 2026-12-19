@@ -13,6 +13,7 @@ import { customerError } from '../../errors/customer-error';
 import { useCustomerTab } from '../../hooks/customer-card/use-customer-tab';
 import { useCustomerDetail } from '../../hooks/customers/use-customer-detail';
 import { counterpartiesTabPath } from '../../model/counterparty-paths';
+import { newQuoteState } from '../../model/customer-card-links';
 
 import type { CustomerCardAccess } from '../../counterparties.routes';
 import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
@@ -38,6 +39,9 @@ const noAccess: CustomerCardAccess = {
   calls: false,
   shipments: false,
   editFiles: false,
+  deleteNotes: false,
+  addTasks: false,
+  createProductionOrders: false,
 };
 
 /**
@@ -71,18 +75,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
             onBack={() => navigate(counterpartiesTabPath('clients'))}
             onEdit={() => setEditing(true)}
             onMerge={() => detail.setMerge(true)}
-            onNewQuote={() =>
-              navigate('/crm/quotes/new', {
-                state: {
-                  prefill: {
-                    internalName: customer.displayName,
-                    companyName: customer.legalName ?? customer.displayName,
-                    recipientName: customer.contactName ?? '',
-                    customerPublicId: customer.publicId,
-                  },
-                },
-              })
-            }
+            onNewQuote={() => navigate('/crm/quotes/new', { state: newQuoteState(customer) })}
           />
           {detail.saved && (
             <Alert severity="success" onClose={() => detail.setSaved(false)}>
@@ -108,15 +101,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
               onTab={setTab}
             />
           )}
-          <CustomerTabContent
-            tab={tab}
-            customerPublicId={customer.publicId}
-            customerName={customer.displayName}
-            canSeeDeals={access.deals}
-            canEditFiles={access.editFiles}
-            from={from}
-            to={to}
-          />
+          <CustomerTabContent tab={tab} customer={customer} access={access} from={from} to={to} />
         </Stack>
       )}
       {customer && (

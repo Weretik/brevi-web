@@ -36,3 +36,11 @@ export { groupTasksByLane, taskMove, tasksForToday } from './mappers/task-board-
 export type { TaskMove } from './mappers/task-board-moves';
 export { taskHomeHint } from './mappers/task-home-hint';
 export { describeTasksImport } from './mappers/task-import-text';
+export {
+  emptyOwnTaskForm,
+  ownTaskActions,
+  ownTaskFormFromDetail,
+  ownTaskTitle,
+  validateOwnTaskForm,
+} from './forms/own-task-form';
+export type { OwnTaskAction, OwnTaskFormErrors, OwnTaskFormValues } from './forms/own-task-form';

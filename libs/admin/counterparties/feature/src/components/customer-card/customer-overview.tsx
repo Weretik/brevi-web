@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { CustomerRecentQuotes } from './customer-recent-quotes';
 import { CustomerRequisites } from './customer-requisites';
 import { useCustomerOverview } from '../../hooks/customer-card/use-customer-overview';
+import { CustomerDealBalance } from '../customer-finance/customer-deal-balance';
 
 import type { CustomerCardAccess } from '../../counterparties.routes';
 import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
@@ -22,7 +23,10 @@ interface Props {
   onTab: (tab: CustomerTab) => void;
 }
 
-/** «Огляд» of a client card (CARD-001): counts of the period, contacts on the left, the latest КП and requisites. */
+/**
+ * «Огляд» of a client card (CARD-001): counts of the period, «Контакти» at the top right, «Взаєморозрахунки»
+ * (правка 19.12 п.22), the latest КП and requisites.
+ */
 export function CustomerOverview(props: Props) {
   const { customer, access, from, to, canEditContacts, onEditContact, onTab } = props;
   const navigate = useNavigate();
@@ -55,23 +59,28 @@ export function CustomerOverview(props: Props) {
   return (
     <Stack spacing={2}>
       {!!metrics.length && <CardMetricStrip metrics={metrics} />}
-      {/* Правка 19.12: contacts and phones first, on the left, as soon as the card opens. */}
+      {/* Правка 19.12 п.2: «Контакти» at the top right, seen without scrolling; first on a phone. */}
       <Box
         sx={{
           display: 'grid',
           gap: 2,
-          gridTemplateColumns: { xs: '1fr', lg: 'minmax(320px, 1fr) minmax(0, 2fr)' },
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 2fr) minmax(320px, 1fr)' },
           alignItems: 'start',
         }}
       >
-        <CardSection title="Контакти">
-          <CustomerContacts
-            contacts={customer.contacts}
-            canEdit={canEditContacts}
-            onEdit={onEditContact}
-          />
-        </CardSection>
-        <Stack spacing={2} sx={{ minWidth: 0 }}>
+        <Box sx={{ gridColumn: { lg: 2 }, gridRow: { lg: 1 }, minWidth: 0 }}>
+          <CardSection title="Контакти">
+            <CustomerContacts
+              contacts={customer.contacts}
+              canEdit={canEditContacts}
+              onEdit={onEditContact}
+            />
+          </CardSection>
+        </Box>
+        <Stack spacing={2} sx={{ gridColumn: { lg: 1 }, gridRow: { lg: 1 }, minWidth: 0 }}>
+          {access.deals && access.finance && (
+            <CustomerDealBalance customerPublicId={customer.publicId} />
+          )}
           {access.quotes && (
             <CustomerRecentQuotes
               quotes={overview.recentQuotes}

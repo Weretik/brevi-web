@@ -37,6 +37,12 @@ export interface CustomerCardAccess {
   readonly shipments: boolean;
   /** «Контрагенти» Edit: add and delete «Файли» of any client (CP-003). */
   readonly editFiles: boolean;
+  /** «Контрагенти» Delete («Видаляти нотатки клієнтів»): «Видалити» a note (правка 19.12 п.3). */
+  readonly deleteNotes: boolean;
+  /** «Мій день» Edit: «Додати завдання» and «Редагувати» an own task from the card (правка 19.12 п.54). */
+  readonly addTasks: boolean;
+  /** «Виробничі завдання» Create: «Нове завдання в цех» from a КП of this client (правка 19.12 п.55). */
+  readonly createProductionOrders: boolean;
 }
 
 /** The pages of «Права доступу» a supplier card's tabs follow (CARD-001). */

@@ -8,3 +8,5 @@ export * from './forms/embroidery-settings-form';
 export * from './validators/embroidery-calculation-validation';
 export * from './validators/embroidery-settings-validation';
 export * from './mappers/embroidery-format';
+export { embroideryCardState, readEmbroideryCardCustomer } from './forms/embroidery-card-customer';
+export type { EmbroideryCardCustomer, EmbroideryCardState } from './forms/embroidery-card-customer';

@@ -20,7 +20,11 @@ const fixture = vi.hoisted(() => ({
 }));
 
 vi.mock('@admin/counterparties/data-access', () => ({
-  useGetCustomerFilesQuery: () => ({ currentData: fixture.files, isFetching: false, error: undefined }),
+  useGetCustomerFilesQuery: () => ({
+    currentData: fixture.files,
+    isFetching: false,
+    error: undefined,
+  }),
   useUploadCustomerFileMutation: () => [fixture.upload],
   useDeleteCustomerFileMutation: () => [fixture.remove, { isLoading: false }],
   customerFileContentUrl: (customerId: string, fileId: string, download = false) =>
@@ -62,7 +66,10 @@ describe('CustomerFiles (CP-003)', () => {
       target: { files: [file('а.xlsx', 10), file('порожній.txt', 0), file('б.jpg', 20)] },
     });
     await waitFor(() => expect(fixture.upload).toHaveBeenCalledTimes(2));
-    expect(fixture.upload.mock.calls.map(([arg]) => (arg as { file: File }).file.name)).toEqual(['а.xlsx', 'б.jpg']);
+    expect(fixture.upload.mock.calls.map(([arg]) => (arg as { file: File }).file.name)).toEqual([
+      'а.xlsx',
+      'б.jpg',
+    ]);
     expect(await screen.findByText('порожній.txt: Файл порожній.')).toBeInTheDocument();
   });
 
@@ -72,7 +79,10 @@ describe('CustomerFiles (CP-003)', () => {
     const dialog = screen.getByRole('dialog', { name: 'Видалити файл?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Видалити' }));
     await waitFor(() =>
-      expect(fixture.remove).toHaveBeenCalledWith({ customerId: customer, fileId: fixture.files[0].publicId }),
+      expect(fixture.remove).toHaveBeenCalledWith({
+        customerId: customer,
+        fileId: fixture.files[0].publicId,
+      }),
     );
   });
 

@@ -7,3 +7,4 @@ export { TasksTable } from './tables/tasks-table';
 export { TaskFormFields } from './forms/task-form-fields';
 export { TaskDetails } from './details/task-details';
 export { TaskDeleteDialog } from './dialogs/task-delete-dialog';
+export { OwnTaskFormFields } from './forms/own-task-form-fields';

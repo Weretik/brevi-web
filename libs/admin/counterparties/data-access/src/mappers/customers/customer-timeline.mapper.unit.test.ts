@@ -37,6 +37,8 @@ describe('customer timeline mappers', () => {
       source: 'keepincrm',
       writtenAt: null,
       authorName: 'Аня',
+      editedAt: '2026-12-19T10:00:00Z',
+      editedByName: 'Юлія',
     };
     expect(mapCustomerNotes([note])).toEqual([note]);
     expect(() => mapCustomerNotes([{ ...note, text: null }])).toThrow();

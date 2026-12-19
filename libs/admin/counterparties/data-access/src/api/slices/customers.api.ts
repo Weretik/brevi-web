@@ -30,6 +30,8 @@ export const {
   useGetCustomerHistoryQuery,
   useGetCustomerNotesQuery,
   useAddCustomerNoteMutation,
+  useEditCustomerNoteMutation,
+  useDeleteCustomerNoteMutation,
   useGetCustomerFilesQuery,
   useUploadCustomerFileMutation,
   useDeleteCustomerFileMutation,

@@ -1,7 +1,8 @@
 import { useGetProductionOrdersQuery } from '@admin/production/data-access';
 import { emptyProductionOrderFilters, todayIso } from '@admin/production/model';
 import { ProductionOrdersGrid } from '@admin/production/ui';
-import { Alert, Button, Stack, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,16 +10,19 @@ import type { GridPaginationModel } from '@mui/x-data-grid';
 
 interface Props {
   customerPublicId: string;
+  /** «Нове завдання в цех» from a КП of this client, by the usual rule (правка 19.12 п.55). */
+  onCreate?: () => void;
   /** The card's period: orders dated in it. */
   from?: string;
   to?: string;
 }
 
 /**
- * Client card tab «Завдання в цех» (CARD-001): orders made from this client's КП, newest number first,
- * 20 per page. Old orders moved from «Цех» carry no client link and are not listed. A row opens the order.
+ * Client card tab «Завдання в цех» (CARD-001): orders made from this client's КП and old orders of
+ * «Цех» found by КП number or client name (CARD-001 R-04), newest number first, 20 per page. A row
+ * opens the order; «Нове завдання в цех» starts one from a КП of this client.
  */
-export function CustomerProductionOrders({ customerPublicId, from, to }: Props) {
+export function CustomerProductionOrders({ customerPublicId, onCreate, from, to }: Props) {
   const navigate = useNavigate();
   const [today] = useState(todayIso);
   const [pagination, setPagination] = useState<GridPaginationModel>({ page: 0, pageSize: 20 });
@@ -36,9 +40,15 @@ export function CustomerProductionOrders({ customerPublicId, from, to }: Props) 
 
   return (
     <Stack sx={{ gap: 1.5 }}>
+      {onCreate && (
+        <Box>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={onCreate}>
+            Нове завдання в цех
+          </Button>
+        </Box>
+      )}
       <Typography variant="body2" color="text.secondary">
-        Завдання, передані в цех із КП цього клієнта. Старі завдання з «Цеху» до клієнта не
-        прив’язані й тут не показуються.
+        Завдання в цех створюється з КП клієнта: «Нове завдання в цех» відкриє КП цього клієнта.
       </Typography>
       {list.isError && (
         <Alert

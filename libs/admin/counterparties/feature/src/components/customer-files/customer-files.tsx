@@ -40,7 +40,9 @@ export function CustomerFiles({ customerPublicId, canEdit }: Props) {
             />
           </Button>
           <Typography variant="body2" color="text.secondary">
-            {files.uploading ? `Завантаження: ${files.uploading}` : 'Будь-які формати, до 100 МБ кожен.'}
+            {files.uploading
+              ? `Завантаження: ${files.uploading}`
+              : 'Будь-які формати, до 100 МБ кожен.'}
           </Typography>
           {files.uploading && <CircularProgress size={18} aria-label="Завантаження файлу" />}
         </Stack>
@@ -62,7 +64,12 @@ export function CustomerFiles({ customerPublicId, canEdit }: Props) {
         </Typography>
       )}
       {list && list.length > 0 && (
-        <CustomerFileList customerId={customerPublicId} files={list} canEdit={canEdit} onDelete={files.askDelete} />
+        <CustomerFileList
+          customerId={customerPublicId}
+          files={list}
+          canEdit={canEdit}
+          onDelete={files.askDelete}
+        />
       )}
       <DeleteCustomerFileDialog
         file={files.deleting}

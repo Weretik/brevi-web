@@ -10,6 +10,8 @@ const actions: Readonly<Record<CustomerChangeAction, string>> = {
   MergedInto: 'Об’єднано з клієнтом',
   FileAdded: 'Додано файл',
   FileRemoved: 'Видалено файл',
+  NoteChanged: 'Змінено нотатку',
+  NoteRemoved: 'Видалено нотатку',
 };
 
 /** The title of a history line: «Змінено контакт «Олена»». */

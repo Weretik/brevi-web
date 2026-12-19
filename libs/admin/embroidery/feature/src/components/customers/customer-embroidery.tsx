@@ -1,11 +1,22 @@
 import { useGetEmbroideryCalculationsQuery } from '@admin/embroidery/data-access';
 import { EmbroiderySavedTable } from '@admin/embroidery/ui';
-import { Alert, Button, LinearProgress, Paper, TablePagination, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import {
+  Alert,
+  Box,
+  Button,
+  LinearProgress,
+  Paper,
+  TablePagination,
+  Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface Props {
   customerPublicId: string;
+  /** «Новий розрахунок» saved for this client (правка 19.12 п.55); hidden without the right. */
+  onCreate?: () => void;
   /** The card's period: calculations saved in it (Kyiv days). */
   from?: string;
   to?: string;
@@ -14,7 +25,7 @@ interface Props {
 const pageSize = 20;
 
 /** Client card tab «Розрахунки вишивки» (CARD-001): saved calculations of this client, 20 per page. */
-export function CustomerEmbroidery({ customerPublicId, from, to }: Props) {
+export function CustomerEmbroidery({ customerPublicId, onCreate, from, to }: Props) {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const list = useGetEmbroideryCalculationsQuery({
@@ -38,6 +49,13 @@ export function CustomerEmbroidery({ customerPublicId, from, to }: Props) {
     );
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+      {onCreate && (
+        <Box sx={{ p: 1.5, borderBottom: 1, borderColor: 'divider' }}>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={onCreate}>
+            Новий розрахунок
+          </Button>
+        </Box>
+      )}
       {list.isFetching && <LinearProgress aria-label="Завантаження розрахунків" />}
       {!list.isFetching && !rows.length ? (
         <Typography color="text.secondary" sx={{ p: 2 }}>
