@@ -64,6 +64,8 @@ const defaults: Readonly<Record<string, Readonly<Record<string, readonly AccessA
     'activity-log': V,
     calls: V,
     'telephony-settings': VE,
+    shipments: All,
+    'nova-poshta-settings': V,
   },
   Manager: {
     'desk-sales': V,
@@ -75,6 +77,7 @@ const defaults: Readonly<Record<string, Readonly<Record<string, readonly AccessA
     tasks: VE,
     deals: V,
     calls: V,
+    shipments: All,
     'production-orders': All,
     'fabric-stock': All,
     'fabric-plan-fact': V,

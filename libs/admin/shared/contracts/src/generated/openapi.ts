@@ -5971,6 +5971,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shipping/customers/{customerId}/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A client's delivery addresses, the default first
+         * @description Client card tab «Відправки» (SHP-001 R-02), page access:shipments. An archived client's addresses are shown too; 404 when there is no such client.
+         */
+        get: operations["getCustomerAddresses"];
+        put?: never;
+        /**
+         * Add a delivery address to a client
+         * @description «Додати адресу» on the client card tab «Відправки» (SHP-001 R-01), page access:shipments, action create. The client's first address becomes the default; at most 20 addresses (409). 404 when there is no such active client. `requestId` is new for every form: a repeat returns the first address (200), the same id with other data answers 409.
+         */
+        post: operations["createDeliveryAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shipping/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a delivery address
+         * @description SHP-001 R-01, page access:shipments, action edit. Shipments keep their own copy of the address, so a change does not touch them.
+         */
+        put: operations["updateDeliveryAddress"];
+        post?: never;
+        /**
+         * Remove a delivery address
+         * @description SHP-001 R-02, page access:shipments, action delete. When the default goes, the newest remaining address becomes the default. Shipments keep their copy. A repeat answers 204.
+         */
+        delete: operations["deleteDeliveryAddress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shipping/addresses/{id}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make an address the client's default
+         * @description «Основна» (SHP-001 R-02), page access:shipments, action edit. The client keeps one default address; a repeat changes nothing.
+         */
+        post: operations["setDefaultDeliveryAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shipping/customers/{customerId}/shipments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page of a client's shipments, the latest sent first
+         * @description Client card tab «Відправки» (SHP-001 R-05), page access:shipments. filter: all (default), active (not received, returned or deleted) or received. connected is false while the Nova Poshta key is not set: statuses are then not refreshed. 404 when there is no such client.
+         */
+        get: operations["getCustomerShipments"];
+        put?: never;
+        /**
+         * Add a Nova Poshta waybill to a client
+         * @description «Додати ТТН» on the client card tab «Відправки» (SHP-001 R-03, R-04), page access:shipments, action create. The waybill is in the CRM once (409 when another shipment has it); the address must be one of this client's (400). 404 when there is no such active client. `requestId` is new for every form: a repeat returns the first shipment (200), the same id with other data answers 409. The status comes from Nova Poshta on «Оновити статус» or the hourly task.
+         */
+        post: operations["createShipment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shipping/shipments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a shipment
+         * @description SHP-001 R-04, page access:shipments, action edit. A received shipment cannot be changed (409); a new waybill number clears the status until Nova Poshta is asked again.
+         */
+        put: operations["updateShipment"];
+        post?: never;
+        /**
+         * Remove a shipment from the client card
+         * @description SHP-001 R-04, page access:shipments, action delete. Nothing changes at Nova Poshta. A repeat answers 204; 409 when someone changed it at the same moment.
+         */
+        delete: operations["deleteShipment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shipping/shipments/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Nova Poshta for a shipment's status now
+         * @description «Оновити статус» (SHP-001 R-06), page access:shipments. Reads the status of the waybill from Nova Poshta with the recipient's phone and saves it; nothing changes at Nova Poshta. 503 when the Nova Poshta key is not set or Nova Poshta fails. Rate limited: it calls an outside service.
+         */
+        post: operations["refreshShipmentStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shipping/settings/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether Nova Poshta is connected and the last status run
+         * @description «Адміністрування → Нова пошта» (SHP-001 R-09), page access:nova-poshta-settings. Says whether the API key is set (never the key), when «Статуси Нової пошти» last ran, how many waybills it checked and changed, its error, and how many shipments are tracked.
+         */
+        get: operations["getShippingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/overview": {
         parameters: {
             query?: never;
@@ -8232,6 +8388,17 @@ export interface components {
             closedAt: null | string;
             lines: components["schemas"]["DealLineInput"][];
         };
+        CreateDeliveryAddressRequest: {
+            kind: null | string;
+            city: null | string;
+            point: null | string;
+            recipientName: null | string;
+            recipientPhone: null | string;
+            label: null | string;
+            comment: null | string;
+            /** Format: uuid */
+            requestId: null | string;
+        };
         CreateFabricIssueInput: {
             /** Format: uuid */
             operationId: string;
@@ -8525,6 +8692,18 @@ export interface components {
             requestId: string;
             settings: components["schemas"]["SewingSettingsValuesRequest"];
         };
+        CreateShipmentRequest: {
+            waybillNumber: null | string;
+            /** Format: date */
+            sentOn: string;
+            /** Format: int32 */
+            seats: number;
+            comment: null | string;
+            /** Format: uuid */
+            addressId: string;
+            /** Format: uuid */
+            requestId: null | string;
+        };
         CreateStaffAccountRequest: {
             email: string;
             fullName: string;
@@ -8809,6 +8988,21 @@ export interface components {
             closedAt: null | string;
             /** Format: int64 */
             keepinCrmAgreementId: null | number;
+        };
+        DeliveryAddressDto: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            city: string;
+            point: string;
+            recipientName: string;
+            recipientPhone: string;
+            label: null | string;
+            comment: null | string;
+            isDefault: boolean;
+            title: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         DueDatePreview: {
             period: string;
@@ -15309,6 +15503,60 @@ export interface components {
             materials: components["schemas"]["SheetSewingMaterialRow"][];
             operations: components["schemas"]["SheetSewingOperationRow"][];
         };
+        ShipmentAddressDto: {
+            kind: string;
+            city: string;
+            point: string;
+            recipientName: string;
+            recipientPhone: string;
+            title: string;
+        };
+        ShipmentDto: {
+            /** Format: uuid */
+            id: string;
+            waybillNumber: string;
+            /** Format: date */
+            sentOn: string;
+            /** Format: int32 */
+            seats: number;
+            comment: null | string;
+            address: components["schemas"]["ShipmentAddressDto"];
+            state: string;
+            statusText: null | string;
+            /** Format: date */
+            scheduledOn: null | string;
+            /** Format: date-time */
+            receivedAt: null | string;
+            /** Format: date-time */
+            checkedAt: null | string;
+            canEdit: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ShipmentsPageDto: {
+            items: components["schemas"]["ShipmentDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+            connected: boolean;
+        };
+        ShippingStatusDto: {
+            connected: boolean;
+            /** Format: date-time */
+            lastRunAt: null | string;
+            /** Format: int32 */
+            lastChecked: number;
+            /** Format: int32 */
+            lastChanged: number;
+            lastError: null | string;
+            /** Format: int32 */
+            tracked: number;
+            /** Format: int32 */
+            total: number;
+        };
         SiteCategoryList: {
             items: components["schemas"]["SiteCategoryRow"][];
         };
@@ -15901,6 +16149,15 @@ export interface components {
             callCount: number;
             binotelName: null | string;
         };
+        UpdateDeliveryAddressRequest: {
+            kind: null | string;
+            city: null | string;
+            point: null | string;
+            recipientName: null | string;
+            recipientPhone: null | string;
+            label: null | string;
+            comment: null | string;
+        };
         UpdateFabricRequest: {
             name: string;
             /** Format: double */
@@ -16058,6 +16315,16 @@ export interface components {
             fabricQuantity: number;
             /** Format: int64 */
             expectedVersion: number;
+        };
+        UpdateShipmentRequest: {
+            waybillNumber: null | string;
+            /** Format: date */
+            sentOn: string;
+            /** Format: int32 */
+            seats: number;
+            comment: null | string;
+            /** Format: uuid */
+            addressId: string;
         };
         UpdateStaffDetailsRequest: {
             fullName: string;
@@ -25864,6 +26131,476 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TelephonyStatusDto"];
+                };
+            };
+        };
+    };
+    getCustomerAddresses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryAddressDto"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createDeliveryAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeliveryAddressRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryAddressDto"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryAddressDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateDeliveryAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDeliveryAddressRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryAddressDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteDeliveryAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setDefaultDeliveryAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getCustomerShipments: {
+        parameters: {
+            query?: {
+                filter?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentsPageDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createShipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentDto"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateShipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteShipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    refreshShipmentStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getShippingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingStatusDto"];
                 };
             };
         };

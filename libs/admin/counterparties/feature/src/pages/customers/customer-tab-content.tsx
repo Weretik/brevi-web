@@ -3,6 +3,7 @@ import { CustomerDeals } from '@admin/deals/feature';
 import { CustomerEmbroidery } from '@admin/embroidery/feature';
 import { CustomerProductionOrders } from '@admin/production/feature';
 import { CustomerQuotes } from '@admin/quotes/feature';
+import { CustomerShipments } from '@admin/shipping/feature';
 import { CustomerTasks } from '@admin/tasks/feature';
 import { CustomerCalls } from '@admin/telephony/feature';
 
@@ -34,6 +35,8 @@ export function CustomerTabContent({ tab, customerPublicId: id, customerName, fr
       return <CustomerDeals customerPublicId={id} customerName={customerName} />;
     case 'calls':
       return <CustomerCalls customerPublicId={id} />;
+    case 'shipments':
+      return <CustomerShipments customerPublicId={id} />;
     case 'finance':
       return <CounterpartyFinance kind="Client" id={id} />;
     case 'notes':
