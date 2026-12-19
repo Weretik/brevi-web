@@ -8,7 +8,9 @@ import type { DeliveryAddress, Shipment } from '@admin/shipping/model';
 const api = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), remove: vi.fn() }));
 
 const idle = { isLoading: false };
-const call = (fn: ReturnType<typeof vi.fn>) => (arg: unknown) => ({ unwrap: () => fn(arg) });
+const call = (fn: (arg: unknown) => Promise<unknown>) => (arg: unknown) => ({
+  unwrap: () => fn(arg),
+});
 vi.mock('@admin/shipping/data-access', () => ({
   useCreateShipmentMutation: () => [call(api.create), idle],
   useUpdateShipmentMutation: () => [call(api.update), idle],

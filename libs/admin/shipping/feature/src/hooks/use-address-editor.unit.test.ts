@@ -13,7 +13,9 @@ const api = vi.hoisted(() => ({
 }));
 
 const idle = { isLoading: false };
-const call = (fn: ReturnType<typeof vi.fn>) => (arg: unknown) => ({ unwrap: () => fn(arg) });
+const call = (fn: (arg: unknown) => Promise<unknown>) => (arg: unknown) => ({
+  unwrap: () => fn(arg),
+});
 vi.mock('@admin/shipping/data-access', () => ({
   useCreateDeliveryAddressMutation: () => [call(api.create), idle],
   useUpdateDeliveryAddressMutation: () => [call(api.update), idle],
