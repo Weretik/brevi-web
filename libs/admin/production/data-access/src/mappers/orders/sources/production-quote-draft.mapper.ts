@@ -33,6 +33,7 @@ export function mapProductionQuoteDraft(value: unknown): ProductionQuoteDraft {
     number: nonEmptyText(row['number'], 'номер КП'),
     clientName: nonEmptyText(row['clientName'], 'клієнт'),
     managerName: nonEmptyText(row['managerName'], 'менеджер'),
+    seesSewingRate: row['seesSewingRate'] === true,
     items: list(row['items'], 'позиції КП').map((entry) => {
       const item = record(entry, 'позиція КП');
       return {
@@ -40,6 +41,7 @@ export function mapProductionQuoteDraft(value: unknown): ProductionQuoteDraft {
         name: nonEmptyText(item['name'], 'назва'),
         modelCode: nullableText(item['modelCode'], 'код моделі'),
         norm: mapFabricNormValues(item['norm']),
+        season: nullableText(item['season'] ?? null, 'сезон'),
         options: list(item['options'], 'варіанти').map((option) => {
           const x = record(option, 'варіант');
           return {

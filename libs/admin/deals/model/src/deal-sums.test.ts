@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { emptyDealForm, emptyDealLine } from './deal-form';
-import { dealFormSalaryBase, dealFormTotal, dealLineSum } from './deal-sums';
+import { dealBalance, dealFormSalaryBase, dealFormTotal, dealLineSum } from './deal-sums';
 
 const client = { publicId: 'c-1', name: 'ТОВ «Мрія»' };
 
@@ -20,5 +20,19 @@ describe('deal sums', () => {
     expect(dealFormSalaryBase({ ...values, retroBonus: '1000' })).toBe(9000);
     expect(dealFormSalaryBase({ ...values, retroBonus: '' })).toBe(10000);
     expect(dealFormSalaryBase({ ...values, retroBonus: 'abc' })).toBe(10000);
+  });
+
+  it('balances the UAH deals of a client against its payments', () => {
+    const totals = [
+      { currency: 'USD', count: 1, amount: 100 },
+      { currency: 'UAH', count: 3, amount: 12000.5 },
+    ];
+    expect(dealBalance(totals, 7000.25)).toEqual({
+      count: 3,
+      amount: 12000.5,
+      paid: 7000.25,
+      debt: 5000.25,
+    });
+    expect(dealBalance([], 300).debt).toBe(-300);
   });
 });

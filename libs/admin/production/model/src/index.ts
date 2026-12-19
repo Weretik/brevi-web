@@ -487,6 +487,7 @@ export {
   formatSheetRate,
   formatSheetTimestamp,
   formatTaskNumber,
+  NOT_SET,
 } from './mappers/sheet-format';
 export { applicationRows, compositionRows, sheetRemarks } from './mappers/sheet-rows';
 export type { SheetApplicationRow, SheetCompositionRow } from './mappers/sheet-rows';

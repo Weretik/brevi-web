@@ -8,6 +8,7 @@ export {
   useSyncCustomersFromKeepinCrmMutation,
   useGetCustomerHistoryQuery,
   useGetCustomerNotesQuery,
+  useAddCustomerNoteMutation,
   useGetCustomerFilesQuery,
   useUploadCustomerFileMutation,
   useDeleteCustomerFileMutation,

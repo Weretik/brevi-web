@@ -112,6 +112,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
             tab={tab}
             customerPublicId={customer.publicId}
             customerName={customer.displayName}
+            canSeeDeals={access.deals}
             canEditFiles={access.editFiles}
             from={from}
             to={to}
