@@ -22,7 +22,11 @@ interface Props {
 /** «Видалити файл?»: the file disappears from the card; the history keeps a line about it. */
 export function DeleteCustomerFileDialog({ file, pending, error, onCancel, onConfirm }: Props) {
   return (
-    <Dialog open={!!file} onClose={pending ? undefined : onCancel} aria-labelledby="delete-customer-file-title">
+    <Dialog
+      open={!!file}
+      onClose={pending ? undefined : onCancel}
+      aria-labelledby="delete-customer-file-title"
+    >
       <DialogTitle id="delete-customer-file-title">Видалити файл?</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ overflowWrap: 'anywhere' }}>

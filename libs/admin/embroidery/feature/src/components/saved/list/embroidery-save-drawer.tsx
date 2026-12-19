@@ -1,8 +1,10 @@
 import { useSaveEmbroideryCalculationMutation } from '@admin/embroidery/data-access';
+import { readEmbroideryCardCustomer } from '@admin/embroidery/model';
 import { EmbroiderySaveForm } from '@admin/embroidery/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Stack } from '@mui/material';
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { useEmbroideryCustomers } from '../../../hooks/saved/use-embroidery-customers';
 
@@ -26,11 +28,13 @@ interface Props {
  * category's price.
  */
 export function EmbroiderySaveDrawer({ request, prices, onClose, onSaved }: Props) {
-  const [values, setValues] = useState<EmbroiderySaveValues>({
+  // «Новий розрахунок» on a client card: the calculation is saved for that client (правка 19.12 п.55).
+  const location = useLocation();
+  const [values, setValues] = useState<EmbroiderySaveValues>(() => ({
     name: '',
-    customer: null,
+    customer: readEmbroideryCardCustomer(location.state),
     category: prices[0]?.name ?? '',
-  });
+  }));
   const customers = useEmbroideryCustomers(true);
   const [save, state] = useSaveEmbroideryCalculationMutation();
 

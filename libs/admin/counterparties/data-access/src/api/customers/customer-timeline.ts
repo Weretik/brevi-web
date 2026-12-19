@@ -23,14 +23,26 @@ export interface AddCustomerNoteIntent {
   readonly requestId: string;
 }
 
+/** «Редагувати» a note (правка 19.12 п.3): the new text; one requestId per attempt. */
+export interface EditCustomerNoteIntent extends AddCustomerNoteIntent {
+  readonly noteId: string;
+}
+
+/** «Видалити» a note: needs the Delete action of «Контрагенти». */
+export interface DeleteCustomerNoteIntent {
+  readonly customerId: string;
+  readonly noteId: string;
+  readonly requestId: string;
+}
+
 export interface CustomerHistoryQuery {
   readonly customerId: string;
   readonly page: number;
 }
 
 /**
- * «Історія змін» and «Нотатки» of a client card and «Додати нотатку»; a change of the client
- * refreshes them (same tag).
+ * «Історія змін» and «Нотатки» of a client card, «Додати», «Редагувати» and «Видалити» a note; a
+ * change of the client refreshes them (same tag).
  */
 export function customerTimeline(build: CustomerEndpointBuilder) {
   return {
@@ -67,6 +79,34 @@ export function customerTimeline(build: CustomerEndpointBuilder) {
               requestId,
               text: text.trim(),
             } satisfies operations['addCounterpartyCustomerNote']['requestBody']['content']['application/json'],
+            signal,
+          }),
+          mapCustomerDetail,
+          customerApiError,
+        ),
+      invalidatesTags: (_, error, { customerId }) => (error ? [] : changedCustomerTags(customerId)),
+    }),
+    editCustomerNote: build.mutation<CustomerDetail, EditCustomerNoteIntent>({
+      queryFn: ({ customerId, noteId, text, requestId }, { signal }) =>
+        apiCall(
+          apiClient.PUT('/api/counterparties/customers/{customerId}/notes/{noteId}', {
+            params: { path: { customerId, noteId } },
+            body: {
+              requestId,
+              text: text.trim(),
+            } satisfies operations['editCounterpartyCustomerNote']['requestBody']['content']['application/json'],
+            signal,
+          }),
+          mapCustomerDetail,
+          customerApiError,
+        ),
+      invalidatesTags: (_, error, { customerId }) => (error ? [] : changedCustomerTags(customerId)),
+    }),
+    deleteCustomerNote: build.mutation<CustomerDetail, DeleteCustomerNoteIntent>({
+      queryFn: ({ customerId, noteId, requestId }, { signal }) =>
+        apiCall(
+          apiClient.DELETE('/api/counterparties/customers/{customerId}/notes/{noteId}', {
+            params: { path: { customerId, noteId }, query: { requestId } },
             signal,
           }),
           mapCustomerDetail,

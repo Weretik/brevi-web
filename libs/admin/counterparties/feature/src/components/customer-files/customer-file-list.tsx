@@ -21,7 +21,14 @@ export function CustomerFileList({ customerId, files, canEdit, onDelete }: Props
         <Box
           component="li"
           key={file.publicId}
-          sx={{ display: 'flex', alignItems: 'center', gap: 1, borderBottom: 1, borderColor: 'divider', pb: 1.5 }}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            borderBottom: 1,
+            borderColor: 'divider',
+            pb: 1.5,
+          }}
         >
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Link
@@ -34,7 +41,11 @@ export function CustomerFileList({ customerId, files, canEdit, onDelete }: Props
               {file.name}
             </Link>
             <Typography variant="body2" color="text.secondary">
-              {[formatFileSize(file.bytes), formatCardMoment(file.uploadedAt), file.uploadedByName].join(' · ')}
+              {[
+                formatFileSize(file.bytes),
+                formatCardMoment(file.uploadedAt),
+                file.uploadedByName,
+              ].join(' · ')}
             </Typography>
           </Box>
           <Tooltip title="Завантажити">

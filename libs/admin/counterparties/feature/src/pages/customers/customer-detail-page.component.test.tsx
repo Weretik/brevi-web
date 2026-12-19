@@ -30,6 +30,8 @@ const fixture = vi.hoisted(() => ({
   stale: false,
   revise: vi.fn(),
   addNote: vi.fn(),
+  editNote: vi.fn(),
+  deleteNote: vi.fn(),
   refetch: vi.fn(),
   quoteQueries: [] as unknown[],
 }));
@@ -45,6 +47,8 @@ vi.mock('@admin/counterparties/data-access', () => ({
   useReviseCustomerMutation: () => [fixture.revise, { isLoading: false }],
   useSaveCustomerContactMutation: () => [vi.fn(), { isLoading: false }],
   useAddCustomerNoteMutation: () => [fixture.addNote, { isLoading: false }],
+  useEditCustomerNoteMutation: () => [fixture.editNote, { isLoading: false }],
+  useDeleteCustomerNoteMutation: () => [fixture.deleteNote, { isLoading: false }],
   useMergeCustomersMutation: () => [vi.fn(), { isLoading: false }],
   useListCustomersQuery: () => ({ data: undefined, isLoading: false }),
   useGetCustomerHistoryQuery: () => ({
@@ -86,6 +90,8 @@ vi.mock('@admin/counterparties/data-access', () => ({
         source: 'keepincrm',
         writtenAt: '2021-05-06T08:30:00Z',
         authorName: 'Аня',
+        editedAt: null,
+        editedByName: null,
       },
     ],
     isFetching: false,
@@ -189,6 +195,9 @@ const all: CustomerCardAccess = {
   calls: true,
   shipments: true,
   editFiles: true,
+  deleteNotes: true,
+  addTasks: true,
+  createProductionOrders: true,
 };
 
 const noRights: CustomerCardAccess = {
@@ -201,6 +210,9 @@ const noRights: CustomerCardAccess = {
   calls: false,
   shipments: false,
   editFiles: false,
+  deleteNotes: false,
+  addTasks: false,
+  createProductionOrders: false,
 };
 
 function Where() {
@@ -315,12 +327,32 @@ describe('client card (CARD-001)', () => {
     expect(screen.queryByRole('group', { name: 'Період' })).not.toBeInTheDocument();
   });
 
-  it('counts the deals against the payments in «Фінанси» (правка 19.12)', () => {
-    openCard(all, '?tab=finance');
-    const strip = screen.getByText('Борг').closest('div')?.parentElement as HTMLElement;
-    expect(within(strip).getByText(/5\s000,00/)).toBeInTheDocument();
-    expect(screen.getByText(/12\s000,00/)).toBeInTheDocument();
-    expect(screen.getByText(/7\s000,00/)).toBeInTheDocument();
+  it('counts the deals against the payments in «Взаєморозрахунки» on «Огляд» (правка 19.12 п.22)', () => {
+    openCard(all);
+    const block = screen
+      .getByRole('heading', { name: 'Взаєморозрахунки' })
+      .closest('.MuiCard-root') as HTMLElement;
+    expect(within(block).getByText(/12\s000,00/)).toBeInTheDocument();
+    expect(within(block).getByText(/^7\s000,00/)).toBeInTheDocument();
+    expect(within(block).getByRole('status')).toHaveTextContent(/Клієнт нам винен 5\s000,00/);
+  });
+
+  it('edits a note in place and deletes one only with the delete right (правка 19.12 п.3)', async () => {
+    fixture.editNote.mockReturnValue({ unwrap: () => Promise.resolve(fixture.customer) });
+    openCard(all, '?tab=notes');
+    fireEvent.click(screen.getByRole('button', { name: 'Редагувати нотатку' }));
+    fireEvent.change(screen.getByLabelText('Текст нотатки'), { target: { value: 'Новий текст' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
+    expect(fixture.editNote).toHaveBeenCalledWith(
+      expect.objectContaining({
+        noteId: '33333333-3333-4333-8333-333333333333',
+        text: 'Новий текст',
+        requestId: expect.any(String),
+      }),
+    );
+    expect(await screen.findByRole('button', { name: 'Видалити нотатку' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Видалити нотатку' }));
+    expect(screen.getByRole('dialog', { name: 'Видалити нотатку?' })).toBeInTheDocument();
   });
 
   it('adds a note with one request id per attempt (правка 19.12)', async () => {
@@ -344,6 +376,7 @@ describe('client card (CARD-001)', () => {
     openCard(noRights, '?tab=notes');
     expect(screen.getByText('Постійний клієнт з 2021')).toBeInTheDocument();
     expect(screen.getByText('06.05.2021, 11:30 · Аня · з KeepinCRM')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Видалити нотатку' })).not.toBeInTheDocument();
   });
 
   it('opens «Файли» for everyone, adding only with the edit right (CP-003)', () => {

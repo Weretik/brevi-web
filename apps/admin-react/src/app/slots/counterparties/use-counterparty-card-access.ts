@@ -5,7 +5,8 @@ import type { CustomerCardAccess, SupplierCardAccess } from '@admin/counterparti
 /** Client card tabs (CARD-001): each follows the «Права доступу» page of its list. */
 export function useCustomerCardAccess(): CustomerCardAccess {
   const session = useAdminSession();
-  const can = (page: string) => session.status === 'authenticated' && canAccess(session.user, page);
+  const can = (page: string, action?: Parameters<typeof canAccess>[2]) =>
+    session.status === 'authenticated' && canAccess(session.user, page, action);
   return {
     quotes: can('quotes'),
     productionOrders: can('production-orders'),
@@ -15,8 +16,10 @@ export function useCustomerCardAccess(): CustomerCardAccess {
     deals: can('deals'),
     calls: can('calls'),
     shipments: can('shipments'),
-    editFiles:
-      session.status === 'authenticated' && canAccess(session.user, 'counterparties', 'edit'),
+    editFiles: can('counterparties', 'edit'),
+    deleteNotes: can('counterparties', 'delete'),
+    addTasks: can('my-day', 'edit'),
+    createProductionOrders: can('production-orders', 'create') && can('quotes'),
   };
 }
 

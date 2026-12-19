@@ -42,8 +42,9 @@ const noErrors: CreateOrderErrors = { header: {}, lines: {} };
 export function useProductionOrderCreate(
   onCreated: (order: ProductionOrder) => void,
   initialQuoteId: number | null = null,
+  initialSearch = '',
 ) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [quoteId, setQuoteId] = useState<number | null>(initialQuoteId);
   const [form, setForm] = useState<{ quoteId: number; values: CreateOrderFormValues } | null>(null);
   const [errors, setErrors] = useState<CreateOrderErrors>(noErrors);

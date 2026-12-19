@@ -3,7 +3,7 @@ import { Alert, Button, Stack, TextField } from '@mui/material';
 import {
   customerNoteMaxLength,
   useCustomerNoteAdd,
-} from '../../hooks/customer-card/use-customer-note-add';
+} from '../../hooks/customer-notes/use-customer-note-add';
 
 /** «Додати нотатку» above the notes of a client card; the date and author are set by BreviERP. */
 export function CustomerNoteForm({ customerPublicId }: { customerPublicId: string }) {

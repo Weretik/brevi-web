@@ -6,4 +6,7 @@ export interface CustomerNote {
   /** When it was written in its source; null when the source does not say. */
   readonly writtenAt: string | null;
   readonly authorName: string | null;
+  /** When the text was last changed in Brevi; the date written above stays. */
+  readonly editedAt: string | null;
+  readonly editedByName: string | null;
 }

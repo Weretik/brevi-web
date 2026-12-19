@@ -18,6 +18,11 @@ export type { CustomerNote } from './entities/timeline/customer-note';
 export type { CustomerFile } from './entities/files/customer-file';
 export { customerFileMaxBytes } from './entities/files/customer-file';
 export { formatFileSize } from './mappers/customers/file-size';
+export { customerSettlementVerdict } from './mappers/customers/customer-settlement';
+export type {
+  CustomerSettlementTone,
+  CustomerSettlementVerdict,
+} from './mappers/customers/customer-settlement';
 export { describeCustomerChange, changeValue } from './mappers/customers/describe-customer-change';
 export { formatCardDate, formatCardMoment } from './mappers/customers/card-time';
 export type { CustomerKeepinSyncResult } from './entities/parties/customer-keepin-sync-result';

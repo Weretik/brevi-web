@@ -14,7 +14,9 @@ export type CustomerChangeAction =
   | 'Merged'
   | 'MergedInto'
   | 'FileAdded'
-  | 'FileRemoved';
+  | 'FileRemoved'
+  | 'NoteChanged'
+  | 'NoteRemoved';
 
 /** One line of «Історія змін» of a client card (CP-002): when, who, what. */
 export interface CustomerChange {

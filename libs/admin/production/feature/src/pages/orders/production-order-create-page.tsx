@@ -20,9 +20,11 @@ export function ProductionOrderCreatePage({ useOrderActor }: Props) {
   const [params] = useSearchParams();
   // «Передати в цех» in the КП editor opens this page with the КП already picked.
   const fromQuote = Number(params.get('quote'));
+  // «Нове завдання в цех» on a client card opens it with the КП of that client found (правка 19.12 п.55).
   const create = useProductionOrderCreate(
     (order) => navigate(`/production/orders/${order.id}`, { replace: true }),
     Number.isInteger(fromQuote) && fromQuote > 0 ? fromQuote : null,
+    params.get('client') ?? '',
   );
   if (!actor.canCreate) return <Navigate to="/production/orders" replace />;
 
