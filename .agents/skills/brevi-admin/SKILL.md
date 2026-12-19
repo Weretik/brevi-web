@@ -1,6 +1,6 @@
 ---
 name: brevi-admin
-description: Use when the user asks to look up or change anything in the Brevi admin (fabrics, products, prices, КП, clients, leads, deals, production orders, stock, accounting, site content) from the terminal. Works through the brevi CLI over the BreviERP API with the user's own access token and rights.
+description: Use when the user asks to look up or change anything in the Brevi admin (fabrics, products, prices, КП, clients and their notes, files and shipments, leads, deals, calls, production orders, stock, accounting, site content) from the terminal. Works through the brevi CLI over the BreviERP API with the user's own access token and rights.
 ---
 
 # Brevi admin through the CLI
@@ -24,7 +24,7 @@ stderr with the HTTP status; exit code 0 done, 1 the API refused, 2 the command 
 | products, sewing models, PPE, prices, price import, passports                      | [catalog-and-pricing](references/sections/catalog-and-pricing.md) |
 | fabrics, colours, accessories, operations, pricing parameters, sections            | [materials](references/sections/materials.md)                     |
 | КП, «Ціна вишивки»                                                                 | [quotes](references/sections/quotes.md)                           |
-| clients, suppliers, leads, «Мій день», tasks, deals, site requests, calls          | [clients-and-sales](references/sections/clients-and-sales.md)     |
+| clients (notes, files), shipments, suppliers, leads, tasks, deals, requests, calls | [clients-and-sales](references/sections/clients-and-sales.md)     |
 | production orders, stages, norms, work log, forecast, hours, pay, workshop reports | [production](references/sections/production.md)                   |
 | fabric stock, movements, issues to orders, booking, stock reports                  | [warehouse](references/sections/warehouse.md)                     |
 | «Бухгалтерія», bank statements, «Рахунки на закупку»                               | [finance](references/sections/finance.md)                         |
@@ -76,7 +76,8 @@ Rules:
 - Never change access rights, users, roles, the AI key or tokens from the CLI unless the user asks for exactly
   that; token management answers 401 to a token by design.
 - Operations whose body is `multipart/form-data` (file uploads) are not supported by the CLI: tell the user to
-  upload in the admin.
+  upload in the admin. Operations that return a file (`…Content`, `…Pdf`, CSV exports) are for the browser too:
+  list the files with their read operation and tell the user to open them in the admin.
 
 ## Typical tasks
 

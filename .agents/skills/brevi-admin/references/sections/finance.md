@@ -22,16 +22,18 @@ these pages; any other token gets 403.
 
 ## Main operations
 
-| Task                               | Operations                                                                                                                                      |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Overview and balances              | `getFinanceOverview`, `getFinanceAccounts`                                                                                                      |
-| Operations list                    | `getFinanceTransactions` (filters by period, account, category, counterparty)                                                                   |
-| Add / change / cancel an operation | `createFinanceTransaction`, `updateFinanceTransaction`, `voidFinanceTransaction`, review `reviewFinanceTransaction`                             |
-| Transfers                          | `getFinanceTransfers`, `createFinanceTransfer`, `voidFinanceTransfer`                                                                           |
-| Categories / counterparties        | `getFinanceCategories`, `getFinanceCounterparties`, `getFinanceCounterpartyChoices`, `verifyFinanceCounterparty`, `mergeFinanceCounterparty`    |
-| Reports                            | `getFinanceReport` (summary, expense structure, categories, accounts, counterparties, operations), `getFinanceReportCsv`                        |
-| Statements                         | `getBankStatements`, `getBankStatement`, `updateBankStatementLine`, `bookBankStatement`, `rollbackBankStatement` (upload is a file: admin only) |
-| Backup                             | `getFinanceExport`                                                                                                                              |
+| Task                               | Operations                                                                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview and balances              | `getFinanceOverview`, `getFinanceAccounts`                                                                                                         |
+| Operations list                    | `getFinanceTransactions` (filters by period, account, category, counterparty)                                                                      |
+| Add / change / cancel an operation | `createFinanceTransaction`, `updateFinanceTransaction`, `voidFinanceTransaction`, review `reviewFinanceTransaction`                                |
+| Transfers                          | `getFinanceTransfers`, `createFinanceTransfer`, `voidFinanceTransfer`                                                                              |
+| Categories / counterparties        | `getFinanceCategories`, `getFinanceCounterparties`, `getFinanceCounterpartyChoices`, `verifyFinanceCounterparty`, `mergeFinanceCounterparty`       |
+| Reports                            | `getFinanceReport` (summary, expense structure, categories, accounts, counterparties, operations), `getFinanceReportCsv`                           |
+| Statements                         | `getBankStatements`, `getBankStatement`, `updateBankStatementLine`, `bookBankStatement`, `rollbackBankStatement` (upload is a file: admin only)    |
+| Files of an operation              | `getFinanceAttachments` (list); upload and open (`uploadFinanceAttachment`, `getFinanceAttachmentContent`) in the admin; `deleteFinanceAttachment` |
+| Books cutover, Kyiv today          | `getAccountingSettings`                                                                                                                            |
+| Backup                             | `getFinanceExport`                                                                                                                                 |
 
 ## «Рахунки на закупку» (`PurchaseInvoices`)
 

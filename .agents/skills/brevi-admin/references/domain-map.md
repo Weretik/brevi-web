@@ -25,7 +25,9 @@ section are in [sections/](sections/).
 
 ## Counterparties
 
-- **Clients** (`Customers`, `CustomerContacts`): companies with contacts, synced from KeepinCRM.
+- **Clients** (`Customers`, `CustomerContacts`, `CustomerFiles`): companies with contacts, notes, files and change
+  history, synced from KeepinCRM.
+- **Shipments** («Відправки», `Shipping`): a client's Nova Poshta delivery addresses and waybills (ТТН) with status.
 - **Suppliers** (`Suppliers`): delete is refused while a fabric or accessory names the supplier.
 
 ## Sales (CRM)
@@ -82,6 +84,6 @@ PPE product ← supplier offers + markup rules ─→ PPE price       │
                                                                 ▼
 Client ─→ КП (products × quantities × prices) ─→ Production order ─→ stages, shipments
    │                                                   │
-   └─ Leads, Deals, Calls                              └─ Fabric norms → stock reservation → issues (Warehouse)
-                                                       └─ Work log → payroll
+   ├─ Leads, Deals, Calls, Notes, Files                └─ Fabric norms → stock reservation → issues (Warehouse)
+   └─ Shipments (Nova Poshta addresses, ТТН)           └─ Work log → payroll
 ```
