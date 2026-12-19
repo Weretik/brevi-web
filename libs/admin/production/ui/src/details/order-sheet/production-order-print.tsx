@@ -16,7 +16,8 @@ interface Props {
   mode: ProductionOrderPrintMode;
   passportPages: PassportPagesSource;
   printedAt: Date;
-  today: string;
+  /** One item to print, or every item of the order when absent. */
+  itemId?: number | null;
 }
 
 /** The root is a direct child of `body`, so the print can hide everything else (the admin shell) without layout gaps. */
@@ -28,13 +29,21 @@ const printStyles = {
 } as const;
 
 /**
- * The sheets in print order: one A4 sheet per item, each on a new page; in the `passport` mode the passport pages
- * of an item follow its sheet, or the sheet names the model that has none. The preview shows the same pages.
+ * The sheets in print order: one A4 sheet per item (or only the chosen item), each on a new page; in the `passport`
+ * mode the passport pages of an item follow its sheet from a new page, or the sheet names the model that has none
+ * and still prints. The preview shows the same pages.
  */
-export function ProductionOrderPrintPages({ order, mode, passportPages, printedAt, today }: Props) {
+export function ProductionOrderPrintPages({
+  order,
+  mode,
+  passportPages,
+  printedAt,
+  itemId = null,
+}: Props) {
+  const items = itemId === null ? order.items : order.items.filter((item) => item.id === itemId);
   return (
     <>
-      {order.items.map((item) => {
+      {items.map((item) => {
         const passport = mode === 'passport' ? passportPages(item) : null;
         const line =
           mode !== 'passport'
@@ -48,7 +57,6 @@ export function ProductionOrderPrintPages({ order, mode, passportPages, printedA
               order={order}
               item={item}
               printedAt={printedAt}
-              today={today}
               passportLine={line}
             />
             {passport && <SheetPassportPages pages={passport.pages} />}

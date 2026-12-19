@@ -2,7 +2,7 @@ import { compositionRows } from '@admin/production/model';
 
 import type { ProductionItem } from '@admin/production/model';
 
-/** «Збережена комплектація · <код моделі>» and the red remarks under it. */
+/** The fabric table «Збережена комплектація · <код моделі>», one row per colour and layer, and the red remark under it. */
 export function SheetComposition({ item, remarks }: { item: ProductionItem; remarks: string[] }) {
   const rows = compositionRows(item);
   return (
@@ -15,7 +15,7 @@ export function SheetComposition({ item, remarks }: { item: ProductionItem; rema
           <tr>
             <th>Призначення</th>
             <th>Матеріал / колір</th>
-            <th>Норма (м на виріб)</th>
+            <th>Норма</th>
             <th>План</th>
           </tr>
         </thead>
@@ -28,7 +28,7 @@ export function SheetComposition({ item, remarks }: { item: ProductionItem; rema
           {rows.map((row, index) => (
             <tr key={index}>
               <td>{row.purpose}</td>
-              <td>{row.material}</td>
+              <td className="po-text">{row.material}</td>
               <td>{row.norm}</td>
               <td>{row.plan}</td>
             </tr>

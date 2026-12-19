@@ -14042,18 +14042,16 @@ export interface components {
         QuoteDecorationInput: {
             kind: string;
             /** Format: int32 */
-            quantity: number;
+            quantity: null | number;
             /** Format: double */
             unitPrice: number;
         };
         QuoteDecorationResponse: {
             kind: string;
             /** Format: int32 */
-            quantity: number;
+            quantity: null | number;
             /** Format: double */
             unitPrice: number;
-            /** Format: double */
-            total: number;
         };
         QuoteEmailTemplateDto: {
             subject: string;

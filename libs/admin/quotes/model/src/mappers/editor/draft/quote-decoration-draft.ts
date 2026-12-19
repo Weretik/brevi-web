@@ -13,7 +13,6 @@ import type {
 import type { QuoteItemDraft } from '../../../forms/editor/quote-draft';
 
 const maxPrice = 10_000_000;
-const maxQuantity = 1_000_000;
 let sequence = 0;
 
 export const emptyIncludedDraft = (): QuoteIncludedDraft => ({
@@ -38,7 +37,6 @@ export function decorationDraft(value: QuoteDecorationRow | null): QuoteDecorati
   if (!value) return null;
   return {
     kind: value.kind,
-    quantity: String(value.quantity),
     unitPrice: priceInputText(value.unitPrice),
   };
 }
@@ -61,33 +59,16 @@ export function decorationItemDraft(kind: QuoteDecorationKind = 'Embroidery'): Q
     supplierName: '',
     options: [],
     lines: [],
-    decoration: { kind, quantity: '', unitPrice: '' },
+    decoration: { kind, unitPrice: '' },
     included: emptyIncludedDraft(),
   };
 }
 
-/** Whole pieces from 1; null when the text is not one. */
-export function parseDecorationQuantity(text: string): number | null {
-  const normalized = text.replace(/\s/g, '');
-  if (!/^\d+$/.test(normalized)) return null;
-  const value = Number(normalized);
-  return value >= 1 && value <= maxQuantity ? value : null;
-}
-
-/** Price of one piece × quantity, rounded to kopecks; null until both are typed. */
-export function decorationTotal(draft: QuoteDecorationDraft): number | null {
-  const quantity = parseDecorationQuantity(draft.quantity);
-  const price = parseQuotePrice(draft.unitPrice);
-  return quantity === null || price === null ? null : Math.round(price * quantity * 100) / 100;
-}
-
 export function decorationError(draft: QuoteDecorationDraft | null): string | null {
-  if (!draft) return 'Вкажіть ціну за 1 шт. і кількість.';
+  if (!draft) return 'Вкажіть ціну за 1 шт.';
   const price = parseQuotePrice(draft.unitPrice);
   if (price === null || price <= 0 || price > maxPrice)
     return 'Ціна за 1 шт.: число більше 0 з двома знаками після коми.';
-  if (parseDecorationQuantity(draft.quantity) === null)
-    return `Кількість: ціле число від 1 до ${maxQuantity.toLocaleString('uk-UA')}.`;
   return null;
 }
 
@@ -122,10 +103,26 @@ export function includedError(draft: QuoteIncludedDraft): string | null {
     : null;
 }
 
-/** The bold line the client sees under the product name in the PDF; null when nothing is included. */
-export function includedNote(draft: QuoteIncludedDraft): string | null {
-  if (draft.embroidery && draft.print) return 'У ціну виробу включені вишивка та шовкографія';
-  if (draft.embroidery) return 'У ціну виробу включена вишивка';
-  if (draft.print) return 'У ціну виробу включена шовкографія';
-  return null;
+/** «85» or «45,50»: a whole price without kopecks, as in the PDF. */
+export const pieceMoney = (value: number): string =>
+  value.toLocaleString('uk-UA', {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+
+const includedLine = (service: string, price: number | null): string =>
+  price !== null && price > 0
+    ? `У ціну виробу включено ${service}: ${pieceMoney(price)} грн/шт.`
+    : `У ціну виробу включено ${service}`;
+
+/**
+ * The contrast lines the client sees under the product name in the PDF, one per service with its price for one
+ * piece, as the backend writes them (QTE-001 R-38); empty when nothing is included.
+ */
+export function includedNotes(draft: QuoteIncludedDraft): string[] {
+  const { embroidery, print } = includedAmounts(draft);
+  const notes: string[] = [];
+  if (embroidery !== null) notes.push(includedLine('вишивку', embroidery));
+  if (print !== null) notes.push(includedLine('шовкографію', print));
+  return notes;
 }

@@ -64,6 +64,39 @@ vi.mock('@admin/deals/data-access', () => ({
   useSaveDealStagesMutation: () => [fixture.saveStages, { isLoading: false }],
 }));
 
+vi.mock('@admin/quotes/data-access', () => ({
+  useSearchQuoteCatalogQuery: () => ({
+    data: {
+      items: [{ productId: 11, name: 'Куртка «Верде»', code: '0123', season: 'Зима' }],
+    },
+    isFetching: false,
+    isError: false,
+  }),
+  useListQuotesQuery: () => ({
+    data: {
+      items: [
+        { id: 47, number: '47-9-2026', kind: 'Request', internalName: 'Куртки' },
+        { id: 48, number: '48-9-2026', kind: 'Introduction', internalName: 'Каталог' },
+      ],
+    },
+    isFetching: false,
+    isError: false,
+  }),
+  useGetQuoteQuery: (id: number, options: { skip: boolean }) => ({
+    currentData: options.skip
+      ? undefined
+      : {
+          id,
+          items: [
+            { id: 1, name: 'Куртка «Верде»', code: '0123' },
+            { id: 2, name: 'Шапка', code: null },
+          ],
+        },
+    isFetching: false,
+    isError: false,
+  }),
+}));
+
 vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: (_query: unknown, options: { skip: boolean }) => ({
     data: options.skip
@@ -260,14 +293,10 @@ describe('DealsPage', () => {
     await userEvent.type(screen.getByRole('textbox', { name: /Назва/ }), 'Халати');
     await userEvent.type(screen.getByRole('combobox', { name: /Клієнт/ }), 'Мр');
     await userEvent.click(await screen.findByRole('option', { name: 'ТОВ «Мрія»' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Додати товар' }));
-    await userEvent.type(screen.getByRole('textbox', { name: 'Товар 1' }), 'Халат');
-    const quantity = screen.getByRole('textbox', { name: 'К-сть' });
-    await userEvent.clear(quantity);
-    await userEvent.type(quantity, '3');
-    const price = screen.getByRole('textbox', { name: 'Ціна' });
-    await userEvent.clear(price);
-    await userEvent.type(price, '250,5');
+    await userEvent.click(screen.getByRole('button', { name: 'Додати разовий товар' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Разовий товар 1' }), 'Халат');
+    await userEvent.type(screen.getByRole('textbox', { name: /К-сть/ }), '3');
+    await userEvent.type(screen.getByRole('textbox', { name: /Ціна за од/ }), '250,5');
     await userEvent.click(screen.getByRole('button', { name: 'Створити угоду' }));
 
     await waitFor(() => expect(fixture.createDeal).toHaveBeenCalledTimes(1));
@@ -280,6 +309,76 @@ describe('DealsPage', () => {
       customerId: 'c-1',
       total: 751.5,
       lines: [{ title: 'Халат', sku: null, quantity: 3, price: 250.5 }],
+    });
+  });
+
+  it('takes products from the catalogue and the client’s КП without quantity and price (правка 24)', async () => {
+    fixture.items = [paid];
+    fixture.createDeal.mockReturnValue({ unwrap: () => Promise.resolve({ ...paid, id: 'new-2' }) });
+    renderPage(['view', 'create']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Нова угода' }));
+    await userEvent.type(screen.getByRole('textbox', { name: /Назва/ }), 'Куртки');
+    expect(screen.getByRole('button', { name: 'Додати з КП' })).toBeDisabled();
+    await userEvent.type(screen.getByRole('combobox', { name: /Клієнт/ }), 'Мр');
+    await userEvent.click(await screen.findByRole('option', { name: 'ТОВ «Мрія»' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Додати з каталогу' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Куртка «Верде»/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Готово' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Додати з КП' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Товари з КП' });
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'КП клієнта' }));
+    expect(screen.queryByRole('option', { name: /48-9-2026/ })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('option', { name: /47-9-2026/ }));
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Шапка' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Додати вибрані (1)' }));
+
+    const quantities = screen.getAllByRole('textbox', { name: /К-сть/ }) as HTMLInputElement[];
+    expect(quantities.map((input) => input.value)).toEqual(['', '']);
+    await userEvent.click(screen.getByRole('button', { name: 'Створити угоду' }));
+    expect(fixture.createDeal).not.toHaveBeenCalled();
+
+    const prices = screen.getAllByRole('textbox', { name: /Ціна за од/ });
+    await userEvent.type(quantities[0], '10');
+    await userEvent.type(prices[0], '850');
+    await userEvent.type(quantities[1], '10');
+    await userEvent.type(prices[1], '120');
+    await userEvent.click(screen.getByRole('button', { name: 'Створити угоду' }));
+
+    await waitFor(() => expect(fixture.createDeal).toHaveBeenCalledTimes(1));
+    expect(fixture.createDeal.mock.calls[0][0]).toMatchObject({
+      input: {
+        total: 9700,
+        lines: [
+          { title: 'Куртка «Верде»', sku: '0123', quantity: 10, price: 850 },
+          { title: 'Шапка', sku: null, quantity: 10, price: 120 },
+        ],
+      },
+    });
+  });
+
+  it('keeps the responsible when only the comment changes (правка 27)', async () => {
+    fixture.items = [paid];
+    fixture.detail = {
+      ...detailOf(paid),
+      responsibleUserId: null,
+      responsibleName: 'Коваль Олена',
+    };
+    fixture.editDeal.mockReturnValue({ unwrap: () => Promise.resolve(fixture.detail) });
+    renderPage(['view', 'edit'], '/crm/deals?deal=d1');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Редагувати' }));
+    expect(screen.getByRole('combobox', { name: 'Відповідальний' })).toHaveTextContent(
+      'Олена Коваль',
+    );
+    await userEvent.type(screen.getByRole('textbox', { name: 'Коментар' }), 'Оплата частинами');
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
+
+    await waitFor(() => expect(fixture.editDeal).toHaveBeenCalledTimes(1));
+    expect(fixture.editDeal.mock.calls[0][0]).toMatchObject({
+      input: { responsibleUserId: 5, comment: 'Оплата частинами' },
     });
   });
 

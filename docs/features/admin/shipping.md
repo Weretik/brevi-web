@@ -29,8 +29,9 @@ libs/admin/shipping/
 ├── data-access/src/addresses-api.ts, shipments-api.ts  # create (requestId), update, default, delete
 ├── data-access/src/shipping-response.ts          # contract → model, form → body
 └── feature/src/
-    ├── components/addresses/                     # «Адреси доставки», drawer and its hook
-    ├── components/shipments/                     # CustomerShipments tab, section, table, «Оновити статус», drawer and its hook
+    ├── components/addresses/                     # «Адреси доставки» and its drawer
+    ├── components/shipments/                     # CustomerShipments tab, section, table, «Оновити статус», drawer
+    ├── hooks/                                    # controllers of the address and waybill drawers
     ├── pages/                                    # «Нова пошта» page and its status panel
     └── shipping.routes.tsx                       # /admin/nova-poshta
 apps/admin-react/src/app/router/{navigation/legacy-menu-admin.ts,routes/admin-route-definitions.tsx}   # menu item, route
@@ -43,5 +44,7 @@ apps/admin-react/src/app/slots/counterparties/use-counterparty-card-access.ts   
 
 - `feature/src/components/shipments/customer-shipments.component.test.tsx`: addresses and rows, filter, «Додати ТТН» waits for an address, not-connected warning, create with `requestId`, controls hidden without the right.
 - `feature/src/pages/nova-poshta-settings.component.test.tsx`: problems only, the last run.
-- `data-access/src/shipping-response.unit.test.ts`, `model/src/address-form.test.ts`, `model/src/shipment-form.test.ts`, `model/src/shipment-format.test.ts`.
+- `feature/src/hooks/use-address-editor.unit.test.ts`: empty fields are not sent, a retried «Додати адресу» keeps its `requestId`, edit, «Зробити основною», delete and its error.
+- `feature/src/hooks/use-shipment-editor.unit.test.ts`: a new waybill starts with the default address, a wrong number is refused, edit keeps the matching address, delete and its error.
+- `data-access/src/shipping-response.unit.test.ts`, `model/src/address-form.unit.test.ts`, `model/src/shipment-form.unit.test.ts`, `model/src/shipment-format.unit.test.ts`.
 - `libs/admin/counterparties/feature/src/pages/customers/customer-detail-page.component.test.tsx` and `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts`: the tab and the menu item.

@@ -21,6 +21,7 @@ import type { ItemDescription, ProductionItem } from '../entities/orders/product
 const item = (extra: Partial<ProductionItem> = {}): ProductionItem =>
   ({
     id: 1,
+    fabricCode: 'FAB-059',
     fabricName: 'Грета',
     dueDate: '2027-01-06',
     applications: [],
@@ -78,7 +79,7 @@ describe('print sheet formatting', () => {
     expect(formatSheetRate(94.5)).toBe('94,50 грн/шт.');
   });
 
-  it('joins fabric name, composition and density, leaving out what is missing', () => {
+  it('joins fabric name, composition and density on one line, leaving out what is missing', () => {
     expect(formatSheetFabric(item())).toBe('Грета · 100% бавовна · 245 г/м²');
     const bare = item();
     bare.description = {
@@ -91,35 +92,32 @@ describe('print sheet formatting', () => {
 });
 
 describe('print sheet rows', () => {
-  it('builds the composition rows', () => {
+  it('builds one row per colour and layer with the unit', () => {
     const rows = compositionRows(item());
     expect(rows[0]).toEqual({
       purpose: 'Верх',
-      material: 'FAB-059 Темно-сірий',
-      norm: '1,45 м',
+      material: 'FAB-059\nТемно-сірий',
+      norm: '1,45 м на виріб',
       plan: '43,5 м',
     });
     expect(rows[1]).toEqual({ purpose: 'Фліс', material: '—', norm: '—', plan: '—' });
   });
 
-  it('remarks an unconfirmed composition and a past due date', () => {
-    expect(sheetRemarks(item(), '2026-12-09')).toEqual([]);
-    expect(sheetRemarks(item(), '2027-02-01')).toEqual(['Термін виконання минув.']);
+  it('remarks only an unconfirmed composition; a past due date is not printed', () => {
+    expect(sheetRemarks(item({ dueDate: '2020-01-01' }))).toEqual([]);
     const unconfirmed = item();
     unconfirmed.description = {
       ...(unconfirmed.description as ItemDescription),
       compositionConfirmed: false,
     };
-    expect(sheetRemarks(unconfirmed, '2026-12-09')).toEqual([
-      'Склад збереженого КП не підтверджено.',
-    ]);
+    expect(sheetRemarks(unconfirmed)).toEqual(['Склад збереженого КП не підтверджено.']);
   });
 
-  it('gives an empty application row when there is none', () => {
-    expect(applicationRows(item())).toEqual([{ logo: '—', kind: '—' }]);
+  it('gives one «Не зазначено» row when there is no application', () => {
+    expect(applicationRows(item())).toEqual([{ logo: '', kind: 'Не зазначено' }]);
   });
 
-  it('lists applications as logo and kind', () => {
+  it('lists each application exactly as saved: the logo and «kind · place · colour»', () => {
     const rows = applicationRows(
       item({
         applications: [
@@ -132,10 +130,22 @@ describe('print sheet rows', () => {
             embroideryNumber: 'ВШ-0042',
             embroidery: null,
           },
+          {
+            kind: 'Print',
+            place: 'Спина',
+            description: 'Шовкографія / ДТФ (Астрая)',
+            color: 'Білий',
+            embroideryCalculationId: null,
+            embroideryNumber: null,
+            embroidery: null,
+          },
         ],
       }),
     );
-    expect(rows).toEqual([{ logo: 'ВШ-0042 — Фортуна', kind: 'Вишивка · Кишеня' }]);
+    expect(rows).toEqual([
+      { logo: 'ВШ-0042 — Фортуна', kind: 'Вишивка · Кишеня' },
+      { logo: 'Шовкографія / ДТФ (Астрая)', kind: 'Друк · Спина · Білий' },
+    ]);
   });
 });
 

@@ -76,9 +76,8 @@ const item = (value: Schemas['QuoteItemResponse']): QuoteItem => ({
   decoration: value.decoration
     ? {
         kind: value.decoration.kind as QuoteDecorationKind,
-        quantity: value.decoration.quantity,
+        quantity: value.decoration.quantity ?? null,
         unitPrice: value.decoration.unitPrice,
-        total: value.decoration.total,
       }
     : null,
   included: value.included

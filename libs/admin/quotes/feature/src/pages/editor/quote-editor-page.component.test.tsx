@@ -335,15 +335,17 @@ describe('КП editor', () => {
     expect(field).toHaveValue('Новий постачальник');
   });
 
-  it('adds a «Вишивка або нанесення» row with a typed price and quantity and saves it', async () => {
+  it('adds a «Вишивка або нанесення» row with only a piece price and saves it', async () => {
     api.save.mockResolvedValue(quote);
     renderEditor();
     fireEvent.click(await screen.findByRole('button', { name: 'Вишивка або нанесення' }));
     const row = await screen.findByLabelText('Позиція 2: Вишивка');
     fireEvent.click(within(row).getByRole('button', { name: 'Нанесення' }));
     fireEvent.change(within(row).getByLabelText(/Ціна за 1 шт/), { target: { value: '45,5' } });
-    fireEvent.change(within(row).getByLabelText(/Кількість/), { target: { value: '50' } });
-    expect(screen.getByLabelText('Позиція 2: Нанесення')).toHaveTextContent('Сума: 2 275,00 грн');
+    const named = screen.getByLabelText('Позиція 2: Нанесення');
+    expect(within(named).queryByLabelText(/Кількість/)).toBeNull();
+    expect(named).toHaveTextContent('Клієнт побачить: 45,50 грн/шт.');
+    expect(named).not.toHaveTextContent('Сума');
 
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
     await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1));
@@ -351,7 +353,7 @@ describe('КП editor', () => {
     expect(sent.draft.items[1]).toMatchObject({
       kind: 'Decoration',
       name: 'Нанесення',
-      decoration: { kind: 'Print', quantity: '50', unitPrice: '45,5' },
+      decoration: { kind: 'Print', unitPrice: '45,5' },
     });
   });
 
@@ -363,7 +365,7 @@ describe('КП editor', () => {
       target: { value: '30' },
     });
     expect(item).toHaveTextContent(
-      'Клієнт побачить під назвою жирний рядок «У ціну виробу включена вишивка» і ціни більші на 30,00 грн за виріб.',
+      'Клієнт побачить під назвою виділений рядок «У ціну виробу включено вишивку: 30 грн/шт.» і ціни більші на 30,00 грн за виріб.',
     );
   });
 

@@ -1,9 +1,8 @@
 import type { QuoteDecorationKind } from '../../entities/items/quote-decoration';
 
-/** The editable «Вишивка або нанесення» row: the typed price of one piece and quantity as text. */
+/** The editable «Вишивка або нанесення» row: the typed price of one piece as text, no quantity. */
 export interface QuoteDecorationDraft {
   readonly kind: QuoteDecorationKind;
-  readonly quantity: string;
   readonly unitPrice: string;
 }
 
