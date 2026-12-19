@@ -14,6 +14,8 @@ export function useCustomerCardAccess(): CustomerCardAccess {
     finance: can('accounting'),
     deals: can('deals'),
     calls: can('calls'),
+    editFiles:
+      session.status === 'authenticated' && canAccess(session.user, 'counterparties', 'edit'),
   };
 }
 

@@ -33,6 +33,8 @@ export interface CustomerCardAccess {
   readonly deals: boolean;
   /** «Дзвінки»: the tab «Дзвінки» (calls from Binotel). */
   readonly calls: boolean;
+  /** «Контрагенти» Edit: add and delete «Файли» of any client (CP-003). */
+  readonly editFiles: boolean;
 }
 
 /** The pages of «Права доступу» a supplier card's tabs follow (CARD-001). */

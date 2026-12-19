@@ -8,7 +8,11 @@ export {
   useSyncCustomersFromKeepinCrmMutation,
   useGetCustomerHistoryQuery,
   useGetCustomerNotesQuery,
+  useGetCustomerFilesQuery,
+  useUploadCustomerFileMutation,
+  useDeleteCustomerFileMutation,
 } from './api/slices/customers.api';
+export { customerFileContentUrl } from './api/customer-files/customer-file-links';
 export {
   useCreateSupplierMutation,
   useDeleteSupplierMutation,

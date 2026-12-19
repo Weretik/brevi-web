@@ -1,4 +1,4 @@
-import type { CustomerChange, CustomerChangeAction } from '../entities/timeline/customer-change';
+import type { CustomerChange, CustomerChangeAction } from '../../entities/timeline/customer-change';
 
 const actions: Readonly<Record<CustomerChangeAction, string>> = {
   Created: 'Створено картку',
@@ -8,6 +8,8 @@ const actions: Readonly<Record<CustomerChangeAction, string>> = {
   ContactChanged: 'Змінено контакт',
   Merged: 'Приєднано дубль',
   MergedInto: 'Об’єднано з клієнтом',
+  FileAdded: 'Додано файл',
+  FileRemoved: 'Видалено файл',
 };
 
 /** The title of a history line: «Змінено контакт «Олена»». */
