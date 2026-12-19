@@ -43,12 +43,14 @@ const draft: ProductionQuoteDraft = {
   number: 'КП-7',
   clientName: 'Школа 5',
   managerName: 'Олена',
+  seesSewingRate: false,
   items: [
     {
       quoteItemId: 11,
       name: 'Куртка',
       modelCode: 'MOD-025',
       norm,
+      season: null,
       options: [
         {
           optionId: 21,
@@ -63,7 +65,7 @@ const draft: ProductionQuoteDraft = {
         },
       ],
     },
-    { quoteItemId: 12, name: 'Жилет', modelCode: null, norm: null, options: [] },
+    { quoteItemId: 12, name: 'Жилет', modelCode: null, norm: null, options: [], season: null },
   ],
   embroideries: [],
 };
