@@ -58,16 +58,16 @@ describe('toSaveQuoteInput', () => {
     expect(input.items[0].options[0]).toMatchObject({ articleId: 5, retail: { manual: null } });
   });
 
-  it('sends a decoration row with its price and quantity, and no price rows', () => {
+  it('sends a decoration row with its piece price only, no quantity and no price rows', () => {
     const row = decorationItemDraft('Print');
     const input = save({
       ...row,
-      decoration: { kind: 'Print', quantity: '50', unitPrice: '45,5' },
+      decoration: { kind: 'Print', unitPrice: '45,5' },
     });
     expect(input.items[0]).toMatchObject({
       kind: 'Decoration',
       options: [],
-      decoration: { kind: 'Print', quantity: 50, unitPrice: 45.5 },
+      decoration: { kind: 'Print', quantity: null, unitPrice: 45.5 },
       included: null,
     });
   });
