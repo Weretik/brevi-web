@@ -8,6 +8,7 @@ export {
   useSyncCustomersFromKeepinCrmMutation,
   useGetCustomerHistoryQuery,
   useGetCustomerNotesQuery,
+  useAddCustomerNoteMutation,
 } from './api/slices/customers.api';
 export {
   useCreateSupplierMutation,

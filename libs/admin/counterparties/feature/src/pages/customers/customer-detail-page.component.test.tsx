@@ -29,6 +29,7 @@ const fixture = vi.hoisted(() => ({
   },
   stale: false,
   revise: vi.fn(),
+  addNote: vi.fn(),
   refetch: vi.fn(),
   quoteQueries: [] as unknown[],
 }));
@@ -43,6 +44,7 @@ vi.mock('@admin/counterparties/data-access', () => ({
   }),
   useReviseCustomerMutation: () => [fixture.revise, { isLoading: false }],
   useSaveCustomerContactMutation: () => [vi.fn(), { isLoading: false }],
+  useAddCustomerNoteMutation: () => [fixture.addNote, { isLoading: false }],
   useMergeCustomersMutation: () => [vi.fn(), { isLoading: false }],
   useListCustomersQuery: () => ({ data: undefined, isLoading: false }),
   useGetCustomerHistoryQuery: () => ({
@@ -112,6 +114,26 @@ vi.mock('@admin/quotes/data-access', () => ({
       isError: false,
     };
   },
+}));
+vi.mock('@admin/deals/data-access', () => ({
+  useGetDealsQuery: () => ({
+    data: { items: [], total: 3, totals: [{ currency: 'UAH', count: 3, amount: 12000 }] },
+  }),
+}));
+vi.mock('@admin/accounting/data-access', () => ({
+  useGetFinanceTransactionsQuery: (params: { scope: string }) => ({
+    data: {
+      items: [],
+      totals: [
+        {
+          currency: 'UAH',
+          incomeMinor: params.scope === 'Current' ? 500000 : 200000,
+          expenseMinor: 0,
+          differenceMinor: 0,
+        },
+      ],
+    },
+  }),
 }));
 vi.mock('@admin/production/data-access', () => ({
   useGetProductionOrdersQuery: () => ({ data: { items: [], total: 3 } }),
@@ -271,6 +293,31 @@ describe('client card (CARD-001)', () => {
     expect(screen.getByText('Старе')).toBeInTheDocument();
     expect(screen.getByText('Перенесено з KeepinCRM')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Період' })).not.toBeInTheDocument();
+  });
+
+  it('counts the deals against the payments in «Фінанси» (правка 19.12)', () => {
+    openCard(all, '?tab=finance');
+    const strip = screen.getByText('Борг').closest('div')?.parentElement as HTMLElement;
+    expect(within(strip).getByText(/5\s000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/12\s000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/7\s000,00/)).toBeInTheDocument();
+  });
+
+  it('adds a note with one request id per attempt (правка 19.12)', async () => {
+    fixture.addNote.mockReturnValue({ unwrap: () => Promise.resolve(fixture.customer) });
+    openCard(noRights, '?tab=notes');
+    fireEvent.change(screen.getByLabelText('Нова нотатка'), {
+      target: { value: ' Дзвонили, чекають КП ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Додати нотатку' }));
+    expect(fixture.addNote).toHaveBeenCalledWith(
+      expect.objectContaining({
+        customerId: fixture.customer.publicId,
+        text: 'Дзвонили, чекають КП',
+        requestId: expect.any(String),
+      }),
+    );
+    expect(await screen.findByLabelText('Нова нотатка')).toHaveValue('');
   });
 
   it('opens «Нотатки» with the notes from KeepinCRM even without other rights (CP-002)', () => {

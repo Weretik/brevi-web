@@ -27,4 +27,5 @@ export const {
   useSyncCustomersFromKeepinCrmMutation,
   useGetCustomerHistoryQuery,
   useGetCustomerNotesQuery,
+  useAddCustomerNoteMutation,
 } = customersApi;

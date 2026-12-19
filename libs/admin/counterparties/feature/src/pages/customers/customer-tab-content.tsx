@@ -1,4 +1,3 @@
-import { CounterpartyFinance } from '@admin/accounting/feature';
 import { CustomerDeals } from '@admin/deals/feature';
 import { CustomerEmbroidery } from '@admin/embroidery/feature';
 import { CustomerProductionOrders } from '@admin/production/feature';
@@ -6,6 +5,7 @@ import { CustomerQuotes } from '@admin/quotes/feature';
 import { CustomerTasks } from '@admin/tasks/feature';
 import { CustomerCalls } from '@admin/telephony/feature';
 
+import { CustomerFinanceTab } from '../../components/customer-finance/customer-finance-tab';
 import { CustomerHistory } from '../../components/customer-timeline/customer-history';
 import { CustomerNotes } from '../../components/customer-timeline/customer-notes';
 
@@ -15,12 +15,15 @@ interface Props {
   tab: CustomerTab;
   customerPublicId: string;
   customerName: string;
+  /** «Угоди» is open to the user: «Фінанси» then counts the deals against the payments. */
+  canSeeDeals: boolean;
   from?: string;
   to?: string;
 }
 
 /** The list tabs of a client card; «Огляд» is rendered by the page itself. */
-export function CustomerTabContent({ tab, customerPublicId: id, customerName, from, to }: Props) {
+export function CustomerTabContent(props: Props) {
+  const { tab, customerPublicId: id, customerName, canSeeDeals, from, to } = props;
   switch (tab) {
     case 'quotes':
       return <CustomerQuotes customerPublicId={id} from={from} to={to} />;
@@ -35,7 +38,7 @@ export function CustomerTabContent({ tab, customerPublicId: id, customerName, fr
     case 'calls':
       return <CustomerCalls customerPublicId={id} />;
     case 'finance':
-      return <CounterpartyFinance kind="Client" id={id} />;
+      return <CustomerFinanceTab customerPublicId={id} canSeeDeals={canSeeDeals} />;
     case 'notes':
       return <CustomerNotes customerPublicId={id} />;
     case 'history':

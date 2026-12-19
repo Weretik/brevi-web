@@ -35,6 +35,11 @@ export const mapDealsPage = (value: Schemas['DealsPageDto']): DealsPage => ({
   page: value.page,
   pageSize: value.pageSize,
   total: value.total,
+  totals: value.totals.map((total) => ({
+    currency: total.currency,
+    count: total.count,
+    amount: total.amount,
+  })),
 });
 
 const mapDealLine = (value: Schemas['DealLineDto']): DealLine => ({

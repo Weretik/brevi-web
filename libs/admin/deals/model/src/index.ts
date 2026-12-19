@@ -1,4 +1,5 @@
 export type {
+  DealCurrencyTotal,
   DealDetail,
   DealLine,
   DealInput,
@@ -33,7 +34,9 @@ export {
   emptyDealLine,
   validateDealForm,
 } from './deal-form';
+export type { DealBalance } from './deal-sums';
 export {
+  dealBalance,
   dealFormRetroBonus,
   dealFormSalaryBase,
   dealFormTotal,

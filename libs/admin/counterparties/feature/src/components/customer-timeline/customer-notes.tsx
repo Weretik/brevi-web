@@ -3,6 +3,7 @@ import { formatCardMoment } from '@admin/counterparties/model';
 import { CardSection } from '@admin/shared/ui';
 import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 
+import { CustomerNoteForm } from './customer-note-form';
 import { customerError } from '../../errors/customer-error';
 
 import type { CustomerNote } from '@admin/counterparties/model';
@@ -16,12 +17,16 @@ function caption(note: CustomerNote): string {
   return parts.filter(Boolean).join(' · ');
 }
 
-/** «Нотатки» of a client card (CP-002): KeepinCRM comments, notes and extra fields, newest first. */
+/**
+ * «Нотатки» of a client card (CP-002): «Додати нотатку», then the notes written in Brevi and the
+ * KeepinCRM comments, notes and extra fields, newest first, each with its date and author.
+ */
 export function CustomerNotes({ customerPublicId }: { customerPublicId: string }) {
   const query = useGetCustomerNotesQuery(customerPublicId);
   const notes = query.currentData;
   return (
     <CardSection title="Нотатки">
+      <CustomerNoteForm customerPublicId={customerPublicId} />
       {query.isFetching && !notes && <CircularProgress aria-label="Завантаження нотаток" />}
       {query.error && <Alert severity="error">{customerError(query.error)}</Alert>}
       {notes && notes.length === 0 && (
