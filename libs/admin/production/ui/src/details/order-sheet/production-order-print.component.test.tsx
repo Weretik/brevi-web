@@ -52,6 +52,7 @@ const order = {
   orderDate: '2026-12-09',
   comment: null,
   items: [item(1), item(2)],
+  permissions: { seesSewingRate: true },
 } as ProductionOrder;
 
 const render_ = (mode: 'plain' | 'passport', source = () => null as never) =>
@@ -77,6 +78,22 @@ describe('ProductionOrderPrint', () => {
     expect(screen.getAllByText('Збережена комплектація · MOD-061')).toHaveLength(2);
     expect(screen.getAllByText('Склад збереженого КП не підтверджено.')).toHaveLength(2);
     expect(screen.getAllByText('94,50 грн/шт.')).toHaveLength(2);
+  });
+
+  it('writes «Не вказано» for a season and a rate the model card does not have, never a zero', () => {
+    const empty = item(1, { sewingRate: null });
+    empty.description = { ...empty.description!, season: null };
+    render(
+      <ProductionOrderPrint
+        order={{ ...order, items: [empty] }}
+        mode="plain"
+        passportPages={() => null as never}
+        printedAt={new Date(2026, 11, 9, 14, 31)}
+        today="2026-12-09"
+      />,
+    );
+    expect(screen.getAllByText('Не вказано')).toHaveLength(2);
+    expect(screen.queryByText(/0,00 грн/)).toBeNull();
   });
 
   it('adds the passport pages after the sheet of an item and names a model without one', () => {

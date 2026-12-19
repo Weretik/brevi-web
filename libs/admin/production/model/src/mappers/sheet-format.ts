@@ -23,9 +23,12 @@ const money = new Intl.NumberFormat('uk-UA', {
 
 export const formatSheetQuantity = (quantity: number) => `${amount.format(quantity)} шт.`;
 
-/** «94,50 грн/шт.»; «—» when the person may not see it or it is not set. */
-export const formatSheetRate = (rate: number | null) =>
-  rate === null ? '—' : `${money.format(rate)} грн/шт.`;
+/** Written on the form when the model card has no season or rate: never a zero or a blank. */
+export const NOT_SET = 'Не вказано';
+
+/** «94,50 грн/шт.»; «Не вказано» when no rate is set; «—» when the person may not see it. */
+export const formatSheetRate = (rate: number | null, visible = true) =>
+  !visible ? '—' : rate === null ? NOT_SET : `${money.format(rate)} грн/шт.`;
 
 const unitLabels: Record<string, string> = {
   Metre: 'м',
