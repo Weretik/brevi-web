@@ -3,9 +3,9 @@ import { ReferenceFormSection } from '@admin/references/ui';
 import { Box, Stack, TextField } from '@mui/material';
 
 import { DealCustomerField } from './deal-customer-field';
-import { DealLinesEditor } from './deal-lines-editor';
 import { DealResponsibleField } from './deal-responsible-field';
 import { DealStageFields } from './deal-stage-fields';
+import { DealLinesEditor } from '../lines/deal-lines-editor';
 
 import type { DealEditor } from '../editor/use-deal-editor';
 import type { DealFormValues } from '@admin/deals/model';
@@ -59,6 +59,7 @@ export function DealFormFields({ editor }: { editor: DealEditor }) {
         <DealLinesEditor
           lines={values.lines}
           currency={values.currency}
+          customerId={values.customer?.publicId ?? null}
           error={errors.lines}
           disabled={saving}
           onChange={(lines) => set({ lines })}

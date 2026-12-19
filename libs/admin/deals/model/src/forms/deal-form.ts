@@ -1,6 +1,8 @@
+import { savedDealLine } from './deal-lines';
+import { matchDealResponsible } from './deal-responsible';
 import { dealFormRetroBonus, dealFormTotal, parseDealNumber } from './deal-sums';
 
-import type { DealDetail, DealInput } from './deal';
+import type { DealDetail, DealInput, DealResponsibleOption } from '../entities/deal';
 
 /** A client chosen in the form: from «Клієнти», or the name of an imported deal without a client. */
 export interface DealCustomerOption {
@@ -11,6 +13,8 @@ export interface DealCustomerOption {
 export interface DealFormLine {
   /** Stable React key of the row; never sent. */
   key: string;
+  /** `catalog`: a product of the catalogue or a КП, its name fixed; `custom`: «Разовий товар». */
+  kind: 'catalog' | 'custom';
   title: string;
   sku: string;
   quantity: string;
@@ -47,13 +51,6 @@ export type DealFormErrors = Partial<
   Record<'title' | 'customer' | 'total' | 'currency' | 'retroBonus' | 'closedOn' | 'lines', string>
 >;
 
-let lineSeed = 0;
-
-export function emptyDealLine(): DealFormLine {
-  lineSeed += 1;
-  return { key: `line-${lineSeed}`, title: '', sku: '', quantity: '1', price: '0' };
-}
-
 /** Kyiv day of a moment as `yyyy-mm-dd`. */
 export function kyivDay(moment: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date(moment));
@@ -81,15 +78,24 @@ export function emptyDealForm(customer: DealCustomerOption | null = null): DealF
   };
 }
 
-export function dealFormFromDetail(deal: DealDetail): DealFormValues {
+/**
+ * The form of a saved deal. The saved responsible stays chosen; an imported name that matched no
+ * employee chooses the only employee with that name (правка 27), so saving does not drop it.
+ */
+export function dealFormFromDetail(
+  deal: DealDetail,
+  responsibles: readonly DealResponsibleOption[] = [],
+): DealFormValues {
+  const responsibleUserId =
+    deal.responsibleUserId ?? matchDealResponsible(deal.responsibleName, responsibles);
   const openedOn = kyivDay(deal.openedAt);
   const closedOn = deal.closedAt ? kyivDay(deal.closedAt) : '';
   return {
     title: deal.title,
     customer: deal.customerId ? { publicId: deal.customerId, name: deal.customerName ?? '' } : null,
     unlinkedCustomerName: deal.customerId ? null : deal.customerName,
-    responsibleUserId: deal.responsibleUserId,
-    unlinkedResponsibleName: deal.responsibleUserId ? null : deal.responsibleName,
+    responsibleUserId,
+    unlinkedResponsibleName: responsibleUserId ? null : deal.responsibleName,
     funnelName: deal.funnelName ?? '',
     stageName: deal.stageName ?? '',
     total: String(deal.total),
@@ -100,13 +106,7 @@ export function dealFormFromDetail(deal: DealDetail): DealFormValues {
     openedOn,
     closedOn,
     saved: { openedAt: deal.openedAt, openedOn, closedAt: deal.closedAt, closedOn },
-    lines: deal.lines.map((line) => ({
-      ...emptyDealLine(),
-      title: line.title,
-      sku: line.sku ?? '',
-      quantity: String(line.quantity),
-      price: String(line.price),
-    })),
+    lines: deal.lines.map(savedDealLine),
   };
 }
 
@@ -135,7 +135,7 @@ export function validateDealForm(
     errors.closedOn = 'Дата закриття не може бути раніше дати відкриття.';
   if (values.lines.some((line) => !line.title.trim())) errors.lines = 'Кожен рядок має мати назву.';
   else if (values.lines.some((line) => !notNegative(line.quantity) || !notNegative(line.price)))
-    errors.lines = 'Кількість і ціна в рядках — числа, не менше 0.';
+    errors.lines = 'Вкажіть кількість і ціну в кожному рядку: числа, не менше 0.';
   return errors;
 }
 

@@ -7,7 +7,7 @@
 - **Table:** «Угода» (title and KeepinCRM number), «Клієнт» (a link to the client card; KeepinCRM's name with «клієнта не знайдено в Brevi» when the client is not in Brevi), «Стадія» (with the result), «Сума» with the currency, «Відповідальний», «Створено». Newest first, 50 rows per page from the server.
 - **Filters:** search by title or client (300 ms pause) and the chip «Стадія» with the stages in use (`getDealOptions`) and those seen in the list. Search, stage, page and the open deal live in the URL (`?q=&stage=&page=&deal=`). The filter row has no «Знайдено: N із M» (the server gives no unfiltered total); the pager shows the count.
 - **Side panel:** a row opens the deal in `ReferenceEditorDrawer` (`DealDrawer`), split into blocks: a head with the sum large, the stage, funnel and result; «Клієнт і відповідальний»; «Дати» (створено, закрито, оновлено, № у KeepinCRM); «Товари (N)» with назва, артикул, кількість, ціна, сума and «Разом»; «Коментар». With a retro bonus the head also shows «Ретробонус … · для зарплати …». The description says whether the deal was made in Brevi, came from KeepinCRM or was changed in Brevi. «Редагувати» (right «Редагувати») turns it into the form; «Видалити» (right «Видаляти») asks for a confirmation that warns about records other modules link to the deal (`getDealLinks`), then sends the version.
-- **«Нова угода» and the form:** «Нова угода» (right «Створювати», `?deal=new`) and «Редагувати» use one form: назва, клієнт (active client of «Контрагенти», required; an imported deal without a found client keeps KeepinCRM's name), відповідальний (an active manager or admin of Brevi; an unmatched KeepinCRM name stays until one is chosen), воронка (names in use as suggestions), етап (only from «Етапи угод»; an imported deal may keep its own), результат, dates, товари (к-сть × ціна), сума (of the goods, typed only without goods), валюта, ретробонус (not above the sum) and the read-only «Сума для зарплати», коментар. A new deal keeps one `requestId` per attempt; an edit sends the card's `version` and shows the server's 409 text.
+- **«Нова угода» and the form:** «Нова угода» (right «Створювати», `?deal=new`) and «Редагувати» use one form: назва, клієнт (active client of «Контрагенти», required; an imported deal without a found client keeps KeepinCRM's name), відповідальний (an active manager or admin of Brevi; the form opens with the saved employee, and an imported KeepinCRM name opens with the only employee of the same words, so changing only the comment, goods or price keeps it; an unmatched name stays until one is chosen), воронка (names in use as suggestions), етап (only from «Етапи угод»; an imported deal may keep its own), результат, dates, товари (правка 24: «Додати з каталогу» searches sewing models or PPE of the catalogue, «Додати з КП» offers the saved КП «під запит» of the chosen client and takes only the ticked products, «Додати разовий товар» is a name typed by hand; a catalogue or КП product keeps its name and code, its quantity and price always start empty and must be typed, the КП is not changed), сума (Σ к-сть × ціна of the goods, typed only without goods), валюта, ретробонус (not above the sum) and the read-only «Сума для зарплати», коментар. A new deal keeps one `requestId` per attempt; an edit sends the card's `version` and shows the server's 409 text.
 - **«Етапи угод»:** a button on the page (right «Редагувати») opens the list in a side panel: rename, up, down, remove, «Додати етап»; a name twice is refused; «Зберегти» sends the whole list. Deals keep their stage when it is removed.
 - **«Оновити з KeepinCRM»:** only with «Редагувати»; locked while running; then the line «Отримано N: додано N, оновлено N, без змін N, клієнта не знайдено N.» (with «Пропущено N: » and the first three reasons, the rest as «і ще N», when deals were skipped) and the list refreshes. On 409 (another import runs) or 503 (KeepinCRM failed, nothing changed) the server's text is shown.
 - **Empty:** with no deal yet the page says how to make one or bring them from KeepinCRM and shows the import button to those who may press it.
@@ -28,12 +28,14 @@ flowchart LR
 
 ```text
 libs/admin/deals/
-├── model/src/deal.ts                         # deal, line, page, query, import result, options, input
-├── model/src/deal-form.ts                    # form values, checks (retro bonus), form → input
-├── model/src/deal-sums.ts                    # line and deal sums (к-сть × ціна), retro bonus, salary sum
-├── model/src/deal-result.ts                  # results in Ukrainian
-├── model/src/deal-query.ts                   # URL ↔ query, 50 per page, stages seen so far
-├── model/src/deal-format.ts                  # sums, quantities, Kyiv dates, the import result line
+├── model/src/entities/deal.ts                # deal, line, page, query, import result, options, input
+├── model/src/entities/deal-result.ts         # results in Ukrainian
+├── model/src/entities/deal-query.ts          # URL ↔ query, 50 per page, stages seen so far
+├── model/src/entities/deal-format.ts         # sums, quantities, Kyiv dates, the import result line
+├── model/src/forms/deal-form.ts              # form values, checks (retro bonus), form → input
+├── model/src/forms/deal-lines.ts             # catalogue/КП product and one-off lines, saved lines
+├── model/src/forms/deal-responsible.ts       # an imported responsible name → the only employee with it
+├── model/src/forms/deal-sums.ts              # line and deal sums (к-сть × ціна), retro bonus, salary sum
 ├── data-access/src/deals-api.ts              # list, card, options, create (requestId), edit and delete (version), links, stages, import
 ├── data-access/src/deals-response.ts         # contract → model
 └── feature/src/
@@ -41,7 +43,9 @@ libs/admin/deals/
     ├── components/list/                                     # table, client cell, stage chip, client card tab with «Нова угода»
     ├── components/card/                                     # card blocks: head, facts, lines
     ├── components/editor/                                   # DealDrawer, use-deal-editor (view/edit/new, requestId), client search
-    ├── components/form/                                     # form fields, stage block (stage select), lines editor, client, responsible and funnel fields
+    ├── components/form/                                     # form fields, stage block (stage select), client, responsible and funnel fields
+    ├── components/lines/                                    # lines editor and one line row (catalogue/КП or one-off)
+    ├── components/pickers/                                  # «Додати з каталогу» and «Додати з КП» dialogs and their hooks (quotes data-access)
     ├── components/delete/                                   # «Видалити»: hook (links, version) and the confirmation
     ├── components/stages/                                   # «Етапи угод»: hook (rows, duplicate check, save) and the side panel
     ├── components/import/                                   # import hook (mutation and texts), the empty view
@@ -55,7 +59,7 @@ apps/admin-react/src/app/slots/counterparties/use-counterparty-card-access.ts   
 
 `npx nx test admin-deals-feature`, `admin-deals-data-access`, `admin-deals-model`:
 
-- `feature/src/pages/deals-page.component.test.tsx`: list, missing client note, empty view, import button by right, pending lock, result line, server error text, stage and search, side panel, load error, «Нова угода» with goods and `requestId`, the button by right, edit with the version, stage and employee selects and retro bonus, delete with the links warning, «Етапи угод», buttons by right.
+- `feature/src/pages/deals-page.component.test.tsx`: list, missing client note, empty view, import button by right, pending lock, result line, server error text, stage and search, side panel, load error, «Нова угода» with a one-off product and `requestId`, products from the catalogue and the client's КП with empty quantity and price, the responsible kept when only the comment changes, the button by right, edit with the version, stage and employee selects and retro bonus, delete with the links warning, «Етапи угод», buttons by right.
 - `feature/src/pages/use-deals-page.unit.test.tsx` (URL ↔ query, search pause) and `feature/src/components/import/use-deals-import.unit.test.ts` (one import at a time, result line, server text on 409/503).
 - `feature/src/components/list/customer-deals.component.test.tsx`: the client card tab, «Нова угода» with the client chosen, the button by right on `deals`.
 - `data-access/src/deals-response.unit.test.ts`, `model/src/deal-query.test.ts`, `model/src/deal-format.test.ts`, `model/src/deal-form.test.ts`, `model/src/deal-sums.test.ts`, `model/src/deal-result.test.ts`.

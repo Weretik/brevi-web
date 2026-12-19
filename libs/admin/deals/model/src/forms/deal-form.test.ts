@@ -4,11 +4,11 @@ import {
   dealFormFromDetail,
   dealInputFromForm,
   emptyDealForm,
-  emptyDealLine,
   validateDealForm,
 } from './deal-form';
+import { emptyDealLine } from './deal-lines';
 
-import type { DealDetail } from './deal';
+import type { DealDetail } from '../entities/deal';
 
 const client = { publicId: 'c-1', name: 'ТОВ «Мрія»' };
 
@@ -73,7 +73,7 @@ describe('deal form', () => {
         },
         true,
       ).lines,
-    ).toBe('Кількість і ціна в рядках — числа, не менше 0.');
+    ).toBe('Вкажіть кількість і ціну в кожному рядку: числа, не менше 0.');
   });
 
   it('opens an imported deal without a client and keeps its saved date untouched', () => {
@@ -121,6 +121,17 @@ describe('deal form', () => {
       responsibleUserId: 5,
       unlinkedResponsibleName: null,
       retroBonus: '20',
+    });
+  });
+
+  it('keeps the saved responsible and links an imported name to its employee (правка 27)', () => {
+    const staff = [{ id: 9, name: 'Олена' }];
+    expect(dealFormFromDetail({ ...detail, responsibleUserId: 4 }, staff).responsibleUserId).toBe(
+      4,
+    );
+    expect(dealFormFromDetail(detail, staff)).toMatchObject({
+      responsibleUserId: 9,
+      unlinkedResponsibleName: null,
     });
   });
 });

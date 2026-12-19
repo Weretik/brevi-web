@@ -11,30 +11,37 @@ export type {
   DealsPage,
   DealsQuery,
   DealSummary,
-} from './deal';
+} from './entities/deal';
 export {
   describeDealsImport,
   formatDealDate,
   formatDealMoney,
   formatDealQuantity,
   formatDealTime,
-} from './deal-format';
+} from './entities/deal-format';
 export {
   dealsPageSize,
   dealsQueryFromParams,
   dealsQueryIsFiltered,
   dealsQueryToParams,
   mergeDealStages,
-} from './deal-query';
-export type { DealCustomerOption, DealFormErrors, DealFormLine, DealFormValues } from './deal-form';
+} from './entities/deal-query';
+export type {
+  DealCustomerOption,
+  DealFormErrors,
+  DealFormLine,
+  DealFormValues,
+} from './forms/deal-form';
 export {
   dealFormFromDetail,
   dealInputFromForm,
   emptyDealForm,
-  emptyDealLine,
   validateDealForm,
-} from './deal-form';
-export type { DealBalance } from './deal-sums';
+} from './forms/deal-form';
+export type { DealProductChoice } from './forms/deal-lines';
+export { emptyDealLine, productDealLine } from './forms/deal-lines';
+export { matchDealResponsible } from './forms/deal-responsible';
+export type { DealBalance } from './forms/deal-sums';
 export {
   dealBalance,
   dealFormRetroBonus,
@@ -42,5 +49,5 @@ export {
   dealFormTotal,
   dealLineSum,
   parseDealNumber,
-} from './deal-sums';
-export { dealResultLabel, dealResults } from './deal-result';
+} from './forms/deal-sums';
+export { dealResultLabel, dealResults } from './entities/deal-result';

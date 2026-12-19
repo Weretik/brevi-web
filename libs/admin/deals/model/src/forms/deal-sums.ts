@@ -1,5 +1,5 @@
-import type { DealCurrencyTotal } from './deal';
 import type { DealFormLine, DealFormValues } from './deal-form';
+import type { DealCurrencyTotal } from '../entities/deal';
 
 /** A typed number: a comma works as the decimal point; NaN when it is not a number. */
 export function parseDealNumber(text: string): number {
