@@ -32,7 +32,9 @@ const summary = {
 
 describe('deals responses', () => {
   it('maps a page of deals', () => {
-    expect(mapDealsPage({ items: [summary], page: 2, pageSize: 50, total: 51 })).toEqual({
+    expect(
+      mapDealsPage({ items: [summary], page: 2, pageSize: 50, total: 51, totals: [] }),
+    ).toEqual({
       items: [summary],
       page: 2,
       pageSize: 50,
