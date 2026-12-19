@@ -7,13 +7,12 @@ export type * from './forms/editor/quote-decoration-draft';
 export {
   decorationError,
   decorationItemDraft,
-  decorationTotal,
   emptyIncludedDraft,
   includedAmounts,
   includedError,
-  includedNote,
+  includedNotes,
   includedPerUnit,
-  parseDecorationQuantity,
+  pieceMoney,
 } from './mappers/editor/draft/quote-decoration-draft';
 export type * from './entities/items/quote-catalog';
 export type * from './forms/editor/quote-draft';

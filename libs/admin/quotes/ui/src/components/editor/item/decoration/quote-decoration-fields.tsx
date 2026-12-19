@@ -1,4 +1,4 @@
-import { decorationTotal, formatQuotePrice, quoteDecorationKindLabels } from '@admin/quotes/model';
+import { parseQuotePrice, pieceMoney, quoteDecorationKindLabels } from '@admin/quotes/model';
 import {
   InputAdornment,
   Stack,
@@ -13,8 +13,8 @@ import type { QuoteDecorationKind, QuoteItemDraft } from '@admin/quotes/model';
 const kinds: readonly QuoteDecorationKind[] = ['Embroidery', 'Print'];
 
 /**
- * «Вишивка або нанесення» as a row of its own (QTE-001 R-36): what it is, the price of one piece typed by the
- * manager and the quantity; the client sees the sum.
+ * «Вишивка або нанесення» as a row of its own (QTE-001 R-37): what it is and the price of one piece typed by the
+ * manager. No quantity and no sum: the client sees the service and «… грн/шт.», and the row adds nothing to the КП.
  */
 export function QuoteDecorationFields({
   item,
@@ -25,10 +25,9 @@ export function QuoteDecorationFields({
 }) {
   const decoration = item.decoration ?? {
     kind: 'Embroidery' as const,
-    quantity: '',
     unitPrice: '',
   };
-  const total = decorationTotal(decoration);
+  const price = parseQuotePrice(decoration.unitPrice);
   const change = (patch: Partial<typeof decoration>) => {
     const next = { ...decoration, ...patch };
     onChange({ decoration: next, name: quoteDecorationKindLabels[next.kind] });
@@ -63,20 +62,10 @@ export function QuoteDecorationFields({
         }}
         sx={{ width: { sm: 160 } }}
       />
-      <TextField
-        size="small"
-        required
-        label="Кількість"
-        value={decoration.quantity}
-        onChange={(event) => change({ quantity: event.target.value })}
-        slotProps={{
-          htmlInput: { inputMode: 'numeric', maxLength: 9 },
-          input: { endAdornment: <InputAdornment position="end">шт.</InputAdornment> },
-        }}
-        sx={{ width: { sm: 140 } }}
-      />
-      <Typography sx={{ fontWeight: 700 }} aria-live="polite">
-        Сума: {total === null ? '—' : `${formatQuotePrice(total)} грн`}
+      <Typography variant="body2" color="text.secondary" aria-live="polite">
+        {price !== null && price > 0
+          ? `Клієнт побачить: ${pieceMoney(price)} грн/шт. Без кількості й суми, у підсумок КП не входить.`
+          : 'Клієнт побачить лише ціну за 1 шт., без кількості й суми.'}
       </Typography>
     </Stack>
   );

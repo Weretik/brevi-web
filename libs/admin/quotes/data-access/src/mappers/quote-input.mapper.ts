@@ -2,7 +2,6 @@ import {
   canIncludeDecoration,
   includedAmounts,
   isFixedPriceKind,
-  parseDecorationQuantity,
   parseQuotePrice,
   quoteTiers,
 } from '@admin/quotes/model';
@@ -47,7 +46,7 @@ const decorationInput = (item: QuoteItemDraft): Schemas['QuoteDecorationInput'] 
   item.kind === 'Decoration' && item.decoration
     ? {
         kind: item.decoration.kind,
-        quantity: parseDecorationQuantity(item.decoration.quantity) ?? 0,
+        quantity: null,
         unitPrice: parseQuotePrice(item.decoration.unitPrice) ?? 0,
       }
     : null;

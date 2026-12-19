@@ -1,7 +1,7 @@
 import {
   canIncludeDecoration,
   formatQuotePrice,
-  includedNote,
+  includedNotes,
   includedPerUnit,
 } from '@admin/quotes/model';
 import {
@@ -27,7 +27,8 @@ const priceKey = (part: Part) => (part === 'embroidery' ? 'embroideryPrice' : 'p
 
 /**
  * «У ціну виробу включено» (QTE-001 R-37): embroidery or print in the product price. The cost of one piece is added
- * to every price the client sees, and the PDF shows a bold line right under the product name. Nothing for an
+ * to every price the client sees, and the PDF shows a contrast line with the price of one piece right under the
+ * product name, for example «У ціну виробу включено вишивку: 85 грн/шт.». Nothing for an
  * embroidery or decoration row.
  */
 export function QuoteIncludedDecoration({
@@ -41,7 +42,7 @@ export function QuoteIncludedDecoration({
   if (!canIncludeDecoration(item.kind)) return null;
   const change = (patch: Partial<QuoteIncludedDraft>) =>
     onChange({ included: { ...included, ...patch } });
-  const note = includedNote(included);
+  const notes = includedNotes(included);
   const extra = includedPerUnit(included);
   return (
     <Box sx={{ px: 2, pt: 1.5 }} role="group" aria-label="У ціну виробу включено">
@@ -77,9 +78,9 @@ export function QuoteIncludedDecoration({
           </Stack>
         ))}
       </Stack>
-      {note && (
+      {notes.length > 0 && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          Клієнт побачить під назвою жирний рядок «{note}»
+          Клієнт побачить під назвою виділений рядок {notes.map((note) => `«${note}»`).join(', ')}
           {extra > 0
             ? ` і ціни більші на ${formatQuotePrice(extra)} грн за виріб.`
             : '. Ціни не зміняться.'}
