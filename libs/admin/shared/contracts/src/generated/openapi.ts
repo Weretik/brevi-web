@@ -5452,9 +5452,29 @@ export interface paths {
         put?: never;
         /**
          * Create CRM my day task
-         * @description Requires access:my-day (edit). «Моє завдання»: a task whose author and assignee are the signed-in user; it shows in «Мої завдання» and in «Мій день» as `Own`. Giving tasks to others stays «Завдання менеджерам».
+         * @description Requires access:my-day (edit). «Моє завдання»: a task whose author and assignee are the signed-in user, optionally about a client card (`customerPublicId`, правка 19.12 п.54); it shows in «Мої завдання» and in «Мій день» as `Own`. Giving tasks to others stays «Завдання менеджерам».
          */
         post: operations["createCrmMyDayTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/my-day/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit own CRM task
+         * @description Requires access:my-day (edit). «Редагувати» a task whose author and assignee are the signed-in user (client card, правка 19.12 п.54): title, description, due time and client; urgency, steps and status stay. 403 for a task given by somebody else, 409 for a stale `version`.
+         */
+        put: operations["editCrmMyDayTask"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5652,6 +5672,30 @@ export interface paths {
          */
         post: operations["addCounterpartyCustomerNote"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit customer note
+         * @description Admin or Manager (owned clients). Changes the text of a note; the date written and the author stay, «Історія змін» keeps the old and the new text, and the KeepinCRM sync no longer changes it. requestId replays the same payload.
+         */
+        put: operations["editCounterpartyCustomerNote"];
+        post?: never;
+        /**
+         * Delete customer note
+         * @description Action Delete of «Контрагенти»; Admin or Manager (owned clients). Hides the note from the card for good; «Історія змін» keeps its text and the KeepinCRM sync does not bring it back. requestId replays the same answer.
+         */
+        delete: operations["deleteCounterpartyCustomerNote"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8563,6 +8607,8 @@ export interface components {
             /** Format: date-time */
             dueAt: string;
             description: null | string;
+            /** Format: uuid */
+            customerPublicId?: null | string;
         };
         CreatePayrollAdjustmentInput: {
             /** Format: int32 */
@@ -8911,6 +8957,9 @@ export interface components {
             /** Format: date-time */
             writtenAt: null | string;
             authorName: null | string;
+            /** Format: date-time */
+            editedAt: null | string;
+            editedByName: null | string;
         };
         CustomerSummary: {
             /** Format: uuid */
@@ -9105,6 +9154,11 @@ export interface components {
             /** Format: date */
             remindFrom: string;
         };
+        EditCustomerNoteRequest: {
+            /** Format: uuid */
+            requestId: string;
+            text: string;
+        };
         EditDealRequest: {
             /** Format: int32 */
             version: number;
@@ -9145,6 +9199,16 @@ export interface components {
             document: null | string;
             destination: null | string;
             reason: null | string;
+        };
+        EditOwnTaskInput: {
+            /** Format: int32 */
+            version: number;
+            title: string;
+            /** Format: date-time */
+            dueAt: string;
+            description: null | string;
+            /** Format: uuid */
+            customerPublicId: null | string;
         };
         EmbroideryArchiveImportLine: {
             legacyId: string;
@@ -25135,6 +25199,68 @@ export interface operations {
             };
         };
     };
+    editCrmMyDayTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditOwnTaskInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetailResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     createCounterpartyCustomerContact: {
         parameters: {
             query?: never;
@@ -25519,6 +25645,94 @@ export interface operations {
                 "application/json": components["schemas"]["AddCustomerNoteRequest"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    editCounterpartyCustomerNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditCustomerNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteCounterpartyCustomerNote: {
+        parameters: {
+            query: {
+                requestId: string;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
