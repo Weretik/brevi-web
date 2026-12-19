@@ -10,6 +10,7 @@ const labels: Readonly<Record<CustomerTab, string>> = {
   embroidery: 'Розрахунки вишивки',
   deals: 'Угоди',
   calls: 'Дзвінки',
+  shipments: 'Відправки',
   finance: 'Фінанси',
   files: 'Файли',
   notes: 'Нотатки',

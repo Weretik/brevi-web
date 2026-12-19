@@ -13,6 +13,7 @@ const options = {
     finance: false,
     deals: false,
     calls: false,
+    shipments: false,
     editFiles: false,
   }),
   useSupplierCardAccess: () => ({
