@@ -4168,70 +4168,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/accounting/receivables/policy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the start date of client debts
-         * @description Pages access:receivables-settings or access:counterparties. Version 0 while never set.
-         */
-        get: operations["getReceivablesPolicy"];
-        /**
-         * Set or clear the start date of client debts
-         * @description Page access:receivables-settings (edit). Deals and payments before the date leave the client debt.
-         */
-        put: operations["setReceivablesStartDate"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/accounting/receivables/customers/{customerId}/settlement": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the client debt from the start date
-         * @description Page access:counterparties. «Взаєморозрахунки» of a client card in UAH kopecks.
-         */
-        get: operations["getCustomerSettlement"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/accounting/receivables/customers/{customerId}/opening-balance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Enter, change or remove the opening balance of a client
-         * @description Page access:receivables-settings (edit). 0 removes it; it counts only while a start date is set.
-         */
-        put: operations["setCustomerOpeningBalance"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/crm/embroidery/form": {
         parameters: {
             query?: never;
@@ -9024,42 +8960,6 @@ export interface components {
             /** Format: date-time */
             editedAt: null | string;
             editedByName: null | string;
-        };
-        CustomerOpeningBalanceInput: {
-            /** Format: int64 */
-            amountMinor: number;
-            comment: null | string;
-            /** Format: int32 */
-            version: number;
-        };
-        CustomerOpeningBalanceResponse: {
-            /** Format: uuid */
-            customerId: string;
-            /** Format: int64 */
-            amountMinor: number;
-            comment: null | string;
-            enteredBy: null | string;
-            /** Format: date-time */
-            enteredAt: null | string;
-            /** Format: int32 */
-            version: number;
-        };
-        CustomerSettlementResponse: {
-            /** Format: date */
-            startDate: null | string;
-            openingBalance: components["schemas"]["CustomerOpeningBalanceResponse"];
-            /** Format: int32 */
-            dealCount: number;
-            /** Format: int64 */
-            dealsMinor: number;
-            /** Format: int64 */
-            paidMinor: number;
-            /** Format: int64 */
-            remainderMinor: number;
-            /** Format: int32 */
-            leftOutDealCount: number;
-            /** Format: int64 */
-            leftOutDealsMinor: number;
         };
         CustomerSummary: {
             /** Format: uuid */
@@ -14642,21 +14542,6 @@ export interface components {
             wholesale: null | number;
             /** Format: double */
             large: null | number;
-        };
-        ReceivablesPolicyResponse: {
-            /** Format: date */
-            startDate: null | string;
-            /** Format: int32 */
-            version: number;
-            changedBy: null | string;
-            /** Format: date-time */
-            changedAt: null | string;
-        };
-        ReceivablesStartDateInput: {
-            /** Format: date */
-            startDate: null | string;
-            /** Format: int32 */
-            version: number;
         };
         ReceiveFabricInput: {
             /** Format: uuid */
@@ -23441,125 +23326,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinanceHistoryEntryResponse"][];
-                };
-            };
-        };
-    };
-    getReceivablesPolicy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReceivablesPolicyResponse"];
-                };
-            };
-        };
-    };
-    setReceivablesStartDate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReceivablesStartDateInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReceivablesPolicyResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    getCustomerSettlement: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                customerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerSettlementResponse"];
-                };
-            };
-        };
-    };
-    setCustomerOpeningBalance: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                customerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CustomerOpeningBalanceInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOpeningBalanceResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
