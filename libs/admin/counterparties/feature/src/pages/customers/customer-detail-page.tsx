@@ -42,6 +42,7 @@ const noAccess: CustomerCardAccess = {
   deleteNotes: false,
   addTasks: false,
   createProductionOrders: false,
+  editReceivables: false,
 };
 
 /**

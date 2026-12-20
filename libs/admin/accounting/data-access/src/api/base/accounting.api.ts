@@ -5,6 +5,8 @@ import { financeCategoryEndpoints } from '../categories/finance-category-endpoin
 import { financeCounterpartyEndpoints } from '../counterparties/finance-counterparty-endpoints';
 import { legacyFinanceImportEndpoints } from '../import/legacy-finance-import-endpoints';
 import { financeOverviewEndpoints } from '../overview/finance-overview-endpoints';
+import { customerSettlementEndpoints } from '../receivables/customer-settlement-endpoints';
+import { receivablesPolicyEndpoints } from '../receivables/receivables-policy-endpoints';
 import { financeReportEndpoints } from '../reports/finance-report-endpoints';
 import { bankStatementEndpoints } from '../statements/bank-statement-endpoints';
 import { financeTransactionEndpoints } from '../transactions/finance-transaction-endpoints';
@@ -22,6 +24,8 @@ export const accountingApi = accountingBaseApi.injectEndpoints({
     ...financeTransferEndpoints(build),
     ...legacyFinanceImportEndpoints(build),
     ...bankStatementEndpoints(build),
+    ...customerSettlementEndpoints(build),
+    ...receivablesPolicyEndpoints(build),
   }),
 });
 
@@ -73,4 +77,8 @@ export const {
   useVerifyFinanceCounterpartyMutation,
   useVoidFinanceTransactionMutation,
   useVoidFinanceTransferMutation,
+  useGetCustomerSettlementQuery,
+  useGetReceivablesPolicyQuery,
+  useSetCustomerOpeningBalanceMutation,
+  useSetReceivablesStartDateMutation,
 } = accountingApi;

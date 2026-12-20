@@ -43,6 +43,8 @@ export interface CustomerCardAccess {
   readonly addTasks: boolean;
   /** «Виробничі завдання» Create: «Нове завдання в цех» from a КП of this client (правка 19.12 п.55). */
   readonly createProductionOrders: boolean;
+  /** «Борги клієнтів» Edit (the director): the debt start date and a client's opening debt (REC-001). */
+  readonly editReceivables: boolean;
 }
 
 /** The pages of «Права доступу» a supplier card's tabs follow (CARD-001). */

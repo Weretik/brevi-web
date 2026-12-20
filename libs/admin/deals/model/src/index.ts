@@ -41,9 +41,7 @@ export {
 export type { DealProductChoice } from './forms/deal-lines';
 export { emptyDealLine, productDealLine } from './forms/deal-lines';
 export { matchDealResponsible } from './forms/deal-responsible';
-export type { DealBalance } from './forms/deal-sums';
 export {
-  dealBalance,
   dealFormRetroBonus,
   dealFormSalaryBase,
   dealFormTotal,
