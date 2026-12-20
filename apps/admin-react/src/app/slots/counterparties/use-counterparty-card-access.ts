@@ -9,14 +9,16 @@ export function useCustomerCardAccess(): CustomerCardAccess {
     session.status === 'authenticated' && canAccess(session.user, page, action);
   return {
     quotes: can('quotes'),
+    createQuotes: can('quotes', 'create'),
     productionOrders: can('production-orders'),
     tasks: can('tasks'),
     embroidery: can('embroidery'),
+    createEmbroidery: can('embroidery', 'create'),
     finance: can('accounting'),
     deals: can('deals'),
     calls: can('calls'),
     shipments: can('shipments'),
-    editFiles: can('counterparties', 'edit'),
+    editCard: can('counterparties', 'edit'),
     deleteNotes: can('counterparties', 'delete'),
     addTasks: can('my-day', 'edit'),
     createProductionOrders: can('production-orders', 'create') && can('quotes'),

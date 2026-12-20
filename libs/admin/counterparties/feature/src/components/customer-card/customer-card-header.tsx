@@ -7,6 +7,8 @@ import type { CustomerDetail } from '@admin/counterparties/model';
 interface Props {
   customer: CustomerDetail;
   canCreateQuote: boolean;
+  /** «Контрагенти» Edit on a client the user may change. */
+  canEdit: boolean;
   busy: boolean;
   onBack: () => void;
   onEdit: () => void;
@@ -18,6 +20,7 @@ interface Props {
 export function CustomerCardHeader({
   customer,
   canCreateQuote,
+  canEdit,
   busy,
   onBack,
   onEdit,
@@ -45,7 +48,7 @@ export function CustomerCardHeader({
               Об’єднати з дублем
             </Button>
           )}
-          {customer.canEdit && (
+          {canEdit && (
             <Button variant="outlined" disabled={busy} onClick={onEdit}>
               Редагувати
             </Button>

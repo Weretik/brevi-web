@@ -39,7 +39,11 @@ export function CustomerTabContent({ tab, customer, access, from, to }: Props) {
       return (
         <CustomerQuotes
           customerPublicId={id}
-          onCreate={() => navigate('/crm/quotes/new', { state: newQuoteState(customer) })}
+          onCreate={
+            access.createQuotes
+              ? () => navigate('/crm/quotes/new', { state: newQuoteState(customer) })
+              : undefined
+          }
           from={from}
           to={to}
         />
@@ -69,8 +73,13 @@ export function CustomerTabContent({ tab, customer, access, from, to }: Props) {
       return (
         <CustomerEmbroidery
           customerPublicId={id}
-          onCreate={() =>
-            navigate('/crm/embroidery', { state: embroideryCardState({ publicId: id, name }) })
+          onCreate={
+            access.createEmbroidery
+              ? () =>
+                  navigate('/crm/embroidery', {
+                    state: embroideryCardState({ publicId: id, name }),
+                  })
+              : undefined
           }
           from={from}
           to={to}
@@ -91,9 +100,15 @@ export function CustomerTabContent({ tab, customer, access, from, to }: Props) {
         />
       );
     case 'files':
-      return <CustomerFiles customerPublicId={id} canEdit={access.editFiles} />;
+      return <CustomerFiles customerPublicId={id} canEdit={access.editCard} />;
     case 'notes':
-      return <CustomerNotes customerPublicId={id} canDelete={access.deleteNotes} />;
+      return (
+        <CustomerNotes
+          customerPublicId={id}
+          canEdit={access.editCard}
+          canDelete={access.deleteNotes}
+        />
+      );
     case 'history':
       return <CustomerHistory customerPublicId={id} />;
     default:

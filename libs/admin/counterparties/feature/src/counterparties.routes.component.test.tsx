@@ -8,9 +8,11 @@ afterEach(cleanup);
 
 const none = {
   quotes: false,
+  createQuotes: false,
   productionOrders: false,
   tasks: false,
   embroidery: false,
+  createEmbroidery: false,
   deleteNotes: false,
   addTasks: false,
   createProductionOrders: false,
@@ -23,7 +25,7 @@ const options = {
     deals: false,
     calls: false,
     shipments: false,
-    editFiles: false,
+    editCard: false,
   }),
   useSupplierCardAccess: () => ({
     materials: false,

@@ -174,8 +174,16 @@ vi.mock('@admin/embroidery/data-access', () => ({
   useGetEmbroideryCalculationsQuery: () => ({ data: { items: [], total: 1 } }),
 }));
 vi.mock('@admin/quotes/feature', () => ({
-  CustomerQuotes: (props: { customerPublicId: string; from?: string; to?: string }) => (
-    <p>КП клієнта {JSON.stringify(props)}</p>
+  CustomerQuotes: (props: {
+    customerPublicId: string;
+    from?: string;
+    to?: string;
+    onCreate?: () => void;
+  }) => (
+    <>
+      <p>КП клієнта {JSON.stringify(props)}</p>
+      {props.onCreate && <button type="button">Нове КП</button>}
+    </>
   ),
 }));
 vi.mock('@admin/production/feature', () => ({ CustomerProductionOrders: () => <p>Цех</p> }));
@@ -206,14 +214,16 @@ vi.mock('@admin/accounting/feature', () => ({
 
 const all: CustomerCardAccess = {
   quotes: true,
+  createQuotes: true,
   productionOrders: true,
   tasks: true,
   embroidery: true,
+  createEmbroidery: true,
   finance: true,
   deals: true,
   calls: true,
   shipments: true,
-  editFiles: true,
+  editCard: true,
   deleteNotes: true,
   addTasks: true,
   createProductionOrders: true,
@@ -222,14 +232,16 @@ const all: CustomerCardAccess = {
 
 const noRights: CustomerCardAccess = {
   quotes: false,
+  createQuotes: false,
   productionOrders: false,
   tasks: false,
   embroidery: false,
+  createEmbroidery: false,
   finance: false,
   deals: false,
   calls: false,
   shipments: false,
-  editFiles: false,
+  editCard: false,
   deleteNotes: false,
   addTasks: false,
   createProductionOrders: false,
@@ -378,7 +390,7 @@ describe('client card (CARD-001)', () => {
 
   it('adds a note with one request id per attempt (правка 19.12)', async () => {
     fixture.addNote.mockReturnValue({ unwrap: () => Promise.resolve(fixture.customer) });
-    openCard(noRights, '?tab=notes');
+    openCard(all, '?tab=notes');
     fireEvent.change(screen.getByLabelText('Нова нотатка'), {
       target: { value: ' Дзвонили, чекають КП ' },
     });
@@ -398,6 +410,8 @@ describe('client card (CARD-001)', () => {
     expect(screen.getByText('Постійний клієнт з 2021')).toBeInTheDocument();
     expect(screen.getByText('06.05.2021, 11:30 · Аня · з KeepinCRM')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Видалити нотатку' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Редагувати нотатку' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Нова нотатка')).not.toBeInTheDocument();
   });
 
   it('opens «Файли» for everyone, adding only with the edit right (CP-003)', () => {
@@ -408,6 +422,18 @@ describe('client card (CARD-001)', () => {
     cleanup();
     openCard(all, '?tab=files');
     expect(screen.getByText('Додати файли')).toBeInTheDocument();
+  });
+
+  it('hides «Нова КП» and «Редагувати» without «Створення» of КП and «Редагування» of «Контрагенти»', () => {
+    openCard({ ...all, createQuotes: false, editCard: false });
+    expect(screen.queryByRole('button', { name: 'Нова КП' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Редагувати' })).not.toBeInTheDocument();
+    cleanup();
+    openCard({ ...all, createQuotes: false }, '?tab=quotes');
+    expect(screen.queryByRole('button', { name: 'Нове КП' })).not.toBeInTheDocument();
+    cleanup();
+    openCard(all, '?tab=quotes');
+    expect(screen.getByRole('button', { name: 'Нове КП' })).toBeInTheDocument();
   });
 
   it('starts a new КП linked to this client', () => {
