@@ -10,6 +10,8 @@ import { useCustomerNoteActions } from '../../hooks/customer-notes/use-customer-
 
 interface Props {
   customerPublicId: string;
+  /** «Контрагенти» Edit: «Додати нотатку» and «Редагувати» (access audit 2026-12-20). */
+  canEdit: boolean;
   /** «Контрагенти» Delete («Видаляти нотатки клієнтів»): «Видалити» with a confirmation. */
   canDelete: boolean;
 }
@@ -17,16 +19,16 @@ interface Props {
 /**
  * «Нотатки» of a client card (CP-002, правка 19.12 п.3): «Додати нотатку», then the notes written in
  * Brevi and the KeepinCRM comments, newest first, each with its date and author, «Редагувати» and
- * «Видалити». Everyone who opens the card adds and edits notes; deleting is a right of its own.
+ * «Видалити». Adding and editing notes is «Контрагенти» Edit; deleting is a right of its own.
  * Editing keeps the date and the author.
  */
-export function CustomerNotes({ customerPublicId, canDelete }: Props) {
+export function CustomerNotes({ customerPublicId, canEdit, canDelete }: Props) {
   const query = useGetCustomerNotesQuery(customerPublicId);
   const actions = useCustomerNoteActions(customerPublicId);
   const notes = query.currentData;
   return (
     <CardSection title="Нотатки">
-      <CustomerNoteForm customerPublicId={customerPublicId} />
+      {canEdit && <CustomerNoteForm customerPublicId={customerPublicId} />}
       {query.isFetching && !notes && <CircularProgress aria-label="Завантаження нотаток" />}
       {query.error && <Alert severity="error">{customerError(query.error)}</Alert>}
       {notes && notes.length === 0 && (
@@ -40,7 +42,7 @@ export function CustomerNotes({ customerPublicId, canDelete }: Props) {
             key={note.publicId}
             note={note}
             actions={actions}
-            canEdit
+            canEdit={canEdit}
             canDelete={canDelete}
           />
         ))}

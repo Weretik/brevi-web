@@ -1,3 +1,4 @@
+import { PageRightsProvider } from '@admin/shared/ui';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
@@ -53,7 +54,7 @@ afterEach(() => {
   fixture.sync.mockReset();
 });
 
-function renderContent(url = '/crm/counterparties') {
+function renderContent(url = '/crm/counterparties', can: (action: string) => boolean = () => true) {
   const router = createMemoryRouter(
     [
       { path: '/crm/counterparties', element: <CustomersReferenceContent /> },
@@ -61,11 +62,22 @@ function renderContent(url = '/crm/counterparties') {
     ],
     { initialEntries: [url] },
   );
-  render(<RouterProvider router={router} />);
+  render(
+    <PageRightsProvider can={can}>
+      <RouterProvider router={router} />
+    </PageRightsProvider>,
+  );
   return router;
 }
 
 describe('«Контрагенти → Клієнти»', () => {
+  it('hides «Оновити з KeepinCRM» and «Додати клієнта» from a role that may only look', () => {
+    renderContent('/crm/counterparties', () => false);
+    expect(screen.queryByRole('button', { name: 'Оновити з KeepinCRM' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Додати клієнта' })).not.toBeInTheDocument();
+    expect(screen.getByText('ТОВ Нове')).toBeInTheDocument();
+  });
+
   it('adds a client in the side panel and stays on the list', async () => {
     const user = userEvent.setup();
     fixture.create.mockReturnValue({

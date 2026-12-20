@@ -31,14 +31,16 @@ const allTime: Partial<Record<CustomerTab, string>> = {
 
 const noAccess: CustomerCardAccess = {
   quotes: false,
+  createQuotes: false,
   productionOrders: false,
   tasks: false,
   embroidery: false,
+  createEmbroidery: false,
   finance: false,
   deals: false,
   calls: false,
   shipments: false,
-  editFiles: false,
+  editCard: false,
   deleteNotes: false,
   addTasks: false,
   createProductionOrders: false,
@@ -71,7 +73,8 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
         <Stack spacing={2.5}>
           <CustomerCardHeader
             customer={customer}
-            canCreateQuote={access.quotes}
+            canCreateQuote={access.createQuotes}
+            canEdit={customer.canEdit && access.editCard}
             busy={busy}
             onBack={() => navigate(counterpartiesTabPath('clients'))}
             onEdit={() => setEditing(true)}
@@ -97,7 +100,7 @@ export default function CustomerDetailPage({ access = noAccess }: { access?: Cus
               access={access}
               from={from}
               to={to}
-              canEditContacts={customer.canEdit && !busy}
+              canEditContacts={customer.canEdit && access.editCard && !busy}
               onEditContact={(value) => detail.setContact({ value })}
               onTab={setTab}
             />

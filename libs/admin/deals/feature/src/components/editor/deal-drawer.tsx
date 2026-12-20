@@ -36,12 +36,12 @@ function description(editor: DealEditor): string {
 
 /**
  * One deal in the side panel (ReferenceEditorDrawer): view, «Редагувати» and «Зберегти», a new deal,
- * and «Видалити» with the right Delete (DEAL-003).
+ * and «Видалити» with the right Delete (DEAL-003); «Редагувати» only with the right Edit.
  */
 export function DealDrawer({ target, onClose, onCreated }: Props) {
   const editor = useDealEditor(target, onCreated);
   const deal = editor.deal;
-  const { canDelete } = usePageRights();
+  const { canEdit, canDelete } = usePageRights();
   const remove = useDealDelete(deal, onClose);
   return (
     <ReferenceEditorDrawer
@@ -53,7 +53,7 @@ export function DealDrawer({ target, onClose, onCreated }: Props) {
       readOnly={!editor.editing}
       saving={editor.saving}
       submitLabel={editor.creating ? 'Створити угоду' : 'Зберегти'}
-      editLabel={deal ? 'Редагувати' : null}
+      editLabel={deal && canEdit ? 'Редагувати' : null}
       readActions={
         canDelete && deal ? (
           <Button color="error" onClick={remove.start}>

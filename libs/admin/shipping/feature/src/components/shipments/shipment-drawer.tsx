@@ -18,7 +18,7 @@ interface Props {
 /** «Відправка» (SHP-001 R-03, R-04): a Nova Poshta waybill made in the cabinet, with the address it went to. */
 export function ShipmentDrawer({ customerId, shipment, addresses, onClose }: Props) {
   const editor = useShipmentEditor(customerId, shipment, addresses, onClose);
-  const { canDelete } = usePageRights();
+  const { canEdit, canDelete } = usePageRights();
   const { values, errors } = editor;
   const readOnly = !editor.editing;
   const field = (name: keyof typeof values) => ({
@@ -38,7 +38,7 @@ export function ShipmentDrawer({ customerId, shipment, addresses, onClose }: Pro
       formId="shipment-form"
       paperWidth={480}
       readOnly={readOnly}
-      editLabel={shipment && !shipment.canEdit ? null : undefined}
+      editLabel={shipment && (!canEdit || !shipment.canEdit) ? null : undefined}
       saving={editor.saving}
       readActions={
         shipment && canDelete ? (

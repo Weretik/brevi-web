@@ -6,6 +6,7 @@ import {
   ReferencePageHeader,
   ReferenceSearchBar,
 } from '@admin/references/ui';
+import { usePageRights } from '@admin/shared/ui';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
 import { Alert, Box, Button, Paper } from '@mui/material';
@@ -25,9 +26,13 @@ interface Props {
   tabs?: ReactNode;
 }
 
-/** «Контрагенти → Клієнти»: clients from KeepinCRM, refreshed daily; a row opens the client card. */
+/**
+ * «Контрагенти → Клієнти»: clients from KeepinCRM, refreshed daily; a row opens the client card.
+ * «Оновити з KeepinCRM» needs «Редагування» and «Додати клієнта» «Створення» of «Контрагенти».
+ */
 export function CustomersReferenceContent({ tabs }: Props) {
   const navigate = useNavigate();
+  const { canCreate, canEdit } = usePageRights();
   const state = useCustomerReferenceList();
   const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
   const [creating, setCreating] = useState(false);
@@ -58,21 +63,25 @@ export function CustomersReferenceContent({ tabs }: Props) {
         }
         actions={
           <>
-            <Button
-              variant="outlined"
-              startIcon={<SyncOutlinedIcon />}
-              disabled={syncing}
-              onClick={() => void sync()}
-            >
-              {syncing ? 'Оновлення…' : 'Оновити з KeepinCRM'}
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<AddOutlinedIcon />}
-              onClick={() => setCreating(true)}
-            >
-              Додати клієнта
-            </Button>
+            {canEdit && (
+              <Button
+                variant="outlined"
+                startIcon={<SyncOutlinedIcon />}
+                disabled={syncing}
+                onClick={() => void sync()}
+              >
+                {syncing ? 'Оновлення…' : 'Оновити з KeepinCRM'}
+              </Button>
+            )}
+            {canCreate && (
+              <Button
+                variant="contained"
+                startIcon={<AddOutlinedIcon />}
+                onClick={() => setCreating(true)}
+              >
+                Додати клієнта
+              </Button>
+            )}
           </>
         }
       />
