@@ -24,7 +24,7 @@ interface Props {
 }
 
 /**
- * «Огляд» of a client card (CARD-001): counts of the period, «Контакти» at the top right, «Взаєморозрахунки»
+ * «Огляд» of a client card (CARD-001): counts of the period, «Контакти» in the left column, «Взаєморозрахунки»
  * (правка 19.12 п.22), the latest КП and requisites.
  */
 export function CustomerOverview(props: Props) {
@@ -59,16 +59,16 @@ export function CustomerOverview(props: Props) {
   return (
     <Stack spacing={2}>
       {!!metrics.length && <CardMetricStrip metrics={metrics} />}
-      {/* Правка 19.12 п.2: «Контакти» at the top right, seen without scrolling; first on a phone. */}
+      {/* Правка 19.12 п.2: «Контакти» in the left column, seen without scrolling; first on a phone. */}
       <Box
         sx={{
           display: 'grid',
           gap: 2,
-          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 2fr) minmax(320px, 1fr)' },
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(320px, 1fr) minmax(0, 2fr)' },
           alignItems: 'start',
         }}
       >
-        <Box sx={{ gridColumn: { lg: 2 }, gridRow: { lg: 1 }, minWidth: 0 }}>
+        <Box sx={{ gridColumn: { lg: 1 }, gridRow: { lg: 1 }, minWidth: 0 }}>
           <CardSection title="Контакти">
             <CustomerContacts
               contacts={customer.contacts}
@@ -77,7 +77,7 @@ export function CustomerOverview(props: Props) {
             />
           </CardSection>
         </Box>
-        <Stack spacing={2} sx={{ gridColumn: { lg: 1 }, gridRow: { lg: 1 }, minWidth: 0 }}>
+        <Stack spacing={2} sx={{ gridColumn: { lg: 2 }, gridRow: { lg: 1 }, minWidth: 0 }}>
           {access.deals && access.finance && (
             <CustomerDealBalance customerPublicId={customer.publicId} />
           )}
