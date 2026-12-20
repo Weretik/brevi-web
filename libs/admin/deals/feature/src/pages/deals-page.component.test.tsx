@@ -1,5 +1,5 @@
 import { PageRightsProvider } from '@admin/shared/ui';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -238,6 +238,27 @@ describe('DealsPage', () => {
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Пошук угод' }), 'куртка');
     await waitFor(() => expect(lastQuery()).toMatchObject({ search: 'куртка', stage: 'Нова' }));
+  });
+
+  it('filters by the responsible employee and the opened period, back to page 1', async () => {
+    fixture.items = [paid];
+    renderPage(['edit'], '/crm/deals?page=2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Відповідальний' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Петро Шевчук' }));
+    expect(lastQuery()).toMatchObject({ page: 1, responsibleUserId: 6 });
+    expect(
+      screen.getByRole('button', { name: 'Відповідальний: Петро Шевчук' }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Відкрито від'), { target: { value: '2026-12-01' } });
+    fireEvent.change(screen.getByLabelText('Відкрито до'), { target: { value: '2026-12-31' } });
+    expect(lastQuery()).toMatchObject({
+      page: 1,
+      responsibleUserId: 6,
+      openedFrom: '2026-12-01',
+      openedTo: '2026-12-31',
+    });
   });
 
   it('opens a deal with its lines and comment (SC-07)', async () => {

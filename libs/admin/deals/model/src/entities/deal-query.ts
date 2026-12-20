@@ -13,13 +13,20 @@ function text(value: string | null): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-/** The request the URL describes (`?q=&stage=&page=`); broken values are ignored. */
+function day(value: string | null): string | undefined {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+
+/** The request the URL describes (`?q=&stage=&resp=&from=&to=&page=`); broken values are ignored. */
 export function dealsQueryFromParams(params: URLSearchParams): DealsQuery {
   return {
     page: positive(params.get('page')) ?? 1,
     pageSize: dealsPageSize,
     search: text(params.get('q')),
     stage: text(params.get('stage')),
+    responsibleUserId: positive(params.get('resp')),
+    openedFrom: day(params.get('from')),
+    openedTo: day(params.get('to')),
   };
 }
 
@@ -28,13 +35,18 @@ export function dealsQueryToParams(query: DealsQuery): URLSearchParams {
   const params = new URLSearchParams();
   if (query.search) params.set('q', query.search);
   if (query.stage) params.set('stage', query.stage);
+  if (query.responsibleUserId) params.set('resp', String(query.responsibleUserId));
+  if (query.openedFrom) params.set('from', query.openedFrom);
+  if (query.openedTo) params.set('to', query.openedTo);
   if (query.page > 1) params.set('page', String(query.page));
   return params;
 }
 
-/** True when the search or the stage narrows the list. */
+/** True when the search, the stage, the employee or the period narrows the list. */
 export function dealsQueryIsFiltered(query: DealsQuery): boolean {
-  return Boolean(query.search || query.stage);
+  return Boolean(
+    query.search || query.stage || query.responsibleUserId || query.openedFrom || query.openedTo,
+  );
 }
 
 /**

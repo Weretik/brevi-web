@@ -72,6 +72,11 @@ export function useDealsPage() {
     reload: list.refetch,
     stages: mergeDealStages([...(options.data?.stageNames ?? []), ...knownStages], [], query.stage),
     setStage: (stage: string | undefined) => go({ ...query, page: 1, stage }),
+    responsibles: options.data?.responsibles ?? [],
+    setResponsible: (responsibleUserId: number | undefined) =>
+      go({ ...query, page: 1, responsibleUserId }),
+    setPeriod: ({ from, to }: { from?: string; to?: string }) =>
+      go({ ...query, page: 1, openedFrom: from, openedTo: to }),
     setPage: (page: number) => go({ ...query, page }),
     emptyText: filtered ? 'Нічого не знайдено за цими фільтрами' : 'Угод немає',
     openId,

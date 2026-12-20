@@ -61,6 +61,25 @@ describe('useDealsPage', () => {
     expect(result.current.location.search).toBe(`?stage=${encodeURIComponent('Оплачено')}`);
   });
 
+  it('writes the employee and the period to the URL and back to page 1', () => {
+    const { result } = setup('/crm/deals?page=3');
+
+    act(() => result.current.page.setResponsible(5));
+    act(() => result.current.page.setPeriod({ from: '2026-12-01', to: '2026-12-31' }));
+
+    expect(Object.fromEntries(new URLSearchParams(result.current.location.search))).toEqual({
+      resp: '5',
+      from: '2026-12-01',
+      to: '2026-12-31',
+    });
+    expect(lastQuery()).toMatchObject({
+      page: 1,
+      responsibleUserId: 5,
+      openedFrom: '2026-12-01',
+      openedTo: '2026-12-31',
+    });
+  });
+
   it('asks the server only after the search pause, from page 1', () => {
     vi.useFakeTimers();
     const { result } = setup('/crm/deals?page=2');

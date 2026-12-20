@@ -77,7 +77,7 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
 - KeepinCRM deals get their responsible by matching the employee's name (word order and apostrophes ignored; a
   name two employees share links nobody). Lines can come from the catalogue or a КП («з КП») or be one-off goods;
   the total is Σ quantity × price.
-- `getDeals` (`search`, `stage`, `customerId`; the answer's `totals` = count and sum by currency of the whole
+- `getDeals` (`search`, `stage`, `customerId`, `responsibleUserId` from `getDealOptions`, `openedFrom`/`openedTo` as `YYYY-MM-DD` Kyiv days, both included; the answer's `totals` = count and sum by currency of the whole
   filter), `getDeal`, `createDeal` (`requestId`, sums from lines), `editDeal`
   (`version`), `deleteDeal` (`version`; check `getDealLinks` first and warn), `getDealOptions`.
 
