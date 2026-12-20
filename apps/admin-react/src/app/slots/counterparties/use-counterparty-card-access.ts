@@ -20,6 +20,7 @@ export function useCustomerCardAccess(): CustomerCardAccess {
     deleteNotes: can('counterparties', 'delete'),
     addTasks: can('my-day', 'edit'),
     createProductionOrders: can('production-orders', 'create') && can('quotes'),
+    editReceivables: can('receivables-settings', 'edit'),
   };
 }
 

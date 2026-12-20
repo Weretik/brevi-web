@@ -131,6 +131,25 @@ vi.mock('@admin/deals/data-access', () => ({
   }),
 }));
 vi.mock('@admin/accounting/data-access', () => ({
+  useGetCustomerSettlementQuery: () => ({
+    data: {
+      startDate: '2026-12-01',
+      openingBalance: {
+        customerId: 'c1',
+        amountMinor: 0,
+        comment: null,
+        enteredBy: null,
+        enteredAt: null,
+        version: 0,
+      },
+      dealCount: 3,
+      dealsMinor: 1_200_000,
+      paidMinor: 700_000,
+      remainderMinor: 500_000,
+      leftOutDealCount: 0,
+      leftOutDealsMinor: 0,
+    },
+  }),
   useGetFinanceTransactionsQuery: (params: { scope: string }) => ({
     data: {
       items: [],
@@ -198,6 +217,7 @@ const all: CustomerCardAccess = {
   deleteNotes: true,
   addTasks: true,
   createProductionOrders: true,
+  editReceivables: false,
 };
 
 const noRights: CustomerCardAccess = {
@@ -213,6 +233,7 @@ const noRights: CustomerCardAccess = {
   deleteNotes: false,
   addTasks: false,
   createProductionOrders: false,
+  editReceivables: false,
 };
 
 function Where() {

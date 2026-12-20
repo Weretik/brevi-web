@@ -93,6 +93,9 @@ libs/admin/accounting/
 ├── data-access/src/mappers/accounting-counterparty.mapper.ts     # counterparty pages and choices
 ├── data-access/src/api/attachments/finance-attachment-endpoints.ts # list, upload (multipart), delete
 ├── data-access/src/mappers/accounting-attachment.mapper.ts       # files of an operation
+├── data-access/src/api/receivables/                               # REC-001: debt start date, client settlement, opening debt
+├── data-access/src/mappers/ledger/accounting-receivables.mapper.ts # policy, settlement, opening balance
+├── model/src/entities/receivables/                                # their types and the opening-debt form (used by the client card)
 ├── data-access/src/api/import/legacy-finance-import-endpoints.ts  # check or move of finance.json (gzip, multipart)
 ├── data-access/src/files/compress-finance-file.ts                # gzip in the browser
 ├── data-access/src/api/statements/bank-statement-endpoints.ts     # history, upload (multipart), one statement, line, book

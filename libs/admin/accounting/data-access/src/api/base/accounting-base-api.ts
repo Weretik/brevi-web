@@ -11,5 +11,6 @@ export const accountingBaseApi = adminApi.enhanceEndpoints({
     'FinanceTransaction',
     'FinanceTransfer',
     'FinanceOverview',
+    'Receivables',
   ],
 });

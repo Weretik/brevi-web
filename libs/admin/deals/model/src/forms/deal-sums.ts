@@ -1,5 +1,4 @@
 import type { DealFormLine, DealFormValues } from './deal-form';
-import type { DealCurrencyTotal } from '../entities/deal';
 
 /** A typed number: a comma works as the decimal point; NaN when it is not a number. */
 export function parseDealNumber(text: string): number {
@@ -34,29 +33,4 @@ export function dealFormRetroBonus(values: DealFormValues): number {
 export function dealFormSalaryBase(values: DealFormValues): number {
   const bonus = dealFormRetroBonus(values);
   return kopecks(dealFormTotal(values) - (Number.isFinite(bonus) ? bonus : 0));
-}
-
-/** «Фінанси» of a client card: the deals in one currency against the money received from the client. */
-export interface DealBalance {
-  count: number;
-  amount: number;
-  paid: number;
-  /** Sum of the deals minus the payments; below 0 the client paid more than the deals. */
-  debt: number;
-}
-
-/** The balance in `currency` (UAH by default); deals in another currency are left out. */
-export function dealBalance(
-  totals: readonly DealCurrencyTotal[],
-  paid: number,
-  currency = 'UAH',
-): DealBalance {
-  const deals = totals.find((total) => total.currency === currency);
-  const amount = kopecks(deals?.amount ?? 0);
-  return {
-    count: deals?.count ?? 0,
-    amount,
-    paid: kopecks(paid),
-    debt: kopecks(amount - paid),
-  };
 }

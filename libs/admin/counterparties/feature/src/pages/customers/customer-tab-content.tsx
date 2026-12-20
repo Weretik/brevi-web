@@ -83,7 +83,13 @@ export function CustomerTabContent({ tab, customer, access, from, to }: Props) {
     case 'shipments':
       return <CustomerShipments customerPublicId={id} />;
     case 'finance':
-      return <CustomerFinanceTab customerPublicId={id} canSeeDeals={access.deals} />;
+      return (
+        <CustomerFinanceTab
+          customerPublicId={id}
+          canSeeDeals={access.deals}
+          canEditReceivables={access.editReceivables}
+        />
+      );
     case 'files':
       return <CustomerFiles customerPublicId={id} canEdit={access.editFiles} />;
     case 'notes':

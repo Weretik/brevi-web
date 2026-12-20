@@ -79,7 +79,10 @@ export function CustomerOverview(props: Props) {
         </Box>
         <Stack spacing={2} sx={{ gridColumn: { lg: 2 }, gridRow: { lg: 1 }, minWidth: 0 }}>
           {access.deals && access.finance && (
-            <CustomerDealBalance customerPublicId={customer.publicId} />
+            <CustomerDealBalance
+              customerPublicId={customer.publicId}
+              canEditReceivables={access.editReceivables}
+            />
           )}
           {access.quotes && (
             <CustomerRecentQuotes

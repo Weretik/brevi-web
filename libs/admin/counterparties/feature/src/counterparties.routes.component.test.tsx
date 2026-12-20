@@ -14,6 +14,7 @@ const none = {
   deleteNotes: false,
   addTasks: false,
   createProductionOrders: false,
+  editReceivables: false,
 };
 const options = {
   useCustomerCardAccess: () => ({
