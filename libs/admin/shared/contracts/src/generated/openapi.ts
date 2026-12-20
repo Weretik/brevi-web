@@ -5832,7 +5832,7 @@ export interface paths {
         };
         /**
          * A page of deals, newest opened first
-         * @description «Угоди» (DEAL-001), page access:deals. Filters combine: words of the deal title or client name (search), the stage exactly as KeepinCRM names it (stage) and the public id of a client of «Клієнти» (customerId). Read-only: deals come from KeepinCRM.
+         * @description «Угоди» (DEAL-001), page access:deals. Filters combine: words of the deal title or client name (search), the stage exactly as KeepinCRM names it (stage) and the public id of a client of «Клієнти» (customerId), the id of the responsible employee (responsibleUserId) and the period the deal was opened in, Kyiv days both included (openedFrom, openedTo). Read-only: deals come from KeepinCRM.
          */
         get: operations["getDeals"];
         put?: never;
@@ -25989,6 +25989,9 @@ export interface operations {
                 search?: string;
                 stage?: string;
                 customerId?: string;
+                responsibleUserId?: number;
+                openedFrom?: string;
+                openedTo?: string;
             };
             header?: never;
             path?: never;

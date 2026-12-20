@@ -114,6 +114,11 @@ export interface DealsQuery {
   search?: string;
   stage?: string;
   customerId?: string;
+  /** The responsible employee's id. */
+  responsibleUserId?: number;
+  /** `YYYY-MM-DD`, Kyiv days, both included. */
+  openedFrom?: string;
+  openedTo?: string;
 }
 
 /** What «Оновити з KeepinCRM» did. */

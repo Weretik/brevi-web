@@ -6,8 +6,10 @@ import { useState } from 'react';
 
 import { newDeal, useDealsPage } from './use-deals-page';
 import { DealDrawer } from '../components/editor/deal-drawer';
+import { DealPeriodFilter } from '../components/filters/deal-period-filter';
+import { DealResponsibleFilter } from '../components/filters/deal-responsible-filter';
+import { DealStageFilter } from '../components/filters/deal-stage-filter';
 import { DealsEmpty } from '../components/import/deals-empty';
-import { DealStageFilter } from '../components/list/deal-stage-filter';
 import { DealsTable } from '../components/list/deals-table';
 import { DealStagesDrawer } from '../components/stages/deal-stages-drawer';
 
@@ -83,6 +85,16 @@ export function DealsPage() {
                 stages={page.stages}
                 value={page.query.stage}
                 onChange={page.setStage}
+              />
+              <DealResponsibleFilter
+                responsibles={page.responsibles}
+                value={page.query.responsibleUserId}
+                onChange={page.setResponsible}
+              />
+              <DealPeriodFilter
+                from={page.query.openedFrom}
+                to={page.query.openedTo}
+                onChange={page.setPeriod}
               />
             </Stack>
             <DealsTable

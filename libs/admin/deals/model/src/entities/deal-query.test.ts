@@ -48,6 +48,20 @@ describe('deals query', () => {
     expect(dealsQueryFromParams(new URLSearchParams('page=-2')).page).toBe(1);
   });
 
+  it('reads and writes the employee and the period, ignoring a broken date', () => {
+    const query = dealsQueryFromParams(new URLSearchParams('resp=5&from=2026-12-01&to=2026-12-31'));
+    expect(query).toMatchObject({
+      responsibleUserId: 5,
+      openedFrom: '2026-12-01',
+      openedTo: '2026-12-31',
+    });
+    expect(dealsQueryToParams(query).toString()).toBe('resp=5&from=2026-12-01&to=2026-12-31');
+    expect(dealsQueryFromParams(new URLSearchParams('from=вчора&resp=x'))).toMatchObject({
+      responsibleUserId: undefined,
+      openedFrom: undefined,
+    });
+  });
+
   it('writes only what narrows the list', () => {
     expect(dealsQueryToParams({ page: 1, pageSize: 50 }).toString()).toBe('');
     expect(
@@ -58,6 +72,8 @@ describe('deals query', () => {
   it('is filtered by the search or the stage, not by the page', () => {
     expect(dealsQueryIsFiltered({ page: 4, pageSize: 50 })).toBe(false);
     expect(dealsQueryIsFiltered({ page: 1, pageSize: 50, stage: 'Нова' })).toBe(true);
+    expect(dealsQueryIsFiltered({ page: 1, pageSize: 50, responsibleUserId: 5 })).toBe(true);
+    expect(dealsQueryIsFiltered({ page: 1, pageSize: 50, openedTo: '2026-12-31' })).toBe(true);
   });
 });
 
