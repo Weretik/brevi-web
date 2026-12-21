@@ -16,7 +16,13 @@ export type CustomerChangeAction =
   | 'FileAdded'
   | 'FileRemoved'
   | 'NoteChanged'
-  | 'NoteRemoved';
+  | 'NoteRemoved'
+  | 'LegalEntityAdded'
+  | 'LegalEntityChanged'
+  | 'LegalEntityRemoved'
+  | 'AliasAdded'
+  | 'AliasChanged'
+  | 'AliasRemoved';
 
 /** One line of «Історія змін» of a client card (CP-002): when, who, what. */
 export interface CustomerChange {

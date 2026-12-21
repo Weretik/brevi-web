@@ -2,6 +2,7 @@ import type { CategoryDirection, LedgerScope } from '../categories/finance-categ
 import type {
   FinanceCounterpartyLink,
   FinanceCounterpartyRef,
+  FinanceLegalEntity,
 } from '../counterparties/finance-counterparty';
 import type {
   MovementSource,
@@ -32,6 +33,8 @@ export interface FinanceTransaction {
   subcategoryName: string | null;
   /** The chosen counterparty; null with an optional one-off name. */
   counterparty: FinanceCounterpartyRef | null;
+  /** The client's legal entity (CP-004); null for another counterparty or when not chosen. */
+  legalEntity: FinanceLegalEntity | null;
   oneoffName: string;
   description: string;
   comment: string;

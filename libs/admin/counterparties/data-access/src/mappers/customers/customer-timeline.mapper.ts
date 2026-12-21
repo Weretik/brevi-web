@@ -26,6 +26,12 @@ const actions: readonly CustomerChangeAction[] = [
   'FileRemoved',
   'NoteChanged',
   'NoteRemoved',
+  'LegalEntityAdded',
+  'LegalEntityChanged',
+  'LegalEntityRemoved',
+  'AliasAdded',
+  'AliasChanged',
+  'AliasRemoved',
 ];
 
 function action(value: unknown): CustomerChangeAction {

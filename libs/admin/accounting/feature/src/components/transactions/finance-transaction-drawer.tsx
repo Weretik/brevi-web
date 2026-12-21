@@ -125,6 +125,7 @@ export function FinanceTransactionDrawer({
                 : []
             }
             counterpartySearch={counterparties.field}
+            legalEntities={editor.legalEntities}
             addNext={
               transaction ? undefined : { checked: editor.addNext, onChange: editor.setAddNext }
             }

@@ -25,6 +25,8 @@ export interface Shipment {
   seats: number;
   comment: string | null;
   address: ShipmentAddress;
+  /** The client's legal entity the parcel went to (CP-004); null when not chosen. */
+  legalEntity: { id: string; name: string; taxCode: string | null } | null;
   state: ShipmentState;
   /** Nova Poshta's own words. */
   statusText: string | null;
@@ -59,6 +61,8 @@ export interface ShipmentForm {
   seats: string;
   comment: string;
   addressId: string;
+  /** «Юрособа» (CP-004): null for «Не вказано», undefined while nobody has chosen. */
+  legalEntityId: string | null | undefined;
 }
 
 /** «Адміністрування → Нова пошта» (SHP-001 R-09). */

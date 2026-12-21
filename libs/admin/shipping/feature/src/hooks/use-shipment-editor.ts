@@ -1,3 +1,5 @@
+import { useGetCustomerNamesQuery } from '@admin/counterparties/data-access';
+import { resolveLegalEntity } from '@admin/counterparties/model';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import {
   useCreateShipmentMutation,
@@ -45,6 +47,8 @@ export function useShipmentEditor(
       ? shipmentFormOf(shipment, matchingAddress(shipment, addresses))
       : emptyShipmentForm(addresses.find((x) => x.isDefault)?.id ?? '', today),
   );
+  const names = useGetCustomerNamesQuery(customerId);
+  const legalEntities = names.currentData?.legalEntities ?? [];
   const [touched, setTouched] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const requestId = useRequestId();
@@ -67,12 +71,16 @@ export function useShipmentEditor(
   async function save() {
     setTouched(true);
     if (saving || Object.keys(shipmentFormErrors(values, today)).length > 0) return;
+    const form = {
+      ...values,
+      legalEntityId: resolveLegalEntity(values.legalEntityId, legalEntities),
+    };
     await run(async () => {
       if (shipment) {
-        await update({ customerId, id: shipment.id, form: values }).unwrap();
+        await update({ customerId, id: shipment.id, form }).unwrap();
         return;
       }
-      await create({ customerId, form: values, requestId: requestId.forPayload(values) }).unwrap();
+      await create({ customerId, form, requestId: requestId.forPayload(form) }).unwrap();
       requestId.renew();
     }, 'Не вдалося зберегти відправку.');
   }
@@ -84,6 +92,7 @@ export function useShipmentEditor(
     errors,
     message,
     saving,
+    legalEntities,
     enableEditing: () => setEditing(true),
     change: (patch: Partial<ShipmentForm>) => setValues((current) => ({ ...current, ...patch })),
     save,

@@ -2,8 +2,10 @@ import { financeTransactionLimits } from '@admin/accounting/model';
 import { FormControlLabel, Switch, TextField } from '@mui/material';
 
 import { FinanceCounterpartyPicker } from '../counterparties/finance-counterparty-picker';
+import { FinanceLegalEntityField } from '../counterparties/finance-legal-entity-field';
 
 import type { FinanceCounterpartyPickerProps } from '../counterparties/finance-counterparty-picker';
+import type { FinanceLegalEntityOptions } from '../counterparties/finance-legal-entity-field';
 import type {
   FinanceTransactionField,
   FinanceTransactionFieldErrors,
@@ -15,18 +17,32 @@ export type FinanceCounterpartySearch = Omit<
   'value' | 'onChange' | 'error'
 >;
 
+type PartyField = Extract<
+  FinanceTransactionField,
+  'counterparty' | 'legalEntityId' | 'oneoff' | 'oneoffName'
+>;
+
+/** A changed field with its value: serves the forms of an operation and of a statement line. */
+type PartyChange = {
+  [Field in PartyField]: [field: Field, value: FinanceTransactionFormValues[Field]];
+}[PartyField];
+
 interface Props {
-  values: Pick<FinanceTransactionFormValues, 'counterparty' | 'oneoff' | 'oneoffName'>;
-  errors: FinanceTransactionFieldErrors;
+  values: Pick<FinanceTransactionFormValues, PartyField>;
+  errors: Pick<FinanceTransactionFieldErrors, PartyField>;
   search: FinanceCounterpartySearch;
-  onChange: <Field extends FinanceTransactionField>(
-    field: Field,
-    value: FinanceTransactionFormValues[Field],
-  ) => void;
+  legalEntities: FinanceLegalEntityOptions;
+  onChange: (...change: PartyChange) => void;
 }
 
-/** Who an operation is with: a counterparty from the lists or a one-off name. */
-export function FinanceCounterpartyFields({ values, errors, search, onChange }: Props) {
+/** Who an operation is with: a counterparty from the lists (a client with its legal entity) or a one-off name. */
+export function FinanceCounterpartyFields({
+  values,
+  errors,
+  search,
+  legalEntities,
+  onChange,
+}: Props) {
   return (
     <>
       <FormControlLabel
@@ -56,6 +72,7 @@ export function FinanceCounterpartyFields({ values, errors, search, onChange }: 
           onChange={(choice) => onChange('counterparty', choice)}
         />
       )}
+      <FinanceLegalEntityField values={values} options={legalEntities} onChange={onChange} />
     </>
   );
 }

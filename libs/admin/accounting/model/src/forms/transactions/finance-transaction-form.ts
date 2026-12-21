@@ -7,6 +7,7 @@ import type {
 } from '../../entities/categories/finance-category';
 import type {
   FinanceCounterpartyChoice,
+  FinanceCounterpartyLink,
   FinanceCounterpartyRef,
 } from '../../entities/counterparties/finance-counterparty';
 import type {
@@ -31,6 +32,7 @@ export function createFinanceTransactionFormValues(
     subcategoryId: isChild ? (transaction?.categoryId ?? '') : '',
     amount: transaction ? minorToInput(transaction.amountMinor) : '',
     counterparty: counterpartyChoiceOf(transaction?.counterparty ?? null),
+    legalEntityId: savedLegalEntityId(transaction),
     oneoff: Boolean(transaction?.oneoffName),
     oneoffName: transaction?.oneoffName ?? '',
     description: transaction?.description ?? '',
@@ -53,6 +55,24 @@ export function counterpartyChoiceOf(
   };
 }
 
+/** «Юрособа» of a saved record; undefined (nobody has chosen) while it has no counterparty. */
+export function savedLegalEntityId(
+  record: Pick<FinanceTransaction, 'counterparty' | 'legalEntity'> | null,
+): string | null | undefined {
+  return record?.counterparty ? (record.legalEntity?.id ?? null) : undefined;
+}
+
+/** Who the record is with, as the API takes it; a legal entity goes only with a client. */
+export function counterpartyLinkOf(
+  values: Pick<FinanceTransactionFormValues, 'counterparty' | 'legalEntityId' | 'oneoff'>,
+): FinanceCounterpartyLink | null {
+  if (values.oneoff || !values.counterparty) return null;
+  const { kind, id } = values.counterparty;
+  return kind === 'Client' && values.legalEntityId
+    ? { kind, id, legalEntityId: values.legalEntityId }
+    : { kind, id };
+}
+
 /**
  * «Зберегти і наступна»: keeps the date, account, type and category, clears the amount and the
  * texts.
@@ -64,6 +84,7 @@ export function nextFinanceTransactionFormValues(
     ...values,
     amount: '',
     counterparty: null,
+    legalEntityId: undefined,
     oneoff: false,
     oneoffName: '',
     description: '',
@@ -81,10 +102,7 @@ export function financeTransactionBody(
     accountId: values.accountId,
     amountMinor: parseMoneyToMinor(values.amount) ?? 0,
     categoryId: values.subcategoryId || values.rootId,
-    counterparty:
-      values.oneoff || !values.counterparty
-        ? null
-        : { kind: values.counterparty.kind, id: values.counterparty.id },
+    counterparty: counterpartyLinkOf(values),
     oneoffName: values.oneoff ? values.oneoffName.trim() || null : null,
     description: values.description.trim() || null,
     comment: values.comment.trim() || null,

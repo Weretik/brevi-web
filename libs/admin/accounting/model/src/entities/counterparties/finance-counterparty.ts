@@ -30,6 +30,15 @@ export const financeCounterpartyTabLabels: Record<FinanceCounterpartyTab, string
 export interface FinanceCounterpartyLink {
   kind: CounterpartyKind;
   id: string;
+  /** Only for a client: which of its legal entities paid or was paid (CP-004). */
+  legalEntityId?: string;
+}
+
+/** The client's legal entity an operation was saved with; it stays after the client card changes. */
+export interface FinanceLegalEntity {
+  id: string;
+  name: string;
+  taxCode: string | null;
 }
 
 /** Who an operation is with; `missing` — the record is gone from its list. */

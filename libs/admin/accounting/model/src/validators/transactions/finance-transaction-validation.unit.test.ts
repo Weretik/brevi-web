@@ -15,6 +15,7 @@ const operation = {
   subcategoryId: '',
   amount: '300',
   counterparty: null,
+  legalEntityId: null,
   oneoff: false,
   oneoffName: '',
   description: '',

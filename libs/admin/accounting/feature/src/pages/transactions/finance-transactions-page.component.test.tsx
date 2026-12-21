@@ -9,6 +9,7 @@ import {
   financeAttachment,
   financeCategory,
   financeTransaction,
+  legalEntity,
   requestsTo,
   stubFinanceApi,
 } from '../../testing/finance-api-stub';
@@ -149,6 +150,45 @@ describe('«Операції» page', () => {
       counterparty: { kind: 'Financial', id: 'f1' },
       oneoffName: null,
     });
+  });
+
+  it('saves the only legal entity of the picked client (CP-004)', async () => {
+    const user = userEvent.setup();
+    const calls = stubFinanceApi({
+      categories,
+      choices: [
+        {
+          kind: 'Client',
+          id: 'client-1',
+          name: 'Папір-Мал',
+          hint: '',
+          verified: true,
+          defaultCategoryId: 'c2',
+        },
+      ],
+      legalEntities: [legalEntity()],
+      written: () => financeTransaction(),
+    });
+    openPage();
+    await screen.findByText('Операцій поки немає');
+
+    await user.click(screen.getByRole('button', { name: 'Витрата' }));
+    const panel = screen.getByRole('dialog', { name: 'Нова операція' });
+    await user.click(within(panel).getByRole('combobox', { name: 'Рахунок' }));
+    await user.click(await screen.findByRole('option', { name: 'Банк' }));
+    await user.type(within(panel).getByRole('textbox', { name: 'Сума, грн' }), '100');
+    await user.click(within(panel).getByRole('combobox', { name: 'Контрагент' }));
+    await user.click(await screen.findByRole('option', { name: /Папір-Мал/ }));
+    expect(await within(panel).findByRole('combobox', { name: 'Юрособа' })).toHaveTextContent(
+      'Папір-Мал ТОВ · 12345678',
+    );
+    await user.click(within(panel).getByRole('button', { name: 'Зберегти' }));
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({
+        counterparty: { kind: 'Client', id: 'client-1', legalEntityId: legalEntity().id },
+      }),
+    );
   });
 
   it('adds a typed name as a confirmed finance counterparty', async () => {

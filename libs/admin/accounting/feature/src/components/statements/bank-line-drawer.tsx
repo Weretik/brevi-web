@@ -64,6 +64,7 @@ export function BankLineDrawer({ statementId, line, readOnly, onClose, onSaved }
                   : []
               }
               counterpartySearch={counterparties.field}
+              legalEntities={editor.legalEntities}
               onChange={editor.change}
             />
           </ReferenceFormSection>

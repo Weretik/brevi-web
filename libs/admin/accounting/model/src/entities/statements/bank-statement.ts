@@ -2,6 +2,7 @@ import type { CategoryDirection } from '../categories/finance-category';
 import type {
   FinanceCounterpartyLink,
   FinanceCounterpartyRef,
+  FinanceLegalEntity,
 } from '../counterparties/finance-counterparty';
 
 export const bankStatementStatuses = ['Preview', 'Booked'] as const;
@@ -11,6 +12,7 @@ export type BankStatementStatus = (typeof bankStatementStatuses)[number];
 export const bankLineStates = [
   'Error',
   'Duplicate',
+  'AmbiguousClient',
   'NeedsCategory',
   'NewCounterparty',
   'Transfer',
@@ -21,6 +23,7 @@ export type BankLineState = (typeof bankLineStates)[number];
 export const bankLineStateLabels: Record<BankLineState, string> = {
   Error: 'Помилки',
   Duplicate: 'Дублікати',
+  AmbiguousClient: 'Оберіть клієнта',
   NeedsCategory: 'Без категорії',
   NewCounterparty: 'Новий контрагент',
   Transfer: 'Перекази',
@@ -30,6 +33,7 @@ export const bankLineStateLabels: Record<BankLineState, string> = {
 /** A problem of a line for the table; ready lines and transfers carry no mark. */
 export const bankLineProblemLabels: Partial<Record<BankLineState, string>> = {
   Error: 'Помилка',
+  AmbiguousClient: 'Підходить кілька клієнтів',
   NeedsCategory: 'Без категорії',
   NewCounterparty: 'Новий контрагент',
 };
@@ -94,6 +98,8 @@ export interface BankStatementLine {
   transferAccountId: string | null;
   transferAccountName: string | null;
   counterparty: FinanceCounterpartyRef | null;
+  /** The client's legal entity (CP-004); null for another counterparty or when not chosen. */
+  legalEntity: FinanceLegalEntity | null;
   categoryId: string | null;
   categoryRootId: string | null;
   categoryRootName: string | null;

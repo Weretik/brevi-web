@@ -11,7 +11,8 @@ export function bankLineParty(line: BankStatementLine): { name: string; caption:
   if (line.transferAccountName) return { name: line.transferAccountName, caption: 'Переказ' };
   if (line.counterparty || line.oneoffName) {
     const label = transactionCounterpartyLabel(line);
-    return { name: label.name, caption: label.caption };
+    const caption = [label.caption, line.legalEntity?.name].filter(Boolean).join(' · ');
+    return { name: label.name, caption: caption || null };
   }
   return {
     name: line.bankName || '—',

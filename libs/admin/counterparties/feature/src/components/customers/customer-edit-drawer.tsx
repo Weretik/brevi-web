@@ -56,6 +56,7 @@ export function CustomerEditDrawer({ customer, saving, error, onDirty, onSave, o
           errors={errors}
           disabled={saving || !customer.canEdit}
           showActive
+          showLegal={false}
           onChange={setDraft}
         />
         <Button

@@ -20,6 +20,7 @@ export * from './forms/accounts/finance-account-form';
 export * from './forms/accounts/finance-cutover-form';
 export * from './forms/categories/finance-category-form';
 export * from './forms/counterparties/finance-counterparty-form';
+export type { FinanceLegalEntityOptions } from './forms/counterparties/finance-legal-entity-field';
 export * from './forms/counterparties/finance-counterparty-picker';
 export * from './forms/overview/finance-period-form';
 export * from './forms/statements/bank-line-form';

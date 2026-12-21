@@ -1,3 +1,4 @@
+import { LegalEntitySelect } from '@admin/counterparties/ui';
 import { dealFormSalaryBase, dealFormTotal, formatDealMoney } from '@admin/deals/model';
 import { ReferenceFormSection } from '@admin/references/ui';
 import { Box, Stack, TextField } from '@mui/material';
@@ -8,9 +9,20 @@ import { DealStageFields } from './deal-stage-fields';
 import { DealLinesEditor } from '../lines/deal-lines-editor';
 
 import type { DealEditor } from '../editor/use-deal-editor';
+import type { LegalEntityRef } from '@admin/counterparties/model';
 import type { DealFormValues } from '@admin/deals/model';
 
 const twoColumns = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } };
+
+/** The entity the deal was saved with, while its client stays the same. */
+function savedLegalEntity({ deal, values }: DealEditor): LegalEntityRef | null {
+  if (!deal?.legalEntityId || deal.customerId !== values.customer?.publicId) return null;
+  return {
+    id: deal.legalEntityId,
+    name: deal.legalEntityName ?? '',
+    taxCode: deal.legalEntityTaxCode,
+  };
+}
 
 /**
  * The form of «Нова угода» and «Редагувати» (DEAL-002, DEAL-003): the fields an imported deal has,
@@ -43,7 +55,14 @@ export function DealFormFields({ editor }: { editor: DealEditor }) {
           error={errors.customer}
           disabled={saving}
           onSearch={editor.searchCustomers}
-          onChange={(customer) => set({ customer })}
+          onChange={(customer) => set({ customer, legalEntityId: undefined })}
+        />
+        <LegalEntitySelect
+          entities={editor.legalEntities}
+          choice={values.legalEntityId}
+          saved={savedLegalEntity(editor)}
+          disabled={saving}
+          onChange={(legalEntityId) => set({ legalEntityId })}
         />
         <DealResponsibleField
           value={values.responsibleUserId}

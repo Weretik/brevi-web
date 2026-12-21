@@ -14,6 +14,11 @@ export {
   useGetCustomerFilesQuery,
   useUploadCustomerFileMutation,
   useDeleteCustomerFileMutation,
+  useGetCustomerNamesQuery,
+  useSaveLegalEntityMutation,
+  useDeleteLegalEntityMutation,
+  useSaveCustomerAliasMutation,
+  useDeleteCustomerAliasMutation,
 } from './api/slices/customers.api';
 export { customerFileContentUrl } from './api/customer-files/customer-file-links';
 export {

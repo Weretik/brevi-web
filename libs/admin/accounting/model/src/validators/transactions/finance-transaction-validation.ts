@@ -14,6 +14,8 @@ export interface FinanceTransactionFormValues {
   amount: string;
   /** The chosen counterparty; ignored when `oneoff` is on. */
   counterparty: FinanceCounterpartyChoice | null;
+  /** «Юрособа» of a client (CP-004): null for «Не вказано», undefined while nobody has chosen. */
+  legalEntityId: string | null | undefined;
   /** «Разовий контрагент»: only a name, no record. */
   oneoff: boolean;
   oneoffName: string;

@@ -7,6 +7,8 @@ export interface CustomerFieldsProps {
   errors: Record<string, string>;
   disabled?: boolean;
   showActive?: boolean;
+  /** False on an existing card: its names and codes are edited in «Юридичні особи та назви» (CP-004). */
+  showLegal?: boolean;
   onChange: (draft: CustomerDraft) => void;
 }
 export function CustomerFields({
@@ -14,6 +16,7 @@ export function CustomerFields({
   errors,
   disabled,
   showActive = true,
+  showLegal = true,
   onChange,
 }: CustomerFieldsProps) {
   return (
@@ -36,19 +39,21 @@ export function CustomerFields({
           ['legalName', 'Юридична назва', 500],
           ['taxIdentity', 'ЄДРПОУ / ІПН', 80],
         ] as const
-      ).map(([key, label, maxLength]) => (
-        <TextField
-          key={key}
-          label={label}
-          required={key === 'displayName'}
-          value={draft[key]}
-          disabled={disabled}
-          error={!!errors[key]}
-          helperText={errors[key]}
-          slotProps={{ htmlInput: { maxLength } }}
-          onChange={(event) => onChange({ ...draft, [key]: event.target.value })}
-        />
-      ))}
+      )
+        .filter(([key]) => showLegal || key === 'displayName')
+        .map(([key, label, maxLength]) => (
+          <TextField
+            key={key}
+            label={label}
+            required={key === 'displayName'}
+            value={draft[key]}
+            disabled={disabled}
+            error={!!errors[key]}
+            helperText={errors[key]}
+            slotProps={{ htmlInput: { maxLength } }}
+            onChange={(event) => onChange({ ...draft, [key]: event.target.value })}
+          />
+        ))}
       <TextField
         label="Вид діяльності"
         value={draft.activityType}

@@ -14,6 +14,8 @@ import {
 import { adminApiErrorMessage, isAdminApiError, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
+import { useFinanceLegalEntities } from '../counterparties/use-finance-legal-entities';
+
 import type {
   CategoryDirection,
   FinanceCategory,
@@ -65,6 +67,7 @@ export function useFinanceTransactionEditor(options: Options) {
   const history = useGetFinanceTransactionHistoryQuery(transaction?.id ?? '', {
     skip: !transaction || mode !== 'view',
   });
+  const legalEntities = useFinanceLegalEntities(values, transaction, mode !== 'view');
   const saving = createState.isLoading || updateState.isLoading;
 
   function change<Field extends FinanceTransactionField>(
@@ -72,7 +75,11 @@ export function useFinanceTransactionEditor(options: Options) {
     value: FinanceTransactionFormValues[Field],
   ) {
     setValues((current) => {
-      const next = { ...current, [field]: value };
+      const next = {
+        ...current,
+        ...(field === 'counterparty' ? { legalEntityId: undefined } : {}),
+        [field]: value,
+      };
       // A new type or root makes the old category choice meaningless.
       if (field === 'type') return { ...next, rootId: '', subcategoryId: '' };
       if (field === 'rootId') return { ...next, subcategoryId: '' };
@@ -103,7 +110,7 @@ export function useFinanceTransactionEditor(options: Options) {
     setErrors(validation);
     if (Object.keys(validation).length) return;
     setMessage(null);
-    const body = financeTransactionBody(values);
+    const body = financeTransactionBody(legalEntities.withEntity(values));
     try {
       const saved = transaction
         ? await update({
@@ -135,6 +142,7 @@ export function useFinanceTransactionEditor(options: Options) {
     transaction,
     values,
     errors,
+    legalEntities: legalEntities.options,
     message,
     notice,
     saving,

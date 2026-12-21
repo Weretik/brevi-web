@@ -1,3 +1,5 @@
+import { useGetCustomerNamesQuery } from '@admin/counterparties/data-access';
+import { resolveLegalEntity } from '@admin/counterparties/model';
 import {
   useCreateDealMutation,
   useEditDealMutation,
@@ -40,6 +42,9 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
   // Loaded with the card, so «Редагувати» opens with the employees known (правка 27).
   const options = useGetDealOptionsQuery();
   const customers = useDealCustomers(editing);
+  const customerId = values.customer?.publicId ?? '';
+  const names = useGetCustomerNamesQuery(customerId, { skip: !editing || !customerId });
+  const legalEntities = names.currentData?.legalEntities ?? [];
   const [createDeal, createState] = useCreateDealMutation();
   const [editDeal, editState] = useEditDealMutation();
   const requestId = useRequestId();
@@ -53,7 +58,8 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
     setShowErrors(true);
     setError(null);
     if (Object.keys(errors).length > 0) return;
-    const input = dealInputFromForm(values);
+    const legalEntityId = resolveLegalEntity(values.legalEntityId, legalEntities);
+    const input = dealInputFromForm({ ...values, legalEntityId });
     try {
       if (creating) {
         const saved = await createDeal({ input, requestId: requestId.forPayload(input) }).unwrap();
@@ -85,6 +91,7 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
     names: options.data ?? { responsibles: [], funnelNames: [], stageNames: [] },
     customers: customers.options,
     searchCustomers: customers.search,
+    legalEntities,
     change: setValues,
     edit: () => {
       if (!deal) return;

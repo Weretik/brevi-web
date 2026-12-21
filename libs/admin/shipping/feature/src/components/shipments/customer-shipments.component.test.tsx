@@ -14,6 +14,9 @@ const fixture = vi.hoisted(() => ({
 }));
 
 const idle = { isLoading: false };
+vi.mock('@admin/counterparties/data-access', () => ({
+  useGetCustomerNamesQuery: () => ({ currentData: { legalEntities: [], aliases: [] } }),
+}));
 vi.mock('@admin/shipping/data-access', () => ({
   useGetCustomerAddressesQuery: () => ({
     data: fixture.addresses,
@@ -56,6 +59,7 @@ const shipment = {
   seats: 2,
   comment: null,
   address: { ...branch },
+  legalEntity: { id: 'le-1', name: 'Папір-Мал ТОВ', taxCode: null },
   state: 'returned',
   statusText: 'Відмова від отримання',
   scheduledOn: null,

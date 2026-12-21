@@ -20,6 +20,12 @@ export function BankLineDetails({ line }: { line: BankStatementLine }) {
       {line.state === 'NeedsCategory' && (
         <Alert severity="info">Без категорії операція потрапить у «Потребують перевірки».</Alert>
       )}
+      {line.state === 'AmbiguousClient' && (
+        <Alert severity="warning">
+          Реквізити платника підходять кільком клієнтам. Оберіть клієнта: без цього рядок не
+          проводиться.
+        </Alert>
+      )}
       {line.state === 'NewCounterparty' && (
         <Alert severity="info">
           Контрагента не знайдено. Під час проведення буде створено нового фінансового контрагента,
