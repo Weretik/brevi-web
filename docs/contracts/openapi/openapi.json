@@ -23277,7 +23277,7 @@
         "required": [
           "requestId",
           "quoteId",
-          "clientName",
+          "customerPublicId",
           "orderDate",
           "comment",
           "priceTier",
@@ -23293,8 +23293,9 @@
             "type": "integer",
             "format": "int64"
           },
-          "clientName": {
-            "type": "string"
+          "customerPublicId": {
+            "type": "string",
+            "format": "uuid"
           },
           "orderDate": {
             "type": "string",
@@ -24037,7 +24038,9 @@
           "canMerge",
           "contacts",
           "externalIdentities",
-          "createdAt"
+          "createdAt",
+          "activityType",
+          "employeeCount"
         ],
         "type": "object",
         "properties": {
@@ -24099,6 +24102,18 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -24203,6 +24218,16 @@
             "items": {
               "$ref": "#/components/schemas/ExternalIdentityInput"
             }
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CustomerProfileInput"
+              }
+            ]
           }
         }
       },
@@ -24324,6 +24349,27 @@
           }
         }
       },
+      "CustomerProfileInput": {
+        "required": [
+          "activityType",
+          "employeeCount"
+        ],
+        "type": "object",
+        "properties": {
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CustomerSettlementResponse": {
         "required": [
           "startDate",
@@ -24387,7 +24433,9 @@
           "keepinCrmId",
           "contactName",
           "phones",
-          "keepinSyncedAt"
+          "keepinSyncedAt",
+          "activityType",
+          "employeeCount"
         ],
         "type": "object",
         "properties": {
@@ -24455,6 +24503,18 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -39760,6 +39820,22 @@
           }
         }
       },
+      "ProductionQuoteDraftCustomer": {
+        "required": [
+          "publicId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "ProductionQuoteDraftEmbroidery": {
         "required": [
           "quoteItemId",
@@ -39931,7 +40007,8 @@
           "managerName",
           "items",
           "embroideries",
-          "seesSewingRate"
+          "seesSewingRate",
+          "customer"
         ],
         "type": "object",
         "properties": {
@@ -39962,6 +40039,16 @@
           },
           "seesSewingRate": {
             "type": "boolean"
+          },
+          "customer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProductionQuoteDraftCustomer"
+              }
+            ]
           }
         }
       },
