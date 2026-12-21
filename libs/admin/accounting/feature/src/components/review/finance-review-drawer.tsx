@@ -104,6 +104,7 @@ export function FinanceReviewDrawer({ transaction, onClose, onSaved }: Props) {
                 : []
             }
             counterpartySearch={counterparties.field}
+            legalEntities={review.legalEntities}
             saving={review.saving}
             rememberLabel={review.rememberLabel}
             remember={review.remember}

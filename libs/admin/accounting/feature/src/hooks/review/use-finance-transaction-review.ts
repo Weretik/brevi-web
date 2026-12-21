@@ -13,6 +13,8 @@ import {
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
+import { useFinanceLegalEntities } from '../counterparties/use-finance-legal-entities';
+
 import type {
   FinanceCategory,
   FinanceTransaction,
@@ -39,6 +41,7 @@ export function useFinanceTransactionReview(
   const [remember, setRemember] = useState(true);
   const [review, reviewState] = useReviewFinanceTransactionMutation();
   const [verify, verifyState] = useVerifyFinanceCounterpartyMutation();
+  const legalEntities = useFinanceLegalEntities(values, transaction);
   const pending =
     !values.oneoff && values.counterparty?.kind === 'Financial' && !values.counterparty.verified
       ? values.counterparty
@@ -54,7 +57,11 @@ export function useFinanceTransactionReview(
     value: FinanceTransactionFormValues[Field],
   ) {
     setValues((current) => {
-      const next = { ...current, [field]: value };
+      const next = {
+        ...current,
+        ...(field === 'counterparty' ? { legalEntityId: undefined } : {}),
+        [field]: value,
+      };
       if (field === 'rootId') return { ...next, subcategoryId: '' };
       if (field === 'counterparty' && !current.rootId) {
         const category = counterpartyDefaultCategory(
@@ -95,7 +102,11 @@ export function useFinanceTransactionReview(
     try {
       await review({
         id: transaction.id,
-        body: financeTransactionReviewBody(values, transaction.version, remember),
+        body: financeTransactionReviewBody(
+          legalEntities.withEntity(values),
+          transaction.version,
+          remember,
+        ),
       }).unwrap();
       onSaved('Операцію перевірено.');
     } catch (error) {
@@ -110,6 +121,7 @@ export function useFinanceTransactionReview(
 
   return {
     values,
+    legalEntities: legalEntities.options,
     /** «Запамʼятати: наступні операції «X» одразу в «Y»», or null when it does not apply. */
     rememberLabel:
       rememberRoot && values.counterparty

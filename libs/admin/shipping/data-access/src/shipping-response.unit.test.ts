@@ -18,6 +18,9 @@ describe('shipping response', () => {
         recipientPhone: '380671234567',
         title: 'Київ, відділення №12',
       },
+      legalEntityId: 'le-1',
+      legalEntityName: 'Папір-Мал ТОВ',
+      legalEntityTaxCode: null,
       state: 'somethingNew',
       statusText: null,
       scheduledOn: null,
@@ -25,11 +28,9 @@ describe('shipping response', () => {
       checkedAt: null,
       canEdit: true,
       createdAt: '2026-12-19T10:00:00Z',
-      legalEntityId: null,
-      legalEntityName: null,
-      legalEntityTaxCode: null,
     });
     expect(shipment.state).toBe('other');
+    expect(shipment.legalEntity).toEqual({ id: 'le-1', name: 'Папір-Мал ТОВ', taxCode: null });
     expect(shipment.address.kind).toBe('branch');
   });
 
@@ -60,6 +61,7 @@ describe('shipping response', () => {
         seats: '2',
         comment: '',
         addressId: 'a1',
+        legalEntityId: 'le-1',
       }),
     ).toEqual({
       waybillNumber: '20450123456789',
@@ -67,6 +69,7 @@ describe('shipping response', () => {
       seats: 2,
       comment: null,
       addressId: 'a1',
+      legalEntityId: 'le-1',
     });
   });
 });

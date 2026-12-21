@@ -8,6 +8,7 @@ import {
   bankStatement,
   bankStatementLine,
   financeCategory,
+  legalEntity,
   statementDetails,
   stubFinanceApi,
 } from '../../testing/finance-api-stub';
@@ -109,6 +110,47 @@ describe('statement page', () => {
       }),
     );
     expect(await screen.findByText('Рядок 2 збережено.')).toBeVisible();
+  });
+
+  it('asks which client paid and through which legal entity (CP-004)', async () => {
+    const product = legalEntity({
+      id: '22222222-2222-4222-8222-222222222222',
+      name: 'Папір Продакт',
+      isPrimary: false,
+    });
+    const calls = stubFinanceApi({
+      lines: [bankStatementLine({ state: 'AmbiguousClient' })],
+      choices: [
+        {
+          kind: 'Client',
+          id: 'client-1',
+          name: 'Папір-Мал',
+          hint: '',
+          verified: true,
+          defaultCategoryId: null,
+        },
+      ],
+      legalEntities: [legalEntity(), product],
+      written: () => bankStatementLine({ state: 'Ready' }),
+    });
+    openPage();
+    const user = userEvent.setup();
+
+    expect(await screen.findByText('Підходить кілька клієнтів')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Змінити рядок 2' }));
+    const panel = await screen.findByRole('dialog');
+    expect(within(panel).getByText(/підходять кільком клієнтам/)).toBeVisible();
+    await user.click(within(panel).getByRole('combobox', { name: 'Контрагент' }));
+    await user.click(await screen.findByRole('option', { name: /Папір-Мал/ }));
+    await user.click(await within(panel).findByRole('combobox', { name: 'Юрособа' }));
+    await user.click(await screen.findByRole('option', { name: /Папір Продакт/ }));
+    await user.click(within(panel).getByRole('button', { name: 'Зберегти' }));
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'PUT')?.body).toMatchObject({
+        counterparty: { kind: 'Client', id: 'client-1', legalEntityId: product.id },
+      }),
+    );
   });
 
   it('books the statement with its version after the confirmation', async () => {

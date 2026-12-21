@@ -50,6 +50,12 @@ export function FinanceTransactionDetails({ transaction }: { transaction: Financ
                 ? `${counterparty.name} (${counterparty.caption.toLowerCase()})`
                 : '',
             },
+            {
+              label: 'Юрособа',
+              value: [transaction.legalEntity?.name, transaction.legalEntity?.taxCode]
+                .filter(Boolean)
+                .join(' · '),
+            },
             { label: 'Опис', value: transaction.description },
             { label: 'Примітка', value: transaction.comment },
           ]}

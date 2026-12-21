@@ -7,6 +7,7 @@ import { CustomerRecentQuotes } from './customer-recent-quotes';
 import { CustomerRequisites } from './customer-requisites';
 import { useCustomerOverview } from '../../hooks/customer-card/use-customer-overview';
 import { CustomerDealBalance } from '../customer-finance/customer-deal-balance';
+import { CustomerNames } from '../customer-names/customer-names';
 
 import type { CustomerCardAccess } from '../../counterparties.routes';
 import type { CustomerTab } from '../../hooks/customer-card/use-customer-tab';
@@ -25,7 +26,7 @@ interface Props {
 
 /**
  * «Огляд» of a client card (CARD-001): counts of the period, «Контакти» in the left column, «Взаєморозрахунки»
- * (правка 19.12 п.22), the latest КП and requisites.
+ * (правка 19.12 п.22), the latest КП, «Юридичні особи та назви» (CP-004) and requisites.
  */
 export function CustomerOverview(props: Props) {
   const { customer, access, from, to, canEditContacts, onEditContact, onTab } = props;
@@ -93,6 +94,7 @@ export function CustomerOverview(props: Props) {
               onOpenAll={() => onTab('quotes')}
             />
           )}
+          <CustomerNames customer={customer} canEdit={canEditContacts} />
           <CustomerRequisites customer={customer} />
         </Stack>
       </Box>

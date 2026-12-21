@@ -25,6 +25,8 @@ export interface DealFormLine {
 export interface DealFormValues {
   title: string;
   customer: DealCustomerOption | null;
+  /** «Юрособа» (CP-004): null for «Не вказано», undefined while nobody has chosen. */
+  legalEntityId: string | null | undefined;
   /** The client name of an imported deal without a client of «Клієнти»; kept when none is chosen. */
   unlinkedCustomerName: string | null;
   /** A Brevi employee (DEAL-003 D3); null for none. */
@@ -61,6 +63,7 @@ export function emptyDealForm(customer: DealCustomerOption | null = null): DealF
   return {
     title: '',
     customer,
+    legalEntityId: undefined,
     unlinkedCustomerName: null,
     responsibleUserId: null,
     unlinkedResponsibleName: null,
@@ -93,6 +96,7 @@ export function dealFormFromDetail(
   return {
     title: deal.title,
     customer: deal.customerId ? { publicId: deal.customerId, name: deal.customerName ?? '' } : null,
+    legalEntityId: deal.legalEntityId,
     unlinkedCustomerName: deal.customerId ? null : deal.customerName,
     responsibleUserId,
     unlinkedResponsibleName: responsibleUserId ? null : deal.responsibleName,
@@ -153,6 +157,7 @@ export function dealInputFromForm(values: DealFormValues): DealInput {
   return {
     title: values.title.trim(),
     customerId: values.customer?.publicId ?? null,
+    legalEntityId: values.customer ? (values.legalEntityId ?? null) : null,
     responsibleUserId: values.responsibleUserId,
     funnelName: text(values.funnelName),
     stageName: text(values.stageName),

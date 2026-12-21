@@ -16,6 +16,8 @@ export const mapDealSummary = (value: Schemas['DealSummaryDto']): DealSummary =>
   title: value.title,
   customerId: value.customerId ?? null,
   customerName: value.customerName ?? null,
+  legalEntityId: value.legalEntityId ?? null,
+  legalEntityName: value.legalEntityName ?? null,
   responsibleUserId: value.responsibleUserId ?? null,
   responsibleName: value.responsibleName ?? null,
   funnelName: value.funnelName ?? null,
@@ -53,6 +55,7 @@ const mapDealLine = (value: Schemas['DealLineDto']): DealLine => ({
 
 export const mapDealDetail = (value: Schemas['DealDetailDto']): DealDetail => ({
   ...mapDealSummary(value),
+  legalEntityTaxCode: value.legalEntityTaxCode ?? null,
   comment: value.comment ?? null,
   keepinCrmUpdatedAt: value.keepinCrmUpdatedAt ?? null,
   createdAt: value.createdAt,

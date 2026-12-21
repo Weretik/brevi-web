@@ -16,6 +16,8 @@ const summary = {
   title: 'Угода #1042',
   customerId: null,
   customerName: 'ТОВ «Мрія»',
+  legalEntityId: '0193f1c2-0000-7000-8000-000000000002',
+  legalEntityName: 'Папір-Мал ТОВ',
   responsibleUserId: 5,
   responsibleName: 'Олена',
   funnelName: 'Продажі',
@@ -29,14 +31,12 @@ const summary = {
   closedAt: null,
   keepinCrmAgreementId: 1042,
 };
-/** The legal entity fields of the contract (п.59), not mapped yet. */
-const legalEntity = { legalEntityId: null, legalEntityName: null };
 
 describe('deals responses', () => {
   it('maps a page of deals', () => {
     expect(
       mapDealsPage({
-        items: [{ ...summary, ...legalEntity }],
+        items: [summary],
         page: 2,
         pageSize: 50,
         total: 51,
@@ -55,8 +55,7 @@ describe('deals responses', () => {
     const line = { title: 'Куртка', sku: null, quantity: 2, price: 100, total: 200 };
     const detail = mapDealDetail({
       ...summary,
-      ...legalEntity,
-      legalEntityTaxCode: null,
+      legalEntityTaxCode: '12345678',
       comment: 'Терміново',
       keepinCrmUpdatedAt: null,
       createdAt: '2026-12-09T10:00:00Z',
@@ -69,6 +68,7 @@ describe('deals responses', () => {
       ],
     });
     expect(detail.comment).toBe('Терміново');
+    expect(detail.legalEntityTaxCode).toBe('12345678');
     expect([detail.version, detail.changedInBrevi]).toEqual([4, true]);
     expect(detail.lines.map((item) => [item.position, item.title, item.sku])).toEqual([
       [1, 'Куртка', null],

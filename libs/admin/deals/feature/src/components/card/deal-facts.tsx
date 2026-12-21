@@ -17,7 +17,15 @@ export function DealFacts({ deal }: { deal: DealDetail }) {
           </Typography>
           <DealCustomerCell customerId={deal.customerId} customerName={deal.customerName} />
         </Stack>
-        <ReferenceDetailsList items={[{ label: 'Відповідальний', value: deal.responsibleName }]} />
+        <ReferenceDetailsList
+          items={[
+            {
+              label: 'Юрособа',
+              value: [deal.legalEntityName, deal.legalEntityTaxCode].filter(Boolean).join(' · '),
+            },
+            { label: 'Відповідальний', value: deal.responsibleName },
+          ]}
+        />
       </ReferenceFormSection>
       <ReferenceFormSection title="Дати">
         <ReferenceDetailsList

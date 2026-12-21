@@ -1,3 +1,4 @@
+import { LegalEntitySelect } from '@admin/counterparties/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { usePageRights } from '@admin/shared/ui';
 import { formatWaybill } from '@admin/shipping/model';
@@ -21,7 +22,7 @@ export function ShipmentDrawer({ customerId, shipment, addresses, onClose }: Pro
   const { canEdit, canDelete } = usePageRights();
   const { values, errors } = editor;
   const readOnly = !editor.editing;
-  const field = (name: keyof typeof values) => ({
+  const field = (name: Exclude<keyof typeof values, 'legalEntityId'>) => ({
     value: values[name],
     disabled: readOnly,
     error: Boolean(errors[name]),
@@ -56,6 +57,13 @@ export function ShipmentDrawer({ customerId, shipment, addresses, onClose }: Pro
         {shipment && !shipment.canEdit && (
           <Alert severity="info">Відправку вже отримано, змінити її не можна.</Alert>
         )}
+        <LegalEntitySelect
+          entities={editor.legalEntities}
+          choice={values.legalEntityId}
+          saved={shipment?.legalEntity}
+          disabled={readOnly}
+          onChange={(legalEntityId) => editor.change({ legalEntityId })}
+        />
         <TextField
           label="Номер ТТН"
           {...field('waybillNumber')}

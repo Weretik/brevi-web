@@ -1,9 +1,10 @@
 import { financeTransactionLimits } from '@admin/accounting/model';
 import { FormControlLabel, Stack, Switch, TextField } from '@mui/material';
 
-import { FinanceCounterpartyPicker } from '../counterparties/finance-counterparty-picker';
 import { FinanceCategoryFields } from '../transactions/finance-category-fields';
+import { FinanceCounterpartyFields } from '../transactions/finance-counterparty-fields';
 
+import type { FinanceLegalEntityOptions } from '../counterparties/finance-legal-entity-field';
 import type { FinanceNamedChoice } from '../transactions/finance-category-fields';
 import type { FinanceCounterpartySearch } from '../transactions/finance-counterparty-fields';
 import type {
@@ -22,6 +23,7 @@ interface Props {
   roots: FinanceNamedChoice[];
   children: FinanceNamedChoice[];
   counterpartySearch: FinanceCounterpartySearch;
+  legalEntities: FinanceLegalEntityOptions;
   onChange: <Field extends BankLineField>(field: Field, value: BankLineFormValues[Field]) => void;
 }
 
@@ -34,6 +36,7 @@ export function BankLineForm({
   roots,
   children,
   counterpartySearch,
+  legalEntities,
   onChange,
 }: Props) {
   return (
@@ -50,33 +53,13 @@ export function BankLineForm({
       />
       {!transfer && (
         <>
-          <FormControlLabel
-            control={
-              <Switch
-                checked={values.oneoff}
-                onChange={(event) => onChange('oneoff', event.target.checked)}
-              />
-            }
-            label="Разовий контрагент — лише назва для цієї операції"
+          <FinanceCounterpartyFields
+            values={values}
+            errors={errors}
+            search={counterpartySearch}
+            legalEntities={legalEntities}
+            onChange={onChange}
           />
-          {values.oneoff ? (
-            <TextField
-              label="Назва разового контрагента"
-              value={values.oneoffName}
-              onChange={(event) => onChange('oneoffName', event.target.value)}
-              error={Boolean(errors.oneoffName)}
-              helperText={errors.oneoffName}
-              slotProps={{ htmlInput: { maxLength: financeTransactionLimits.oneoffName } }}
-              fullWidth
-            />
-          ) : (
-            <FinanceCounterpartyPicker
-              {...counterpartySearch}
-              value={values.counterparty}
-              error={errors.counterparty}
-              onChange={(choice) => onChange('counterparty', choice)}
-            />
-          )}
           <FinanceCategoryFields
             rootId={values.rootId}
             subcategoryId={values.subcategoryId}

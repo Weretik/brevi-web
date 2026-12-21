@@ -39,6 +39,22 @@ describe('bank line form', () => {
     });
   });
 
+  it('sends the legal entity only with a client (CP-004)', () => {
+    const client = {
+      ...line,
+      counterparty: { ...line.counterparty, kind: 'Client' },
+      legalEntity: { id: 'le-1', name: 'Папір-Мал ТОВ', taxCode: null },
+    } as BankStatementLine;
+    const values = createBankLineFormValues(client);
+    expect(bankLineBody(values, client).counterparty).toEqual({
+      kind: 'Client',
+      id: 'f1',
+      legalEntityId: 'le-1',
+    });
+    const other = { ...values, counterparty: createBankLineFormValues(line).counterparty };
+    expect(bankLineBody(other, client).counterparty).toEqual({ kind: 'Financial', id: 'f1' });
+  });
+
   it('keeps only the note and «Проводити» of a transfer', () => {
     const transfer = { ...line, transferAccountId: 'a2', comment: 'Зняття' };
     expect(bankLineBody(createBankLineFormValues(transfer), transfer)).toEqual({

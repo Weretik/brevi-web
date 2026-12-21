@@ -60,6 +60,7 @@ export function CustomerEditDrawer({ customer, saving, error, onDirty, onSave, o
           showActive
           responsibles={responsibles.data ?? []}
           responsibleName={customer.responsibleName}
+          showLegal={false}
           onChange={setDraft}
         />
         <Button

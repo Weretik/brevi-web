@@ -65,7 +65,7 @@ export const financeTransactionColumns: GridColDef<FinanceTransactionRow>[] = [
           </Stack>
           <Stack direction="row" sx={{ gap: 1, alignItems: 'center', minWidth: 0 }}>
             <Typography variant="caption" color="text.secondary" sx={clipped}>
-              {[label.name === '—' ? null : label.name, label.caption]
+              {[label.name === '—' ? null : label.name, label.caption, row.legalEntity?.name]
                 .filter(Boolean)
                 .join(' · ') || 'Без контрагента'}
             </Typography>

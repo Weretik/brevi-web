@@ -21,6 +21,7 @@ import {
 
 import type {
   FinanceCounterpartyRef,
+  FinanceLegalEntity,
   FinanceOverview,
   FinanceTransaction,
   FinanceTransactionPage,
@@ -41,6 +42,17 @@ export function mapFinanceCounterpartyRef(value: unknown): FinanceCounterpartyRe
   };
 }
 
+/** The client's legal entity of an operation or a statement line (CP-004). */
+export function mapFinanceLegalEntity(value: unknown): FinanceLegalEntity | null {
+  if (value === null || value === undefined) return null;
+  const row = record(value, 'юрособа операції');
+  return {
+    id: text(row['id'], 'id юрособи'),
+    name: text(row['name'], 'назва юрособи'),
+    taxCode: nullableText(row['taxCode'], 'код юрособи'),
+  };
+}
+
 export function mapFinanceTransaction(value: unknown): FinanceTransaction {
   const row = record(value, 'операція');
   return {
@@ -56,6 +68,7 @@ export function mapFinanceTransaction(value: unknown): FinanceTransaction {
     categoryRootName: nullableText(row['categoryRootName'], 'назва категорії'),
     subcategoryName: nullableText(row['subcategoryName'], 'підкатегорія'),
     counterparty: mapFinanceCounterpartyRef(row['counterparty']),
+    legalEntity: mapFinanceLegalEntity(row['legalEntity']),
     oneoffName: text(row['oneoffName'], 'разовий контрагент'),
     description: text(row['description'], 'опис'),
     comment: text(row['comment'], 'примітка'),

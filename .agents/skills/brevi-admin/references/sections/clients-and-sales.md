@@ -30,6 +30,14 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
 - Operations: `getCounterpartyCustomers` (`search`, `active`, paging), `getCounterpartyCustomer`,
   `createCounterpartyCustomer`, `reviseCounterpartyCustomer`, `getCounterpartyCustomerHistory`, contacts
   `createCounterpartyCustomerContact`, `reviseCounterpartyCustomerContact`.
+- **Legal entities and names** («Юридичні особи та назви»): one client may work through several ТОВ or ФОП and be
+  known by other names. `getCounterpartyCustomerNames` lists both; `search` of `getCounterpartyCustomers` finds the
+  card by any name or code. `createCounterpartyLegalEntity` / `updateCounterpartyLegalEntity` (`input`: name, taxCode
+  of 8, 10 or 12 digits, iban, address, isPrimary), `deleteCounterpartyLegalEntity`; the same three for
+  `…CounterpartyCustomerAlias`. Each takes a `requestId` and `expectedRevision` of the card. One code belongs to one
+  client: a 409 names the card that has it. This is not a merge of duplicates.
+- Deals, shipments and finance operations carry `legalEntityId` of the client. When a client has several, ask which
+  one; never guess. An edit without `legalEntityId` clears it, so send the saved one back.
 - **Notes** («Нотатки»): `getCounterpartyCustomerNotes`, `addCounterpartyCustomerNote` (date and author are set by
   the API), `editCounterpartyCustomerNote` (keeps the first date and author, records who edited and when),
   `deleteCounterpartyCustomerNote` (needs the Delete action of «Контрагенти»: by default only Admin; the text stays in
@@ -48,7 +56,7 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
   paging; `connected` false means the Nova Poshta key is not set and statuses are not refreshed).
 - Changes: `createDeliveryAddress`, `updateDeliveryAddress`, `setDefaultDeliveryAddress`, `deleteDeliveryAddress`;
   `createShipment` (address must be one of this client's), `updateShipment` (a received one cannot change),
-  `deleteShipment` (removes it from the card only, nothing changes at Nova Poshta). Creates take a `requestId`.
+  both take the client's `legalEntityId`; `deleteShipment` (removes it from the card only, nothing changes at Nova Poshta). Creates take a `requestId`.
 - `refreshShipmentStatus` asks Nova Poshta now (503 without the key); the background task «Статуси Нової пошти»
   does it hourly when switched on. Rights: page `shipments` (Admin, Manager).
 - Not linked to production orders or deals yet; changing an address never changes shipments already made.

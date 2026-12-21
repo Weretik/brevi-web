@@ -105,6 +105,7 @@ export function FinanceReviewCard({ transaction, choices, onSaved }: Props) {
               : []
           }
           counterpartySearch={counterparties.field}
+          legalEntities={review.legalEntities}
           saving={review.saving}
           rememberLabel={review.rememberLabel}
           remember={review.remember}

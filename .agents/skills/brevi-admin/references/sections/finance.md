@@ -12,12 +12,14 @@ these pages; any other token gets 403.
 - **Operations** (`FinanceTransactions`): incomes and expenses with account, category, counterparty, date, sum,
   files (PDF / JPEG / PNG ≤ 10 MiB). **Transfers** (`FinanceTransfers`) between own accounts.
 - **Counterparties** (`FinanceCounterparties`): finance-only counterparties, plus clients and suppliers by id and
-  one-off names; unconfirmed ones show in «Потребують перевірки».
+  one-off names; unconfirmed ones show in «Потребують перевірки». A client's link may carry `legalEntityId`, one of its
+  legal entities (`getCounterpartyCustomerNames`).
 - Two books: the current one and «Домашня бухгалтерія» before 01.10.2026.
 - Records are **cancelled («Анулювати»), never deleted**. Every change checks the opened version and goes to one
   change log (`getFinanceAudit`).
 - **Bank statements** (`BankStatements`): a PrivatBank statement becomes a preview (duplicates found by bank id or old
-  fingerprint, transfers by own IBAN, counterparties by ЄДРПОУ / IBAN / name); «Провести виписку» books it,
+  fingerprint, transfers by own IBAN, counterparties by ЄДРПОУ / IBAN / name of any legal entity of a client; when several clients fit, the line is
+  `AmbiguousClient` and is not booked until the client is chosen); «Провести виписку» books it,
   «Відкотити виписку» cancels what it booked.
 
 ## Main operations

@@ -16,6 +16,21 @@ export type {
 export type { CustomerHistoryPage } from './entities/timeline/customer-history-page';
 export type { CustomerNote } from './entities/timeline/customer-note';
 export type { CustomerFile } from './entities/files/customer-file';
+export type { LegalEntity, LegalEntityRef } from './entities/names/legal-entity';
+export type { CustomerAlias, CustomerNames } from './entities/names/customer-names';
+export type { LegalEntityDraft } from './forms/legal-entity-draft';
+export { cleanLegalEntityDraft, legalEntityDraft } from './mappers/names/legal-entity-drafts';
+export {
+  legalEntityLabel,
+  legalEntityOptions,
+  resolveLegalEntity,
+} from './mappers/names/legal-entity-choice';
+export type { LegalEntityChoice } from './mappers/names/legal-entity-choice';
+export {
+  customerAliasError,
+  customerNameLimits,
+  legalEntityErrors,
+} from './validators/customer-names-validation';
 export { customerFileMaxBytes } from './entities/files/customer-file';
 export { formatFileSize } from './mappers/customers/file-size';
 export { customerSettlementVerdict } from './mappers/customers/customer-settlement';

@@ -4,9 +4,11 @@ import { Box, Button, Stack, TextField } from '@mui/material';
 import { FinanceCategoryFields } from './finance-category-fields';
 import { FinanceReviewOptions } from './finance-review-options';
 import { FinanceCounterpartyPicker } from '../counterparties/finance-counterparty-picker';
+import { FinanceLegalEntityField } from '../counterparties/finance-legal-entity-field';
 
 import type { FinanceNamedChoice } from './finance-category-fields';
 import type { FinanceCounterpartySearch } from './finance-counterparty-fields';
+import type { FinanceLegalEntityOptions } from '../counterparties/finance-legal-entity-field';
 import type {
   FinanceTransactionField,
   FinanceTransactionFieldErrors,
@@ -27,6 +29,7 @@ interface Props {
   roots: FinanceNamedChoice[];
   children: FinanceNamedChoice[];
   counterpartySearch: FinanceCounterpartySearch;
+  legalEntities: FinanceLegalEntityOptions;
   saving: boolean;
   /** «Запамʼятати» is offered only for a finance counterparty; null hides it. */
   rememberLabel: string | null;
@@ -51,6 +54,7 @@ export function FinanceTransactionReviewForm({
   roots,
   children,
   counterpartySearch,
+  legalEntities,
   saving,
   rememberLabel,
   remember,
@@ -121,6 +125,12 @@ export function FinanceTransactionReviewForm({
           </Button>
         )}
       </Box>
+      <FinanceLegalEntityField
+        values={values}
+        options={legalEntities}
+        size="small"
+        onChange={onChange}
+      />
       <FinanceReviewOptions
         oneoff={values.oneoff}
         onOneoffChange={(oneoff) => onChange('oneoff', oneoff)}

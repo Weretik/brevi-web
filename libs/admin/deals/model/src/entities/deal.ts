@@ -5,6 +5,9 @@ export interface DealSummary {
   /** Public id of the client in «Клієнти»; null when KeepinCRM's client was not found in Brevi. */
   customerId: string | null;
   customerName: string | null;
+  /** The client's legal entity the deal was saved with (CP-004); null when not chosen. */
+  legalEntityId: string | null;
+  legalEntityName: string | null;
   /** The Brevi employee responsible (DEAL-003); null for a KeepinCRM name that matched no one. */
   responsibleUserId: number | null;
   responsibleName: string | null;
@@ -35,6 +38,7 @@ export interface DealLine {
 
 /** A deal with every field and its lines (R-08 of the backend). */
 export interface DealDetail extends DealSummary {
+  legalEntityTaxCode: string | null;
   comment: string | null;
   keepinCrmUpdatedAt: string | null;
   createdAt: string;
@@ -78,6 +82,7 @@ export interface DealLineInput {
 export interface DealInput {
   title: string;
   customerId: string | null;
+  legalEntityId: string | null;
   responsibleUserId: number | null;
   funnelName: string | null;
   stageName: string | null;

@@ -16,7 +16,7 @@ interface Props {
   pageSize: number;
   loading: boolean;
   emptyText: string;
-  /** The client column is left out inside a client card. */
+  /** Inside a client card «Юрособа» takes the place of the client column (CP-004). */
   withCustomer?: boolean;
   onPage: (page: number) => void;
   onOpen: (deal: DealSummary) => void;
@@ -52,7 +52,23 @@ const columns: GridColDef<DealSummary>[] = [
     renderCell: ({ row }) => (
       <Box sx={cell}>
         <DealCustomerCell customerId={row.customerId} customerName={row.customerName} />
+        {row.legalEntityName && (
+          <Typography variant="caption" color="text.secondary">
+            {row.legalEntityName}
+          </Typography>
+        )}
       </Box>
+    ),
+  },
+  {
+    field: 'legalEntityName',
+    headerName: 'Юрособа',
+    flex: 0.8,
+    minWidth: 160,
+    renderCell: ({ row }) => (
+      <Typography variant="body2" sx={cell}>
+        {row.legalEntityName ?? '—'}
+      </Typography>
     ),
   },
   {
@@ -104,13 +120,14 @@ const columns: GridColDef<DealSummary>[] = [
 
 /** R-01: newest first, a page from the server; a row opens the deal in the side panel. */
 export function DealsTable({ withCustomer = true, ...props }: Props) {
+  const hidden = withCustomer ? 'legalEntityName' : 'customerName';
   const model: GridPaginationModel = { page: props.page - 1, pageSize: props.pageSize };
   return (
     <Paper variant="outlined" sx={{ height: 'var(--admin-table-height)', minWidth: 0 }}>
       <DataGrid
         aria-label="Угоди"
         rows={props.deals}
-        columns={withCustomer ? columns : columns.filter((c) => c.field !== 'customerName')}
+        columns={columns.filter((c) => c.field !== hidden)}
         getRowHeight={() => 'auto'}
         loading={props.loading}
         paginationMode="server"
