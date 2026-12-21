@@ -6,9 +6,14 @@ import type { CustomerDetail } from '@admin/counterparties/model';
 
 const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabular-nums' };
 
-/** «Реквізити» of a client card: KeepinCRM link, creation and the last change. */
+/**
+ * «Реквізити» of a client card: activity and employees (таблиця п.61, 62), KeepinCRM link, creation and the last
+ * change.
+ */
 export function CustomerRequisites({ customer }: { customer: CustomerDetail }) {
   const rows: [string, string | null, boolean?][] = [
+    ['Вид діяльності', customer.activityType],
+    ['Кількість працівників', customer.employeeCount, true],
     ['KeepinCRM', customer.keepinCrmId, true],
     ...customer.externalIdentities
       .filter((identity) => identity.externalId !== customer.keepinCrmId)

@@ -10,6 +10,8 @@ export function customerDraft(customer?: CustomerDetail): CustomerDraft {
     legalName: customer?.legalName ?? '',
     taxIdentity: customer?.taxIdentity ?? '',
     active: customer?.active ?? true,
+    activityType: customer?.activityType ?? '',
+    employeeCount: customer?.employeeCount ?? '',
     externalIdentities: customer?.externalIdentities ?? [],
   };
 }

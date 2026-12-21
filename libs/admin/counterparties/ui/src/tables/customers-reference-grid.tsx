@@ -49,6 +49,14 @@ const columns: GridColDef<CustomerSummary>[] = [
       value === 'organization' ? 'Компанія' : 'Фізична особа',
   },
   {
+    field: 'activityType',
+    headerName: 'Вид діяльності',
+    flex: 1,
+    minWidth: 170,
+    sortable: false,
+    valueFormatter: (value: string | null) => value || '—',
+  },
+  {
     field: 'contactName',
     headerName: 'Контактна особа',
     flex: 1,

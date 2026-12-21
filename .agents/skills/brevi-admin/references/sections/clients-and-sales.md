@@ -16,6 +16,11 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
   (`getCustomerShipments`), files, finance operations. Orders, deals and tasks of clients **merged** into the card
   show there too, and so do old workshop orders matched by КП number or exact client name and KeepinCRM deals
   without a client but with the card's name.
+- **«Вид діяльності» and «Кількість працівників»** (`activityType`, `employeeCount` on the client): set through
+  `input.profile {activityType, employeeCount}` of `createCounterpartyCustomer` / `reviseCounterpartyCustomer`
+  (`profile` null or left out keeps both; empty strings clear them). The count is a number or a range kept as
+  written («40–100»), never one number. `search` of `getCounterpartyCustomers` also finds the activity. The
+  KeepinCRM sync fills both from the client's custom fields until somebody changes them in Brevi.
 - **«Фінанси»** block of the card: count and sum of deals by currency come from `totals` of `getDeals?customerId=`.
 - Operations: `getCounterpartyCustomers` (`search`, `active`, paging), `getCounterpartyCustomer`,
   `createCounterpartyCustomer`, `reviseCounterpartyCustomer`, `getCounterpartyCustomerHistory`, contacts
