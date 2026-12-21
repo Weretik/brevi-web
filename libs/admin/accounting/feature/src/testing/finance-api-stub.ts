@@ -43,6 +43,17 @@ export const financeCategory = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+/** A legal entity of a client: «Папір-Мал ТОВ» unless overridden (CP-004). */
+export const legalEntity = (overrides: Record<string, unknown> = {}) => ({
+  id: '11111111-1111-4111-8111-111111111111',
+  name: 'Папір-Мал ТОВ',
+  taxCode: '12345678',
+  iban: null,
+  address: null,
+  isPrimary: true,
+  ...overrides,
+});
+
 export const financeTransaction = (overrides: Record<string, unknown> = {}) => ({
   id: 't1',
   date: '2026-10-15',
@@ -315,6 +326,8 @@ export function stubFinanceApi(data: {
   parties?: unknown[];
   oneoffs?: unknown[];
   choices?: unknown[];
+  /** Legal entities of any client (CP-004). */
+  legalEntities?: unknown[];
   attachments?: unknown[];
   statements?: unknown[];
   /** The statement page: its lines and counts by state; built from `lines` when left out. */
@@ -334,6 +347,8 @@ export function stubFinanceApi(data: {
     if (path.startsWith('/api/accounting/settings'))
       return json({ cutoverDate: '2026-10-01', timeZone: 'Europe/Kyiv', today: '2026-11-05' });
     if (path.includes('/history')) return json([]);
+    if (path.startsWith('/api/counterparties/customers/'))
+      return json({ legalEntities: data.legalEntities ?? [], aliases: [] });
     if (path.startsWith('/api/accounting/reports')) return json(data.report ?? financeReport());
     if (path.startsWith('/api/accounting/audit')) {
       const items = data.audit ?? [];

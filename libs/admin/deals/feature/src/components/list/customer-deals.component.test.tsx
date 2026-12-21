@@ -51,6 +51,7 @@ vi.mock('@admin/deals/data-access', () => ({
 
 vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: () => ({ data: undefined }),
+  useGetCustomerNamesQuery: () => ({ currentData: undefined }),
 }));
 
 function Location() {

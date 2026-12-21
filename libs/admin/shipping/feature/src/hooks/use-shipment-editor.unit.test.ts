@@ -6,11 +6,15 @@ import { useShipmentEditor } from './use-shipment-editor';
 import type { DeliveryAddress, Shipment } from '@admin/shipping/model';
 
 const api = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), remove: vi.fn() }));
+const card = vi.hoisted(() => ({ legalEntities: [] as unknown[] }));
 
 const idle = { isLoading: false };
 const call = (fn: (arg: unknown) => Promise<unknown>) => (arg: unknown) => ({
   unwrap: () => fn(arg),
 });
+vi.mock('@admin/counterparties/data-access', () => ({
+  useGetCustomerNamesQuery: () => ({ currentData: { legalEntities: card.legalEntities } }),
+}));
 vi.mock('@admin/shipping/data-access', () => ({
   useCreateShipmentMutation: () => [call(api.create), idle],
   useUpdateShipmentMutation: () => [call(api.update), idle],
@@ -52,6 +56,7 @@ const shipment: Shipment = {
     recipientPhone: '380504698675',
     title: 'Київ, відділення №3',
   },
+  legalEntity: { id: 'le-2', name: 'Папір Продакт', taxCode: null },
   state: 'inTransit',
   statusText: 'Прямує до міста',
   scheduledOn: null,
@@ -63,6 +68,7 @@ const shipment: Shipment = {
 
 afterEach(() => {
   Object.values(api).forEach((fn) => fn.mockReset());
+  card.legalEntities = [];
 });
 
 describe('useShipmentEditor', () => {
@@ -91,10 +97,26 @@ describe('useShipmentEditor', () => {
     expect(api.update).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 's-1',
-        form: expect.objectContaining({ seats: '3', addressId: 'a-2' }),
+        form: expect.objectContaining({ seats: '3', addressId: 'a-2', legalEntityId: 'le-2' }),
       }),
     );
     expect(done).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the only legal entity', [{ id: 'le-1' }], 'le-1'],
+    ['nothing when there are two', [{ id: 'le-1' }, { id: 'le-2' }], null],
+  ])('takes %s of the client (CP-004 R-06)', async (_case, legalEntities, expected) => {
+    card.legalEntities = legalEntities;
+    api.create.mockResolvedValue(shipment);
+    const { result } = renderHook(() => useShipmentEditor('c-1', null, [home], vi.fn()));
+
+    act(() => result.current.change({ waybillNumber: '20450000000002' }));
+    await act(() => result.current.save());
+
+    expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({ form: expect.objectContaining({ legalEntityId: expected }) }),
+    );
   });
 
   it('removes a waybill and shows the reason when it fails', async () => {

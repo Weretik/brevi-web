@@ -8,6 +8,8 @@ import {
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
+import { useFinanceLegalEntities } from '../counterparties/use-finance-legal-entities';
+
 import type {
   BankLineField,
   BankLineFieldErrors,
@@ -30,10 +32,15 @@ export function useBankLineEditor(
   const [errors, setErrors] = useState<BankLineFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [update, updateState] = useUpdateBankStatementLineMutation();
+  const legalEntities = useFinanceLegalEntities(values, line);
 
   function change<Field extends BankLineField>(field: Field, value: BankLineFormValues[Field]) {
     setValues((current) => {
-      const next = { ...current, [field]: value };
+      const next = {
+        ...current,
+        ...(field === 'counterparty' ? { legalEntityId: undefined } : {}),
+        [field]: value,
+      };
       if (field === 'rootId') return { ...next, subcategoryId: '' };
       if (field === 'counterparty' && !current.rootId && line.type) {
         const category = counterpartyDefaultCategory(
@@ -56,7 +63,8 @@ export function useBankLineEditor(
     if (Object.keys(validation).length) return;
     setMessage(null);
     try {
-      await update({ statementId, lineId: line.id, body: bankLineBody(values, line) }).unwrap();
+      const body = bankLineBody(legalEntities.withEntity(values), line);
+      await update({ statementId, lineId: line.id, body }).unwrap();
       onSaved(`Рядок ${line.rowNumber} збережено.`);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors as BankLineFieldErrors);
@@ -67,6 +75,7 @@ export function useBankLineEditor(
   return {
     values,
     errors,
+    legalEntities: legalEntities.options,
     message,
     saving: updateState.isLoading,
     change,

@@ -2,6 +2,7 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { customerListTag, changedCustomerTags } from '../../cache/customer-cache';
 import { customerApiError } from '../../errors/customer-api-error';
+import { customerNamesApiError } from '../../errors/customer-names-api-error';
 import { customerBody } from '../../mappers/customers/customer-body';
 import { mapCustomerDetail } from '../../mappers/customers/customer-detail.mapper';
 
@@ -24,7 +25,7 @@ export function customerMutations(build: CustomerEndpointBuilder) {
             signal,
           }),
           mapCustomerDetail,
-          customerApiError,
+          customerNamesApiError,
         ),
       invalidatesTags: (_, error) => (error ? [] : [customerListTag]),
     }),

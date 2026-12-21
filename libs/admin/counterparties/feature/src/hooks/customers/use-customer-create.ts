@@ -1,6 +1,6 @@
 import { useCreateCustomerMutation } from '@admin/counterparties/data-access';
 import { customerDraft, customerErrors } from '@admin/counterparties/model';
-import { useRequestId } from '@admin/shared/api-client';
+import { isAdminApiError, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
 import { customerError } from '../../errors/customer-error';
@@ -24,7 +24,9 @@ export function useCustomerCreate(onCreated: (customer: CustomerDetail) => void)
     try {
       onCreated(await create({ draft, requestId: requestId.forPayload(draft) }).unwrap());
     } catch (failure) {
-      setError(customerError(failure));
+      // A taken ЄДРПОУ names the card that has it (CP-004 R-03); the other refusals stay general.
+      const taken = isAdminApiError(failure) && failure.code === 'Conflict';
+      setError(taken ? failure.message : customerError(failure));
     }
   }
 

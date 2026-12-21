@@ -12,7 +12,14 @@ export function kyivToday(now: Date = new Date()): string {
 }
 
 export function emptyShipmentForm(addressId: string, today: string): ShipmentForm {
-  return { waybillNumber: '', sentOn: today, seats: '1', comment: '', addressId };
+  return {
+    waybillNumber: '',
+    sentOn: today,
+    seats: '1',
+    comment: '',
+    addressId,
+    legalEntityId: undefined,
+  };
 }
 
 /** A shipment's own fields; its address is not offered again when that address was removed. */
@@ -23,6 +30,7 @@ export function shipmentFormOf(shipment: Shipment, addressId: string): ShipmentF
     seats: String(shipment.seats),
     comment: shipment.comment ?? '',
     addressId,
+    legalEntityId: shipment.legalEntity?.id ?? null,
   };
 }
 

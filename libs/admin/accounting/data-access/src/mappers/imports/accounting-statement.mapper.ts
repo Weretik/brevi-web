@@ -18,7 +18,10 @@ import {
   record,
   text,
 } from '../../validators/accounting-response';
-import { mapFinanceCounterpartyRef } from '../ledger/accounting-movement.mapper';
+import {
+  mapFinanceCounterpartyRef,
+  mapFinanceLegalEntity,
+} from '../ledger/accounting-movement.mapper';
 
 import type {
   BankStatement,
@@ -79,6 +82,7 @@ export function mapBankStatementLine(value: unknown): BankStatementLine {
     transferAccountId: nullableText(row['transferAccountId'], 'рахунок переказу'),
     transferAccountName: nullableText(row['transferAccountName'], 'назва рахунку переказу'),
     counterparty: mapFinanceCounterpartyRef(row['counterparty']),
+    legalEntity: mapFinanceLegalEntity(row['legalEntity']),
     categoryId: nullableText(row['categoryId'], 'категорія'),
     categoryRootId: nullableText(row['categoryRootId'], 'коренева категорія'),
     categoryRootName: nullableText(row['categoryRootName'], 'назва категорії'),

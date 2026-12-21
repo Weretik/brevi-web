@@ -8,6 +8,7 @@ import { FinanceTransactionDetailsFields } from './finance-transaction-details-f
 
 import type { FinanceNamedChoice } from './finance-category-fields';
 import type { FinanceCounterpartySearch } from './finance-counterparty-fields';
+import type { FinanceLegalEntityOptions } from '../counterparties/finance-legal-entity-field';
 import type {
   CategoryDirection,
   FinanceTransactionField,
@@ -23,6 +24,7 @@ interface Props {
   roots: FinanceNamedChoice[];
   children: FinanceNamedChoice[];
   counterpartySearch: FinanceCounterpartySearch;
+  legalEntities: FinanceLegalEntityOptions;
   /** Only for a new operation: keep the form open for the next one. */
   addNext?: { checked: boolean; onChange: (checked: boolean) => void };
   onChange: <Field extends FinanceTransactionField>(
@@ -41,6 +43,7 @@ export function FinanceTransactionForm({
   roots,
   children,
   counterpartySearch,
+  legalEntities,
   addNext,
   onChange,
 }: Props) {
@@ -116,6 +119,7 @@ export function FinanceTransactionForm({
           values={values}
           errors={errors}
           search={counterpartySearch}
+          legalEntities={legalEntities}
           onChange={onChange}
         />
       </ReferenceFormSection>

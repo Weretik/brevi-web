@@ -1,6 +1,9 @@
 export { CustomersReferenceGrid } from './tables/customers-reference-grid';
 export { CustomerFields } from './forms/customers/customer-fields';
 export { ContactFields } from './forms/contacts/contact-fields';
+export { LegalEntityFields } from './forms/names/legal-entity-fields';
+export { LegalEntitySelect } from './forms/names/legal-entity-select';
+export { CustomerNamesList } from './components/customer-names-list';
 export { CustomerContacts } from './components/customer-contacts';
 export * from './dialogs/supplier-delete-dialog';
 export * from './tables/suppliers-grid';

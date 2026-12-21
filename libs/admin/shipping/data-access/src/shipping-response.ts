@@ -39,8 +39,16 @@ export const mapAddress = (value: Schemas['DeliveryAddressDto']): DeliveryAddres
 export const mapAddresses = (value: Schemas['DeliveryAddressDto'][]): DeliveryAddress[] =>
   value.map(mapAddress);
 
-export const mapShipment = (value: Schemas['ShipmentDto']): Shipment => ({
+export const mapShipment = ({
+  legalEntityId,
+  legalEntityName,
+  legalEntityTaxCode,
+  ...value
+}: Schemas['ShipmentDto']): Shipment => ({
   ...value,
+  legalEntity: legalEntityId
+    ? { id: legalEntityId, name: legalEntityName ?? '', taxCode: legalEntityTaxCode ?? null }
+    : null,
   comment: value.comment ?? null,
   address: { ...value.address, kind: toKind(value.address.kind) },
   state: toState(value.state),
@@ -83,4 +91,5 @@ export const shipmentBody = (form: ShipmentForm): Schemas['UpdateShipmentRequest
   seats: Number(form.seats),
   comment: optional(form.comment),
   addressId: form.addressId,
+  legalEntityId: form.legalEntityId ?? null,
 });

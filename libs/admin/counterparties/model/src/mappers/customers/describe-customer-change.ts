@@ -12,6 +12,12 @@ const actions: Readonly<Record<CustomerChangeAction, string>> = {
   FileRemoved: 'Видалено файл',
   NoteChanged: 'Змінено нотатку',
   NoteRemoved: 'Видалено нотатку',
+  LegalEntityAdded: 'Додано юрособу',
+  LegalEntityChanged: 'Змінено юрособу',
+  LegalEntityRemoved: 'Видалено юрособу',
+  AliasAdded: 'Додано назву',
+  AliasChanged: 'Змінено назву',
+  AliasRemoved: 'Видалено назву',
 };
 
 /** The title of a history line: «Змінено контакт «Олена»». */

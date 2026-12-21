@@ -3160,6 +3160,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/production/timesheet/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** «Табель робочого часу» of a month: workers by dates */
+        get: operations["getTimesheetMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/production/work": {
         parameters: {
             query?: never;
@@ -5649,6 +5666,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/counterparties/customers/{customerId}/names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get customer legal entities and names
+         * @description Legal entities (the primary one first) and alternative names of a client. Every staff member with access to «Контрагенти», «Угоди», «Відправки» or «Фінансові операції», for every client: the forms there choose the entity.
+         */
+        get: operations["getCounterpartyCustomerNames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/names/legal-entities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add customer legal entity
+         * @description Action Edit of «Контрагенти»; Admin or Manager (owned clients). One ЄДРПОУ/ІПН belongs to one client: 409 names the card that has it. The first entity is primary. requestId replays the same answer.
+         */
+        post: operations["createCounterpartyLegalEntity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/names/legal-entities/{legalEntityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update customer legal entity
+         * @description Action Edit of «Контрагенти»; Admin or Manager (owned clients). One ЄДРПОУ/ІПН belongs to one client: 409 names the card that has it. The first entity is primary. requestId replays the same answer.
+         */
+        put: operations["updateCounterpartyLegalEntity"];
+        post?: never;
+        /**
+         * Delete customer legal entity
+         * @description Action Edit of «Контрагенти»; Admin or Manager (owned clients). Deals, payments and shipments keep the name and code they were made with; the oldest other entity becomes primary. requestId replays the same answer.
+         */
+        delete: operations["deleteCounterpartyLegalEntity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/names/aliases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add customer alternative name
+         * @description Action Edit of «Контрагенти»; Admin or Manager (owned clients). A name is not repeated inside the card. requestId replays the same answer.
+         */
+        post: operations["createCounterpartyCustomerAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/{customerId}/names/aliases/{aliasId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update customer alternative name
+         * @description Action Edit of «Контрагенти»; Admin or Manager (owned clients). A name is not repeated inside the card. requestId replays the same answer.
+         */
+        put: operations["updateCounterpartyCustomerAlias"];
+        post?: never;
+        /**
+         * Delete customer alternative name
+         * @description Action Edit of «Контрагенти»; Admin or Manager (owned clients). requestId replays the same answer.
+         */
+        delete: operations["deleteCounterpartyCustomerAlias"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/counterparties/customers": {
         parameters: {
             query?: never;
@@ -5667,6 +5792,26 @@ export interface paths {
          * @description Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.
          */
         post: operations["createCounterpartyCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/responsibles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List possible client responsibles
+         * @description Active Brevi staff with the role Manager or Admin, by name, for «Відповідальний менеджер» of a client.
+         */
+        get: operations["getCounterpartyCustomerResponsibles"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8143,7 +8288,7 @@ export interface components {
         /** @enum {unknown} */
         BankDuplicate: "None" | "Probable" | "Exact";
         /** @enum {unknown} */
-        BankLineState: "Ready" | "NeedsCategory" | "NewCounterparty" | "Transfer" | "Duplicate" | "Error";
+        BankLineState: "Ready" | "NeedsCategory" | "NewCounterparty" | "AmbiguousClient" | "Transfer" | "Duplicate" | "Error";
         BankLineStateCount: {
             state: components["schemas"]["BankLineState"];
             /** Format: int32 */
@@ -8196,6 +8341,7 @@ export interface components {
             transferAccountId: null | string;
             transferAccountName: null | string;
             counterparty: null | components["schemas"]["FinanceCounterpartyRefResponse"];
+            legalEntity: null | components["schemas"]["FinanceLegalEntityResponse"];
             /** Format: uuid */
             categoryId: null | string;
             /** Format: uuid */
@@ -8568,6 +8714,8 @@ export interface components {
             /** Format: date-time */
             closedAt: null | string;
             lines: components["schemas"]["DealLineInput"][];
+            /** Format: uuid */
+            legalEntityId?: null | string;
         };
         CreateDeliveryAddressRequest: {
             kind: null | string;
@@ -8887,6 +9035,8 @@ export interface components {
             addressId: string;
             /** Format: uuid */
             requestId: null | string;
+            /** Format: uuid */
+            legalEntityId?: null | string;
         };
         CreateStaffAccountRequest: {
             email: string;
@@ -8911,6 +9061,11 @@ export interface components {
         CrmCustomerPageResponse: {
             value: components["schemas"]["CustomerSummary"][];
             pagedInfo: components["schemas"]["PagedInfo"];
+        };
+        CustomerAliasView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         CustomerCallDto: {
             /** Format: uuid */
@@ -8986,6 +9141,9 @@ export interface components {
             createdAt: string;
             activityType: null | string;
             employeeCount: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
+            responsibleName: null | string;
         };
         CustomerFileView: {
             /** Format: uuid */
@@ -9016,6 +9174,11 @@ export interface components {
             taxIdentity: null | string;
             externalIdentities: components["schemas"]["ExternalIdentityInput"][];
             profile?: null | components["schemas"]["CustomerProfileInput"];
+            responsible?: null | components["schemas"]["CustomerResponsibleInput"];
+        };
+        CustomerNamesView: {
+            legalEntities: components["schemas"]["LegalEntityView"][];
+            aliases: components["schemas"]["CustomerAliasView"][];
         };
         CustomerNoteView: {
             /** Format: uuid */
@@ -9052,6 +9215,10 @@ export interface components {
             activityType: null | string;
             employeeCount: null | string;
         };
+        CustomerResponsibleInput: {
+            /** Format: int32 */
+            userId: null | number;
+        };
         CustomerSettlementResponse: {
             /** Format: date */
             startDate: null | string;
@@ -9068,6 +9235,11 @@ export interface components {
             leftOutDealCount: number;
             /** Format: int64 */
             leftOutDealsMinor: number;
+        };
+        CustomerStaffMember: {
+            /** Format: int32 */
+            id: number;
+            name: string;
         };
         CustomerSummary: {
             /** Format: uuid */
@@ -9090,6 +9262,7 @@ export interface components {
             keepinSyncedAt: null | string;
             activityType: null | string;
             employeeCount: null | string;
+            responsibleName: null | string;
         };
         DashboardHoursResponse: {
             /** Format: int32 */
@@ -9135,6 +9308,10 @@ export interface components {
             /** Format: uuid */
             customerId: null | string;
             customerName: null | string;
+            /** Format: uuid */
+            legalEntityId: null | string;
+            legalEntityName: null | string;
+            legalEntityTaxCode: null | string;
             /** Format: int32 */
             responsibleUserId: null | number;
             responsibleName: null | string;
@@ -9222,6 +9399,9 @@ export interface components {
             /** Format: uuid */
             customerId: null | string;
             customerName: null | string;
+            /** Format: uuid */
+            legalEntityId: null | string;
+            legalEntityName: null | string;
             /** Format: int32 */
             responsibleUserId: null | number;
             responsibleName: null | string;
@@ -9291,6 +9471,8 @@ export interface components {
             /** Format: date-time */
             closedAt: null | string;
             lines: components["schemas"]["DealLineInput"][];
+            /** Format: uuid */
+            legalEntityId?: null | string;
         };
         EditFabricMovementInput: {
             /** Format: uuid */
@@ -10514,6 +10696,8 @@ export interface components {
         FinanceCounterpartyLinkInput: {
             kind: components["schemas"]["CounterpartyKind"];
             id: string;
+            /** Format: uuid */
+            legalEntityId?: null | string;
         };
         FinanceCounterpartyMergeInput: {
             /** Format: uuid */
@@ -10600,6 +10784,12 @@ export interface components {
             at: string;
             beforeJson: null | string;
             afterJson: null | string;
+        };
+        FinanceLegalEntityResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            taxCode: null | string;
         };
         FinanceOverviewCategoryResponse: {
             /** Format: uuid */
@@ -10760,6 +10950,7 @@ export interface components {
             categoryRootName: null | string;
             subcategoryName: null | string;
             counterparty: null | components["schemas"]["FinanceCounterpartyRefResponse"];
+            legalEntity: null | components["schemas"]["FinanceLegalEntityResponse"];
             oneoffName: string;
             description: string;
             comment: string;
@@ -11724,6 +11915,22 @@ export interface components {
             count: number;
             /** Format: int64 */
             amountMinor: number;
+        };
+        LegalEntityInput: {
+            name: string;
+            taxCode: null | string;
+            iban: null | string;
+            address: null | string;
+            isPrimary: boolean;
+        };
+        LegalEntityView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            taxCode: null | string;
+            iban: null | string;
+            address: null | string;
+            isPrimary: boolean;
         };
         MailboxConnectRequest: {
             returnPath: string;
@@ -15001,6 +15208,13 @@ export interface components {
             ru: null | components["schemas"]["ProductPageTextInput"];
             categoryIds?: null | number[];
         };
+        SaveCustomerAliasRequest: {
+            /** Format: uuid */
+            requestId: string;
+            /** Format: int64 */
+            expectedRevision: number;
+            name: string;
+        };
         SaveCustomerContactRequest: {
             /** Format: uuid */
             requestId: string;
@@ -15056,6 +15270,13 @@ export interface components {
         };
         SaveLeadCategoryInput: {
             description: null | string;
+        };
+        SaveLegalEntityRequest: {
+            /** Format: uuid */
+            requestId: string;
+            /** Format: int64 */
+            expectedRevision: number;
+            input: components["schemas"]["LegalEntityInput"];
         };
         SaveQuoteInput: {
             /** Format: int32 */
@@ -15834,6 +16055,10 @@ export interface components {
             seats: number;
             comment: null | string;
             address: components["schemas"]["ShipmentAddressDto"];
+            /** Format: uuid */
+            legalEntityId: null | string;
+            legalEntityName: null | string;
+            legalEntityTaxCode: null | string;
             state: string;
             statusText: null | string;
             /** Format: date */
@@ -16422,6 +16647,33 @@ export interface components {
             /** Format: int32 */
             version: null | number;
         };
+        TimesheetGridMarkResponse: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: int32 */
+            version: number;
+        };
+        TimesheetGridResponse: {
+            month: string;
+            /** Format: date */
+            today: string;
+            isMonthClosed: boolean;
+            rows: components["schemas"]["TimesheetGridRowResponse"][];
+        };
+        TimesheetGridRowResponse: {
+            /** Format: int32 */
+            employeeId: number;
+            name: string;
+            position: string;
+            isActive: boolean;
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            minutes: number;
+            marks: components["schemas"]["TimesheetGridMarkResponse"][];
+        };
         TimesheetMonthDayResponse: {
             /** Format: date */
             date: string;
@@ -16638,6 +16890,8 @@ export interface components {
             comment: null | string;
             /** Format: uuid */
             addressId: string;
+            /** Format: uuid */
+            legalEntityId?: null | string;
         };
         UpdateStaffDetailsRequest: {
             fullName: string;
@@ -21906,6 +22160,28 @@ export interface operations {
             };
         };
     };
+    getTimesheetMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetGridResponse"];
+                };
+            };
+        };
+    };
     getWorkLog: {
         parameters: {
             query: {
@@ -25734,6 +26010,357 @@ export interface operations {
             };
         };
     };
+    getCounterpartyCustomerNames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNamesView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createCounterpartyLegalEntity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveLegalEntityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateCounterpartyLegalEntity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+                legalEntityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveLegalEntityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteCounterpartyLegalEntity: {
+        parameters: {
+            query: {
+                requestId: string;
+                expectedRevision: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+                legalEntityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createCounterpartyCustomerAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCustomerAliasRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateCounterpartyCustomerAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+                aliasId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCustomerAliasRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteCounterpartyCustomerAlias: {
+        parameters: {
+            query: {
+                requestId: string;
+                expectedRevision: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+                aliasId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getCounterpartyCustomers: {
         parameters: {
             query?: {
@@ -25779,6 +26406,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    getCounterpartyCustomerResponsibles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerStaffMember"][];
                 };
             };
         };

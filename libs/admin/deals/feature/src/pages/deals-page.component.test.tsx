@@ -9,6 +9,7 @@ import { DealsPage } from './deals-page';
 import type { DealDetail, DealsQuery, DealSummary } from '@admin/deals/model';
 
 const fixture = vi.hoisted(() => ({
+  legalEntities: [] as unknown[],
   items: [] as unknown[],
   total: undefined as number | undefined,
   error: undefined as unknown,
@@ -98,6 +99,9 @@ vi.mock('@admin/quotes/data-access', () => ({
 }));
 
 vi.mock('@admin/counterparties/data-access', () => ({
+  useGetCustomerNamesQuery: (_id: string, options?: { skip?: boolean }) => ({
+    currentData: options?.skip ? undefined : { legalEntities: fixture.legalEntities, aliases: [] },
+  }),
   useListCustomersQuery: (_query: unknown, options: { skip: boolean }) => ({
     data: options.skip
       ? undefined
@@ -105,11 +109,30 @@ vi.mock('@admin/counterparties/data-access', () => ({
   }),
 }));
 
+const mal = {
+  id: 'le-1',
+  name: 'Папір-Мал ТОВ',
+  taxCode: '12345678',
+  iban: null,
+  address: null,
+  isPrimary: true,
+};
+const product = {
+  id: 'le-2',
+  name: 'Папір Продакт',
+  taxCode: null,
+  iban: null,
+  address: null,
+  isPrimary: false,
+};
+
 const paid: DealSummary = {
   id: 'd1',
   title: 'Куртки для СТО',
   customerId: 'c-1',
   customerName: 'ТОВ «Мрія»',
+  legalEntityId: null,
+  legalEntityName: null,
   responsibleUserId: 5,
   responsibleName: 'Олена Коваль',
   funnelName: 'Продажі',
@@ -149,6 +172,7 @@ function renderPage(allowed: readonly string[] = ['edit'], url = '/crm/deals') {
 const importButton = () => screen.queryByRole('button', { name: /Оновити з KeepinCRM/ });
 
 afterEach(() => {
+  fixture.legalEntities = [];
   cleanup();
   vi.clearAllMocks();
   Object.assign(fixture, { items: [], total: undefined, error: undefined, queries: [] });
@@ -307,6 +331,7 @@ describe('DealsPage', () => {
 
   it('creates a deal of a chosen client with the sum of its lines and opens it (SC-01, SC-03)', async () => {
     fixture.items = [paid];
+    fixture.legalEntities = [mal];
     fixture.createDeal.mockReturnValue({ unwrap: () => Promise.resolve({ ...paid, id: 'new-1' }) });
     renderPage(['view', 'create']);
 
@@ -328,8 +353,33 @@ describe('DealsPage', () => {
     expect(input).toMatchObject({
       title: 'Халати',
       customerId: 'c-1',
+      legalEntityId: 'le-1',
       total: 751.5,
       lines: [{ title: 'Халат', sku: null, quantity: 3, price: 250.5 }],
+    });
+  });
+
+  it('takes the only legal entity of the client and never guesses between two (CP-004 R-06)', async () => {
+    fixture.items = [paid];
+    fixture.legalEntities = [mal, product];
+    fixture.createDeal.mockReturnValue({ unwrap: () => Promise.resolve({ ...paid, id: 'new-3' }) });
+    renderPage(['view', 'create']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Нова угода' }));
+    await userEvent.type(screen.getByRole('textbox', { name: /Назва/ }), 'Халати');
+    expect(screen.queryByRole('combobox', { name: 'Юрособа' })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByRole('combobox', { name: /Клієнт/ }), 'Мр');
+    await userEvent.click(await screen.findByRole('option', { name: 'ТОВ «Мрія»' }));
+    const entity = screen.getByRole('combobox', { name: 'Юрособа' });
+    expect(entity).toHaveTextContent('Не вказано');
+    expect(screen.getByText('У клієнта кілька юросіб — оберіть потрібну.')).toBeInTheDocument();
+    await userEvent.click(entity);
+    await userEvent.click(await screen.findByRole('option', { name: 'Папір Продакт' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Створити угоду' }));
+
+    await waitFor(() => expect(fixture.createDeal).toHaveBeenCalledTimes(1));
+    expect(fixture.createDeal.mock.calls[0][0]).toMatchObject({
+      input: { customerId: 'c-1', legalEntityId: 'le-2' },
     });
   });
 
@@ -413,6 +463,7 @@ describe('DealsPage', () => {
     fixture.items = [paid];
     fixture.detail = {
       ...paid,
+      legalEntityTaxCode: null,
       comment: null,
       keepinCrmUpdatedAt: null,
       createdAt: '2026-12-01T10:00:00Z',

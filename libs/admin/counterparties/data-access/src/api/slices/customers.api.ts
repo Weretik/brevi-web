@@ -1,5 +1,7 @@
 import { customerBaseApi } from '../base/customer-base-api';
 import { customerFiles } from '../customer-files/customer-files';
+import { customerAliases } from '../customer-names/customer-aliases';
+import { customerLegalEntities } from '../customer-names/customer-legal-entities';
 import { customerContacts } from '../customers/customer-contacts';
 import { customerKeepinSync } from '../customers/customer-keepin-sync';
 import { customerMerge } from '../customers/customer-merge';
@@ -16,6 +18,8 @@ export const customersApi = customerBaseApi.injectEndpoints({
     ...customerKeepinSync(build),
     ...customerTimeline(build),
     ...customerFiles(build),
+    ...customerLegalEntities(build),
+    ...customerAliases(build),
   }),
 });
 
@@ -35,4 +39,9 @@ export const {
   useGetCustomerFilesQuery,
   useUploadCustomerFileMutation,
   useDeleteCustomerFileMutation,
+  useGetCustomerNamesQuery,
+  useSaveLegalEntityMutation,
+  useDeleteLegalEntityMutation,
+  useSaveCustomerAliasMutation,
+  useDeleteCustomerAliasMutation,
 } = customersApi;

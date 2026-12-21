@@ -1,4 +1,8 @@
-import { counterpartyChoiceOf } from '../transactions/finance-transaction-form';
+import {
+  counterpartyChoiceOf,
+  counterpartyLinkOf,
+  savedLegalEntityId,
+} from '../transactions/finance-transaction-form';
 
 import type {
   BankStatementLine,
@@ -9,7 +13,14 @@ import type { FinanceTransactionFormValues } from '../../validators/transactions
 /** The choice of one statement line: the operation fields that change plus «Проводити». */
 export type BankLineFormValues = Pick<
   FinanceTransactionFormValues,
-  'rootId' | 'subcategoryId' | 'counterparty' | 'oneoff' | 'oneoffName' | 'description' | 'comment'
+  | 'rootId'
+  | 'subcategoryId'
+  | 'counterparty'
+  | 'legalEntityId'
+  | 'oneoff'
+  | 'oneoffName'
+  | 'description'
+  | 'comment'
 > & {
   /** «Проводити» is the opposite: an excluded line stays out of the books. */
   excluded: boolean;
@@ -24,6 +35,7 @@ export function createBankLineFormValues(line: BankStatementLine): BankLineFormV
     rootId: line.categoryRootId ?? '',
     subcategoryId: isChild ? (line.categoryId ?? '') : '',
     counterparty: counterpartyChoiceOf(line.counterparty),
+    legalEntityId: savedLegalEntityId(line),
     oneoff: Boolean(line.oneoffName),
     oneoffName: line.oneoffName,
     description: line.description,
@@ -60,10 +72,7 @@ export function bankLineBody(
     };
   return {
     categoryId: values.subcategoryId || values.rootId || null,
-    counterparty:
-      values.oneoff || !values.counterparty
-        ? null
-        : { kind: values.counterparty.kind, id: values.counterparty.id },
+    counterparty: counterpartyLinkOf(values),
     oneoffName: values.oneoff ? values.oneoffName.trim() || null : null,
     description: values.description.trim() || null,
     comment,
