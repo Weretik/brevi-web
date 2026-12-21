@@ -18,7 +18,8 @@ import type { ProductionOrderPrintMode } from '@admin/production/ui';
 interface Props {
   permissions: ProductionOrderPermissions;
   copying: boolean;
-  onPrint: (mode: ProductionOrderPrintMode) => void;
+  onPrint: (mode: ProductionOrderPrintMode, itemId: number | null) => void;
+  printModels?: { id: number; label: string }[];
   statusBusy: boolean;
   onBack: () => void;
   onHistory: () => void;
@@ -39,6 +40,7 @@ export function ProductionOrderActions({
   permissions,
   copying,
   onPrint,
+  printModels,
   statusBusy,
   onBack,
   onHistory,
@@ -103,7 +105,7 @@ export function ProductionOrderActions({
           <ArrowBackIcon />
         </IconButton>
       </Tooltip>
-      <ProductionOrderPrintMenu onPrint={onPrint} />
+      <ProductionOrderPrintMenu onPrint={onPrint} models={printModels} />
       <ProductionOrderMoreMenu common={common} dangerous={dangerous} buttonSx={iconSx} />
       {permissions.canEdit && (
         <Button variant="contained" startIcon={<EditOutlinedIcon />} onClick={onEdit}>
