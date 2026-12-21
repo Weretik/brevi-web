@@ -52,8 +52,8 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([7, 6, 3, 4, 6, 3, 11, 2, 11]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(53);
+    expect(groups.map((group) => group.items.length)).toEqual([7, 7, 3, 4, 6, 3, 11, 2, 11]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(54);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
@@ -236,6 +236,7 @@ describe('legacy Admin navigation', () => {
       '/production/work',
       '/production/forecast',
       '/production/people',
+      '/production/payroll',
       '/production/fabric-norms',
       '/production/reports',
       '/production/archive',
@@ -245,13 +246,14 @@ describe('legacy Admin navigation', () => {
 
     expect(
       shop(['WorkshopChief'])
-        ?.items.slice(0, 5)
+        ?.items.slice(0, 6)
         .map((item) => item.to),
     ).toEqual([
       '/production/orders',
       '/production/work',
       '/production/forecast',
       '/production/people',
+      '/production/payroll',
       '/production/fabric-norms',
     ]);
     expect(shop(['Admin'])?.items[3].label).toBe('Персонал цеху');
