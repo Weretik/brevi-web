@@ -34,6 +34,7 @@ export function mapCustomerSummary(value: unknown): CustomerSummary {
     keepinSyncedAt: syncTime(row['keepinSyncedAt']),
     activityType: optionalText(row['activityType']),
     employeeCount: optionalText(row['employeeCount']),
+    responsibleName: optionalText(row['responsibleName']),
   };
 }
 

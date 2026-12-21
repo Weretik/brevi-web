@@ -46,6 +46,7 @@ vi.mock('@admin/counterparties/data-access', () => ({
   },
   useSyncCustomersFromKeepinCrmMutation: () => [fixture.sync, { isLoading: false }],
   useCreateCustomerMutation: () => [fixture.create, { isLoading: false }],
+  useGetCustomerResponsiblesQuery: () => ({ data: [{ id: 17, name: 'Олена Коваль' }] }),
 }));
 
 afterEach(() => {

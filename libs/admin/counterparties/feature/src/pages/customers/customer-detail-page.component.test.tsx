@@ -23,6 +23,8 @@ const fixture = vi.hoisted(() => ({
     keepinSyncedAt: null,
     activityType: 'Виробництво паперу та картону',
     employeeCount: '40–100',
+    responsibleUserId: 17 as number | null,
+    responsibleName: 'Олена Коваль' as string | null,
     canEdit: true,
     canMerge: false,
     createdAt: '2021-05-06T08:30:00Z',
@@ -53,6 +55,12 @@ vi.mock('@admin/counterparties/data-access', () => ({
   useDeleteCustomerNoteMutation: () => [fixture.deleteNote, { isLoading: false }],
   useMergeCustomersMutation: () => [vi.fn(), { isLoading: false }],
   useListCustomersQuery: () => ({ data: undefined, isLoading: false }),
+  useGetCustomerResponsiblesQuery: () => ({
+    data: [
+      { id: 17, name: 'Олена Коваль' },
+      { id: 18, name: 'Анастасія Мельник' },
+    ],
+  }),
   useGetCustomerHistoryQuery: () => ({
     currentData: {
       items: [
@@ -374,6 +382,36 @@ describe('client card (CARD-001)', () => {
       activityType: 'Пакування',
       employeeCount: '40–100',
     });
+  });
+
+  it('shows the responsible manager on «Огляд» and sends the one chosen from the list (п.29)', async () => {
+    fixture.revise.mockReturnValue({ unwrap: () => Promise.resolve(fixture.customer) });
+    openCard();
+    expect(screen.getByText('Відповідальний менеджер')).toBeInTheDocument();
+    expect(screen.getByText('Олена Коваль')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Редагувати' }));
+    const panel = screen.getByRole('dialog', { name: 'Редагувати клієнта' });
+    fireEvent.mouseDown(within(panel).getByRole('combobox', { name: /Відповідальний менеджер/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Анастасія Мельник' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Зберегти' }));
+    await vi.waitFor(() => expect(fixture.revise).toHaveBeenCalled());
+    expect(fixture.revise.mock.calls[0][0].draft).toMatchObject({ responsibleUserId: 18 });
+  });
+
+  it('offers to link a KeepinCRM responsible that matched no employee (п.29)', () => {
+    fixture.customer.responsibleUserId = null;
+    fixture.customer.responsibleName = 'Петро Невідомий';
+    try {
+      openCard();
+      fireEvent.click(screen.getByRole('button', { name: 'Редагувати' }));
+      expect(
+        screen.getByText('З KeepinCRM: «Петро Невідомий». Оберіть співробітника, щоб прив’язати.'),
+      ).toBeInTheDocument();
+    } finally {
+      fixture.customer.responsibleUserId = 17;
+      fixture.customer.responsibleName = 'Олена Коваль';
+    }
   });
 
   it('opens «Історія змін» with who changed what and when (CP-002)', () => {

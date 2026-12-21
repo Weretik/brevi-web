@@ -7,7 +7,11 @@ import { mapCustomerPage } from '../../mappers/customers/customer-page.mapper';
 
 import type { CustomerListQuery } from '../../models/customer-list-query';
 import type { CustomerEndpointBuilder } from '../base/customer-endpoint-builder';
-import type { CustomerDetail, CustomerPage } from '@admin/counterparties/model';
+import type {
+  CustomerDetail,
+  CustomerPage,
+  CustomerResponsibleOption,
+} from '@admin/counterparties/model';
 
 export function customerQueries(build: CustomerEndpointBuilder) {
   return {
@@ -34,6 +38,15 @@ export function customerQueries(build: CustomerEndpointBuilder) {
           customerApiError,
         ),
       providesTags: (_result, _error, id) => [customerDetailTag(id)],
+    }),
+    /** «Відповідальний менеджер» choices: active managers and admins (п.29). */
+    getCustomerResponsibles: build.query<CustomerResponsibleOption[], void>({
+      queryFn: (_arg, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/counterparties/customers/responsibles', { signal }),
+          (rows) => rows.map((row) => ({ id: row.id, name: row.name })),
+          customerApiError,
+        ),
     }),
   };
 }

@@ -2,7 +2,7 @@ export type { CustomerSummary } from './entities/parties/customer-summary';
 export type { CustomerChannel } from './entities/contacts/customer-channel';
 export type { CustomerContact } from './entities/contacts/customer-contact';
 export type { ExternalIdentity } from './entities/parties/external-identity';
-export type { CustomerDetail } from './entities/parties/customer-detail';
+export type { CustomerDetail, CustomerResponsibleOption } from './entities/parties/customer-detail';
 export type { CustomerPage } from './queries/customer-page';
 export type { CustomerDraft } from './forms/customer-draft';
 export type { ContactDraft } from './forms/contact-draft';

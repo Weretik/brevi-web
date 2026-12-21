@@ -21,6 +21,11 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
   (`profile` null or left out keeps both; empty strings clear them). The count is a number or a range kept as
   written («40–100»), never one number. `search` of `getCounterpartyCustomers` also finds the activity. The
   KeepinCRM sync fills both from the client's custom fields until somebody changes them in Brevi.
+- **«Відповідальний менеджер»** (`responsibleUserId`, `responsibleName` on the client): pick the id from
+  `getCounterpartyCustomerResponsibles` (active managers and admins) and send `input.responsible {userId}` of
+  `createCounterpartyCustomer` / `reviseCounterpartyCustomer` (`responsible` left out keeps it; `userId` null clears a
+  chosen employee). A KeepinCRM name that matched no employee has `responsibleUserId` null. It does not change who may
+  open the card. The KeepinCRM sync fills it from `main_responsible` until somebody changes it in Brevi.
 - **«Фінанси»** block of the card: count and sum of deals by currency come from `totals` of `getDeals?customerId=`.
 - Operations: `getCounterpartyCustomers` (`search`, `active`, paging), `getCounterpartyCustomer`,
   `createCounterpartyCustomer`, `reviseCounterpartyCustomer`, `getCounterpartyCustomerHistory`, contacts

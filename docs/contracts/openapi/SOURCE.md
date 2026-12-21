@@ -2,8 +2,8 @@
 
 - Repository: `Weretik/BreviERP`
 - Source: `docs/sdd/contracts/openapi.json` (generated from the backend code on every build)
-- Ref: `feat/customer-activity-fields`
-- Commit: `2457e048375019c8bfb6cc7f5b573498eaa7e4ad`
+- Ref: `feat/customer-responsible-manager`
+- Commit: `fb724c8cebe129e57fc842aeb98ec00bd0cd3834`
 
 This directory is machine-managed; do not edit it by hand. Refresh it from the backend default branch with:
 

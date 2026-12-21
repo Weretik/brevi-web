@@ -2,6 +2,7 @@ import { mapCustomerSummary } from './customer-summary.mapper';
 import {
   flag,
   identifier,
+  integer,
   items,
   nullableText,
   record,
@@ -42,6 +43,11 @@ export function mapCustomerDetail(value: unknown): CustomerDetail {
       };
     }),
     createdAt: text(row['createdAt']),
+    // Optional for a backend that does not send it yet.
+    responsibleUserId:
+      row['responsibleUserId'] === undefined || row['responsibleUserId'] === null
+        ? null
+        : integer(row['responsibleUserId']),
   };
   return mapped;
 }

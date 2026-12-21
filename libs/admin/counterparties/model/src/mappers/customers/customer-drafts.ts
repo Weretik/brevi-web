@@ -12,6 +12,7 @@ export function customerDraft(customer?: CustomerDetail): CustomerDraft {
     active: customer?.active ?? true,
     activityType: customer?.activityType ?? '',
     employeeCount: customer?.employeeCount ?? '',
+    responsibleUserId: customer?.responsibleUserId ?? null,
     externalIdentities: customer?.externalIdentities ?? [],
   };
 }

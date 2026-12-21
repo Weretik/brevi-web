@@ -1,6 +1,7 @@
 export {
   useListCustomersQuery,
   useGetCustomerQuery,
+  useGetCustomerResponsiblesQuery,
   useCreateCustomerMutation,
   useReviseCustomerMutation,
   useSaveCustomerContactMutation,

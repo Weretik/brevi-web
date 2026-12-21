@@ -1,3 +1,4 @@
+import { useGetCustomerResponsiblesQuery } from '@admin/counterparties/data-access';
 import { customerDraft, customerErrors } from '@admin/counterparties/model';
 import { CustomerFields } from '@admin/counterparties/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
@@ -20,6 +21,7 @@ interface Props {
 /** «Редагувати» of a client card: the same side panel as adding a client (CARD-001). */
 export function CustomerEditDrawer({ customer, saving, error, onDirty, onSave, onClose }: Props) {
   const [draft, setDraft] = useState(() => customerDraft(customer));
+  const responsibles = useGetCustomerResponsiblesQuery();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [duplicates, setDuplicates] = useState('');
   const dirty = JSON.stringify(draft) !== JSON.stringify(customerDraft(customer));
@@ -56,6 +58,8 @@ export function CustomerEditDrawer({ customer, saving, error, onDirty, onSave, o
           errors={errors}
           disabled={saving || !customer.canEdit}
           showActive
+          responsibles={responsibles.data ?? []}
+          responsibleName={customer.responsibleName}
           onChange={setDraft}
         />
         <Button

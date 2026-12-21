@@ -27,6 +27,7 @@ describe('CRM response boundary', () => {
           keepinSyncedAt: '2026-11-03T07:00:00Z',
           activityType: 'Виробництво паперу та картону',
           employeeCount: '40–100',
+          responsibleName: 'Олена Коваль',
         },
         summary,
       ],
@@ -39,6 +40,7 @@ describe('CRM response boundary', () => {
       keepinSyncedAt: '2026-11-03T07:00:00Z',
       activityType: 'Виробництво паперу та картону',
       employeeCount: '40–100',
+      responsibleName: 'Олена Коваль',
     });
     expect(page.rows[1]).toMatchObject({
       keepinCrmId: null,
@@ -47,6 +49,7 @@ describe('CRM response boundary', () => {
       keepinSyncedAt: null,
       activityType: null,
       employeeCount: null,
+      responsibleName: null,
     });
   });
   it('maps the KeepinCRM sync result', () => {

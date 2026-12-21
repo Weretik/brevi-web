@@ -1,3 +1,4 @@
+import { useGetCustomerResponsiblesQuery } from '@admin/counterparties/data-access';
 import { CustomerFields } from '@admin/counterparties/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Button, Stack } from '@mui/material';
@@ -15,6 +16,7 @@ interface Props {
 /** «Додати клієнта»: the same side panel as the other reference tables. */
 export function CustomerCreateDrawer({ onClose, onCreated }: Props) {
   const editor = useCustomerCreate(onCreated);
+  const responsibles = useGetCustomerResponsiblesQuery();
   return (
     <ReferenceEditorDrawer
       titleId="customer-create-drawer-title"
@@ -35,6 +37,7 @@ export function CustomerCreateDrawer({ onClose, onCreated }: Props) {
           errors={editor.errors}
           disabled={editor.saving}
           showActive={false}
+          responsibles={responsibles.data ?? []}
           onChange={editor.setDraft}
         />
         <Button
