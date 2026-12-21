@@ -102,7 +102,7 @@ export function CustomersReferenceContent({ tabs }: Props) {
         onCloseActionMessage={() => undefined}
       />
       <ReferenceSearchBar
-        placeholder="Знайти клієнта за назвою, телефоном або email"
+        placeholder="Знайти клієнта за назвою, кодом, видом діяльності, телефоном або email"
         label="Пошук клієнтів"
         value={state.term}
         onChange={state.setTerm}

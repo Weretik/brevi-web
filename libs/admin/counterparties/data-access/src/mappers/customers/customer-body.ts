@@ -10,5 +10,9 @@ export function customerBody(draft: CustomerDraft): Input {
     legalName: draft.legalName.trim() || null,
     taxIdentity: draft.taxIdentity.trim() || null,
     externalIdentities: draft.externalIdentities.map((identity) => ({ ...identity })),
+    profile: {
+      activityType: draft.activityType.trim() || null,
+      employeeCount: draft.employeeCount.trim().replace(/\s+/g, ' ') || null,
+    },
   };
 }

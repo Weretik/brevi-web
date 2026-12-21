@@ -21,6 +21,8 @@ const fixture = vi.hoisted(() => ({
     contactName: 'Марина',
     phones: [],
     keepinSyncedAt: null,
+    activityType: 'Виробництво паперу та картону',
+    employeeCount: '40–100',
     canEdit: true,
     canMerge: false,
     createdAt: '2021-05-06T08:30:00Z',
@@ -345,6 +347,33 @@ describe('client card (CARD-001)', () => {
   it('shows when the client was created, also for a client from KeepinCRM (CP-002)', () => {
     openCard();
     expect(screen.getByText(/Створено 06\.05\.2021/)).toBeInTheDocument();
+  });
+
+  it('shows the activity and the employee range on «Огляд» (таблиця п.61, 62)', () => {
+    openCard();
+    expect(screen.getByText('Вид діяльності')).toBeInTheDocument();
+    expect(screen.getByText('Виробництво паперу та картону')).toBeInTheDocument();
+    expect(screen.getByText('Кількість працівників')).toBeInTheDocument();
+    expect(screen.getByText('40–100')).toBeInTheDocument();
+  });
+
+  it('sends the activity and the range as written from «Редагувати клієнта» (таблиця п.61, 62)', async () => {
+    fixture.revise.mockReturnValue({ unwrap: () => Promise.resolve(fixture.customer) });
+    openCard();
+    fireEvent.click(screen.getByRole('button', { name: 'Редагувати' }));
+    const panel = screen.getByRole('dialog', { name: 'Редагувати клієнта' });
+    expect(within(panel).getByRole('textbox', { name: /Кількість працівників/ })).toHaveValue(
+      '40–100',
+    );
+    fireEvent.change(within(panel).getByRole('textbox', { name: /Вид діяльності/ }), {
+      target: { value: 'Пакування' },
+    });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Зберегти' }));
+    await vi.waitFor(() => expect(fixture.revise).toHaveBeenCalled());
+    expect(fixture.revise.mock.calls[0][0].draft).toMatchObject({
+      activityType: 'Пакування',
+      employeeCount: '40–100',
+    });
   });
 
   it('opens «Історія змін» with who changed what and when (CP-002)', () => {

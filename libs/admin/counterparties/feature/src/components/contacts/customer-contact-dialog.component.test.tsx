@@ -15,6 +15,8 @@ const customer: CustomerDetail = {
   displayName: 'Synthetic',
   legalName: null,
   taxIdentity: null,
+  activityType: null,
+  employeeCount: null,
   ownerId: 17,
   active: true,
   revision: 5,

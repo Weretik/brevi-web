@@ -25,6 +25,8 @@ describe('CRM response boundary', () => {
           contactName: 'Олена',
           phones: ['+380671234567'],
           keepinSyncedAt: '2026-11-03T07:00:00Z',
+          activityType: 'Виробництво паперу та картону',
+          employeeCount: '40–100',
         },
         summary,
       ],
@@ -35,12 +37,16 @@ describe('CRM response boundary', () => {
       contactName: 'Олена',
       phones: ['+380671234567'],
       keepinSyncedAt: '2026-11-03T07:00:00Z',
+      activityType: 'Виробництво паперу та картону',
+      employeeCount: '40–100',
     });
     expect(page.rows[1]).toMatchObject({
       keepinCrmId: null,
       contactName: null,
       phones: [],
       keepinSyncedAt: null,
+      activityType: null,
+      employeeCount: null,
     });
   });
   it('maps the KeepinCRM sync result', () => {
