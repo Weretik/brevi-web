@@ -25,6 +25,9 @@ describe('shipping response', () => {
       checkedAt: null,
       canEdit: true,
       createdAt: '2026-12-19T10:00:00Z',
+      legalEntityId: null,
+      legalEntityName: null,
+      legalEntityTaxCode: null,
     });
     expect(shipment.state).toBe('other');
     expect(shipment.address.kind).toBe('branch');

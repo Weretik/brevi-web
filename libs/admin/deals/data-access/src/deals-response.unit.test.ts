@@ -29,12 +29,14 @@ const summary = {
   closedAt: null,
   keepinCrmAgreementId: 1042,
 };
+/** The legal entity fields of the contract (п.59), not mapped yet. */
+const legalEntity = { legalEntityId: null, legalEntityName: null };
 
 describe('deals responses', () => {
   it('maps a page of deals', () => {
     expect(
       mapDealsPage({
-        items: [summary],
+        items: [{ ...summary, ...legalEntity }],
         page: 2,
         pageSize: 50,
         total: 51,
@@ -53,6 +55,8 @@ describe('deals responses', () => {
     const line = { title: 'Куртка', sku: null, quantity: 2, price: 100, total: 200 };
     const detail = mapDealDetail({
       ...summary,
+      ...legalEntity,
+      legalEntityTaxCode: null,
       comment: 'Терміново',
       keepinCrmUpdatedAt: null,
       createdAt: '2026-12-09T10:00:00Z',
