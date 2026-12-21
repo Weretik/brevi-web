@@ -28,7 +28,7 @@ interface Props {
   onChange: (values: ItemIssueFormValues) => void;
 }
 
-/** «Видача» by actual cutting: products cut now and the real metres of each pair. */
+/** «Фактична витрата»: rows of the pair really used, its metres and day, and a comment. */
 export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChange }: Props) {
   const setLine = (key: string, patch: Partial<ItemIssueLineValues>) =>
     onChange({
@@ -38,7 +38,7 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
 
   function choosePart(line: ItemIssueLineValues, partKey: string) {
     const part = card.plan.find((x) => planPartKey(x) === partKey) ?? null;
-    const fresh = issueLineFor(part, fabrics);
+    const fresh = issueLineFor(part, fabrics, line.usedOn);
     // A new part brings its planned pair unless the line already took another one.
     setLine(line.key, {
       partKey: fresh.partKey,
@@ -49,31 +49,9 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
   }
 
   const shortages = issueShortages(values, fabrics);
+  const lastDay = values.lines.at(-1)?.usedOn ?? '';
   return (
     <Stack sx={{ gap: 2 }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 2 }}>
-        <TextField
-          label="Розкроєно виробів"
-          required
-          value={values.issuedQuantity}
-          error={Boolean(errors.issuedQuantity)}
-          helperText={errors.issuedQuantity ?? `У позиції ${card.quantity} шт.`}
-          disabled={disabled}
-          slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-          onChange={(event) => onChange({ ...values, issuedQuantity: event.target.value })}
-        />
-        <TextField
-          label="Дата видачі"
-          type="date"
-          required
-          value={values.issuedOn}
-          error={Boolean(errors.issuedOn)}
-          helperText={errors.issuedOn ?? 'День, коли тканину реально взяли.'}
-          disabled={disabled}
-          slotProps={{ inputLabel: { shrink: true } }}
-          onChange={(event) => onChange({ ...values, issuedOn: event.target.value })}
-        />
-      </Stack>
       <TextField
         label="Коментар"
         value={values.note}
@@ -110,7 +88,7 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
         disabled={disabled || values.lines.length >= FABRIC_ISSUE_MAX_LINES}
         sx={{ alignSelf: 'flex-start' }}
         onClick={() =>
-          onChange({ ...values, lines: [...values.lines, issueLineFor(null, fabrics)] })
+          onChange({ ...values, lines: [...values.lines, issueLineFor(null, fabrics, lastDay)] })
         }
       >
         Додати рядок

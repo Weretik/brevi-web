@@ -5,7 +5,6 @@ import {
   hasItemIssueErrors,
   issueShortages,
   itemIssueBody,
-  itemIssuePreview,
   kyivToday,
   validateItemIssue,
 } from '@admin/warehouse/model';
@@ -19,9 +18,9 @@ import type {
 } from '@admin/warehouse/model';
 
 /**
- * «Видача» by actual cutting in two steps: the form, then a check of plan and fact and the pairs
- * before and after; «Записати» sends one package. The operation id is kept while the values stay the
- * same, so a lost answer is replayed by the server instead of moving the stock twice.
+ * «Фактична витрата»: rows checked on the form, then one package spent at once. The operation id is
+ * kept while the values stay the same, so a lost answer is replayed by the server instead of
+ * spending the fabric twice.
  */
 export function useItemIssue(
   card: ItemFabric,
@@ -30,7 +29,6 @@ export function useItemIssue(
 ) {
   const [values, setValues] = useState(() => createItemIssueValues(card, fabrics, kyivToday()));
   const [errors, setErrors] = useState<ItemIssueErrors>({ line: {} });
-  const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const operationId = useRequestId();
   const [issue, state] = useIssueFabricToItemMutation();
@@ -40,27 +38,21 @@ export function useItemIssue(
     setErrors({ line: {} });
   }
 
-  function check() {
-    const validation = validateItemIssue(values, card, fabrics);
-    setErrors(validation);
-    if (!hasItemIssueErrors(validation)) setChecking(true);
-  }
-
   const shortages = issueShortages(values, fabrics);
 
-  async function save() {
+  async function submit() {
     if (state.isLoading || shortages.length > 0) return;
+    const validation = validateItemIssue(values, fabrics);
+    setErrors(validation);
+    if (hasItemIssueErrors(validation)) return;
     const body = itemIssueBody(values, card, fabrics, operationId.forPayload(values));
-    if (!body) {
-      setChecking(false);
-      return;
-    }
+    if (!body) return;
     setMessage(null);
     try {
       await issue({ orderId: card.orderId, itemId: card.itemId, body }).unwrap();
-      onSaved('Тканину видано. Залишки й бронь оновлено.');
+      onSaved('Фактичну витрату записано. Залишки оновлено.');
     } catch (error) {
-      setMessage(adminApiErrorMessage(error, 'Не вдалося видати тканину.'));
+      setMessage(adminApiErrorMessage(error, 'Не вдалося записати витрату.'));
     }
   }
 
@@ -68,13 +60,10 @@ export function useItemIssue(
     values,
     errors,
     message,
-    checking,
     /** Pairs the metres exceed: «Списати» is off while there are any. */
     shortages,
-    preview: checking ? itemIssuePreview(values, card, fabrics) : null,
     saving: state.isLoading,
     change,
-    back: () => setChecking(false),
-    submit: () => (checking ? save() : check()),
+    submit: () => void submit(),
   };
 }

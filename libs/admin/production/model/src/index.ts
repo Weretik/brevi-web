@@ -111,6 +111,7 @@ export type {
   ProductionItemDetails,
   ProductionOrderActor,
   ProductionOrderImportRow,
+  ProductionOrderCustomer,
   ProductionQuoteDraft,
   ProductionQuoteDraftItem,
   ProductionQuoteDraftLayer,
@@ -364,6 +365,9 @@ export type {
   TimesheetChange,
   TimesheetDay,
   TimesheetEntryBody,
+  TimesheetGrid,
+  TimesheetGridMark,
+  TimesheetGridRow,
   TimesheetMonth,
   TimesheetMonthDay,
   TimesheetMonthEmployee,
@@ -377,6 +381,8 @@ export {
   shiftDay,
   timesheetDraftState,
 } from './forms/people/timesheet-form';
+export { timesheetDates, timesheetTotals } from './queries/people/timesheet-grid';
+export type { TimesheetDate } from './queries/people/timesheet-grid';
 export type { TimesheetDraft, TimesheetDraftState } from './forms/people/timesheet-form';
 export {
   PAYROLL_COMMENT_MAX_LENGTH,

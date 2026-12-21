@@ -1,3 +1,4 @@
+import type { FabricIssue } from './fabric-issue';
 import type { ItemFabricPair } from './item-fabric-return';
 
 export const FABRIC_ISSUE_MAX_LINES = 20;
@@ -51,51 +52,12 @@ export interface FabricPlanPart {
   overuse: number;
 }
 
-export interface FabricIssueLine {
-  id: number;
-  purpose: FabricIssuePurpose;
-  planFabricCode: string | null;
-  planColorKey: string | null;
-  plannedMeters: number | null;
-  stockId: number;
-  fabricCode: string;
-  fabricName: string;
-  color: string;
-  meters: number;
-  coveredMeters: number;
-  layer: FabricLayer | null;
-  note: string | null;
-  /** Every movement of the line is «Скасовано». */
-  isVoided: boolean;
-}
-
-/** Plan and fact of one planned part in an issue by cutting. */
-export interface FabricIssueComparison {
-  planFabricCode: string;
-  planColorKey: string;
-  color: string;
-  plan: number;
-  actual: number;
-  /** Fact minus plan; positive is overspending. */
-  difference: number;
-  perProduct: number;
-}
-
-export interface FabricIssue {
-  id: number;
-  issuedOn: string;
-  note: string | null;
-  createdByName: string;
-  createdAt: string;
-  isReversed: boolean;
-  reversedAt: string | null;
-  reversedByName: string | null;
-  reverseReason: string | null;
-  /** Products cut; null for issues recorded before issues by cutting. */
-  issuedQuantity: number | null;
-  comparison: FabricIssueComparison[];
-  lines: FabricIssueLine[];
-}
+export type {
+  FabricIssue,
+  FabricIssueComparison,
+  FabricIssueLine,
+  FabricIssueMovement,
+} from './fabric-issue';
 
 /** The fabric card of an order item: plan by part, issues, and whether the person may issue. */
 export interface ItemFabric {
@@ -149,7 +111,8 @@ export interface CreateItemIssueBody {
   orderVersion: number;
   planVersion: number;
   issuedOn: string;
-  issuedQuantity: number;
+  /** Products cut; null for «Фактична витрата». */
+  issuedQuantity: number | null;
   note: string | null;
   lines: {
     fabricCode: string;
@@ -160,6 +123,8 @@ export interface CreateItemIssueBody {
     planColorKey: string | null;
     layer: FabricLayer | null;
     note: string | null;
+    /** The day the fabric was really used. */
+    usedOn: string;
   }[];
 }
 

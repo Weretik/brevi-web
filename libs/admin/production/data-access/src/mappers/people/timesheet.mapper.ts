@@ -10,7 +10,7 @@ import {
   text,
 } from '../../validators/production-response';
 
-import type { TimesheetDay } from '@admin/production/model';
+import type { TimesheetDay, TimesheetGrid } from '@admin/production/model';
 
 export function mapTimesheetDay(value: unknown): TimesheetDay {
   const source = record(value, 'табель');
@@ -63,5 +63,33 @@ export function mapTimesheetDay(value: unknown): TimesheetDay {
         };
       }),
     },
+  };
+}
+
+export function mapTimesheetGrid(value: unknown): TimesheetGrid {
+  const source = record(value, 'табель місяця');
+  return {
+    month: nonEmptyText(source['month'], 'місяць'),
+    today: day(source['today'], 'сьогодні'),
+    isMonthClosed: boolean(source['isMonthClosed'], 'місяць закрито'),
+    rows: list(source['rows'], 'працівники').map((item) => {
+      const row = record(item, 'рядок табеля');
+      return {
+        employeeId: integer(row['employeeId'], 'id працівника', 1),
+        name: nonEmptyText(row['name'], 'працівник'),
+        position: text(row['position'], 'посада'),
+        isActive: boolean(row['isActive'], 'працює'),
+        days: integer(row['days'], 'днів'),
+        minutes: integer(row['minutes'], 'хвилини'),
+        marks: list(row['marks'], 'відмітки').map((entry) => {
+          const mark = record(entry, 'відмітка');
+          return {
+            date: day(mark['date'], 'дата'),
+            minutes: integer(mark['minutes'], 'хвилини'),
+            version: integer(mark['version'], 'версія', 1),
+          };
+        }),
+      };
+    }),
   };
 }

@@ -4,16 +4,18 @@ import {
   useGetItemFabricQuery,
   useRefreshItemFabricPlanMutation,
 } from '@admin/warehouse/data-access';
-import { formatDay, returnablePairs } from '@admin/warehouse/model';
-import { ItemFabricCard, StockReasonDialog } from '@admin/warehouse/ui';
+import { returnablePairs, usageMovementRow } from '@admin/warehouse/model';
+import { ItemFabricCard, MovementCancelDialog } from '@admin/warehouse/ui';
 import { Alert, LinearProgress } from '@mui/material';
 import { useState } from 'react';
 
 import { ItemIssueDrawer } from './item-issue-drawer';
 import { ItemReturnDrawer } from './item-return-drawer';
-import { useIssueReversal } from '../../hooks/item-issue/use-issue-reversal';
+import { useMovementCancel } from '../../hooks/movements/use-movement-cancel';
+import { FabricMovementEditDrawer } from '../movements/fabric-movement-edit-drawer';
 
 import type { ItemFabricScope } from '@admin/warehouse/data-access';
+import type { FabricMovementRow } from '@admin/warehouse/model';
 
 interface Props {
   orderId: number;
@@ -23,14 +25,15 @@ interface Props {
   onMessage: (message: string) => void;
 }
 
-/** The fabric card of an item with «Видати тканину», «Оновити план» and «Сторно видачі». */
+/** The fabric card of an item: «Фактична витрата» with «Додати витрату», «Виправити», «Скасувати». */
 export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) {
   const { data, isLoading, error } = useGetItemFabricQuery({ orderId, itemId, scope });
   const [issuing, setIssuing] = useState(false);
   const [returning, setReturning] = useState(false);
-  const stock = useGetFabricStockQuery(undefined, { skip: !issuing });
+  const [editing, setEditing] = useState<FabricMovementRow | null>(null);
+  const stock = useGetFabricStockQuery(undefined, { skip: !issuing && !editing });
   const [refresh, refreshing] = useRefreshItemFabricPlanMutation();
-  const reversal = useIssueReversal(data, onMessage);
+  const cancelling = useMovementCancel(onMessage);
 
   async function refreshPlan() {
     if (!data) return;
@@ -48,7 +51,11 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
 
   if (isLoading) return <LinearProgress />;
   if (error || !data) return <Alert severity="error">Не вдалося завантажити тканину.</Alert>;
-  const busy = reversal.busy || refreshing.isLoading;
+  const busy = cancelling.busy || refreshing.isLoading;
+  const saved = (close: () => void) => (message: string) => {
+    close();
+    onMessage(message);
+  };
   return (
     <>
       <ItemFabricCard
@@ -56,7 +63,10 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         busy={busy}
         onIssue={data.canIssue ? () => setIssuing(true) : undefined}
         onRefreshPlan={data.canIssue ? () => void refreshPlan() : undefined}
-        onReverse={data.canIssue ? reversal.request : undefined}
+        onEditUsage={data.canIssue ? (row) => setEditing(usageMovementRow(row, data)) : undefined}
+        onCancelUsage={
+          data.canIssue ? (row) => cancelling.request(usageMovementRow(row, data)) : undefined
+        }
         onReturn={
           data.canReturn && returnablePairs(data.pairs).length > 0
             ? () => setReturning(true)
@@ -67,40 +77,40 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         <ItemReturnDrawer
           card={data}
           onClose={() => setReturning(false)}
-          onSaved={(message) => {
-            setReturning(false);
-            onMessage(message);
-          }}
+          onSaved={saved(() => setReturning(false))}
         />
       )}
-      {issuing && stock.isFetching && <LinearProgress />}
-      {issuing && stock.error && <Alert severity="error">Не вдалося завантажити залишки.</Alert>}
+      {(issuing || editing) && stock.isFetching && <LinearProgress />}
+      {(issuing || editing) && stock.error && (
+        <Alert severity="error">Не вдалося завантажити залишки.</Alert>
+      )}
       {issuing && stock.data && (
         <ItemIssueDrawer
           card={data}
           fabrics={stock.data.fabrics}
           onClose={() => setIssuing(false)}
-          onSaved={(message) => {
-            setIssuing(false);
-            onMessage(message);
-          }}
+          onSaved={saved(() => setIssuing(false))}
         />
       )}
-      <StockReasonDialog
-        open={reversal.pending !== null}
-        title="Сторнувати видачу?"
-        text={
-          reversal.pending
-            ? `Видача ${formatDay(reversal.pending.issuedOn)} повернеться на склад, а план знову заброниться.`
-            : ''
-        }
-        confirmLabel="Сторнувати"
-        reason={reversal.reason}
-        error={reversal.error}
-        busy={reversal.busy}
-        onChange={reversal.change}
-        onClose={reversal.cancel}
-        onConfirm={() => void reversal.confirm()}
+      {editing && stock.data && (
+        <FabricMovementEditDrawer
+          row={editing}
+          fabrics={stock.data.fabrics}
+          onClose={() => setEditing(null)}
+          onSaved={saved(() => setEditing(null))}
+        />
+      )}
+      <MovementCancelDialog
+        row={cancelling.pending}
+        mode={cancelling.mode}
+        modes={cancelling.modes}
+        reason={cancelling.reason}
+        error={cancelling.error}
+        busy={cancelling.busy}
+        onMode={cancelling.setMode}
+        onChange={cancelling.change}
+        onClose={cancelling.cancel}
+        onConfirm={() => void cancelling.confirm()}
       />
     </>
   );

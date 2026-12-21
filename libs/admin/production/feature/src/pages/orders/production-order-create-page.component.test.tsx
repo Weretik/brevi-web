@@ -12,6 +12,10 @@ const api = vi.hoisted(() => ({
     quoteId: 7,
     number: 'КП-7',
     clientName: 'School 5',
+    customer: { publicId: 'card-school-5', name: 'School 5' } as {
+      publicId: string;
+      name: string;
+    } | null,
     managerName: 'Олена',
     items: [
       {
@@ -82,6 +86,19 @@ vi.mock('@admin/production/data-access', () => ({
   ],
 }));
 
+vi.mock('@admin/counterparties/data-access', () => ({
+  useListCustomersQuery: (args: { search: string }, options: { skip: boolean }) => ({
+    data: options.skip
+      ? undefined
+      : {
+          rows: [{ publicId: 'card-geo', displayName: 'Геофізика ТОВ' }].filter((x) =>
+            x.displayName.toLowerCase().includes(args.search.toLowerCase()),
+          ),
+        },
+    isFetching: false,
+  }),
+}));
+
 vi.mock('@admin/warehouse/data-access', () => ({
   useGetFabricAvailabilityQuery: (asks: string[]) => ({
     data: asks.map((ask) => ({
@@ -101,6 +118,7 @@ afterEach(() => {
   cleanup();
   api.create.mockReset();
   api.upload.mockReset();
+  api.draft.customer = { publicId: 'card-school-5', name: 'School 5' };
 });
 
 const renderPage = (canCreate = true, entry = '/production/orders/new') =>
@@ -169,6 +187,7 @@ describe('ProductionOrderCreatePage', () => {
     expect(api.create).toHaveBeenCalledTimes(1);
     expect(api.create.mock.calls[0][0]).toMatchObject({
       quoteId: 7,
+      customerPublicId: 'card-school-5',
       requestId: expect.any(String),
       items: [
         {
@@ -178,6 +197,25 @@ describe('ProductionOrderCreatePage', () => {
         },
       ],
     });
+  });
+
+  it('asks for a client card when the КП client was typed by hand and sends the picked card', async () => {
+    api.draft.customer = null;
+    await pickQuote();
+    expect(screen.getByText(/КП прив’яжеться до цієї картки/)).toBeTruthy();
+    await fill(await addItem());
+    fireEvent.click(screen.getByRole('button', { name: 'Попередній перегляд' }));
+    expect(await screen.findByText('Оберіть клієнта зі списку контрагентів.')).toBeTruthy();
+    expect(screen.queryByText(/Це попередній перегляд/)).toBeNull();
+
+    fireEvent.change(screen.getByRole('combobox', { name: /Клієнт/ }), {
+      target: { value: 'геоф' },
+    });
+    fireEvent.click(await screen.findByRole('option', { name: 'Геофізика ТОВ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Попередній перегляд' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Відправити в цех' }));
+    expect(await screen.findByText('Картка завдання')).toBeTruthy();
+    expect(api.create.mock.calls[0][0]).toMatchObject({ customerPublicId: 'card-geo' });
   });
 
   it('starts with the due date 28 working days ahead, a counter, no bulk block and no «Ціна для звіту»', async () => {

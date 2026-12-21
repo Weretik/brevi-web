@@ -11,25 +11,28 @@ import { TimesheetDrawer } from '../../components/people/timesheet-drawer';
 import { usePayrollPeriod } from '../../hooks/payroll/use-payroll-period';
 import { useWorkshopPeopleTabs } from '../../hooks/people/use-workshop-people-tabs';
 
-import type { PeopleTab } from '../../hooks/people/use-workshop-people-tabs';
+import type { PeopleScope, PeopleTab } from '../../hooks/people/use-workshop-people-tabs';
 import type { WorkshopPeopleAccess } from '@admin/production/model';
 
+const TimesheetMonthPage = lazy(() => import('../timesheet/timesheet-month-page'));
 const TimesheetPage = lazy(() => import('../timesheet/timesheet-page'));
 const WorkshopStaffPage = lazy(() => import('../staff/workshop-staff-page'));
 
 interface Props {
   /** Which parts the signed-in person's «Права доступу» let them open. */
   useAccess: () => WorkshopPeopleAccess;
+  /** «Персонал цеху» (hours, workers) or «Заробітна плата» (month, payments, year). */
+  scope?: PeopleScope;
 }
 
 /**
- * «Швейний цех › Персонал цеху»: the month pulse (hours, pay, payments, year) on one period, with «Відмітити день»
- * in a side panel and the list of workers; each part keeps its own right.
+ * «Швейний цех › Заробітна плата»: the month pulse (pay, payments, year) on one period, with «Відмітити день» in
+ * a side panel. «Швейний цех › Персонал цеху»: working hours and the list of workers. Each part keeps its own right.
  */
-export function WorkshopPeoplePage({ useAccess }: Props) {
+export function WorkshopPeoplePage({ useAccess, scope = 'people' }: Props) {
   const access = useAccess();
-  const { tabs, current, select, markDayOnOpen } = useWorkshopPeopleTabs(access);
-  const [markDay, setMarkDay] = useState(markDayOnOpen);
+  const { tabs, current, select } = useWorkshopPeopleTabs(access, scope);
+  const [markDay, setMarkDay] = useState(false);
   const today = payrollMonthOf(todayIso());
   const period = usePayrollPeriod(current?.value, today);
   const { monthQuery, yearQuery, active, inMonth } = period;
@@ -42,8 +45,12 @@ export function WorkshopPeoplePage({ useAccess }: Props) {
     <Box sx={{ minWidth: 0 }}>
       <ReferencePageHeader
         overline="Швейний цех"
-        title="Персонал цеху"
-        subtitle="Місяць цеху: години, нарахування, виплати й список працівників."
+        title={scope === 'payroll' ? 'Заробітна плата' : 'Персонал цеху'}
+        subtitle={
+          scope === 'payroll'
+            ? 'Місяць цеху: години, нарахування й виплати.'
+            : 'Робочий час і список працівників цеху.'
+        }
         actions={null}
       />
       {current && (
@@ -91,6 +98,11 @@ export function WorkshopPeoplePage({ useAccess }: Props) {
             </>
           )}
           <Suspense fallback={null}>
+            {current.value === 'grid' && (
+              <PageRightsScope page="timesheet">
+                <TimesheetMonthPage />
+              </PageRightsScope>
+            )}
             {current.value === 'timesheet' && (
               <PageRightsScope page="timesheet">
                 <TimesheetPage />

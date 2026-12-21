@@ -21,6 +21,7 @@ import type {
   FabricAvailabilityPair,
   FabricIssue,
   FabricIssueItems,
+  FabricIssueMovement,
   FabricLayer,
   FabricPlanPart,
   ItemFabric,
@@ -61,6 +62,25 @@ const pairFlow = (value: unknown): ItemFabricPair => {
     issued: decimal(row['issued'], 'видано'),
     returned: decimal(row['returned'], 'повернено'),
     consumed: decimal(row['consumed'], 'використано'),
+  };
+};
+
+const usageMovement = (value: unknown): FabricIssueMovement => {
+  const x = record(value, 'рух рядка видачі');
+  return {
+    id: integer(x['id'], 'id руху', 1),
+    stockId: integer(x['stockId'], 'рядок складу', 1),
+    revision: integer(x['revision'], 'версія руху'),
+    operationDate: day(x['operationDate'], 'дата витрати'),
+    fabricCode: nonEmptyText(x['fabricCode'], 'код тканини'),
+    fabricName: text(x['fabricName'], 'тканина'),
+    color: nonEmptyText(x['color'], 'колір'),
+    meters: decimal(x['meters'], 'метри'),
+    note: nullableText(x['note'], 'примітка'),
+    createdByName: nonEmptyText(x['createdByName'], 'хто записав'),
+    createdAt: dateTime(x['createdAt'], 'час запису'),
+    isVoided: boolean(x['isVoided'], 'скасовано'),
+    canEdit: boolean(x['canEdit'], 'можна виправити'),
   };
 };
 
@@ -106,6 +126,7 @@ const issue = (value: unknown): FabricIssue => {
         layer: nullableLayer(x['layer']),
         note: nullableText(x['note'], 'примітка рядка'),
         isVoided: boolean(x['isVoided'], 'скасовано'),
+        movements: list(x['movements'], 'рухи рядка').map(usageMovement),
       };
     }),
   };

@@ -9,7 +9,11 @@ managers see their orders and dates.
   `getProductionQuoteDraft`, then `createProductionOrder`). It keeps a snapshot of the КП items, the sewing rate and
   the planned fabric. Each item takes its **season and sewing rate from the model** of the catalogue
   (`getProductionQuoteDraft` items carry `season`; `seesSewingRate` says whether the signed-in user sees the rate);
-  never zero for a catalogue model. Admin and the Director also see the КП price kept for reports. Orders keep the client of the КП.
+  never zero for a catalogue model. Admin and the Director also see the КП price kept for reports.
+- **Client of a new order** is a counterparty card: `createProductionOrder` takes `customerPublicId` (required; find
+  it with `listCustomers`), never a typed name. The draft's `customer` is the card of the КП (null when the КП client
+  was typed by hand). Saving the order also relinks the КП to that card and writes the card's name into it; items and
+  prices of the КП do not change.
 - **Item stages** in order: Нове → Тканина замовлена → Тканина в наявності → Крій → Нанесення → Пошив → Готово до
   відвантаження → Фактично відвантажено → Завершено. Ticking «Завершено» ticks every earlier stage
   (`setProductionItemStages`).
@@ -40,6 +44,7 @@ managers see their orders and dates.
 - **«Прогноз пошиття»** (`ProductionForecast`): «Нове» orders still being sewn in a saved queue with the approximate
   end date from work left and capacity; `getSewingForecast`, `saveSewingForecastQueue`.
 - **«Робочий час»** (`Timesheet`): hours per worker per day in 15-minute steps; `getTimesheetDay`, `saveTimesheetDay`.
+- **«Табель»** (`Timesheet`): a month as workers by dates with worked days and hours; `getTimesheetMonth` (`month` = `РРРР-ММ`). A mark is changed with `saveTimesheetDay`.
 - **«Зарплата»** (`Payroll`): per month what each worker earned from the work log (sewing, cutting, bonus, master and
   chief shares, embroidery, adjustments), was paid and is due; shares from «Параметри ціноутворення». Payments,
   adjustments, «Видано» and closing are Admin only; a closed month is locked (`closePayrollMonth`,

@@ -69,6 +69,7 @@ export {
   useGetPayrollMonthQuery,
   useGetPayrollYearQuery,
   useGetTimesheetDayQuery,
+  useGetTimesheetMonthQuery,
   useImportPayrollPaymentsMutation,
   useSaveTimesheetDayMutation,
 } from './api/people/payroll.api';

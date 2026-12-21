@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { itemIssueBody } from './item-issue-body';
 import {
-  comparisonPlan,
   createItemIssueValues,
   hasItemIssueErrors,
   issueLineFor,
@@ -10,7 +10,6 @@ import {
   issueLinePurpose,
   validateItemIssue,
 } from './item-issue-form';
-import { itemIssueBody, itemIssuePreview } from './item-issue-preview';
 
 import type { FabricPlanPart, ItemFabric } from '../../entities/issues/item-fabric';
 import type { FabricStockFabric } from '../../entities/stock/fabric-stock';
@@ -98,14 +97,8 @@ const card: ItemFabric = {
   canReturn: false,
 };
 
-describe('item issue form', () => {
-  it('counts the plan of a cut half up in hundredths (A16)', () => {
-    expect(comparisonPlan(30, 4, 10)).toBe(12);
-    expect(comparisonPlan(0.25, 1, 2)).toBe(0.13);
-    expect(comparisonPlan(6.6, 1, 3)).toBe(2.2);
-  });
-
-  it('starts with a line per missing part on its planned pair, metres empty', () => {
+describe('actual usage form', () => {
+  it('starts with one row for the first missing part on its planned pair, metres empty, today', () => {
     const values = createItemIssueValues(card, fabrics, '2026-11-11');
     expect(values.lines).toHaveLength(1);
     expect(values.lines[0]).toMatchObject({
@@ -113,9 +106,9 @@ describe('item issue form', () => {
       fabricCode: 'FAB-023',
       colorKey: 'темно-сірий',
       meters: '',
+      usedOn: '2026-11-11',
     });
-    expect(Object.keys(validateItemIssue(values, card, fabrics).line)).toHaveLength(1);
-    expect(validateItemIssue(values, card, fabrics).issuedQuantity).toBeTruthy();
+    expect(Object.keys(validateItemIssue(values, fabrics).line)).toHaveLength(1);
   });
 
   it('calls a line planned, replacement or additional as the server does', () => {
@@ -127,53 +120,42 @@ describe('item issue form', () => {
     expect(issueLinePurpose(null, same)).toBe('Additional');
   });
 
-  it('compares two lines of one part with its plan once and shows pairs before and after', () => {
+  it('sends rows of any held pair on their own days with no cut count', () => {
     const base = createItemIssueValues(card, fabrics, '2026-11-11');
-    const first = { ...base.lines[0]!, meters: '7' };
-    const second = { ...first, key: 'b', colorKey: 'сірий', meters: '5,5' };
+    const first = { ...base.lines[0]!, meters: '7', usedOn: '2026-11-09' };
+    const second = { ...first, key: 'b', colorKey: 'сірий', meters: '5,5', usedOn: '2026-11-10' };
     const extra = {
-      ...issueLineFor(null, fabrics),
+      ...issueLineFor(null, fabrics, '2026-11-11'),
       fabricCode: 'FAB-023',
       colorKey: 'сірий',
       meters: '1',
       layer: 'Lining' as const,
     };
-    const values = { ...base, issuedQuantity: '4', lines: [first, second, extra] };
+    const values = { ...base, lines: [first, second, extra] };
 
-    expect(hasItemIssueErrors(validateItemIssue(values, card, fabrics))).toBe(false);
-    const preview = itemIssuePreview(values, card, fabrics);
-    expect(preview.parts).toEqual([
-      {
-        key: 'FAB-023|темно-сірий',
-        color: 'Темно-сірий',
-        fabricCode: 'FAB-023',
-        plan: 12,
-        actual: 12.5,
-        difference: 0.5,
-      },
-    ]);
-    expect(preview.perProduct).toBe(3.375);
-    expect(preview.pairs.map((x) => [x.color, x.before, x.after])).toEqual([
-      ['Темно-сірий', 10, 3],
-      ['Сірий', 5, -1.5],
-    ]);
+    expect(hasItemIssueErrors(validateItemIssue(values, fabrics))).toBe(false);
     const body = itemIssueBody(values, card, fabrics, 'op');
     expect(body).toMatchObject({
       operationId: 'op',
       orderVersion: 3,
       planVersion: 1,
-      issuedQuantity: 4,
+      issuedOn: '2026-11-09',
+      issuedQuantity: null,
     });
-    expect(body?.lines.map((x) => [x.color, x.expectedVersion, x.planColorKey, x.layer])).toEqual([
-      ['Темно-сірий', 'v1', 'темно-сірий', null],
-      ['Сірий', 'v2', 'темно-сірий', null],
-      ['Сірий', 'v2', null, 'Lining'],
+    expect(
+      body?.lines.map((x) => [x.color, x.expectedVersion, x.planColorKey, x.layer, x.usedOn]),
+    ).toEqual([
+      ['Темно-сірий', 'v1', 'темно-сірий', null, '2026-11-09'],
+      ['Сірий', 'v2', 'темно-сірий', null, '2026-11-10'],
+      ['Сірий', 'v2', null, 'Lining', '2026-11-11'],
     ]);
     expect(issueLinePart(second, card)?.color).toBe('Темно-сірий');
   });
 
-  it('refuses more products than the item has', () => {
-    const values = { ...createItemIssueValues(card, fabrics, '2026-11-11'), issuedQuantity: '11' };
-    expect(validateItemIssue(values, card, fabrics).issuedQuantity).toContain('від 1 до 10');
+  it('asks for the day of every row', () => {
+    const base = createItemIssueValues(card, fabrics, '2026-11-11');
+    const values = { ...base, lines: [{ ...base.lines[0]!, meters: '2', usedOn: '' }] };
+    const key = values.lines[0]!.key;
+    expect(validateItemIssue(values, fabrics).line[key]?.usedOn).toBeTruthy();
   });
 });
