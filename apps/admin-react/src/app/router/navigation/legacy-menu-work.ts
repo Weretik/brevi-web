@@ -64,7 +64,13 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
         id: 'workshop-people',
         label: 'Персонал цеху',
         path: '/production/people',
-        access: ['workshop-staff', 'timesheet', 'payroll'],
+        access: ['workshop-staff', 'timesheet'],
+      },
+      {
+        id: 'workshop-payroll',
+        label: 'Заробітна плата',
+        path: '/production/payroll',
+        access: 'payroll',
       },
       {
         id: 'fabric-norms',

@@ -11,8 +11,8 @@ interface PrintState {
 }
 
 /**
- * «Роздрукувати»: the chosen mode opens the preview first, with the whole order; there the manager may pick one
- * model and switch the passport on or off. «Друкувати» opens the browser print dialog.
+ * «Роздрукувати»: the menu picks the whole order or one model and the passport; the preview opens with that choice and
+ * can still change it. «Друкувати» opens the browser print dialog.
  */
 export function useProductionOrderPrint() {
   const [state, setState] = useState<PrintState>(() => ({
@@ -27,8 +27,8 @@ export function useProductionOrderPrint() {
     mode: state.mode,
     printedAt: state.at,
     itemId: state.itemId,
-    print: (mode: ProductionOrderPrintMode) =>
-      setState({ mode, at: new Date(), open: true, itemId: null }),
+    print: (mode: ProductionOrderPrintMode, itemId: number | null = null) =>
+      setState({ mode, at: new Date(), open: true, itemId }),
     chooseItem: (itemId: number | null) => setState((current) => ({ ...current, itemId })),
     chooseMode: (mode: ProductionOrderPrintMode) => setState((current) => ({ ...current, mode })),
     /** The print sheets are already in the page while the preview is open. */
