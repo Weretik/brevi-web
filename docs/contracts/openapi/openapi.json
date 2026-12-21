@@ -13336,7 +13336,7 @@
           "CustomerContacts"
         ],
         "summary": "Create customer contact",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "description": "Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
         "operationId": "createCounterpartyCustomerContact",
         "parameters": [
           {
@@ -13918,7 +13918,7 @@
           "Customers"
         ],
         "summary": "Add customer note",
-        "description": "Admin or Manager (owned clients). Adds a note with the current date and the author's name; requestId replays the same payload.",
+        "description": "Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), own clients unless Admin. Adds a note with the current date and the author's name; requestId replays the same payload.",
         "operationId": "addCounterpartyCustomerNote",
         "parameters": [
           {
@@ -23274,7 +23274,7 @@
         "required": [
           "requestId",
           "quoteId",
-          "clientName",
+          "customerPublicId",
           "orderDate",
           "comment",
           "priceTier",
@@ -23290,8 +23290,9 @@
             "type": "integer",
             "format": "int64"
           },
-          "clientName": {
-            "type": "string"
+          "customerPublicId": {
+            "type": "string",
+            "format": "uuid"
           },
           "orderDate": {
             "type": "string",
@@ -39675,6 +39676,22 @@
           }
         }
       },
+      "ProductionQuoteDraftCustomer": {
+        "required": [
+          "publicId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "ProductionQuoteDraftEmbroidery": {
         "required": [
           "quoteItemId",
@@ -39846,7 +39863,8 @@
           "managerName",
           "items",
           "embroideries",
-          "seesSewingRate"
+          "seesSewingRate",
+          "customer"
         ],
         "type": "object",
         "properties": {
@@ -39877,6 +39895,16 @@
           },
           "seesSewingRate": {
             "type": "boolean"
+          },
+          "customer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProductionQuoteDraftCustomer"
+              }
+            ]
           }
         }
       },

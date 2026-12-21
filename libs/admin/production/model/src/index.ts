@@ -111,6 +111,7 @@ export type {
   ProductionItemDetails,
   ProductionOrderActor,
   ProductionOrderImportRow,
+  ProductionOrderCustomer,
   ProductionQuoteDraft,
   ProductionQuoteDraftItem,
   ProductionQuoteDraftLayer,

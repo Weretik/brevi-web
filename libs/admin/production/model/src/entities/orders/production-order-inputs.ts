@@ -47,10 +47,18 @@ export interface ProductionQuoteDraftItem {
   season: string | null;
 }
 
+/** A counterparty card picked as the client of a production task. */
+export interface ProductionOrderCustomer {
+  publicId: string;
+  name: string;
+}
+
 export interface ProductionQuoteDraft {
   quoteId: number;
   number: string;
   clientName: string;
+  /** The card the КП is linked to; null when the client was typed by hand. */
+  customer: ProductionOrderCustomer | null;
   managerName: string;
   items: ProductionQuoteDraftItem[];
   /** Whether the user sees the sewing rate (head of the workshop, Admin, Director). */
@@ -73,7 +81,8 @@ export interface ProductionItemDetails {
 export interface CreateProductionOrderBody {
   requestId: string;
   quoteId: number;
-  clientName: string;
+  /** The client card; the КП is relinked to it on save. */
+  customerPublicId: string;
   orderDate: string;
   comment: string | null;
   priceTier: ReportPriceTier;

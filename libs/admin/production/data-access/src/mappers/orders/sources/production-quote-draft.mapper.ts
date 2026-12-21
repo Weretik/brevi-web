@@ -32,6 +32,7 @@ export function mapProductionQuoteDraft(value: unknown): ProductionQuoteDraft {
     quoteId: integer(row['quoteId'], 'id КП', 1),
     number: nonEmptyText(row['number'], 'номер КП'),
     clientName: nonEmptyText(row['clientName'], 'клієнт'),
+    customer: mapDraftCustomer(row['customer']),
     managerName: nonEmptyText(row['managerName'], 'менеджер'),
     seesSewingRate: row['seesSewingRate'] === true,
     items: list(row['items'], 'позиції КП').map((entry) => {
@@ -75,5 +76,15 @@ export function mapProductionQuoteDraft(value: unknown): ProductionQuoteDraft {
         calculation: mapProductionEmbroideryChoice(x['calculation']),
       };
     }),
+  };
+}
+
+/** Optional for a backend that does not send it yet. */
+function mapDraftCustomer(value: unknown): ProductionQuoteDraft['customer'] {
+  if (value === null || value === undefined) return null;
+  const row = record(value, 'клієнт КП');
+  return {
+    publicId: nonEmptyText(row['publicId'], 'картка клієнта'),
+    name: nonEmptyText(row['name'], 'клієнт'),
   };
 }

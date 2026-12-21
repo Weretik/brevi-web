@@ -1,10 +1,12 @@
 import { Box, Paper, TextField } from '@mui/material';
 
-import type { CreateOrderFormValues, ProductionOrderHeaderErrors } from '@admin/production/model';
+import { ProductionOrderCustomerField } from './production-order-customer-field';
+
+import type { CreateOrderErrors, CreateOrderFormValues } from '@admin/production/model';
 
 interface Props {
   values: CreateOrderFormValues;
-  errors: ProductionOrderHeaderErrors;
+  errors: Pick<CreateOrderErrors, 'customer' | 'header'>;
   disabled: boolean;
   onChange: (values: CreateOrderFormValues) => void;
 }
@@ -24,22 +26,25 @@ export function ProductionOrderCreateHeader({ values, errors, disabled, onChange
           gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 3fr' },
         }}
       >
-        <TextField
-          label="Клієнт"
-          required
-          value={header.clientName}
-          error={Boolean(errors.clientName)}
-          helperText={errors.clientName}
+        <ProductionOrderCustomerField
+          value={values.customer}
+          error={errors.customer}
           disabled={disabled}
-          onChange={(event) => setHeader({ clientName: event.target.value })}
+          onChange={(customer) =>
+            onChange({
+              ...values,
+              customer,
+              header: { ...header, clientName: customer?.name ?? '' },
+            })
+          }
         />
         <TextField
           label="Дата створення"
           type="date"
           required
           value={header.orderDate}
-          error={Boolean(errors.orderDate)}
-          helperText={errors.orderDate}
+          error={Boolean(errors.header.orderDate)}
+          helperText={errors.header.orderDate}
           disabled={disabled}
           slotProps={{ inputLabel: { shrink: true } }}
           onChange={(event) => setHeader({ orderDate: event.target.value })}

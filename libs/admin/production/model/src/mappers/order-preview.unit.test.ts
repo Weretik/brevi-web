@@ -32,6 +32,7 @@ const draft: ProductionQuoteDraft = {
   quoteId: 7,
   number: '113-10-2026',
   clientName: 'Школа 5',
+  customer: { publicId: '5b1f0c3e-7a2d-4c11-9f0e-2d3c4b5a6f70', name: 'Школа 5' },
   managerName: 'Олена',
   seesSewingRate: true,
   items: [
