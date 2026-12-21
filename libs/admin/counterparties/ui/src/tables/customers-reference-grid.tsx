@@ -57,6 +57,13 @@ const columns: GridColDef<CustomerSummary>[] = [
     valueFormatter: (value: string | null) => value || '—',
   },
   {
+    field: 'responsibleName',
+    headerName: 'Відповідальний',
+    width: 170,
+    sortable: false,
+    valueFormatter: (value: string | null) => value || '—',
+  },
+  {
     field: 'contactName',
     headerName: 'Контактна особа',
     flex: 1,

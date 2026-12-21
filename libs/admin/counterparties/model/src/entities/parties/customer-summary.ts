@@ -20,4 +20,6 @@ export interface CustomerSummary {
   readonly activityType: string | null;
   /** «Кількість працівників»: a number or a range as written, such as «40–100» (п.62). */
   readonly employeeCount: string | null;
+  /** «Відповідальний менеджер» (таблиця п.29): the staff name as saved, or a KeepinCRM name that matched no one. */
+  readonly responsibleName: string | null;
 }

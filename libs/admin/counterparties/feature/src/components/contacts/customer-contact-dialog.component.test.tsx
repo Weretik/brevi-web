@@ -17,6 +17,8 @@ const customer: CustomerDetail = {
   taxIdentity: null,
   activityType: null,
   employeeCount: null,
+  responsibleUserId: null,
+  responsibleName: null,
   ownerId: 17,
   active: true,
   revision: 5,

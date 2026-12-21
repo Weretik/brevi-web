@@ -14,5 +14,6 @@ export function customerBody(draft: CustomerDraft): Input {
       activityType: draft.activityType.trim() || null,
       employeeCount: draft.employeeCount.trim().replace(/\s+/g, ' ') || null,
     },
+    responsible: { userId: draft.responsibleUserId },
   };
 }
