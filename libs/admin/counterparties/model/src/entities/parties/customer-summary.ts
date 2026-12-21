@@ -16,4 +16,8 @@ export interface CustomerSummary {
   readonly phones: readonly string[];
   /** Last applied KeepinCRM sync that saw this client (list only). */
   readonly keepinSyncedAt: string | null;
+  /** «Вид діяльності» (таблиця п.61). */
+  readonly activityType: string | null;
+  /** «Кількість працівників»: a number or a range as written, such as «40–100» (п.62). */
+  readonly employeeCount: string | null;
 }

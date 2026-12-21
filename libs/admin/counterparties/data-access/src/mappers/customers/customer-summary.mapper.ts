@@ -32,7 +32,13 @@ export function mapCustomerSummary(value: unknown): CustomerSummary {
     phones:
       row['phones'] === undefined || row['phones'] === null ? [] : items(row['phones']).map(text),
     keepinSyncedAt: syncTime(row['keepinSyncedAt']),
+    activityType: optionalText(row['activityType']),
+    employeeCount: optionalText(row['employeeCount']),
   };
+}
+
+function optionalText(value: unknown): string | null {
+  return value === undefined ? null : nullableText(value);
 }
 
 function syncTime(value: unknown): string | null {

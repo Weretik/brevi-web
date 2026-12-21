@@ -13336,7 +13336,7 @@
           "CustomerContacts"
         ],
         "summary": "Create customer contact",
-        "description": "Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
+        "description": "Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.",
         "operationId": "createCounterpartyCustomerContact",
         "parameters": [
           {
@@ -13918,7 +13918,7 @@
           "Customers"
         ],
         "summary": "Add customer note",
-        "description": "Admin or Manager (owned clients). Adds a note with the current date and the author's name; requestId replays the same payload.",
+        "description": "Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), own clients unless Admin. Adds a note with the current date and the author's name; requestId replays the same payload.",
         "operationId": "addCounterpartyCustomerNote",
         "parameters": [
           {
@@ -24034,7 +24034,9 @@
           "canMerge",
           "contacts",
           "externalIdentities",
-          "createdAt"
+          "createdAt",
+          "activityType",
+          "employeeCount"
         ],
         "type": "object",
         "properties": {
@@ -24096,6 +24098,18 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -24200,6 +24214,16 @@
             "items": {
               "$ref": "#/components/schemas/ExternalIdentityInput"
             }
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CustomerProfileInput"
+              }
+            ]
           }
         }
       },
@@ -24321,6 +24345,27 @@
           }
         }
       },
+      "CustomerProfileInput": {
+        "required": [
+          "activityType",
+          "employeeCount"
+        ],
+        "type": "object",
+        "properties": {
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CustomerSettlementResponse": {
         "required": [
           "startDate",
@@ -24384,7 +24429,9 @@
           "keepinCrmId",
           "contactName",
           "phones",
-          "keepinSyncedAt"
+          "keepinSyncedAt",
+          "activityType",
+          "employeeCount"
         ],
         "type": "object",
         "properties": {
@@ -24452,6 +24499,18 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

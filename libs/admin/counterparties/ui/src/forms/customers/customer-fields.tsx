@@ -49,6 +49,24 @@ export function CustomerFields({
           onChange={(event) => onChange({ ...draft, [key]: event.target.value })}
         />
       ))}
+      <TextField
+        label="Вид діяльності"
+        value={draft.activityType}
+        disabled={disabled}
+        error={!!errors['activityType']}
+        helperText={errors['activityType']}
+        slotProps={{ htmlInput: { maxLength: 200 } }}
+        onChange={(event) => onChange({ ...draft, activityType: event.target.value })}
+      />
+      <TextField
+        label="Кількість працівників"
+        value={draft.employeeCount}
+        disabled={disabled}
+        error={!!errors['employeeCount']}
+        helperText={errors['employeeCount'] ?? 'Число або діапазон, наприклад 40–100.'}
+        slotProps={{ htmlInput: { maxLength: 50 } }}
+        onChange={(event) => onChange({ ...draft, employeeCount: event.target.value })}
+      />
       {showActive && (
         <FormControlLabel
           label="Активний клієнт"

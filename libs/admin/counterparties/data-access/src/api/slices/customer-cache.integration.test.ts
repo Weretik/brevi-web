@@ -87,6 +87,8 @@ describe('customer HTTP/cache boundary', () => {
         legalName: '',
         taxIdentity: '',
         active: true,
+        activityType: ' Пакування ',
+        employeeCount: '40  –  100',
         externalIdentities: [],
       };
       const requestId = '33333333-3333-4333-8333-333333333333';
@@ -108,6 +110,7 @@ describe('customer HTTP/cache boundary', () => {
         legalName: null,
         taxIdentity: null,
         externalIdentities: [],
+        profile: { activityType: 'Пакування', employeeCount: '40 – 100' },
       });
       await vi.waitFor(() => expect(hits.get(`GET:/api/counterparties/customers/${idA}`)).toBe(2));
       expect(hits.get(`GET:/api/counterparties/customers/${idB}`)).toBe(1);

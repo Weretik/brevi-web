@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { customerErrors, contactErrors } from './customer-validation';
+import { customerErrors, contactErrors, employeeCountError } from './customer-validation';
 import { customerDraft, contactDraft } from '../mappers/customers/customer-drafts';
 
 describe('client forms', () => {
@@ -24,6 +24,19 @@ describe('client forms', () => {
         name: 'Synthetic',
         channels: [{ kind: 'email', value: 'invalid' }],
       })['channel.0'],
+    ).toBeTruthy();
+  });
+  it('keeps an employee range as written and refuses a count without a number or going down', () => {
+    expect(employeeCountError('40–100')).toBeNull();
+    expect(employeeCountError('40-100')).toBeNull();
+    expect(employeeCountError('25')).toBeNull();
+    expect(employeeCountError('')).toBeNull();
+    expect(employeeCountError('багато')).toMatch(/число або діапазон/);
+    expect(employeeCountError('100–40')).toMatch(/число або діапазон/);
+    const draft = { ...customerDraft(), displayName: 'Папір-Мал ТОВ' };
+    expect(customerErrors({ ...draft, employeeCount: 'багато' })['employeeCount']).toBeTruthy();
+    expect(
+      customerErrors({ ...draft, activityType: 'а'.repeat(201) })['activityType'],
     ).toBeTruthy();
   });
 });
