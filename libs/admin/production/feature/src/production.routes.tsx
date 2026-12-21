@@ -26,7 +26,7 @@ interface ProductionRouteOptions {
 export function createProductionRoutes({ useOrderActor, usePeopleAccess }: ProductionRouteOptions) {
   return [
     { path: '/production/people', element: <WorkshopPeoplePage useAccess={usePeopleAccess} /> },
-    // The three pages merged into «Персонал цеху»; the old addresses keep working.
+    // «Працівники» and «Робочий час» are tabs of «Персонал цеху»; the old addresses keep working.
     { path: '/production/staff', element: <Navigate to="/production/people?tab=staff" replace /> },
     {
       path: '/production/timesheet',
@@ -34,7 +34,7 @@ export function createProductionRoutes({ useOrderActor, usePeopleAccess }: Produ
     },
     {
       path: '/production/payroll',
-      element: <Navigate to="/production/people?tab=month" replace />,
+      element: <WorkshopPeoplePage useAccess={usePeopleAccess} scope="payroll" />,
     },
     { path: '/production/fabric-norms', element: <FabricNormsPage /> },
     {
