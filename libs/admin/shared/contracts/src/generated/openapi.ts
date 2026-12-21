@@ -5556,7 +5556,7 @@ export interface paths {
         put?: never;
         /**
          * Create customer contact
-         * @description Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.
+         * @description Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.
          */
         post: operations["createCounterpartyCustomerContact"];
         delete?: never;
@@ -5732,7 +5732,7 @@ export interface paths {
         put?: never;
         /**
          * Add customer note
-         * @description Admin or Manager (owned clients). Adds a note with the current date and the author's name; requestId replays the same payload.
+         * @description Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), own clients unless Admin. Adds a note with the current date and the author's name; requestId replays the same payload.
          */
         post: operations["addCounterpartyCustomerNote"];
         delete?: never;
