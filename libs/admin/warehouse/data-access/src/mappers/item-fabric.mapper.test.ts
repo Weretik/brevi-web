@@ -76,6 +76,23 @@ const card = {
           layer: 'Lining',
           note: 'кишені',
           isVoided: false,
+          movements: [
+            {
+              id: 41,
+              stockId: 2,
+              revision: 1,
+              operationDate: '2026-12-03',
+              fabricCode: 'FAB-005',
+              fabricName: 'Оксфорд',
+              color: 'Чорний',
+              meters: 1,
+              note: null,
+              createdByName: 'Юлія',
+              createdAt: '2026-12-03T10:00:00Z',
+              isVoided: false,
+              canEdit: true,
+            },
+          ],
         },
       ],
     },
@@ -107,6 +124,13 @@ describe('item fabric mappers', () => {
       perProduct: 3.125,
     });
     expect(result.issues[0]?.lines[0]).toMatchObject({ layer: 'Lining', isVoided: false });
+    expect(result.issues[0]?.lines[0]?.movements[0]).toMatchObject({
+      id: 41,
+      revision: 1,
+      operationDate: '2026-12-03',
+      meters: 1,
+      canEdit: true,
+    });
   });
 
   it('maps what came back to the stock and what the item used by pair', () => {

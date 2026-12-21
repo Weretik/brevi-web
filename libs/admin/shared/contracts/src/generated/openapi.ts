@@ -5556,7 +5556,7 @@ export interface paths {
         put?: never;
         /**
          * Create customer contact
-         * @description Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.
+         * @description Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.
          */
         post: operations["createCounterpartyCustomerContact"];
         delete?: never;
@@ -5732,7 +5732,7 @@ export interface paths {
         put?: never;
         /**
          * Add customer note
-         * @description Admin or Manager (owned clients). Adds a note with the current date and the author's name; requestId replays the same payload.
+         * @description Action Edit of «Контрагенти» («Змінювати картки, контакти, нотатки й файли»), own clients unless Admin. Adds a note with the current date and the author's name; requestId replays the same payload.
          */
         post: operations["addCounterpartyCustomerNote"];
         delete?: never;
@@ -8590,7 +8590,7 @@ export interface components {
             /** Format: date */
             issuedOn: string;
             /** Format: int32 */
-            issuedQuantity: number;
+            issuedQuantity: null | number;
             note: null | string;
             lines: components["schemas"]["FabricIssueLineInput"][];
         };
@@ -9801,6 +9801,8 @@ export interface components {
             planColorKey: null | string;
             layer: null | string;
             note: null | string;
+            /** Format: date */
+            usedOn?: null | string;
         };
         FabricIssueLineResponse: {
             /** Format: int32 */
@@ -9822,6 +9824,28 @@ export interface components {
             layer: null | string;
             note: null | string;
             isVoided: boolean;
+            movements: components["schemas"]["FabricIssueMovementResponse"][];
+        };
+        FabricIssueMovementResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            stockId: number;
+            /** Format: int32 */
+            revision: number;
+            /** Format: date */
+            operationDate: string;
+            fabricCode: string;
+            fabricName: string;
+            color: string;
+            /** Format: double */
+            meters: number;
+            note: null | string;
+            createdByName: string;
+            /** Format: date-time */
+            createdAt: string;
+            isVoided: boolean;
+            canEdit: boolean;
         };
         FabricIssueResponse: {
             /** Format: int32 */

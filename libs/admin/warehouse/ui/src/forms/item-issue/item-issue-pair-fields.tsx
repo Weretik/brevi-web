@@ -70,7 +70,7 @@ export function ItemIssuePairFields({ line, errors: own, fabrics, disabled, onCh
         required
         value={line.meters}
         error={Boolean(own.meters)}
-        helperText={own.meters ?? 'Фактично взято.'}
+        helperText={own.meters ?? 'Фактично використано.'}
         disabled={disabled}
         sx={{ width: { sm: 130 } }}
         slotProps={{ htmlInput: { inputMode: 'decimal' } }}

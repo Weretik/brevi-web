@@ -1,0 +1,28 @@
+# Admin: «Фактична витрата» of a task item
+
+**Status:** implemented 2026-12-21.
+
+**Backend:** [WH-011 in BreviERP](https://github.com/Weretik/BreviERP/tree/master/docs/sdd/specs/warehouse/011-actual-usage) (optional cut count, a day on every line, movements of each issue line on the item card).
+
+**Source:** client acceptance sheet, item 39 (Yulia): instead of «Видати тканину» the head of the workshop records what an item really used; the owner's go «начинай делать доработки и правки» (2026-12-21).
+
+**Feature card:** [«Склад тканин»](../../../../features/admin/warehouse.md), [«Швейний цех»](../../../../features/admin/production.md). Follows [stage 4, issue by actual cutting](../003-issue-by-cutting/README.md).
+
+## Scope
+
+- The «Тканина» card of an item has the block «Фактична витрата»: one row per movement (day, fabric, colour, metres, «Планова» / «Заміна» / «Додаткова», who), newest day first; voided rows stay greyed as «скасовано». The plan table above is not changed by it.
+- «Додати витрату» opens rows: any fabric and colour the stock holds, «що з плану» (a planned part or «Поза планом»), metres, «Дата витрати» (today by default, a new row takes the day of the last one) and a note. «Списати» spends every row at once with no cut count and no check step; the metres of one pair may still not exceed its stock.
+- «Виправити» opens the movement edit of «Рух тканини» (day, metres, another held pair) and «Скасувати» its cancel dialog: the same movement changes with a revision, so nothing is spent twice. Both need the right to move the stock and an open task.
+- «Видача на завдання» in «Склад тканин» shows the same card. «Сторно видачі» of a whole package and the plan-and-fact check step are gone.
+
+## Acceptance
+
+| ID   | Check                                                                           | Test                                                                                                                                                                     |
+| ---- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AU-1 | Rows of any held pair go out with their own days and no cut count.              | `libs/admin/warehouse/model/src/forms/item-issue/item-issue-form.test.ts`, `libs/admin/warehouse/feature/src/components/item-issue/item-issue-drawer.component.test.tsx` |
+| AU-2 | The card lists the movements of active issues with «Виправити» and «Скасувати». | `libs/admin/warehouse/model/src/mappers/movements/item-usage-rows.test.ts`, `libs/admin/warehouse/ui/src/panels/item-fabric/item-fabric-usage-table.component.test.tsx`  |
+| AU-3 | Only the workshop sees «Додати витрату» on a task.                              | `libs/admin/production/feature/src/pages/orders/production-order-page.component.test.tsx`                                                                                |
+
+## Access
+
+No new page or action: the same right as the issue before (`access:production-orders` to read; head of the workshop and Admin change the stock).

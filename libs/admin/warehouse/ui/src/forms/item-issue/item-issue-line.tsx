@@ -37,7 +37,7 @@ interface Props {
   onRemove: () => void;
 }
 
-/** One line of «Видача»: which plan part it covers (or above plan), the pair, metres and a note. */
+/** One row of «Фактична витрата»: the plan part it is for (or none), the pair, metres, day and a note. */
 export function ItemIssueLine({
   line,
   index,
@@ -59,7 +59,7 @@ export function ItemIssueLine({
         <Stack direction="row" sx={{ gap: 1.5, alignItems: 'flex-start' }}>
           <TextField
             select
-            label={`Рядок ${index + 1}: що покриває`}
+            label={`Рядок ${index + 1}: що з плану`}
             value={line.partKey ?? ABOVE_PLAN}
             disabled={disabled}
             sx={{ flex: 2 }}
@@ -67,10 +67,10 @@ export function ItemIssueLine({
           >
             {card.plan.map((x) => (
               <MenuItem key={planPartKey(x)} value={planPartKey(x)}>
-                План: {x.fabricCode} · {x.color} (ще {formatMeters(x.missing)})
+                План: {x.fabricCode} · {x.color} ({formatMeters(x.planned)})
               </MenuItem>
             ))}
-            <MenuItem value={ABOVE_PLAN}>Понад план (додаткова)</MenuItem>
+            <MenuItem value={ABOVE_PLAN}>Поза планом (додаткова)</MenuItem>
           </TextField>
           {!part && (
             <TextField
@@ -117,6 +117,19 @@ export function ItemIssueLine({
           fabrics={fabrics}
           disabled={disabled}
           onChange={onChange}
+        />
+        <TextField
+          label="Дата витрати"
+          type="date"
+          size="small"
+          required
+          value={line.usedOn}
+          error={Boolean(own.usedOn)}
+          helperText={own.usedOn ?? 'День, коли тканину фактично використали.'}
+          disabled={disabled}
+          sx={{ width: { sm: 220 } }}
+          slotProps={{ inputLabel: { shrink: true } }}
+          onChange={(event) => onChange({ usedOn: event.target.value })}
         />
         <TextField
           label="Примітка рядка"

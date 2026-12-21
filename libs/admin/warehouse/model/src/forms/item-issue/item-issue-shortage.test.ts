@@ -41,11 +41,10 @@ const line = (key: string, colorKey: string, meters: string) => ({
   meters,
   layer: null,
   note: '',
+  usedOn: '2026-12-01',
 });
 
 const values = (...lines: ReturnType<typeof line>[]): ItemIssueFormValues => ({
-  issuedQuantity: '1',
-  issuedOn: '2026-12-01',
   note: '',
   lines,
 });
