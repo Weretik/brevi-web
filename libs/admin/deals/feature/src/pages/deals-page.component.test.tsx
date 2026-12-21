@@ -290,6 +290,7 @@ describe('DealsPage', () => {
     const detail: DealDetail = {
       ...paid,
       comment: 'Доставка Новою поштою',
+      legalEntityTaxCode: null,
       keepinCrmUpdatedAt: null,
       createdAt: '2026-12-09T10:00:00Z',
       updatedAt: '2026-12-09T10:00:00Z',
@@ -551,6 +552,7 @@ function detailOf(summary: DealSummary): DealDetail {
   return {
     ...summary,
     comment: null,
+    legalEntityTaxCode: null,
     keepinCrmUpdatedAt: null,
     createdAt: '2026-12-01T10:00:00Z',
     updatedAt: '2026-12-01T10:00:00Z',

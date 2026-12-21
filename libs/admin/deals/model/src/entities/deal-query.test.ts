@@ -14,6 +14,8 @@ const deal = (stageName: string | null): DealSummary => ({
   title: 'Угода',
   customerId: null,
   customerName: null,
+  legalEntityId: null,
+  legalEntityName: null,
   responsibleUserId: null,
   responsibleName: null,
   funnelName: null,
