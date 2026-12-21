@@ -83,6 +83,10 @@ export function ProductionOrderPage() {
             permissions={permissions}
             copying={actions.copying}
             onPrint={printing.print}
+            printModels={order.items.map((item) => ({
+              id: item.id,
+              label: `${item.position}. ${item.modelName}`,
+            }))}
             statusBusy={status.busy}
             onBack={() => navigate('/production/orders')}
             onHistory={() => setHistoryOpen(true)}
