@@ -32,21 +32,23 @@ export interface ItemIssueLineValues {
   /** Role of an additional line. */
   layer: FabricLayer | null;
   note: string;
+  /** The day the fabric was really used. */
+  usedOn: string;
 }
 
+/** «Фактична витрата»: rows of what an item really used, each on its own day (WH-D69). */
 export interface ItemIssueFormValues {
-  issuedQuantity: string;
-  issuedOn: string;
   note: string;
   lines: ItemIssueLineValues[];
 }
 
 export interface ItemIssueErrors {
-  issuedQuantity?: string;
-  issuedOn?: string;
   note?: string;
   lines?: string;
-  line: Record<string, Partial<Record<'fabricCode' | 'colorKey' | 'meters' | 'note', string>>>;
+  line: Record<
+    string,
+    Partial<Record<'fabricCode' | 'colorKey' | 'meters' | 'note' | 'usedOn', string>>
+  >;
 }
 
 let nextKey = 0;
@@ -56,6 +58,7 @@ const lineKey = () => `issue-line-${++nextKey}`;
 export function issueLineFor(
   part: FabricPlanPart | null,
   fabrics: readonly FabricStockFabric[],
+  usedOn: string,
 ): ItemIssueLineValues {
   const pair = part ? findStockPair(fabrics, part.fabricCode, part.colorKey) : null;
   return {
@@ -66,22 +69,18 @@ export function issueLineFor(
     meters: '',
     layer: null,
     note: '',
+    usedOn,
   };
 }
 
-/** One line per part still missing; metres are what was really cut, so they start empty. */
+/** One row for the first part still missing (or above the plan); metres are what was really used, so they start empty. */
 export function createItemIssueValues(
   card: ItemFabric,
   fabrics: readonly FabricStockFabric[],
   today: string,
 ): ItemIssueFormValues {
-  const parts = card.plan.filter((part) => part.missing > 0);
-  return {
-    issuedQuantity: '',
-    issuedOn: today,
-    note: '',
-    lines: (parts.length ? parts : [null]).map((part) => issueLineFor(part, fabrics)),
-  };
+  const part = card.plan.find((x) => x.missing > 0) ?? null;
+  return { note: '', lines: [issueLineFor(part, fabrics, today)] };
 }
 
 export const issueLinePair = (
@@ -105,26 +104,11 @@ export function issueLinePurpose(
     : 'Replacement';
 }
 
-/** The plan of a part for n of N products: P × n / N in hundredths, half up, as the server counts it. */
-export function comparisonPlan(planned: number, cut: number, quantity: number) {
-  const hundredths = Math.round(planned * 100);
-  return Math.floor((hundredths * cut * 2 + quantity) / (2 * quantity)) / 100;
-}
-
-export const products = (value: string) =>
-  /^\d+$/.test(value.trim()) ? Number(value.trim()) : null;
-
 export function validateItemIssue(
   values: ItemIssueFormValues,
-  card: ItemFabric,
   fabrics: readonly FabricStockFabric[],
 ): ItemIssueErrors {
   const errors: ItemIssueErrors = { line: {} };
-  const cut = products(values.issuedQuantity);
-  if (cut === null || cut < 1 || cut > Math.max(1, card.quantity))
-    errors.issuedQuantity = `Скільки виробів розкроєно: від 1 до ${Math.max(1, card.quantity)}.`;
-  const date = operationDateError(values.issuedOn);
-  if (date) errors.issuedOn = date;
   const note = noteError(values.note);
   if (note) errors.note = note;
   if (values.lines.length === 0 || values.lines.length > FABRIC_ISSUE_MAX_LINES)
@@ -135,6 +119,8 @@ export function validateItemIssue(
     else if (!issueLinePair(line, fabrics)) own.colorKey = 'Оберіть колір зі складу.';
     const meters = positiveMetersError(line.meters);
     if (meters) own.meters = meters;
+    const day = operationDateError(line.usedOn);
+    if (day) own.usedOn = day;
     if (line.note.trim().length > FABRIC_ISSUE_LINE_NOTE_MAX_LENGTH)
       own.note = `Не довше ${FABRIC_ISSUE_LINE_NOTE_MAX_LENGTH} символів.`;
     if (Object.keys(own).length) errors.line[line.key] = own;
@@ -143,10 +129,4 @@ export function validateItemIssue(
 }
 
 export const hasItemIssueErrors = (errors: ItemIssueErrors) =>
-  Boolean(
-    errors.issuedQuantity ||
-    errors.issuedOn ||
-    errors.note ||
-    errors.lines ||
-    Object.keys(errors.line).length,
-  );
+  Boolean(errors.note || errors.lines || Object.keys(errors.line).length);

@@ -17,7 +17,6 @@ export { FabricMovementDetails } from './panels/movements/fabric-movement-detail
 export { FabricMovementEditForm } from './forms/movement-edit/fabric-movement-edit-form';
 export { ItemFabricCard } from './panels/item-fabric/item-fabric-card';
 export { ItemIssueForm } from './forms/item-issue/item-issue-form';
-export { ItemIssuePreviewPanel } from './forms/item-issue/item-issue-preview';
 export { ItemReturnForm } from './forms/item-issue/item-return-form';
 export { FabricIssueItemList } from './components/issue-items/fabric-issue-item-list';
 export { PlanFactDeviation } from './tables/reports/plan-fact/plan-fact-deviation';
@@ -38,3 +37,4 @@ export type { ReportStat } from './components/reports/report-stats';
 export { StockTransferSummary } from './panels/stock-transfer/stock-transfer-summary';
 export { WarehouseMoreMenu } from './components/menus/warehouse-more-menu';
 export type { WarehouseMoreAction } from './components/menus/warehouse-more-menu';
+export { ItemFabricUsageTable } from './panels/item-fabric/item-fabric-usage-table';

@@ -63,3 +63,29 @@ export interface SaveTimesheetDayBody {
   date: string;
   entries: TimesheetEntryBody[];
 }
+
+export interface TimesheetGridMark {
+  date: string;
+  minutes: number;
+  version: number;
+}
+
+export interface TimesheetGridRow {
+  employeeId: number;
+  name: string;
+  position: string;
+  isActive: boolean;
+  /** Dates with hours above 0. */
+  days: number;
+  minutes: number;
+  marks: TimesheetGridMark[];
+}
+
+/** «Табель робочого часу» of a month: workers in rows, the marked dates of each. */
+export interface TimesheetGrid {
+  month: string;
+  /** The workshop day; later dates cannot be marked. */
+  today: string;
+  isMonthClosed: boolean;
+  rows: TimesheetGridRow[];
+}

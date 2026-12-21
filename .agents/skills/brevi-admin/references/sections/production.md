@@ -44,6 +44,7 @@ managers see their orders and dates.
 - **«Прогноз пошиття»** (`ProductionForecast`): «Нове» orders still being sewn in a saved queue with the approximate
   end date from work left and capacity; `getSewingForecast`, `saveSewingForecastQueue`.
 - **«Робочий час»** (`Timesheet`): hours per worker per day in 15-minute steps; `getTimesheetDay`, `saveTimesheetDay`.
+- **«Табель»** (`Timesheet`): a month as workers by dates with worked days and hours; `getTimesheetMonth` (`month` = `РРРР-ММ`). A mark is changed with `saveTimesheetDay`.
 - **«Зарплата»** (`Payroll`): per month what each worker earned from the work log (sewing, cutting, bonus, master and
   chief shares, embroidery, adjustments), was paid and is due; shares from «Параметри ціноутворення». Payments,
   adjustments, «Видано» and closing are Admin only; a closed month is locked (`closePayrollMonth`,

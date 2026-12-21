@@ -191,7 +191,10 @@ vi.mock('@admin/warehouse/data-access', () => {
     useGetFabricStockQuery: () => ({ data: undefined, isFetching: false }),
     useIssueFabricToItemMutation: mutation(),
     useRefreshItemFabricPlanMutation: mutation(),
-    useReverseFabricIssueMutation: mutation(),
+    useVoidFabricMovementMutation: mutation(),
+    useReverseFabricMovementMutation: mutation(),
+    useEditFabricMovementMutation: mutation(),
+    useGetFabricStockChoicesQuery: () => ({ data: undefined, isFetching: false }),
     useReturnItemFabricMutation: mutation(),
   };
 });
@@ -494,19 +497,19 @@ describe('ProductionOrderPage', () => {
     expect(screen.queryByRole('button', { name: /Відвантажити позицію/ })).toBeNull();
   });
 
-  it('shows the fabric plan of an item and lets only the workshop issue it', () => {
+  it('shows the fabric plan of an item and lets only the workshop record its actual usage', () => {
     api.current = api.order(false);
     renderPage();
     openItem();
     openTab('Тканина');
     expect(screen.getByRole('table', { name: 'План тканини' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Видати тканину' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Додати витрату' })).toBeNull();
     cleanup();
     api.current = api.order(true);
     renderPage();
     openItem();
     openTab('Тканина');
-    expect(screen.getByRole('button', { name: 'Видати тканину' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Додати витрату' })).toBeTruthy();
   });
 
   it('shows the work of an item to the workshop only', () => {

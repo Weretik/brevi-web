@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ItemIssueDrawer } from './item-issue-drawer';
@@ -86,36 +86,30 @@ const card: ItemFabric = {
 };
 
 describe('ItemIssueDrawer', () => {
-  it('checks plan and fact and the pair after before it records the issue', async () => {
+  it('records the actual usage at once, on the day given, with no cut count', async () => {
     const onSaved = vi.fn();
     render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={onSaved} />);
 
-    fireEvent.change(screen.getByLabelText(/Розкроєно виробів/), { target: { value: '4' } });
+    expect(screen.queryByLabelText(/Розкроєно виробів/)).toBeNull();
     fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '9,5' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Перевірити' }));
-
-    const plan = screen.getByRole('table', { name: 'План і факт' });
-    expect(within(plan).getByText('12 м')).toBeTruthy();
-    expect(within(plan).getByText('-2,5 м')).toBeTruthy();
-    expect(
-      within(screen.getByRole('table', { name: 'Залишки до і після' })).getByText('0,5 м'),
-    ).toBeTruthy();
-    expect(api.issue).not.toHaveBeenCalled();
-
+    fireEvent.change(screen.getByLabelText(/^Дата витрати/), { target: { value: '2026-12-02' } });
     fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
+
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(api.issue).toHaveBeenCalledWith(
       expect.objectContaining({
         orderId: 5,
         itemId: 3,
         body: expect.objectContaining({
-          issuedQuantity: 4,
+          issuedQuantity: null,
+          issuedOn: '2026-12-02',
           planVersion: 0,
           lines: [
             expect.objectContaining({
               meters: 9.5,
               planColorKey: 'темно-сірий',
               expectedVersion: 'v1',
+              usedOn: '2026-12-02',
             }),
           ],
         }),
@@ -123,13 +117,18 @@ describe('ItemIssueDrawer', () => {
     );
   });
 
+  it('adds another row on the same day', () => {
+    render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Додати рядок' }));
+    expect(screen.getAllByLabelText(/^Дата витрати/)).toHaveLength(2);
+  });
+
   it('warns about the shortage and does not let the master record more than the stock holds', () => {
     render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={vi.fn()} />);
 
-    fireEvent.change(screen.getByLabelText(/Розкроєно виробів/), { target: { value: '4' } });
     fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '12' } });
 
     expect(screen.getByText('Не вистачає 2 м, на складі 10 м. Списати неможливо.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Перевірити' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Списати' }).hasAttribute('disabled')).toBe(true);
   });
 });

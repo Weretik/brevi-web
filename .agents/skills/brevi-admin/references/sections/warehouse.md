@@ -35,3 +35,4 @@ Source: BreviERP feature card `warehouse/fabric-stock.md`.
 - Show pair (fabric + colour), metres, date and document before any movement; one `operationId` per movement.
 - `transferFabricStock` («Перенесення з v133») **replaces the whole stock**: never without the owner's direct order.
 - `deleteFabricStock` removes a pair: only on a direct request.
+- «Фактична витрата» of a task item is `issueFabricToItem` / `createFabricIssue` without `issuedQuantity` and with `lines[].usedOn` (the day of each row); any held pair, a planned part only to mark «заміна». Correct or remove a row through its movement: `editFabricMovement` / `voidFabricMovement` with the `revision` from `getProductionItemFabric` (`issues[].lines[].movements[]`), never a new usage row.
