@@ -18,6 +18,7 @@ vi.mock('@admin/production/data-access', () => ({
     refetch: vi.fn(),
   }),
 }));
+vi.mock('../timesheet/timesheet-month-page', () => ({ default: () => <p>Сітка табеля</p> }));
 vi.mock('../timesheet/timesheet-page', () => ({ default: () => <p>Сторінка годин</p> }));
 vi.mock('../staff/workshop-staff-page', () => ({ default: () => <p>Список працівників</p> }));
 vi.mock('../../components/payroll/month/payroll-month-view', () => ({
@@ -55,6 +56,8 @@ describe('WorkshopPeoplePage', () => {
     renderPage(all);
 
     expect(screen.queryByRole('tab', { name: 'Місяць' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Сітка табеля')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Робочий час' }));
     expect(await screen.findByText('Сторінка годин')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Працівники' }));
     expect(await screen.findByText('Список працівників')).toBeInTheDocument();

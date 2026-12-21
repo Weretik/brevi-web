@@ -8,7 +8,7 @@ import {
 import { mapPayrollPaymentImportResult } from '../../mappers/people/payroll-import.mapper';
 import { mapPayrollEmployee, mapPayrollYear } from '../../mappers/people/payroll-year.mapper';
 import { mapPayrollMonth } from '../../mappers/people/payroll.mapper';
-import { mapTimesheetDay } from '../../mappers/people/timesheet.mapper';
+import { mapTimesheetDay, mapTimesheetGrid } from '../../mappers/people/timesheet.mapper';
 import { productionBaseApi } from '../base/production-base-api';
 
 import type {
@@ -19,6 +19,7 @@ import type {
   ProductionImportResult,
   SaveTimesheetDayBody,
   TimesheetDay,
+  TimesheetGrid,
 } from '@admin/production/model';
 import type { components } from '@admin/shared/contracts';
 
@@ -37,6 +38,18 @@ export const payrollApi = productionBaseApi.injectEndpoints({
           sheetErrors,
         ),
       providesTags: (_result, _error, date) => [{ type: 'Timesheet', id: date }],
+    }),
+    getTimesheetMonth: build.query<TimesheetGrid, string>({
+      queryFn: (month, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/production/timesheet/months/{month}', {
+            params: { path: { month } },
+            signal,
+          }),
+          mapTimesheetGrid,
+          sheetErrors,
+        ),
+      providesTags: (_result, _error, month) => [{ type: 'Timesheet', id: `month:${month}` }],
     }),
     saveTimesheetDay: build.mutation<TimesheetDay, SaveTimesheetDayBody>({
       queryFn: (body, { signal }) =>
@@ -114,6 +127,7 @@ export const {
   useGetPayrollMonthQuery,
   useGetPayrollYearQuery,
   useGetTimesheetDayQuery,
+  useGetTimesheetMonthQuery,
   useImportPayrollPaymentsMutation,
   useSaveTimesheetDayMutation,
 } = payrollApi;

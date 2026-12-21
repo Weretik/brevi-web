@@ -2,8 +2,8 @@
 
 - Repository: `Weretik/BreviERP`
 - Source: `docs/sdd/contracts/openapi.json` (generated from the backend code on every build)
-- Ref: `master`
-- Commit: `80f6e8bf35a022eba09bf2869025efd992a14a10`
+- Ref: `feat/workshop-monthly-timesheet`
+- Commit: `85568163a535160aa589d4602241941b3303f566`
 
 This directory is machine-managed; do not edit it by hand. Refresh it from the backend default branch with:
 

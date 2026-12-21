@@ -3160,6 +3160,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/production/timesheet/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** «Табель робочого часу» of a month: workers by dates */
+        get: operations["getTimesheetMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/production/work": {
         parameters: {
             query?: never;
@@ -16422,6 +16439,33 @@ export interface components {
             /** Format: int32 */
             version: null | number;
         };
+        TimesheetGridMarkResponse: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: int32 */
+            version: number;
+        };
+        TimesheetGridResponse: {
+            month: string;
+            /** Format: date */
+            today: string;
+            isMonthClosed: boolean;
+            rows: components["schemas"]["TimesheetGridRowResponse"][];
+        };
+        TimesheetGridRowResponse: {
+            /** Format: int32 */
+            employeeId: number;
+            name: string;
+            position: string;
+            isActive: boolean;
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            minutes: number;
+            marks: components["schemas"]["TimesheetGridMarkResponse"][];
+        };
         TimesheetMonthDayResponse: {
             /** Format: date */
             date: string;
@@ -21902,6 +21946,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimesheetDayResponse"];
+                };
+            };
+        };
+    };
+    getTimesheetMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetGridResponse"];
                 };
             };
         };
