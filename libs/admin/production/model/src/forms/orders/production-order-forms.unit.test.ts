@@ -42,6 +42,7 @@ const draft: ProductionQuoteDraft = {
   quoteId: 7,
   number: 'КП-7',
   clientName: 'Школа 5',
+  customer: { publicId: '5b1f0c3e-7a2d-4c11-9f0e-2d3c4b5a6f70', name: 'Школа 5' },
   managerName: 'Олена',
   seesSewingRate: false,
   items: [
@@ -108,13 +109,34 @@ describe('production order forms', () => {
     expect(hasCreateOrderErrors(validateCreateOrder(values))).toBe(false);
 
     const body = createOrderBody(draft, values, 'req-1');
-    expect(body).toMatchObject({ requestId: 'req-1', quoteId: 7, priceTier: 'Wholesale' });
+    expect(body).toMatchObject({
+      requestId: 'req-1',
+      quoteId: 7,
+      customerPublicId: '5b1f0c3e-7a2d-4c11-9f0e-2d3c4b5a6f70',
+      priceTier: 'Wholesale',
+    });
+    expect(body).not.toHaveProperty('clientName');
     expect(body.items).toHaveLength(1);
     expect(body.items[0]).toMatchObject({
       quoteItemId: 11,
       quoteOptionId: 21,
       details: { quantity: 12, mainColor: 'чорний', additionalColors: ['червоний'] },
     });
+  });
+
+  it('takes the client card of the КП and asks for one when the client was typed by hand', () => {
+    expect(createOrderFormValues(draft, '2026-11-04')).toMatchObject({
+      customer: draft.customer,
+      header: { clientName: 'Школа 5' },
+    });
+
+    const typed = createOrderFormValues({ ...draft, customer: null }, '2026-11-04');
+    expect(typed.customer).toBeNull();
+    expect(typed.header.clientName).toBe('');
+    const errors = validateCreateOrder(typed);
+    expect(errors.customer).toBe('Оберіть клієнта зі списку контрагентів.');
+    expect(errors.header).toEqual({});
+    expect(hasCreateOrderErrors(errors)).toBe(true);
   });
 
   it('puts the first КП embroidery into every item as its only application', () => {

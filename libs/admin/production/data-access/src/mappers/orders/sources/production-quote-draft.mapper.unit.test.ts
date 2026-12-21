@@ -39,4 +39,13 @@ describe('mapProductionQuoteDraft', () => {
   it('accepts a backend that does not send the layers yet', () => {
     expect(mapProductionQuoteDraft(draft([option()])).items[0].options[0].layers).toEqual([]);
   });
+
+  it('maps the client card of the КП, or null when the client was typed by hand', () => {
+    const card = { publicId: '5b1f0c3e-7a2d-4c11-9f0e-2d3c4b5a6f70', name: 'Геофізика' };
+    expect(mapProductionQuoteDraft({ ...draft([option()]), customer: card }).customer).toEqual(
+      card,
+    );
+    expect(mapProductionQuoteDraft({ ...draft([option()]), customer: null }).customer).toBeNull();
+    expect(mapProductionQuoteDraft(draft([option()])).customer).toBeNull();
+  });
 });

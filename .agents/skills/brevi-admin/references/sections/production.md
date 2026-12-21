@@ -9,7 +9,11 @@ managers see their orders and dates.
   `getProductionQuoteDraft`, then `createProductionOrder`). It keeps a snapshot of the КП items, the sewing rate and
   the planned fabric. Each item takes its **season and sewing rate from the model** of the catalogue
   (`getProductionQuoteDraft` items carry `season`; `seesSewingRate` says whether the signed-in user sees the rate);
-  never zero for a catalogue model. Admin and the Director also see the КП price kept for reports. Orders keep the client of the КП.
+  never zero for a catalogue model. Admin and the Director also see the КП price kept for reports.
+- **Client of a new order** is a counterparty card: `createProductionOrder` takes `customerPublicId` (required; find
+  it with `listCustomers`), never a typed name. The draft's `customer` is the card of the КП (null when the КП client
+  was typed by hand). Saving the order also relinks the КП to that card and writes the card's name into it; items and
+  prices of the КП do not change.
 - **Item stages** in order: Нове → Тканина замовлена → Тканина в наявності → Крій → Нанесення → Пошив → Готово до
   відвантаження → Фактично відвантажено → Завершено. Ticking «Завершено» ticks every earlier stage
   (`setProductionItemStages`).
