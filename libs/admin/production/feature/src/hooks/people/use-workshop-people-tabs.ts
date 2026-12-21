@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import type { WorkshopPeopleAccess } from '@admin/production/model';
 
-export type PeopleTab = 'month' | 'payments' | 'year' | 'timesheet' | 'staff';
+export type PeopleTab = 'month' | 'payments' | 'year' | 'grid' | 'timesheet' | 'staff';
 
 /** Which page of «Швейний цех» the tabs belong to: «Персонал цеху» or «Заробітна плата». */
 export type PeopleScope = 'people' | 'payroll';
@@ -22,7 +22,12 @@ function tabsFor(
       : [];
   }
   return [
-    ...(access.timesheet ? [{ value: 'timesheet' as const, label: 'Робочий час' }] : []),
+    ...(access.timesheet
+      ? [
+          { value: 'grid' as const, label: 'Табель' },
+          { value: 'timesheet' as const, label: 'Робочий час' },
+        ]
+      : []),
     ...(access.staff ? [{ value: 'staff' as const, label: 'Працівники' }] : []),
   ];
 }

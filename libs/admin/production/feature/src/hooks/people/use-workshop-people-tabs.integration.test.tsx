@@ -31,8 +31,8 @@ describe('useWorkshopPeopleTabs', () => {
   it('gives «Персонал цеху» hours and workers, never pay', () => {
     const { result } = render(all);
 
-    expect(result.current.tabs.map((x) => x.value)).toEqual(['timesheet', 'staff']);
-    expect(result.current.current?.value).toBe('timesheet');
+    expect(result.current.tabs.map((x) => x.value)).toEqual(['grid', 'timesheet', 'staff']);
+    expect(result.current.current?.value).toBe('grid');
   });
 
   it('has no pay tabs without the right to «Зарплата»', () => {

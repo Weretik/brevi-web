@@ -3160,6 +3160,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/production/timesheet/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** «Табель робочого часу» of a month: workers by dates */
+        get: operations["getTimesheetMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/production/work": {
         parameters: {
             query?: never;
@@ -5667,6 +5684,26 @@ export interface paths {
          * @description Admin or Manager, server-owned actor. Customer owner scope enforced; merge is Admin-only. Mutation requestId replays the same payload; revisions protect existing roots.
          */
         post: operations["createCounterpartyCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counterparties/customers/responsibles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List possible client responsibles
+         * @description Active Brevi staff with the role Manager or Admin, by name, for «Відповідальний менеджер» of a client.
+         */
+        get: operations["getCounterpartyCustomerResponsibles"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8986,6 +9023,9 @@ export interface components {
             createdAt: string;
             activityType: null | string;
             employeeCount: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
+            responsibleName: null | string;
         };
         CustomerFileView: {
             /** Format: uuid */
@@ -9016,6 +9056,7 @@ export interface components {
             taxIdentity: null | string;
             externalIdentities: components["schemas"]["ExternalIdentityInput"][];
             profile?: null | components["schemas"]["CustomerProfileInput"];
+            responsible?: null | components["schemas"]["CustomerResponsibleInput"];
         };
         CustomerNoteView: {
             /** Format: uuid */
@@ -9052,6 +9093,10 @@ export interface components {
             activityType: null | string;
             employeeCount: null | string;
         };
+        CustomerResponsibleInput: {
+            /** Format: int32 */
+            userId: null | number;
+        };
         CustomerSettlementResponse: {
             /** Format: date */
             startDate: null | string;
@@ -9068,6 +9113,11 @@ export interface components {
             leftOutDealCount: number;
             /** Format: int64 */
             leftOutDealsMinor: number;
+        };
+        CustomerStaffMember: {
+            /** Format: int32 */
+            id: number;
+            name: string;
         };
         CustomerSummary: {
             /** Format: uuid */
@@ -9090,6 +9140,7 @@ export interface components {
             keepinSyncedAt: null | string;
             activityType: null | string;
             employeeCount: null | string;
+            responsibleName: null | string;
         };
         DashboardHoursResponse: {
             /** Format: int32 */
@@ -16422,6 +16473,33 @@ export interface components {
             /** Format: int32 */
             version: null | number;
         };
+        TimesheetGridMarkResponse: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: int32 */
+            version: number;
+        };
+        TimesheetGridResponse: {
+            month: string;
+            /** Format: date */
+            today: string;
+            isMonthClosed: boolean;
+            rows: components["schemas"]["TimesheetGridRowResponse"][];
+        };
+        TimesheetGridRowResponse: {
+            /** Format: int32 */
+            employeeId: number;
+            name: string;
+            position: string;
+            isActive: boolean;
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            minutes: number;
+            marks: components["schemas"]["TimesheetGridMarkResponse"][];
+        };
         TimesheetMonthDayResponse: {
             /** Format: date */
             date: string;
@@ -21906,6 +21984,28 @@ export interface operations {
             };
         };
     };
+    getTimesheetMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetGridResponse"];
+                };
+            };
+        };
+    };
     getWorkLog: {
         parameters: {
             query: {
@@ -25779,6 +25879,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    getCounterpartyCustomerResponsibles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerStaffMember"][];
                 };
             };
         };

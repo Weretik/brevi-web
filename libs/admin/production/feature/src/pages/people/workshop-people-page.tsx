@@ -14,6 +14,7 @@ import { useWorkshopPeopleTabs } from '../../hooks/people/use-workshop-people-ta
 import type { PeopleScope, PeopleTab } from '../../hooks/people/use-workshop-people-tabs';
 import type { WorkshopPeopleAccess } from '@admin/production/model';
 
+const TimesheetMonthPage = lazy(() => import('../timesheet/timesheet-month-page'));
 const TimesheetPage = lazy(() => import('../timesheet/timesheet-page'));
 const WorkshopStaffPage = lazy(() => import('../staff/workshop-staff-page'));
 
@@ -97,6 +98,11 @@ export function WorkshopPeoplePage({ useAccess, scope = 'people' }: Props) {
             </>
           )}
           <Suspense fallback={null}>
+            {current.value === 'grid' && (
+              <PageRightsScope page="timesheet">
+                <TimesheetMonthPage />
+              </PageRightsScope>
+            )}
             {current.value === 'timesheet' && (
               <PageRightsScope page="timesheet">
                 <TimesheetPage />
