@@ -11,6 +11,7 @@ import type { ProductionOrder, ReportPriceTier } from '../../entities/orders/pro
 import type {
   CreateProductionOrderBody,
   ProductionItemDetails,
+  ProductionOrderCustomer,
   ProductionQuoteDraft,
   UpdateProductionOrderBody,
 } from '../../entities/orders/production-order-inputs';
@@ -25,6 +26,8 @@ export interface ProductionOrderHeaderValues {
 export type ProductionOrderHeaderErrors = Partial<Record<'clientName' | 'orderDate', string>>;
 
 export interface CreateOrderFormValues {
+  /** The client card, required; `header.clientName` mirrors its name. */
+  customer: ProductionOrderCustomer | null;
   header: ProductionOrderHeaderValues;
   lines: CreateOrderLine[];
   /** «Інші документи»; uploaded after the order is created. */
@@ -35,6 +38,7 @@ export interface CreateOrderFormValues {
 export const DEFAULT_REPORT_PRICE_TIER: ReportPriceTier = 'Wholesale';
 
 export interface CreateOrderErrors {
+  customer?: string;
   header: ProductionOrderHeaderErrors;
   lines: Record<number, ProductionItemErrors & { optionId?: string }>;
   form?: string;
@@ -49,7 +53,8 @@ export function createOrderFormValues(
   today: string,
 ): CreateOrderFormValues {
   return {
-    header: { clientName: draft.clientName, orderDate: today, comment: '' },
+    customer: draft.customer,
+    header: { clientName: draft.customer?.name ?? '', orderDate: today, comment: '' },
     extraFiles: [],
     lines: draft.items.map((item) => createOrderLine(draft, item, today)),
   };
@@ -65,7 +70,9 @@ export function validateOrderHeader(
 }
 
 export function validateCreateOrder(values: CreateOrderFormValues): CreateOrderErrors {
-  const errors: CreateOrderErrors = { header: validateOrderHeader(values.header), lines: {} };
+  const { orderDate } = validateOrderHeader(values.header);
+  const errors: CreateOrderErrors = { header: orderDate ? { orderDate } : {}, lines: {} };
+  if (!values.customer) errors.customer = 'Оберіть клієнта зі списку контрагентів.';
   const included = values.lines.filter((line) => line.include);
   if (included.length === 0) errors.form = 'Додайте хоча б один товар із КП.';
   for (const line of included) {
@@ -80,6 +87,7 @@ export function validateCreateOrder(values: CreateOrderFormValues): CreateOrderE
 
 export const hasCreateOrderErrors = (errors: CreateOrderErrors) =>
   Boolean(errors.form) ||
+  Boolean(errors.customer) ||
   Object.keys(errors.header).length > 0 ||
   Object.keys(errors.lines).length > 0;
 
@@ -99,7 +107,7 @@ export function createOrderBody(
   return {
     requestId,
     quoteId: draft.quoteId,
-    clientName: values.header.clientName.trim(),
+    customerPublicId: values.customer?.publicId ?? '',
     orderDate: values.header.orderDate,
     comment: values.header.comment.trim() || null,
     priceTier: DEFAULT_REPORT_PRICE_TIER,

@@ -22630,7 +22630,10 @@
             "format": "date"
           },
           "issuedQuantity": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "note": {
@@ -23274,7 +23277,7 @@
         "required": [
           "requestId",
           "quoteId",
-          "clientName",
+          "customerPublicId",
           "orderDate",
           "comment",
           "priceTier",
@@ -23290,8 +23293,9 @@
             "type": "integer",
             "format": "int64"
           },
-          "clientName": {
-            "type": "string"
+          "customerPublicId": {
+            "type": "string",
+            "format": "uuid"
           },
           "orderDate": {
             "type": "string",
@@ -24034,7 +24038,9 @@
           "canMerge",
           "contacts",
           "externalIdentities",
-          "createdAt"
+          "createdAt",
+          "activityType",
+          "employeeCount"
         ],
         "type": "object",
         "properties": {
@@ -24096,6 +24102,18 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -24200,6 +24218,16 @@
             "items": {
               "$ref": "#/components/schemas/ExternalIdentityInput"
             }
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CustomerProfileInput"
+              }
+            ]
           }
         }
       },
@@ -24321,6 +24349,27 @@
           }
         }
       },
+      "CustomerProfileInput": {
+        "required": [
+          "activityType",
+          "employeeCount"
+        ],
+        "type": "object",
+        "properties": {
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CustomerSettlementResponse": {
         "required": [
           "startDate",
@@ -24384,7 +24433,9 @@
           "keepinCrmId",
           "contactName",
           "phones",
-          "keepinSyncedAt"
+          "keepinSyncedAt",
+          "activityType",
+          "employeeCount"
         ],
         "type": "object",
         "properties": {
@@ -24452,6 +24503,18 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "activityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "employeeCount": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -27002,6 +27065,13 @@
               "null",
               "string"
             ]
+          },
+          "usedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         }
       },
@@ -27020,7 +27090,8 @@
           "coveredMeters",
           "layer",
           "note",
-          "isVoided"
+          "isVoided",
+          "movements"
         ],
         "type": "object",
         "properties": {
@@ -27084,6 +27155,80 @@
             ]
           },
           "isVoided": {
+            "type": "boolean"
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FabricIssueMovementResponse"
+            }
+          }
+        }
+      },
+      "FabricIssueMovementResponse": {
+        "required": [
+          "id",
+          "stockId",
+          "revision",
+          "operationDate",
+          "fabricCode",
+          "fabricName",
+          "color",
+          "meters",
+          "note",
+          "createdByName",
+          "createdAt",
+          "isVoided",
+          "canEdit"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stockId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "operationDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "fabricCode": {
+            "type": "string"
+          },
+          "fabricName": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "meters": {
+            "type": "number",
+            "format": "double"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isVoided": {
+            "type": "boolean"
+          },
+          "canEdit": {
             "type": "boolean"
           }
         }
@@ -39675,6 +39820,22 @@
           }
         }
       },
+      "ProductionQuoteDraftCustomer": {
+        "required": [
+          "publicId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "ProductionQuoteDraftEmbroidery": {
         "required": [
           "quoteItemId",
@@ -39846,7 +40007,8 @@
           "managerName",
           "items",
           "embroideries",
-          "seesSewingRate"
+          "seesSewingRate",
+          "customer"
         ],
         "type": "object",
         "properties": {
@@ -39877,6 +40039,16 @@
           },
           "seesSewingRate": {
             "type": "boolean"
+          },
+          "customer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProductionQuoteDraftCustomer"
+              }
+            ]
           }
         }
       },

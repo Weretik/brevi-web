@@ -8590,7 +8590,7 @@ export interface components {
             /** Format: date */
             issuedOn: string;
             /** Format: int32 */
-            issuedQuantity: number;
+            issuedQuantity: null | number;
             note: null | string;
             lines: components["schemas"]["FabricIssueLineInput"][];
         };
@@ -8781,7 +8781,8 @@ export interface components {
             requestId: string;
             /** Format: int64 */
             quoteId: number;
-            clientName: string;
+            /** Format: uuid */
+            customerPublicId: string;
             /** Format: date */
             orderDate: string;
             comment: null | string;
@@ -8983,6 +8984,8 @@ export interface components {
             externalIdentities: components["schemas"]["ExternalIdentityView"][];
             /** Format: date-time */
             createdAt: string;
+            activityType: null | string;
+            employeeCount: null | string;
         };
         CustomerFileView: {
             /** Format: uuid */
@@ -9012,6 +9015,7 @@ export interface components {
             legalName: null | string;
             taxIdentity: null | string;
             externalIdentities: components["schemas"]["ExternalIdentityInput"][];
+            profile?: null | components["schemas"]["CustomerProfileInput"];
         };
         CustomerNoteView: {
             /** Format: uuid */
@@ -9043,6 +9047,10 @@ export interface components {
             enteredAt: null | string;
             /** Format: int32 */
             version: number;
+        };
+        CustomerProfileInput: {
+            activityType: null | string;
+            employeeCount: null | string;
         };
         CustomerSettlementResponse: {
             /** Format: date */
@@ -9080,6 +9088,8 @@ export interface components {
             phones: null | string[];
             /** Format: date-time */
             keepinSyncedAt: null | string;
+            activityType: null | string;
+            employeeCount: null | string;
         };
         DashboardHoursResponse: {
             /** Format: int32 */
@@ -9801,6 +9811,8 @@ export interface components {
             planColorKey: null | string;
             layer: null | string;
             note: null | string;
+            /** Format: date */
+            usedOn?: null | string;
         };
         FabricIssueLineResponse: {
             /** Format: int32 */
@@ -9822,6 +9834,28 @@ export interface components {
             layer: null | string;
             note: null | string;
             isVoided: boolean;
+            movements: components["schemas"]["FabricIssueMovementResponse"][];
+        };
+        FabricIssueMovementResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            stockId: number;
+            /** Format: int32 */
+            revision: number;
+            /** Format: date */
+            operationDate: string;
+            fabricCode: string;
+            fabricName: string;
+            color: string;
+            /** Format: double */
+            meters: number;
+            note: null | string;
+            createdByName: string;
+            /** Format: date-time */
+            createdAt: string;
+            isVoided: boolean;
+            canEdit: boolean;
         };
         FabricIssueResponse: {
             /** Format: int32 */
@@ -13162,6 +13196,11 @@ export interface components {
             /** Format: date-time */
             telegramSentAt: null | string;
         };
+        ProductionQuoteDraftCustomer: {
+            /** Format: uuid */
+            publicId: string;
+            name: string;
+        };
         ProductionQuoteDraftEmbroidery: {
             /** Format: int64 */
             quoteItemId: number;
@@ -13208,6 +13247,7 @@ export interface components {
             items: components["schemas"]["ProductionQuoteDraftItem"][];
             embroideries: components["schemas"]["ProductionQuoteDraftEmbroidery"][];
             seesSewingRate: boolean;
+            customer: null | components["schemas"]["ProductionQuoteDraftCustomer"];
         };
         ProductionQuoteSourceResponse: {
             /** Format: int64 */

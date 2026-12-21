@@ -61,7 +61,7 @@ export function ProductionOrderCreateForm({ create, draft, values }: Props) {
         {create.message && <Alert severity="error">{create.message}</Alert>}
         <ProductionOrderCreateHeader
           values={values}
-          errors={errors.header}
+          errors={errors}
           disabled={locked}
           onChange={create.change}
         />
