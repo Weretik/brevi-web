@@ -1,6 +1,6 @@
 import { ReferenceEditorDrawer } from '@admin/references/ui';
-import { ItemIssueForm, ItemIssuePreviewPanel } from '@admin/warehouse/ui';
-import { Alert, Button, Stack } from '@mui/material';
+import { ItemIssueForm } from '@admin/warehouse/ui';
+import { Alert, Stack } from '@mui/material';
 
 import { useItemIssue } from '../../hooks/item-issue/use-item-issue';
 
@@ -13,25 +13,21 @@ interface Props {
   onSaved: (message: string) => void;
 }
 
-/** «Видача» to an item by actual cutting: form, check, «Записати». */
+/** «Фактична витрата» of an item: rows of the pairs really used, «Списати» spends them at once. */
 export function ItemIssueDrawer({ card, fabrics, onClose, onSaved }: Props) {
   const issue = useItemIssue(card, fabrics, onSaved);
   return (
     <ReferenceEditorDrawer
       titleId="item-issue-title"
-      title={`Видача тканини: № ${card.orderNumber} · ${card.modelName}`}
-      description={
-        issue.checking
-          ? 'Перевірте видачу. Після «Списати» склад зміниться.'
-          : 'Скільки виробів розкроєно зараз і скільки метрів якої тканини фактично взято.'
-      }
+      title={`Фактична витрата: № ${card.orderNumber} · ${card.modelName}`}
+      description="Яку тканину й колір зі складу фактично використали, скільки метрів і коли. План не змінюється."
       formId="item-issue-form"
       paperWidth={760}
       readOnly={false}
       editLabel={null}
       saving={issue.saving}
       saveDisabled={issue.shortages.length > 0}
-      submitLabel={issue.checking ? 'Списати' : 'Перевірити'}
+      submitLabel="Списати"
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={issue.submit}
@@ -39,25 +35,16 @@ export function ItemIssueDrawer({ card, fabrics, onClose, onSaved }: Props) {
       <Stack sx={{ gap: 2 }}>
         {issue.message && <Alert severity="error">{issue.message}</Alert>}
         <Alert severity="info">
-          Запис потрапить у «Рух тканини» як «На завдання Ц-{card.orderNumber}».
+          Кожен рядок потрапить у «Рух тканини» як «На завдання Ц-{card.orderNumber}».
         </Alert>
-        {issue.preview ? (
-          <>
-            <ItemIssuePreviewPanel preview={issue.preview} issuedOn={issue.values.issuedOn} />
-            <Button sx={{ alignSelf: 'flex-start' }} disabled={issue.saving} onClick={issue.back}>
-              Назад до форми
-            </Button>
-          </>
-        ) : (
-          <ItemIssueForm
-            values={issue.values}
-            errors={issue.errors}
-            card={card}
-            fabrics={fabrics}
-            disabled={issue.saving}
-            onChange={issue.change}
-          />
-        )}
+        <ItemIssueForm
+          values={issue.values}
+          errors={issue.errors}
+          card={card}
+          fabrics={fabrics}
+          disabled={issue.saving}
+          onChange={issue.change}
+        />
       </Stack>
     </ReferenceEditorDrawer>
   );

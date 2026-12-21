@@ -170,6 +170,7 @@ export type {
   FabricIssueItem,
   FabricIssueItems,
   FabricIssueLine,
+  FabricIssueMovement,
   FabricIssuePurpose,
   FabricLayer,
   FabricPlanPart,
@@ -178,7 +179,6 @@ export type {
   RefreshItemPlanBody,
 } from './entities/issues/item-fabric';
 export {
-  comparisonPlan,
   createItemIssueValues,
   hasItemIssueErrors,
   issueLineFor,
@@ -190,13 +190,12 @@ export {
 } from './forms/item-issue/item-issue-form';
 export { issueShortages, shortageText } from './forms/item-issue/item-issue-shortage';
 export type { ItemIssueShortage } from './forms/item-issue/item-issue-shortage';
-export { itemIssueBody, itemIssuePreview } from './forms/item-issue/item-issue-preview';
+export { itemIssueBody } from './forms/item-issue/item-issue-body';
 export type {
   ItemIssueErrors,
   ItemIssueFormValues,
   ItemIssueLineValues,
 } from './forms/item-issue/item-issue-form';
-export type { ItemIssuePreview } from './forms/item-issue/item-issue-preview';
 export type { ItemFabricPair, ReturnItemFabricBody } from './entities/issues/item-fabric-return';
 export {
   createItemReturnValues,
@@ -286,3 +285,5 @@ export type {
 export { readV133Export, v133Tables } from './mappers/transfer/v133-export';
 export type { V133ExportFile, V133ExportResult } from './mappers/transfer/v133-export';
 export type { WarehouseAccess } from './entities/access/warehouse-access';
+export { itemUsageRows, usageMovementRow } from './mappers/movements/item-usage-rows';
+export type { ItemUsageRow } from './mappers/movements/item-usage-rows';
