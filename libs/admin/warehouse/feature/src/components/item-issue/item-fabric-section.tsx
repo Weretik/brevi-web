@@ -4,11 +4,12 @@ import {
   useGetItemFabricQuery,
   useRefreshItemFabricPlanMutation,
 } from '@admin/warehouse/data-access';
-<<<<<<< HEAD
-import { planLeftToTransfer, returnablePairs, usageMovementRow } from '@admin/warehouse/model';
-=======
-import { itemUsageRows, returnablePairs, usageMovementRow } from '@admin/warehouse/model';
->>>>>>> origin/fix/keep-drawers-open-after-save
+import {
+  itemUsageRows,
+  planLeftToTransfer,
+  returnablePairs,
+  usageMovementRow,
+} from '@admin/warehouse/model';
 import { ItemFabricCard, MovementCancelDialog } from '@admin/warehouse/ui';
 import { Alert, LinearProgress } from '@mui/material';
 import { useState } from 'react';
@@ -90,14 +91,9 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         <ItemIssueDrawer
           card={data}
           fabrics={stock.data.fabrics}
-<<<<<<< HEAD
           fromPlan={issuing === 'plan'}
           onClose={() => setIssuing(null)}
-          onSaved={saved(() => setIssuing(null))}
-=======
-          onClose={() => setIssuing(false)}
           onSaved={onMessage}
->>>>>>> origin/fix/keep-drawers-open-after-save
         />
       )}
       {editing && stock.data && (
