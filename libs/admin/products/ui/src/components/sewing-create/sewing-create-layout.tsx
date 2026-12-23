@@ -1,14 +1,4 @@
-import {
-  Box,
-  Breadcrumbs,
-  Button,
-  Card,
-  CardContent,
-  Divider,
-  Link,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Card, CardContent, Divider, Stack, Typography } from '@mui/material';
 
 import { SewingCreateStepper } from './sewing-create-stepper';
 import { SewingCardStatusPill } from '../sewing-card/sewing-card-status-pill';
@@ -17,7 +7,6 @@ import type { SewingCreateStep } from '@admin/products/model';
 import type { ComponentProps, ReactNode } from 'react';
 
 interface Props {
-  listHref: string;
   /** Saved name and code of the draft; null before step 1 creates it. */
   name: string | null;
   code: string | null;
@@ -38,17 +27,6 @@ const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabula
 export function SewingCreateLayout(props: Props) {
   return (
     <Stack sx={{ gap: 2 }}>
-      <Breadcrumbs aria-label="Шлях">
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Довідники
-        </Typography>
-        <Link href={props.listHref} variant="body2" sx={{ color: 'primary.dark' }}>
-          Товари
-        </Link>
-        <Typography variant="body2" aria-current="page">
-          Нова модель
-        </Typography>
-      </Breadcrumbs>
       <Stack
         direction={{ xs: 'column', md: 'row' }}
         sx={{ gap: 2, justifyContent: 'space-between', alignItems: { md: 'flex-start' } }}

@@ -60,7 +60,9 @@ describe('issueShortages', () => {
       fabrics,
     );
     expect(shortage).toMatchObject({ lineKeys: ['a', 'b'], missing: 2, held: 12 });
-    expect(shortageText(shortage)).toBe('Не вистачає 2 м, на складі 12 м. Списати неможливо.');
+    expect(shortageText(shortage)).toBe(
+      'Не вистачає 2 м, на складі 12 м. Зменште метри, оберіть іншу тканину або спершу внесіть прихід.',
+    );
   });
 
   it('holds nothing for a pair that is already below zero', () => {

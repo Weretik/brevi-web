@@ -33,7 +33,7 @@ export function OrderCell({
       sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0, py: 0.5 }}
       title={
         row.items.some((item) => item.shipmentUnconfirmed)
-          ? `Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт. · кількість не підтверджена`
+          ? `Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт. · кількість не вказана`
           : `Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт.`
       }
     >

@@ -88,7 +88,7 @@ export interface ProductionItem {
   /** The furthest ticked stage; it colours the row. */
   currentStage: ProductionStage;
   shippedQuantity: number;
-  /** Shipped by its stage but with no shipment on record (an old order): «Кількість не підтверджена». */
+  /** Shipped by its stage but with no shipment on record (an old order): «Кількість не вказана». */
   shipmentUnconfirmed: boolean;
   shipments: ProductionShipment[];
   description: ItemDescription | null;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fabricDeviation } from './production-item-fabric';
+import { fabricDeviation, itemFabricPlan } from './production-item-fabric';
 
 describe('fabricDeviation', () => {
   it('is over when the fact is above the plan', () => {
@@ -15,5 +15,17 @@ describe('fabricDeviation', () => {
   it('cannot compare without a plan or a fact', () => {
     expect(fabricDeviation(null, 5)).toEqual({ difference: null, over: false });
     expect(fabricDeviation(5, null)).toEqual({ difference: null, over: false });
+  });
+});
+
+describe('itemFabricPlan', () => {
+  it('takes the plan of the «Тканина» tab even when the item stores none', () => {
+    expect(itemFabricPlan([{ planned: 17.5 }], null)).toBe(17.5);
+    expect(itemFabricPlan([{ planned: 22 }, { planned: 3 }], 20)).toBe(25);
+  });
+
+  it('falls back to the stored metres, and to no plan at all', () => {
+    expect(itemFabricPlan(undefined, 15)).toBe(15);
+    expect(itemFabricPlan([], null)).toBeNull();
   });
 });

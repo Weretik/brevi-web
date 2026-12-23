@@ -129,7 +129,48 @@ describe('ItemIssueDrawer', () => {
 
     fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '12' } });
 
-    expect(screen.getByText('Не вистачає 2 м, на складі 10 м. Списати неможливо.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Не вистачає 2 м, на складі 10 м. Зменште метри, оберіть іншу тканину або спершу внесіть прихід.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Списати' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('opens filled from the plan, lets the metres be corrected and spends them once confirmed', async () => {
+    api.issue.mockClear();
+    const plan = [{ ...card.plan[0]!, planned: 9.5, missing: 9.5, reserved: 9.5 }];
+    render(
+      <ItemIssueDrawer
+        card={{ ...card, plan }}
+        fabrics={fabrics}
+        fromPlan
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    const meters = screen.getByLabelText<HTMLInputElement>(/^Метри/);
+    expect(meters.value).toBe('9,5');
+    expect(api.issue).not.toHaveBeenCalled();
+    fireEvent.change(meters, { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
+    await waitFor(() => expect(api.issue).toHaveBeenCalledTimes(1));
+    expect(api.issue.mock.calls[0]![0].body.lines).toEqual([
+      expect.objectContaining({ meters: 8, planColorKey: 'темно-сірий' }),
+    ]);
+  });
+
+  it('blocks the transfer while the stock holds less than the plan', () => {
+    render(
+      <ItemIssueDrawer
+        card={card}
+        fabrics={fabrics}
+        fromPlan
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/Не вистачає 20 м, на складі 10 м/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Списати' }).hasAttribute('disabled')).toBe(true);
   });
 });
