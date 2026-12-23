@@ -21,7 +21,7 @@ interface Props {
   onConfirm: () => void;
 }
 
-/** «Сторно» of a movement: the reason (3…500 characters) stays in the history. */
+/** Cancelling a movement: the reason (3…500 characters) stays in the history. */
 export function StockReasonDialog({
   open,
   title,

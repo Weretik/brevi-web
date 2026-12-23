@@ -50,6 +50,16 @@ export const workLeft = (
   kind: ProductionWorkKind,
 ) => Math.max(0, item.quantity - (kind === 'Sewing' ? item.sewn : item.cut));
 
+/** Why the typed pieces do not fit in what is left; null when they do or the work is marked «понад кількість». */
+export function workLeftError(
+  values: Pick<ProductionWorkFormValues, 'quantity' | 'overPlan'>,
+  left: number | null,
+): string | null {
+  if (values.overPlan || left === null || Number(values.quantity.trim()) <= left) return null;
+  const rest = left === 0 ? 'За позицією вже все зроблено.' : `Залишилось ${left} шт.`;
+  return `${rest} Більше — лише з позначкою «Робота понад кількість у позиції».`;
+}
+
 export function validateProductionWork(
   values: ProductionWorkFormValues,
   today: string,
@@ -65,8 +75,10 @@ export function validateProductionWork(
     quantity > PRODUCTION_WORK_MAX_QUANTITY
   )
     errors.quantity = 'Кількість — ціле число від 1.';
-  else if (!values.overPlan && left !== null && quantity > left)
-    errors.quantity = `За планом залишилось ${left} шт. Більше — як роботу понад план.`;
+  else {
+    const tooMany = workLeftError(values, left);
+    if (tooMany) errors.quantity = tooMany;
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.workDate)) errors.workDate = 'Вкажіть дату роботи.';
   else if (values.workDate > today) errors.workDate = 'Дата роботи не може бути пізніше сьогодні.';
   if (values.overPlan && !values.reason) errors.reason = 'Оберіть причину роботи понад план.';

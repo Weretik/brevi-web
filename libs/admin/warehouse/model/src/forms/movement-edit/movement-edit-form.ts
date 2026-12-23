@@ -71,7 +71,7 @@ const metersRule: Record<FabricMovementKind, string> = {
   Receipt: 'Метри — число більше нуля, до двох знаків після коми.',
   Issue: 'Метри — число більше нуля, до двох знаків після коми.',
   Adjustment: 'Зміна — число, не нуль, до двох знаків після коми (мінус — менше на складі).',
-  Reversal: 'Сторно не редагують.',
+  Reversal: 'Скасування не редагують.',
 };
 
 export function validateMovementEdit(

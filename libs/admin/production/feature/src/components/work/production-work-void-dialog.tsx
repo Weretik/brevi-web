@@ -8,19 +8,19 @@ interface Props {
   reversal: ReturnType<typeof useStockReason<ProductionWork>>;
 }
 
-/** «Сторно» of a work record: the record stays crossed out and stops counting. */
+/** Cancelling a work record: the record stays crossed out and stops counting. */
 export function ProductionWorkVoidDialog({ reversal }: Props) {
   const work = reversal.pending;
   return (
     <ProductionReasonDialog
       open={work !== null}
-      title="Сторнувати роботу?"
+      title="Скасувати запис роботи?"
       text={
         work
           ? `${work.employeeName}, ${productionWorkKindLabels[work.kind].toLowerCase()} ${work.quantity} шт. за ${formatDay(work.workDate)}. Запис лишиться в журналі закресленим і не рахуватиметься.`
           : ''
       }
-      confirmLabel="Сторнувати"
+      confirmLabel="Скасувати запис"
       reason={reversal.reason}
       error={reversal.error}
       busy={reversal.busy}

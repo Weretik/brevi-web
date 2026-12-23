@@ -1,6 +1,6 @@
 import type { FabricMovementRow } from '../../entities/movements/fabric-movement';
 
-/** «Операція» of a journal row: only «Прихід» or «Розхід»; an adjustment or storno goes by the sign of its change. */
+/** «Операція» of a journal row: only «Прихід» or «Розхід»; an adjustment or a cancelling movement goes by the sign of its change. */
 export function movementOperationLabel(row: FabricMovementRow): string {
   switch (row.kind) {
     case 'Receipt':
@@ -30,9 +30,9 @@ export function movementSource(row: FabricMovementRow): string | null {
   return null;
 }
 
-/** «Відмінено» marks of a row: a voided movement keeps no effect, a reversed one has its storno. */
+/** «Відмінено» marks of a row: a voided movement keeps no effect, a reversed one has its opposite movement. */
 export function movementCancelMark(row: FabricMovementRow): string | null {
   if (row.isVoided) return 'Прибрано з обліку';
-  if (row.isReversed) return 'Сторновано';
+  if (row.isReversed) return 'Скасовано';
   return null;
 }

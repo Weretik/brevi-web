@@ -260,7 +260,7 @@ describe('FabricMovementsPage', () => {
     expect((within(drawer).getByLabelText(/Метри/) as HTMLInputElement).value).toBe('');
   });
 
-  it('offers «Прибрати з обліку» first and records a storno when chosen', async () => {
+  it('offers «Прибрати з обліку» first and records the opposite movement when chosen', async () => {
     api.reverse.mockResolvedValue({
       operationId: null,
       fabricCode: 'FAB-023',
@@ -276,7 +276,7 @@ describe('FabricMovementsPage', () => {
       'checked',
       true,
     );
-    fireEvent.click(within(dialog).getByRole('radio', { name: /сторно/ }));
+    fireEvent.click(within(dialog).getByRole('radio', { name: /зворотну операцію/ }));
     fireEvent.change(within(dialog).getByLabelText(/Причина/), { target: { value: 'Помилка' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Відмінити операцію' }));
     await waitFor(() =>

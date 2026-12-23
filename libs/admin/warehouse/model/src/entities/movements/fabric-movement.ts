@@ -16,7 +16,7 @@ export const fabricMovementKindLabels: Record<FabricMovementKind, string> = {
   Receipt: 'Прихід',
   Issue: 'Витрата',
   Adjustment: 'Уточнення',
-  Reversal: 'Сторно',
+  Reversal: 'Скасування',
 };
 
 /**

@@ -42,7 +42,7 @@ export function WorkLogPage({ useOrderActor }: Props) {
   const reversal = useStockReason<ProductionWork>(
     (item, reason) => voidWork({ workId: item.id, reason }).unwrap(),
     setMessage,
-    'Не вдалося сторнувати роботу.',
+    'Не вдалося скасувати запис роботи.',
   );
   const totals = log.data?.totals;
 

@@ -2,7 +2,7 @@ import { validateStockReason } from '@admin/production/model';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
-/** «Сторно» of a movement or an issue: pick it, give a reason, confirm. */
+/** Cancelling a record with a reason: pick it, give the reason, confirm. */
 export function useStockReason<Target>(
   run: (target: Target, reason: string) => Promise<unknown>,
   onDone: (message: string) => void,
@@ -22,7 +22,7 @@ export function useStockReason<Target>(
     try {
       await run(pending, reason.trim());
       setPending(null);
-      onDone('Сторновано.');
+      onDone('Скасовано.');
     } catch (failure) {
       setError(adminApiErrorMessage(failure, fallback));
     } finally {

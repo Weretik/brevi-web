@@ -17,7 +17,7 @@ export function stockLastMovementLabel(last: FabricStockLastMovement): string {
       case 'Adjustment':
         return 'уточнення';
       case 'Reversal':
-        return 'сторно';
+        return 'скасування';
     }
   })();
   return `${what} · ${shortDay(last.operationDate)}`;

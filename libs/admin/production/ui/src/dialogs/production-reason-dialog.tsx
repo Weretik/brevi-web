@@ -21,7 +21,7 @@ interface Props {
   onConfirm: () => void;
 }
 
-/** A step that needs a reason, such as «Сторно»; the reason stays in the history. */
+/** A step that needs a reason, such as cancelling a record; the reason stays in the history. */
 export function ProductionReasonDialog({
   open,
   title,

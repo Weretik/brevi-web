@@ -43,7 +43,7 @@ describe('FabricMovementsTable', () => {
     render(<FabricMovementsTable rows={[row({})]} filtered={false} onOpen={onOpen} />);
     expect(screen.getByText('Розхід')).toBeTruthy();
     expect(screen.getByText('Ц-12 · Куртка')).toBeTruthy();
-    expect(screen.getByText('Сторновано')).toBeTruthy();
+    expect(screen.getByText('Скасовано')).toBeTruthy();
     expect(screen.getByText('10.11.2026')).toBeTruthy();
     expect(screen.getByText(/−2,5/)).toBeTruthy();
     expect(screen.getByText(/-1,5|−1,5/)).toBeTruthy();
@@ -71,7 +71,7 @@ describe('FabricMovementsTable', () => {
     );
     expect(screen.getByText(/\+5/)).toBeTruthy();
     expect(screen.getByText('Тексика · рах 7')).toBeTruthy();
-    expect(screen.queryByText('Сторновано')).toBeNull();
+    expect(screen.queryByText('Скасовано')).toBeNull();
   });
 
   it('says when a filter hides everything', () => {

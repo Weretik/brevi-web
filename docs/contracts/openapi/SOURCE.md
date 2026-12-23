@@ -2,8 +2,8 @@
 
 - Repository: `Weretik/BreviERP`
 - Source: `docs/sdd/contracts/openapi.json` (generated from the backend code on every build)
-- Ref: `master`
-- Commit: `70ea119f4c0532ad510d5e2eec3cb353c67c4508`
+- Ref: `fix/limit-work-to-remaining-quantity`
+- Commit: `b2327ae5dbd6c41e8809d46cfbc4532f195dff45`
 
 This directory is machine-managed; do not edit it by hand. Refresh it from the backend default branch with:
 

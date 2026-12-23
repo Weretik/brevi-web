@@ -528,8 +528,8 @@ describe('ProductionOrderPage', () => {
     expect(screen.getByRole('columnheader', { name: 'ЗП' })).toBeTruthy();
     expect(screen.getByText('480,00 грн')).toBeTruthy();
     expect(screen.getByText(/ЗП за місяцями:/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Сторнувати роботу Андреева/ }));
-    expect(screen.getByText('Сторнувати роботу?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Скасувати запис роботи Андреева/ }));
+    expect(screen.getByText('Скасувати запис роботи?')).toBeTruthy();
   });
 
   it('opens on «Опис» with the five tabs in order and the saved composition', () => {

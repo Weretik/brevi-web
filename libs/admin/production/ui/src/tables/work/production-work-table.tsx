@@ -39,7 +39,7 @@ function details(row: ProductionWork) {
     row.overPlan ? `Понад план: ${row.reason ?? ''}` : null,
     row.comment,
     row.isVoided
-      ? `Сторно${row.voidedByName ? ` · ${row.voidedByName}` : ''}${row.voidReason ? `: ${row.voidReason}` : ''}`
+      ? `Скасовано${row.voidedByName ? ` · ${row.voidedByName}` : ''}${row.voidReason ? `: ${row.voidReason}` : ''}`
       : null,
   ]
     .filter(Boolean)
@@ -126,11 +126,11 @@ export function ProductionWorkTable({
               {onVoid && (
                 <TableCell padding="checkbox">
                   {!row.isVoided && (canVoid?.(row) ?? true) && (
-                    <Tooltip title="Сторно">
+                    <Tooltip title="Скасувати запис">
                       <span>
                         <IconButton
                           size="small"
-                          aria-label={`Сторнувати роботу ${row.employeeName} ${formatDay(row.workDate)}`}
+                          aria-label={`Скасувати запис роботи ${row.employeeName} ${formatDay(row.workDate)}`}
                           disabled={busy}
                           onClick={() => onVoid(row)}
                         >
