@@ -60,7 +60,7 @@ const api = vi.hoisted(() => {
         stages: ['FabricAvailable'],
         currentStage: 'FabricAvailable',
         shippedQuantity: 4,
-        shipments: [],
+        shipments: [] as unknown[],
         description: {
           category: 'Куртки',
           season: 'Зима',
