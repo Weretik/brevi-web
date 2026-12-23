@@ -109,7 +109,7 @@ describe('statement page', () => {
         excluded: false,
       }),
     );
-    expect(await screen.findByText('Рядок 2 збережено.')).toBeVisible();
+    expect(await within(screen.getByRole('dialog')).findByText('Рядок 2 збережено.')).toBeVisible();
   });
 
   it('asks which client paid and through which legal entity (CP-004)', async () => {

@@ -7,6 +7,7 @@ import {
   pricingParameterBody,
   validatePricingParameter,
 } from '@admin/references/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -21,12 +22,16 @@ export function usePricingParameterEditor(
   initialMode: PricingEditorMode,
   parameter: PricingParameter | null,
   newSortOrder: number,
-  onSaved: () => void,
+  onSaved: (message: string) => void,
 ) {
   const [mode, setMode] = useState(initialMode);
   const [values, setValues] = useState(() => createPricingParameterFormValues(parameter));
   const [errors, setErrors] = useState<PricingParameterFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice, showNotice } = useSavedNotice();
+  // A new record becomes an edit of itself once saved, so a second press never adds a copy.
+  const [savedId, setSavedId] = useState(parameter?.id ?? null);
+  const [sortOrder] = useState(parameter?.sortOrder ?? newSortOrder);
   const [create, createState] = useCreatePricingParameterMutation();
   const [update, updateState] = useUpdatePricingParameterMutation();
   const saving = createState.isLoading || updateState.isLoading;
@@ -43,10 +48,12 @@ export function usePricingParameterEditor(
     if (Object.keys(validation).length) return;
     setMessage(null);
     try {
-      const body = pricingParameterBody(values, parameter?.sortOrder ?? newSortOrder);
-      if (parameter) await update({ id: parameter.id, body }).unwrap();
-      else await create({ code: values.code.trim(), ...body }).unwrap();
-      onSaved();
+      const body = pricingParameterBody(values, sortOrder);
+      if (savedId !== null) await update({ id: savedId, body }).unwrap();
+      else setSavedId(await create({ code: values.code.trim(), ...body }).unwrap());
+      setMode('edit');
+      showNotice('Параметр збережено.');
+      onSaved('Параметр збережено.');
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти параметр.'));
@@ -58,6 +65,7 @@ export function usePricingParameterEditor(
     values,
     errors,
     message,
+    notice,
     saving,
     change,
     save,

@@ -94,7 +94,9 @@ describe('pricing parameters page', () => {
     await user.type(value, '30');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 
-    expect(await screen.findByText('Параметр збережено.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Параметр збережено.'),
+    ).toBeVisible();
     expect(writes[0]?.path).toMatch(/\/api\/reference\/pricing-parameters\/7$/);
     expect(writes[0]?.body).toMatchObject({ value: 0.3, isCalculated: false });
   });

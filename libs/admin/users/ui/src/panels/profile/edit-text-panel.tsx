@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { Alert, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
 
@@ -10,7 +11,7 @@ interface EditTextPanelProps {
   title: string;
   description: string;
   label: string;
-  /** Mount the panel with a `key` of this value so it starts from the saved text. */
+  /** The saved text the panel starts from; mount the panel when it opens. */
   initialValue: string;
   hint?: string;
   type?: 'text' | 'tel';
@@ -18,7 +19,7 @@ interface EditTextPanelProps {
   submitting: boolean;
   error: string | null;
   onClose: () => void;
-  /** Resolves true when saved and the panel may close. */
+  /** Resolves true when saved; the panel stays open and says so. */
   onSubmit: (value: string) => Promise<boolean>;
 }
 
@@ -38,13 +39,8 @@ export function EditTextPanel({
   validate,
 }: EditTextPanelProps) {
   const [value, setValue] = useState(initialValue);
+  const { notice, showNotice } = useSavedNotice();
   const [fieldError, setFieldError] = useState<string | undefined>();
-
-  const handleClose = () => {
-    setValue(initialValue);
-    setFieldError(undefined);
-    onClose();
-  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,14 +50,15 @@ export function EditTextPanel({
 
     if (await onSubmit(value.trim())) {
       setFieldError(undefined);
-      onClose();
+      showNotice(`${label}: збережено.`);
     }
   };
 
   return (
     <StaffSidePanel
+      notice={notice}
       description={description}
-      onClose={handleClose}
+      onClose={onClose}
       onSubmit={(event) => void handleSubmit(event)}
       open={open}
       submitLabel="Зберегти"

@@ -53,7 +53,6 @@ export function useAccessRightsActions({ onAccessChanged, onSuccess }: AccessRig
     setCreateError(null);
     try {
       const created = await createRole(title).unwrap();
-      onSuccess(`Роль «${created.title}» створено. Позначте, що вона бачить.`);
       refreshSession();
       return created.name;
     } catch (error) {
@@ -65,8 +64,7 @@ export function useAccessRightsActions({ onAccessChanged, onSuccess }: AccessRig
   const rename = async (role: AccessRole, title: string): Promise<boolean> => {
     setRenameError(null);
     try {
-      const renamed = await renameRole({ role: role.name, title }).unwrap();
-      onSuccess(`Роль перейменовано на «${renamed.title}».`);
+      await renameRole({ role: role.name, title }).unwrap();
       refreshSession();
       return true;
     } catch (error) {

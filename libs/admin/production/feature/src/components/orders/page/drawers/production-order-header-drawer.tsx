@@ -5,12 +5,14 @@ import type {
   ProductionOrderHeaderErrors,
   ProductionOrderHeaderValues,
 } from '@admin/production/model';
+import type { SavedNotice } from '@admin/references/ui';
 
 interface Props {
   number: number;
   values: ProductionOrderHeaderValues;
   errors: ProductionOrderHeaderErrors;
   message: string | null;
+  notice: SavedNotice | null;
   saving: boolean;
   onChange: (values: ProductionOrderHeaderValues) => void;
   onClose: () => void;
@@ -23,6 +25,7 @@ export function ProductionOrderHeaderDrawer({
   values,
   errors,
   message,
+  notice,
   saving,
   onChange,
   onClose,
@@ -37,6 +40,7 @@ export function ProductionOrderHeaderDrawer({
       paperWidth={520}
       readOnly={false}
       saving={saving}
+      notice={notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={onSubmit}

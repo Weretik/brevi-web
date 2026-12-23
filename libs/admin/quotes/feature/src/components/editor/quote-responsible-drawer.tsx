@@ -1,5 +1,5 @@
 import { useGetQuoteStaffQuery, useSetQuoteResponsibleMutation } from '@admin/quotes/data-access';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { UserAvatar } from '@admin/shared/ui';
 import { Alert, FormControlLabel, Radio, RadioGroup, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ export function QuoteResponsibleDrawer({ quote, onClose, onDone }: Props) {
   const staff = useGetQuoteStaffQuery();
   const [assign, assigning] = useSetQuoteResponsibleMutation();
   const [userId, setUserId] = useState(quote.responsible.userId);
+  const { notice, showNotice } = useSavedNotice();
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -28,6 +29,7 @@ export function QuoteResponsibleDrawer({ quote, onClose, onDone }: Props) {
       paperWidth={420}
       readOnly={false}
       saving={assigning.isLoading}
+      notice={notice}
       saveDisabled={userId === quote.responsible.userId}
       submitLabel="Передати"
       onClose={onClose}
@@ -35,7 +37,9 @@ export function QuoteResponsibleDrawer({ quote, onClose, onDone }: Props) {
       onSubmit={async () => {
         setError(null);
         try {
-          onDone(await assign({ id: quote.id, version: quote.version, userId }).unwrap());
+          const next = await assign({ id: quote.id, version: quote.version, userId }).unwrap();
+          showNotice(`Передано: ${next.responsible.name}.`);
+          onDone(next);
         } catch (cause) {
           setError((cause as { message?: string }).message ?? 'Не вдалося передати КП.');
         }

@@ -106,10 +106,7 @@ export function PpeMarkupRulesContent({ tabs }: Props) {
           rule={active.rule}
           newSortOrder={nextSortOrder(rows)}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Правило збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <PricingDeleteDialog

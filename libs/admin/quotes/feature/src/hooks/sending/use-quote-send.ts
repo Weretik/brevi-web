@@ -1,5 +1,6 @@
 import { useGetQuoteSendDraftQuery, useSendQuoteMutation } from '@admin/quotes/data-access';
 import { quoteSendErrors } from '@admin/quotes/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { useRequestId } from '@admin/shared/api-client';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -16,6 +17,9 @@ export function useQuoteSend(quote: Quote, onSent: (quote: Quote) => void) {
   const requestId = useRequestId();
   const [letterIndex, setLetterIndex] = useState(0);
   const [form, setForm] = useState<QuoteSendForm>({ to: '', subject: '', body: '' });
+  /** The letter went out: «Надіслати» waits for a change, so one letter never goes twice. */
+  const [alreadySent, setAlreadySent] = useState(false);
+  const { notice, showNotice } = useSavedNotice();
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const letters = draft.data?.letters;
@@ -37,11 +41,19 @@ export function useQuoteSend(quote: Quote, onSent: (quote: Quote) => void) {
     loading: draft.isLoading,
     loadError: draft.isError ? messageOf(draft.error, 'Не вдалося підготувати лист.') : null,
     letterIndex,
-    chooseLetter: setLetterIndex,
+    chooseLetter: (index: number) => {
+      setAlreadySent(false);
+      setLetterIndex(index);
+    },
     form,
-    change: (patch: Partial<QuoteSendForm>) => setForm((current) => ({ ...current, ...patch })),
+    change: (patch: Partial<QuoteSendForm>) => {
+      setAlreadySent(false);
+      setForm((current) => ({ ...current, ...patch }));
+    },
     errors: showErrors ? errors : {},
     error,
+    alreadySent,
+    notice,
     sending: sending.isLoading,
     send: async () => {
       setShowErrors(true);
@@ -55,6 +67,8 @@ export function useQuoteSend(quote: Quote, onSent: (quote: Quote) => void) {
           requestId: requestId.forPayload({ id: quote.id, form }),
         }).unwrap();
         requestId.renew();
+        setAlreadySent(true);
+        showNotice(`КП ${sent.number} надіслано на ${form.to.trim()}.`);
         onSent(sent);
       } catch (cause) {
         setError(messageOf(cause, 'Не вдалося надіслати КП.'));

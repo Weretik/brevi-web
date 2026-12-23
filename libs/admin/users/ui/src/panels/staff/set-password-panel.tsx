@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { validateStaffPassword } from '@admin/users/model';
 import { Alert, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
@@ -25,9 +26,12 @@ export function SetPasswordPanel({
   const [password, setPassword] = useState('');
   const [fieldError, setFieldError] = useState<string | undefined>();
 
+  const { notice, showNotice, clearNotice } = useSavedNotice();
+
   const handleClose = () => {
     setPassword('');
     setFieldError(undefined);
+    clearNotice();
     onClose();
   };
 
@@ -38,12 +42,14 @@ export function SetPasswordPanel({
     if (validationError) return;
 
     if (await onSubmit(password)) {
-      handleClose();
+      setPassword('');
+      showNotice('Пароль змінено.');
     }
   };
 
   return (
     <StaffSidePanel
+      notice={notice}
       description={`${email ?? ''}: після зміни пароля всі сесії цього користувача завершаться.`}
       onClose={handleClose}
       onSubmit={(event) => void handleSubmit(event)}

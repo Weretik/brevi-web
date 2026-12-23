@@ -121,7 +121,8 @@ export function SiteCategoriesContent({ viewer }: { viewer: SiteCategoriesViewer
           rows={rows}
           viewer={viewer}
           onClose={() => setOpened(null)}
-          onDone={(text) => {
+          onSaved={(text) => setNotice({ text, ok: true })}
+          onDeleted={(text) => {
             setOpened(null);
             setNotice({ text, ok: true });
           }}

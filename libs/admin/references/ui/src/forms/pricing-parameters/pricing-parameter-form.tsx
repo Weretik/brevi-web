@@ -1,7 +1,7 @@
 import { isPercentUnit, pricingParameterTextLimits } from '@admin/references/model';
 import { Autocomplete, InputAdornment, Stack, TextField } from '@mui/material';
 
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
 
 import type {
   PricingParameterField,

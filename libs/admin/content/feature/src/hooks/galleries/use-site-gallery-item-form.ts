@@ -4,6 +4,7 @@ import {
   siteGalleryItemFormOf,
   validateSiteGalleryItem,
 } from '@admin/content/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { useState } from 'react';
 
 import type {
@@ -30,6 +31,7 @@ export function useSiteGalleryItemForm(
   );
   const [errors, setErrors] = useState<SiteGalleryItemErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice, showNotice } = useSavedNotice();
   const [picking, setPicking] = useState(false);
 
   async function submit() {
@@ -39,7 +41,9 @@ export function useSiteGalleryItemForm(
       setMessage('Виправте позначені поля.');
       return;
     }
-    setMessage(await onSubmit(applySiteGalleryItemForm(photo, values)));
+    const reason = await onSubmit(applySiteGalleryItemForm(photo, values));
+    setMessage(reason);
+    if (!reason) showNotice('Збережено. Сайт покаже зміни протягом кількох хвилин.');
   }
 
   /** A new photo from the library keeps the texts already typed. */
@@ -48,5 +52,16 @@ export function useSiteGalleryItemForm(
     if (file) setPhoto({ ...newSiteGalleryItem(file), title: photo.title, note: photo.note });
   }
 
-  return { photo, values, setValues, errors, message, picking, setPicking, submit, replacePhoto };
+  return {
+    photo,
+    values,
+    setValues,
+    errors,
+    message,
+    notice,
+    picking,
+    setPicking,
+    submit,
+    replacePhoto,
+  };
 }

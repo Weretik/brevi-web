@@ -59,6 +59,7 @@ export function FinanceAccountDrawer({
       paperWidth={560}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.savedNotice}
       submitLabel={editor.mode === 'cutover' ? 'Підтвердити' : 'Зберегти'}
       onClose={editor.mode === 'cutover' && initialMode !== 'cutover' ? editor.backToView : onClose}
       onEdit={editor.enableEditing}

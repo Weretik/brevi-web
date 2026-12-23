@@ -128,10 +128,7 @@ export function BankStatementPage() {
           line={open}
           readOnly={booked}
           onClose={() => setOpen(null)}
-          onSaved={(message) => {
-            setOpen(null);
-            view.setNotice(message);
-          }}
+          onSaved={view.setNotice}
         />
       )}
       <BankStatementDialogs

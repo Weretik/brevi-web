@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import ProductionOrderPage from './production-order-page';
@@ -60,7 +60,7 @@ const api = vi.hoisted(() => {
         stages: ['FabricAvailable'],
         currentStage: 'FabricAvailable',
         shippedQuantity: 4,
-        shipments: [],
+        shipments: [] as unknown[],
         description: {
           category: 'Куртки',
           season: 'Зима',
@@ -133,6 +133,7 @@ const api = vi.hoisted(() => {
     stages: vi.fn(),
     ship: vi.fn(),
     confirm: vi.fn(),
+    unship: vi.fn(),
     status: vi.fn(),
   };
 });
@@ -242,7 +243,10 @@ vi.mock('@admin/production/data-access', () => {
       api.confirm(arg);
       return api.current;
     }),
-    useCancelProductionShipmentMutation: mutation(() => api.current),
+    useCancelProductionShipmentMutation: mutation((arg) => {
+      api.unship(arg);
+      return api.current;
+    }),
     useChangeProductionOrderStatusMutation: mutation((arg) => {
       api.status(arg);
       return api.current;
@@ -270,21 +274,46 @@ vi.mock('@admin/production/data-access', () => {
 
 afterEach(cleanup);
 
-const openItem = () =>
-  fireEvent.click(screen.getByRole('row', { name: 'Відкрити позицію 1: Куртка' }));
-
 const openTab = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
 
 const openMore = () => fireEvent.click(screen.getByRole('button', { name: 'Ще дії' }));
 
-const renderPage = () =>
-  render(
-    <MemoryRouter initialEntries={['/production/orders/5']}>
-      <Routes>
-        <Route path="/production/orders/:id" element={<ProductionOrderPage />} />
-      </Routes>
-    </MemoryRouter>,
+const renderPage = (search = '') => {
+  // The question about unsaved changes needs a data router, as in the app.
+  const router = createMemoryRouter(
+    [
+      { path: '/production/orders/:id', element: <ProductionOrderPage /> },
+      { path: '/production/orders', element: <p>Список завдань</p> },
+    ],
+    { initialEntries: [`/production/orders/5${search}`] },
   );
+  render(<RouterProvider router={router} />);
+  return router;
+};
+
+const itemCard = () => screen.getByRole('region', { name: /^Позиція \d+ з \d+:/ });
+const stageButton = (name: string) => within(itemCard()).getByRole('button', { name });
+/** The page behind a dialog is hidden from roles until the dialog has faded out. */
+const dialogClosed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+const twoItems = (seesPrices = true, extra: Record<string, unknown> = {}) => {
+  const [first] = api.order(seesPrices).items;
+  return api.order(seesPrices, {
+    items: [first, { ...first, id: 4, position: 2, modelName: 'Штани' }],
+    ...extra,
+  });
+};
+const file = (id: number, itemId: number | null, kind: string, name: string) => ({
+  id,
+  itemId,
+  kind,
+  name,
+  contentType: 'application/pdf',
+  bytes: 2048,
+  url: `https://cdn.test/${id}`,
+  isOldLink: false,
+  createdByName: 'Олена',
+  createdAt: '2026-11-04T10:00:00Z',
+});
 
 describe('ProductionOrderPage print', () => {
   const passport = (hasPassport: boolean) => [
@@ -396,19 +425,22 @@ describe('ProductionOrderPage', () => {
   it('saves an edited item and shows «Історія змін»', async () => {
     api.current = api.order(false);
     renderPage();
-    openItem();
     fireEvent.click(screen.getByRole('button', { name: 'Редагувати позицію' }));
     fireEvent.change(await screen.findByLabelText(/Кількість, шт\./, {}, { timeout: 3000 }), {
       target: { value: '11' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
-    expect(await screen.findByText('Зміни збережено.', {}, { timeout: 3000 })).toBeTruthy();
+    expect(
+      await within(itemCard()).findByText('Зміни збережено.', {}, { timeout: 3000 }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(api.update.mock.calls[0][0]).toMatchObject({
       id: 5,
       body: { version: 2, items: [{ id: 3, sewingRate: null, details: { quantity: 11 } }] },
     });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Закрити панель' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Закрити панель' }));
+    expect(screen.getByRole('tab', { name: 'Опис' })).toBeTruthy();
     openMore();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Історія змін' }));
     expect(await screen.findByText('Куртка: Кількість')).toBeTruthy();
@@ -417,10 +449,8 @@ describe('ProductionOrderPage', () => {
   it('lets the head of the workshop tick a stage and ship the rest', async () => {
     api.current = api.order(true);
     renderPage();
-    openItem();
-    openTab('Стадії');
     api.stages.mockClear();
-    fireEvent.click(screen.getByRole('button', { name: 'Крій' }));
+    fireEvent.click(stageButton('Крій'));
     expect(api.stages).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Відмітити' }));
     expect(api.stages).toHaveBeenCalledWith({
@@ -430,10 +460,14 @@ describe('ProductionOrderPage', () => {
       stages: ['FabricAvailable', 'Cutting'],
     });
 
+    await dialogClosed();
+    openTab('Відвантаження');
     fireEvent.click(await screen.findByRole('button', { name: /Відвантажити позицію 1/ }));
     expect(await screen.findByDisplayValue('6', {}, { timeout: 3000 })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
-    expect(await screen.findByText('Відвантаження записано.', {}, { timeout: 3000 })).toBeTruthy();
+    expect(
+      await within(itemCard()).findByText('Відвантаження записано.', {}, { timeout: 3000 }),
+    ).toBeTruthy();
     expect(api.ship.mock.calls[0][0]).toMatchObject({
       id: 5,
       itemId: 3,
@@ -449,12 +483,16 @@ describe('ProductionOrderPage', () => {
     };
     api.ship.mockClear();
     renderPage();
-    openItem();
-    openTab('Стадії');
+    expect(screen.getByText('Кількість не вказана')).toBeTruthy();
+    openTab('Відвантаження');
     fireEvent.click(await screen.findByRole('button', { name: /Вказати кількість позицію 1/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(
-      await screen.findByText('Кількість відвантаження вказано.', {}, { timeout: 3000 }),
+      await within(itemCard()).findByText(
+        'Кількість відвантаження вказано.',
+        {},
+        { timeout: 3000 },
+      ),
     ).toBeTruthy();
     expect(api.confirm.mock.calls[0][0]).toMatchObject({ id: 5, itemId: 3, body: { version: 2 } });
     expect(api.ship).not.toHaveBeenCalled();
@@ -465,7 +503,7 @@ describe('ProductionOrderPage', () => {
     api.current = api.order(true);
     renderPage();
     expect(screen.getByRole('img', { name: 'Етап: Тканина в наявності (2 з 7)' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Відмітити етап «Крій»: Куртка' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Далі: Крій, позиція 1: Куртка' }));
     expect(api.stages).not.toHaveBeenCalled();
     expect(screen.getByText('Позиція 1 «Куртка»: етап «Крій».')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Відмітити' }));
@@ -480,18 +518,15 @@ describe('ProductionOrderPage', () => {
   it('leaves «Нанесення» out of an item without applications', () => {
     api.current = api.order(true);
     renderPage();
-    openItem();
-    openTab('Стадії');
-    expect(screen.queryByRole('button', { name: 'Нанесення' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Пошив' })).toBeTruthy();
+    expect(within(itemCard()).queryByRole('button', { name: 'Нанесення' })).toBeNull();
+    expect(stageButton('Пошив')).toBeTruthy();
   });
 
   it('shows stages to a manager without letting them tick', () => {
     api.current = api.order(false);
     renderPage();
-    expect(screen.queryByRole('button', { name: /Відмітити етап/ })).toBeNull();
-    openItem();
-    openTab('Стадії');
+    expect(screen.queryByRole('button', { name: /^Далі/ })).toBeNull();
+    openTab('Відвантаження');
     expect(screen.getByRole('group', { name: 'Етапи: Куртка' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Крій' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Відвантажити позицію/ })).toBeNull();
@@ -500,14 +535,12 @@ describe('ProductionOrderPage', () => {
   it('shows the fabric plan of an item and lets only the workshop record its actual usage', () => {
     api.current = api.order(false);
     renderPage();
-    openItem();
     openTab('Тканина');
     expect(screen.getByRole('table', { name: 'План тканини' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Додати витрату' })).toBeNull();
     cleanup();
     api.current = api.order(true);
     renderPage();
-    openItem();
     openTab('Тканина');
     expect(screen.getByRole('button', { name: 'Додати витрату' })).toBeTruthy();
   });
@@ -515,13 +548,11 @@ describe('ProductionOrderPage', () => {
   it('shows the work of an item to the workshop only', () => {
     api.current = api.order(false);
     renderPage();
-    openItem();
     expect(screen.queryByRole('tab', { name: 'Робота' })).toBeNull();
     expect(screen.queryByText(/Пошито 4 з 10/)).toBeNull();
     cleanup();
     api.current = api.order(true);
     renderPage();
-    openItem();
     openTab('Робота');
     expect(screen.getByText(/Пошито 4 з 10 · покроєно 10 з 10/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Додати роботу' })).toBeTruthy();
@@ -535,13 +566,12 @@ describe('ProductionOrderPage', () => {
   it('opens on «Опис» with the five tabs in order and the saved composition', () => {
     api.current = api.order(true);
     renderPage();
-    openItem();
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Опис',
       'Робота',
       'Тканина',
       'Файли',
-      'Стадії',
+      'Відвантаження',
     ]);
     expect(screen.queryByRole('tab', { name: 'Деталі' })).toBeNull();
     expect(screen.getByRole('table', { name: 'Збережена комплектація' })).toBeTruthy();
@@ -553,49 +583,41 @@ describe('ProductionOrderPage', () => {
   it('hides the rate and the work tab from a manager', () => {
     api.current = api.order(false);
     renderPage();
-    openItem();
     expect(screen.queryByText('Розцінка пошиття')).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Робота' })).toBeNull();
   });
 
-  it('shows item files and the order documents apart on «Файли»', () => {
-    api.current = api.order(false, {
+  it('shows only the files of the item on «Файли» and the shared ones in the page block', () => {
+    api.current = twoItems(false, {
       files: [
-        {
-          id: 1,
-          itemId: 3,
-          kind: 'Sizes',
-          name: 'Розміри.pdf',
-          contentType: 'application/pdf',
-          bytes: 2048,
-          url: 'https://cdn.test/a',
-          isOldLink: false,
-          createdByName: 'Олена',
-          createdAt: '2026-11-04T10:00:00Z',
-        },
-        {
-          id: 2,
-          itemId: null,
-          kind: 'Extra',
-          name: 'Договір.pdf',
-          contentType: 'application/pdf',
-          bytes: 2048,
-          url: 'https://cdn.test/b',
-          isOldLink: false,
-          createdByName: 'Олена',
-          createdAt: '2026-11-04T10:00:00Z',
-        },
+        file(1, 3, 'Sizes', 'Розміри.pdf'),
+        file(2, 3, 'Extra', 'Акт позиції.pdf'),
+        file(3, 4, 'Sizes', 'Розміри штанів.pdf'),
+        file(4, null, 'Extra', 'Договір.pdf'),
       ],
     });
     renderPage();
-    openItem();
-    openTab('Файли 1');
-    expect(screen.getByText('Інші документи')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Розміри.pdf' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Договір.pdf' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Додатковий файл' }));
-    expect(screen.queryByRole('link', { name: 'Розміри.pdf' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Договір.pdf' })).toBeTruthy();
+    openTab('Файли 2');
+    const tab = within(screen.getByRole('tabpanel'));
+    expect(tab.getByRole('list', { name: 'Файли позиції: Куртка' }).textContent).toContain(
+      'Розміри.pdf',
+    );
+    expect(tab.getByRole('list', { name: 'Інші документи: Куртка' }).textContent).toContain(
+      'Акт позиції.pdf',
+    );
+    expect(tab.queryByRole('link', { name: 'Договір.pdf' })).toBeNull();
+    expect(tab.queryByRole('link', { name: 'Розміри штанів.pdf' })).toBeNull();
+    expect(
+      within(screen.getByRole('list', { name: 'Файли завдання' })).getByRole('link', {
+        name: 'Договір.pdf',
+      }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Додати файл до завдання' })).toBeTruthy();
+    expect(tab.getByRole('button', { name: 'Додати файл до позиції' })).toBeTruthy();
+
+    fireEvent.click(tab.getByRole('button', { name: 'Додатковий файл' }));
+    expect(tab.queryByRole('link', { name: 'Розміри.pdf' })).toBeNull();
+    expect(tab.getByRole('link', { name: 'Акт позиції.pdf' })).toBeTruthy();
   });
 
   it('shows sewn and fabric plan/fact on the item row and the sewn fact in the strip', () => {
@@ -643,5 +665,131 @@ describe('ProductionOrderPage', () => {
       action: 'cancel',
       reason: 'Клієнт відмовився',
     });
+  });
+
+  it('shows the first item under the table and switches it by a click on a row', () => {
+    api.current = twoItems();
+    const router = renderPage();
+    expect(screen.getByRole('heading', { name: 'Позиція 1 з 2: Куртка' })).toBeTruthy();
+    openTab('Тканина');
+    const second = screen.getByRole('row', { name: 'Відкрити позицію 2: Штани' });
+    fireEvent.click(second);
+    expect(screen.getByRole('heading', { name: 'Позиція 2 з 2: Штани' })).toBeTruthy();
+    expect(second.getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Тканина' }).getAttribute('aria-selected')).toBe('true');
+    expect(router.state.location.search).toBe('?item=4&tab=fabric');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens an old link to «Стадії» on «Відвантаження»', () => {
+    api.current = twoItems();
+    renderPage('?item=4&tab=stages');
+    expect(screen.getByRole('heading', { name: 'Позиція 2 з 2: Штани' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Відвантаження' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+  });
+
+  it('goes back to an earlier stage, or changes only its tick', async () => {
+    const order = api.order(true);
+    api.current = {
+      ...order,
+      items: order.items.map((item) => ({
+        ...item,
+        stages: ['Cutting', 'Sewing'],
+        currentStage: 'Sewing',
+      })),
+    };
+    renderPage();
+    api.stages.mockClear();
+    fireEvent.click(stageButton('Крій'));
+    expect(screen.getByText('Повернути на етап?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Повернути' }));
+    expect(api.stages.mock.calls[0][0]).toMatchObject({ stages: ['Cutting'] });
+    await dialogClosed();
+    fireEvent.click(stageButton('Крій'));
+    fireEvent.click(screen.getByRole('button', { name: 'Лише зняти цю відмітку' }));
+    expect(api.stages.mock.calls[1][0]).toMatchObject({ stages: ['Sewing'] });
+  });
+
+  it('asks for the quantity at once on «Фактично відвантажено», and says «Завершити» at the end', () => {
+    const [item] = api.order(true).items;
+    api.current = api.order(true, {
+      items: [
+        { ...item, stages: ['Ready'], currentStage: 'Ready' },
+        {
+          ...item,
+          id: 4,
+          position: 2,
+          modelName: 'Штани',
+          shippedQuantity: 10,
+          stages: ['Shipped'],
+          currentStage: 'Shipped',
+        },
+      ],
+    });
+    renderPage('?item=4');
+    api.stages.mockClear();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Далі: Фактично відвантажено, позиція 1: Куртка' }),
+    );
+    expect(screen.getByRole('heading', { name: 'Позиція 1 з 2: Куртка' })).toBeTruthy();
+    expect(within(itemCard()).getByDisplayValue('6')).toBeTruthy();
+    expect(api.stages).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Завершити, позиція 2: Штани' })).toBeTruthy();
+  });
+
+  it('asks before unsaved changes are lost by another item, a tab or leaving the page', async () => {
+    api.current = twoItems();
+    const router = renderPage();
+    const type = () => {
+      fireEvent.click(stageButton('Фактично відвантажено'));
+      fireEvent.change(within(itemCard()).getByDisplayValue('6'), { target: { value: '2' } });
+    };
+    type();
+    fireEvent.click(screen.getByRole('row', { name: 'Відкрити позицію 2: Штани' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Залишитись' }));
+    await dialogClosed();
+    expect(within(itemCard()).getByDisplayValue('2')).toBeTruthy();
+
+    openTab('Тканина');
+    fireEvent.click(await screen.findByRole('button', { name: 'Не зберігати' }));
+    expect(screen.queryByDisplayValue('2')).toBeNull();
+    await dialogClosed();
+    expect(screen.getByRole('tabpanel', { name: 'Тканина' })).toBeTruthy();
+
+    type();
+    fireEvent.click(screen.getByRole('button', { name: 'До списку' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Не зберігати' }));
+    expect(await screen.findByText('Список завдань')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/production/orders');
+  });
+
+  it('asks before it cancels a shipment', async () => {
+    const order = api.order(true);
+    api.current = {
+      ...order,
+      items: order.items.map((item) => ({
+        ...item,
+        shipments: [
+          {
+            id: 8,
+            quantity: 4,
+            shippedOn: '2026-11-10',
+            comment: null,
+            createdByName: 'Начальник',
+            createdAt: '2026-11-10T10:00:00Z',
+          },
+        ],
+      })),
+    };
+    api.unship.mockClear();
+    renderPage('?tab=shipments');
+    fireEvent.click(screen.getByRole('button', { name: /Скасувати відвантаження 4 шт\./ }));
+    expect(api.unship).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Скасувати відвантаження' }));
+    await dialogClosed();
+    expect(await within(itemCard()).findByText('Відвантаження скасовано.')).toBeTruthy();
+    expect(api.unship).toHaveBeenCalledWith({ id: 5, shipmentId: 8, version: 2 });
   });
 });

@@ -119,10 +119,7 @@ export function GarmentAccessoriesContent({ tabs }: Props) {
           accessory={active.accessory}
           nextId={nextId}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Фурнітуру збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <GarmentAccessoryDeleteDialog

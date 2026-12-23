@@ -14,13 +14,14 @@ export type FabricMovementPanel =
 
 interface Props {
   panel: FabricMovementPanel | null;
+  /** Movements of the journal page; an open panel shows its row as it is there now. */
+  rows: readonly FabricMovementRow[];
   /** Fabrics of the stock; null while loading. */
   fabrics: readonly FabricStockFabric[] | null;
   /** Changing, cancelling or restoring a movement is allowed. */
   canChange: boolean;
   onPanel: (panel: FabricMovementPanel | null) => void;
-  /** Saved: show the message and close the panel. */
-  onSaved: (message: string) => void;
+  /** A save: the page shows the message, the panel stays open. */
   onMessage: (message: string) => void;
   onCancel: (row: FabricMovementRow) => void;
 }
@@ -28,20 +29,21 @@ interface Props {
 /** The side panels of «Рух тканини»; one is open at a time. */
 export function FabricMovementPanels({
   panel,
+  rows,
   fabrics,
   canChange,
   onPanel,
-  onSaved,
   onMessage,
   onCancel,
 }: Props) {
+  const live = (row: FabricMovementRow) => rows.find((x) => x.id === row.id) ?? row;
   return (
     <>
       {panel?.kind === 'receipt' && (
         <FabricReceiptDrawer onClose={() => onPanel(null)} onSaved={onMessage} />
       )}
       {panel?.kind === 'issue' && fabrics && (
-        <FabricIssueDrawer fabrics={fabrics} onClose={() => onPanel(null)} onSaved={onSaved} />
+        <FabricIssueDrawer fabrics={fabrics} onClose={() => onPanel(null)} onSaved={onMessage} />
       )}
       {panel?.kind === 'item-issue' && (
         <IssueToItemDrawer onClose={() => onPanel(null)} onMessage={onMessage} />
@@ -51,7 +53,7 @@ export function FabricMovementPanels({
       )}
       {panel?.kind === 'movement' && (
         <FabricMovementDrawer
-          row={panel.row}
+          row={live(panel.row)}
           canMove={canChange}
           onClose={() => onPanel(null)}
           onEdit={(row) => onPanel({ kind: 'edit', row })}
@@ -61,18 +63,18 @@ export function FabricMovementPanels({
       )}
       {panel?.kind === 'edit' && (
         <FabricMovementEditDrawer
-          row={panel.row}
+          row={live(panel.row)}
           fabrics={fabrics ?? []}
           onClose={() => onPanel(null)}
-          onSaved={onSaved}
+          onSaved={onMessage}
         />
       )}
       {panel?.kind === 'history' && (
         <FabricMovementHistoryDrawer
-          row={panel.row}
+          row={live(panel.row)}
           canMove={canChange}
           onClose={() => onPanel(null)}
-          onRestored={onSaved}
+          onRestored={onMessage}
         />
       )}
     </>

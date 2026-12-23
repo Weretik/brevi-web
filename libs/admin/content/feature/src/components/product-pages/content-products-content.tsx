@@ -99,7 +99,8 @@ export function ContentProductsContent({ viewer }: { viewer: ContentProductsView
           row={opened}
           viewer={viewer}
           onClose={() => setOpened(null)}
-          onDone={(text) => {
+          onSaved={(text) => setNotice({ text, ok: true })}
+          onDeleted={(text) => {
             setOpened(null);
             setNotice({ text, ok: true });
           }}

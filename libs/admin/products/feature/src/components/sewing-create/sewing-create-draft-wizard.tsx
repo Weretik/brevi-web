@@ -11,21 +11,13 @@ import type { SewingCreateStep } from '@admin/products/model';
 interface Props {
   productId: number;
   step: SewingCreateStep;
-  listHref: string;
   onStep: (step: SewingCreateStep) => void;
   onExit: () => void;
   onLaunched: () => void;
 }
 
 /** Steps 2–5 of a saved draft (and step 1 read-only); «Запустити модель» makes it active. */
-export function SewingCreateDraftWizard({
-  productId,
-  step,
-  listHref,
-  onStep,
-  onExit,
-  onLaunched,
-}: Props) {
+export function SewingCreateDraftWizard({ productId, step, onStep, onExit, onLaunched }: Props) {
   const draft = useSewingCreateDraft(productId);
   const { card, writes } = draft;
   const overview = useSewingCreateOverview(card.row);
@@ -37,7 +29,6 @@ export function SewingCreateDraftWizard({
 
   return (
     <SewingCreateLayout
-      listHref={listHref}
       name={card.row?.name ?? null}
       code={draft.modelCode}
       step={step}

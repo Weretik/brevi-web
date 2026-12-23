@@ -1,7 +1,7 @@
 import { useSaveEmbroideryCalculationMutation } from '@admin/embroidery/data-access';
 import { readEmbroideryCardCustomer } from '@admin/embroidery/model';
 import { EmbroiderySaveForm } from '@admin/embroidery/ui';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, Stack } from '@mui/material';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -38,14 +38,23 @@ export function EmbroiderySaveDrawer({ request, prices, onClose, onSaved }: Prop
   const customers = useEmbroideryCustomers(true);
   const [save, state] = useSaveEmbroideryCalculationMutation();
 
+  const { notice, showNotice } = useSavedNotice();
+  // Each save makes a new calculation, so «Зберегти» waits for a change after a success.
+  const [savedInput, setSavedInput] = useState<string | null>(null);
+  const input = {
+    name: values.name,
+    customerPublicId: values.customer?.publicId ?? null,
+    calculation: request,
+    category: values.category,
+  };
+  const inputText = JSON.stringify(input);
+
   const submit = async () => {
-    const result = await save({
-      name: values.name,
-      customerPublicId: values.customer?.publicId ?? null,
-      calculation: request,
-      category: values.category,
-    });
-    if ('data' in result && result.data) onSaved(result.data.summary);
+    const result = await save(input);
+    if (!('data' in result && result.data)) return;
+    setSavedInput(inputText);
+    showNotice(`Розрахунок збережено як ${result.data.summary.number}.`);
+    onSaved(result.data.summary);
   };
 
   return (
@@ -57,6 +66,8 @@ export function EmbroiderySaveDrawer({ request, prices, onClose, onSaved }: Prop
       paperWidth={440}
       readOnly={false}
       saving={state.isLoading}
+      saveDisabled={savedInput === inputText}
+      notice={notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={submit}

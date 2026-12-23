@@ -200,7 +200,7 @@ describe('FabricStockPage', () => {
       reason: 'Перерахунок',
     });
     expect(api.adjust.mock.calls[0]?.[0].operationId).toMatch(/^[0-9a-f-]{36}$/);
-    expect(await screen.findByText('Залишок уточнено.')).toBeTruthy();
+    expect(await within(screen.getByRole('dialog')).findByText('Залишок уточнено.')).toBeTruthy();
   });
 
   it('refuses a total below the current shortage before sending', () => {

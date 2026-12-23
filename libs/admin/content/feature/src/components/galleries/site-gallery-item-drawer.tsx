@@ -30,8 +30,9 @@ export function SiteGalleryItemDrawer({
   onClose,
   onSubmit,
 }: Props) {
+  const form = useSiteGalleryItemForm(kind, item, onSubmit);
   const { photo, values, setValues, errors, message, picking, setPicking, submit, replacePhoto } =
-    useSiteGalleryItemForm(kind, item, onSubmit);
+    form;
   const label = siteGalleryLabels[kind].item;
 
   return (
@@ -48,6 +49,7 @@ export function SiteGalleryItemDrawer({
         paperWidth={560}
         readOnly={false}
         saving={saving}
+        notice={form.notice}
         submitLabel={isNew ? 'Додати' : 'Зберегти'}
         editLabel={null}
         onClose={onClose}

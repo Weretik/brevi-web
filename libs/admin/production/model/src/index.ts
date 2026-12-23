@@ -240,7 +240,13 @@ export {
 } from './queries/orders/production-order-row';
 export type { DueState } from './queries/orders/production-order-row';
 export { itemsWord, productionOrderOverview } from './queries/orders/production-order-overview';
-export { itemStageSteps, nextItemStage } from './queries/orders/production-item-steps';
+export {
+  itemShippedText,
+  itemStageMove,
+  itemStageSteps,
+  nextItemStage,
+} from './queries/orders/production-item-steps';
+export type { ItemStageMove } from './queries/orders/production-item-steps';
 export type {
   ProductionDueItem,
   ProductionOrderOverview,
@@ -481,7 +487,7 @@ export type { WorkshopPeopleAccess } from './entities/people/workshop-people-acc
 export { workLogOrderOptions } from './queries/work/work-log-orders';
 export { workMonthTotals, workMonthTotalsText, workPay } from './queries/work/work-month-totals';
 export type { WorkMonthTotal } from './queries/work/work-month-totals';
-export { fabricDeviation } from './queries/order-items/production-item-fabric';
+export { fabricDeviation, itemFabricPlan } from './queries/order-items/production-item-fabric';
 export type { FabricDeviation } from './queries/order-items/production-item-fabric';
 export { orderSewnTotals } from './queries/order-items/production-order-sewn';
 export type { SewnProgress } from './queries/order-items/production-order-sewn';

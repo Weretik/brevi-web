@@ -1,6 +1,6 @@
 import { useRepriceQuoteMutation } from '@admin/quotes/data-access';
 import { QuoteRepriceReportView } from '@admin/quotes/ui';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, Box, CircularProgress } from '@mui/material';
 import { useEffect, useState } from 'react';
 
@@ -17,6 +17,7 @@ interface Props {
 export function QuoteRepriceDrawer({ quote, onClose, onApplied }: Props) {
   const [reprice, repricing] = useRepriceQuoteMutation();
   const [report, setReport] = useState<QuoteRepriceReport | null>(null);
+  const { notice, showNotice } = useSavedNotice();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export function QuoteRepriceDrawer({ quote, onClose, onApplied }: Props) {
       paperWidth={720}
       readOnly={false}
       saving={repricing.isLoading}
+      notice={notice}
       saveDisabled={!report || report.changes.length === 0}
       submitLabel="Застосувати"
       onClose={onClose}
@@ -45,6 +47,9 @@ export function QuoteRepriceDrawer({ quote, onClose, onApplied }: Props) {
         setError(null);
         try {
           await reprice({ id: quote.id, version: quote.version, apply: true }).unwrap();
+          // Nothing is left to apply; the new version of the КП is checked again above.
+          setReport((current) => current && { ...current, changes: [] });
+          showNotice('Ціни оновлено.');
           onApplied();
         } catch (cause) {
           setError((cause as { message?: string }).message ?? 'Не вдалося оновити ціни.');

@@ -5,7 +5,8 @@
 `apps/admin-react` starts React and composes providers and `AppRouter`.
 `AdminLayout` from `libs/admin/core/shell` displays the graphite sidebar, the top
 bar (breadcrumbs, search, notifications, theme menu, and profile menu), and `Outlet`;
-search and notifications are placeholders until a backend exists; the profile menu
+the breadcrumbs lead back: the group opens a menu of its pages and the page name is a link
+on pages inside it; search and notifications are placeholders until a backend exists; the profile menu
 shows the signed-in person and opens «Мій кабінет» or «Вийти» ([profile](profile.md));
 the list of items depends on
 routes that are actually available. The sidebar collapses to icons on desktop (group

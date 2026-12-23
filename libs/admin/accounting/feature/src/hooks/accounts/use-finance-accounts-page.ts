@@ -60,10 +60,7 @@ export function useFinanceAccountsPage() {
     open: (mode: FinanceAccountEditorMode, account: FinanceAccount | null) =>
       setActive({ mode, account }),
     close: () => setActive(null),
-    saved: (text: string) => {
-      setActive(null);
-      setMessage(text);
-    },
+    saved: setMessage,
     message,
     setMessage,
     deletion,

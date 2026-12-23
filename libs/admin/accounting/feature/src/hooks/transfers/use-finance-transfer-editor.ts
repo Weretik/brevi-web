@@ -8,6 +8,7 @@ import {
   financeTransferBody,
   validateFinanceTransfer,
 } from '@admin/accounting/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -37,12 +38,14 @@ export const canEditTransfer = (transfer: FinanceTransfer) =>
 export function useFinanceTransferEditor(options: Options) {
   const { scope, cutoverDate, currencyOf, onSaved } = options;
   const [mode, setMode] = useState(options.mode);
-  const transfer = options.transfer;
+  // The server's answer to a save carries the next version; a new transfer becomes an edit of itself.
+  const [transfer, setTransfer] = useState(options.transfer);
   const [values, setValues] = useState(() =>
     createFinanceTransferFormValues(options.transfer, options.date),
   );
   const [errors, setErrors] = useState<FinanceTransferFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice: savedNotice, showNotice } = useSavedNotice();
   const [create, createState] = useCreateFinanceTransferMutation();
   // One id per new transfer: a repeated press returns the saved one instead of a duplicate.
   const requestId = useRequestId();
@@ -74,17 +77,23 @@ export function useFinanceTransferEditor(options: Options) {
     setMessage(null);
     const body = financeTransferBody(values);
     try {
-      if (transfer)
-        await update({ id: transfer.id, body: { ...body, version: transfer.version } }).unwrap();
-      else {
-        await create({
-          ...body,
-          scope,
-          requestId: requestId.forPayload({ ...body, scope }),
-        }).unwrap();
-        requestId.renew();
-      }
-      onSaved(transfer ? 'Переказ збережено.' : 'Переказ додано.');
+      const saved = transfer
+        ? await update({
+            id: transfer.id,
+            body: { ...body, version: transfer.version },
+          }).unwrap()
+        : await create({
+            ...body,
+            scope,
+            requestId: requestId.forPayload({ ...body, scope }),
+          }).unwrap();
+      if (!transfer) requestId.renew();
+      const text = transfer ? 'Переказ збережено.' : 'Переказ додано.';
+      setTransfer(saved);
+      setValues(createFinanceTransferFormValues(saved, saved.date));
+      setMode('edit');
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти переказ.'));
@@ -97,6 +106,7 @@ export function useFinanceTransferEditor(options: Options) {
     values,
     errors,
     message,
+    savedNotice,
     saving,
     history: {
       entries: history.data ?? [],

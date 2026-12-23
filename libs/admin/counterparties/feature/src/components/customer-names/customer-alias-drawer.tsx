@@ -9,12 +9,13 @@ interface Props {
   customer: CustomerDetail;
   /** null for «Додати назву». */
   alias: CustomerAlias | null;
+  aliases: readonly CustomerAlias[];
   onClose: () => void;
 }
 
 /** Another name of a client in the side panel (CP-004): the search finds the card by it. */
-export function CustomerAliasDrawer({ customer, alias, onClose }: Props) {
-  const editor = useCustomerAliasEditor(customer, alias, onClose);
+export function CustomerAliasDrawer({ customer, alias, aliases, onClose }: Props) {
+  const editor = useCustomerAliasEditor(customer, alias, aliases);
   return (
     <ReferenceEditorDrawer
       titleId="customer-alias-drawer-title"
@@ -24,7 +25,8 @@ export function CustomerAliasDrawer({ customer, alias, onClose }: Props) {
       paperWidth={480}
       readOnly={false}
       saving={editor.saving}
-      saveDisabled={!editor.dirty}
+      saveDisabled={!editor.dirty || editor.settling}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={editor.save}

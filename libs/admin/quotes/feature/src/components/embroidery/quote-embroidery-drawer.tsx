@@ -31,6 +31,7 @@ export function QuoteEmbroideryDrawer({ ensureSaved, onClose, onAdded }: Props) 
     setCalculation,
     tried,
     saveFailed,
+    notice,
     list,
     adding,
     options,
@@ -45,6 +46,7 @@ export function QuoteEmbroideryDrawer({ ensureSaved, onClose, onAdded }: Props) 
       paperWidth={480}
       readOnly={false}
       saving={adding.isLoading}
+      notice={notice}
       submitLabel="Додати"
       onClose={onClose}
       onEdit={() => undefined}

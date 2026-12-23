@@ -121,6 +121,7 @@ export function AiSettingsPage() {
           values={page.models}
           errors={page.modelErrors}
           saving={page.saving}
+          notice={page.modelsNotice}
           onChange={page.changeModels}
           onClose={page.closeModels}
           onSave={() => void page.saveModels()}

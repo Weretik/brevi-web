@@ -47,10 +47,6 @@ export function PayrollMonthView({ month, section, stepper, onMarkDay, onMessage
   const people = useMemo(() => payrollMonthPeople(month), [month]);
   const rights = usePageRights();
   const permissions = payrollMonthPermissions(month.permissions, rights);
-  const saved = (text: string) => {
-    setPanel(null);
-    onMessage(text);
-  };
 
   return (
     <Stack sx={{ gap: 2 }}>
@@ -95,7 +91,7 @@ export function PayrollMonthView({ month, section, stepper, onMarkDay, onMessage
           monthLabel={label}
           people={people}
           onClose={() => setPanel(null)}
-          onSaved={saved}
+          onSaved={onMessage}
         />
       )}
       {panel === 'adjustment' && (
@@ -104,7 +100,7 @@ export function PayrollMonthView({ month, section, stepper, onMarkDay, onMessage
           monthLabel={label}
           people={people}
           onClose={() => setPanel(null)}
-          onSaved={saved}
+          onSaved={onMessage}
         />
       )}
       {panel === 'import' && (

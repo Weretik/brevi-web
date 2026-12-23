@@ -4,7 +4,12 @@ import {
   useGetItemFabricQuery,
   useRefreshItemFabricPlanMutation,
 } from '@admin/warehouse/data-access';
-import { returnablePairs, usageMovementRow } from '@admin/warehouse/model';
+import {
+  itemUsageRows,
+  planLeftToTransfer,
+  returnablePairs,
+  usageMovementRow,
+} from '@admin/warehouse/model';
 import { ItemFabricCard, MovementCancelDialog } from '@admin/warehouse/ui';
 import { Alert, LinearProgress } from '@mui/material';
 import { useState } from 'react';
@@ -22,13 +27,14 @@ interface Props {
   itemId: number;
   /** «orders» in «Виробничі завдання», «stock» in «Склад тканин». */
   scope: ItemFabricScope;
-  onMessage: (message: string) => void;
+  /** The result of an action; `error` when it failed. */
+  onMessage: (message: string, error?: boolean) => void;
 }
 
-/** The fabric card of an item: «Фактична витрата» with «Додати витрату», «Виправити», «Скасувати». */
+/** The fabric card of an item: «План», «Факт» and the panels that write off, correct and return fabric. */
 export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) {
   const { data, isLoading, error } = useGetItemFabricQuery({ orderId, itemId, scope });
-  const [issuing, setIssuing] = useState(false);
+  const [issuing, setIssuing] = useState<'rows' | 'plan' | null>(null);
   const [returning, setReturning] = useState(false);
   const [editing, setEditing] = useState<FabricMovementRow | null>(null);
   const stock = useGetFabricStockQuery(undefined, { skip: !issuing && !editing });
@@ -45,23 +51,25 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
       }).unwrap();
       onMessage('План оновлено за поточною нормою.');
     } catch (failure) {
-      onMessage(adminApiErrorMessage(failure, 'Не вдалося оновити план.'));
+      onMessage(adminApiErrorMessage(failure, 'Не вдалося оновити план.'), true);
     }
   }
 
   if (isLoading) return <LinearProgress />;
   if (error || !data) return <Alert severity="error">Не вдалося завантажити тканину.</Alert>;
   const busy = cancelling.busy || refreshing.isLoading;
-  const saved = (close: () => void) => (message: string) => {
-    close();
-    onMessage(message);
-  };
+  const edited = itemUsageRows(data).find((row) => row.movement.id === editing?.id);
   return (
     <>
       <ItemFabricCard
         fabric={data}
         busy={busy}
-        onIssue={data.canIssue ? () => setIssuing(true) : undefined}
+        onIssue={data.canIssue ? () => setIssuing('rows') : undefined}
+        onTransferPlan={
+          data.canIssue && planLeftToTransfer(data).length > 0
+            ? () => setIssuing('plan')
+            : undefined
+        }
         onRefreshPlan={data.canIssue ? () => void refreshPlan() : undefined}
         onEditUsage={data.canIssue ? (row) => setEditing(usageMovementRow(row, data)) : undefined}
         onCancelUsage={
@@ -74,11 +82,7 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         }
       />
       {returning && (
-        <ItemReturnDrawer
-          card={data}
-          onClose={() => setReturning(false)}
-          onSaved={saved(() => setReturning(false))}
-        />
+        <ItemReturnDrawer card={data} onClose={() => setReturning(false)} onSaved={onMessage} />
       )}
       {(issuing || editing) && stock.isFetching && <LinearProgress />}
       {(issuing || editing) && stock.error && (
@@ -88,16 +92,17 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         <ItemIssueDrawer
           card={data}
           fabrics={stock.data.fabrics}
-          onClose={() => setIssuing(false)}
-          onSaved={saved(() => setIssuing(false))}
+          fromPlan={issuing === 'plan'}
+          onClose={() => setIssuing(null)}
+          onSaved={onMessage}
         />
       )}
       {editing && stock.data && (
         <FabricMovementEditDrawer
-          row={editing}
+          row={edited ? usageMovementRow(edited, data) : editing}
           fabrics={stock.data.fabrics}
           onClose={() => setEditing(null)}
-          onSaved={saved(() => setEditing(null))}
+          onSaved={onMessage}
         />
       )}
       <MovementCancelDialog

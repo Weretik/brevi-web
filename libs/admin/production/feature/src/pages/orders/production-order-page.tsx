@@ -1,20 +1,20 @@
 import { ReferenceListAlerts, ReferencePageHeader } from '@admin/references/ui';
 import { Alert, Box, CircularProgress } from '@mui/material';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { ProductionOrderContent } from './production-order-content';
 import { ProductionOrderActions } from '../../components/orders/page/actions/production-order-actions';
 import { ProductionOrderDialogs } from '../../components/orders/page/actions/production-order-dialogs';
 import { ProductionOrderPrintPreview } from '../../components/orders/page/actions/production-order-print-preview';
-import { ProductionOrderEditDrawers } from '../../components/orders/page/drawers/production-order-edit-drawers';
-import { ProductionOrderHistoryDrawer } from '../../components/orders/page/drawers/production-order-history-drawer';
+import { ProductionOrderSidePanels } from '../../components/orders/page/drawers/production-order-side-panels';
 import { useProductionOrderFiles } from '../../hooks/files/use-production-order-files';
 import { useProductionOrder } from '../../hooks/order-editor/use-production-order';
 import { useProductionOrderActions } from '../../hooks/order-editor/use-production-order-actions';
 import { useProductionOrderEditor } from '../../hooks/order-editor/use-production-order-editor';
 import { useProductionOrderPrint } from '../../hooks/order-editor/use-production-order-print';
-import { useProductionItemPanel } from '../../hooks/order-items/use-production-item-panel';
+import { useItemMessage } from '../../hooks/order-items/use-item-message';
+import { useProductionItemCard } from '../../hooks/order-items/use-production-item-card';
 import { useProductionTelegram } from '../../hooks/telegram/use-production-telegram';
 import { useProductionItemTracking } from '../../hooks/tracking/use-production-item-tracking';
 import { useProductionOrderStatus } from '../../hooks/tracking/use-production-order-status';
@@ -23,19 +23,20 @@ const parseId = (value: string | undefined) =>
   value && /^\d+$/.test(value) ? Number(value) : null;
 
 /**
- * «Виробниче завдання № …» (concept B): the header with «Роздрукувати», «⋯» and «Редагувати», one strip of facts, a
- * strip only when an item is late or due soon, the table of items (stage bar, «→ next stage» with a
- * confirmation), then the order files and the unsent message to the workshop group. A row opens the item
- * side panel (`?item=`, `?tab=`); «Історія змін» opens in a side panel too.
+ * «Виробниче завдання № …»: the header with «Роздрукувати», «⋯» and «Редагувати», one strip of facts, a strip only
+ * when an item is late or due soon, the table of items, and right under it the card of the chosen item
+ * (`?item=`, `?tab=`) with its stages, tabs and forms; then the order files and the unsent message to the
+ * workshop group. Only the header form and «Історія змін» open in a side panel.
  */
 export function ProductionOrderPage() {
   const id = parseId(useParams<{ id: string }>().id);
   const navigate = useNavigate();
+  const { state } = useLocation() as { state: { fromList?: boolean } | null };
   const [historyOpen, setHistoryOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const data = useProductionOrder(id, historyOpen);
   const order = data.order;
-  const editor = useProductionOrderEditor(order, () => setMessage('Зміни збережено.'));
+  const editor = useProductionOrderEditor(order, setMessage);
   const actions = useProductionOrderActions(order, {
     onCopied: (copy) => {
       setHistoryOpen(false);
@@ -45,11 +46,14 @@ export function ProductionOrderPage() {
     onDeleted: () => navigate('/production/orders', { replace: true }),
     onError: setMessage,
   });
-  const tracking = useProductionItemTracking(order, setMessage);
+  const itemResult = useItemMessage();
+  const tracking = useProductionItemTracking(order, itemResult.show);
   const status = useProductionOrderStatus(order, setMessage);
-  const files = useProductionOrderFiles(order, setMessage);
+  const files = useProductionOrderFiles(order, (text, itemId, failed) =>
+    itemId === null ? setMessage(text) : itemResult.show(text, failed),
+  );
   const telegram = useProductionTelegram(order, setMessage);
-  const panel = useProductionItemPanel(order);
+  const card = useProductionItemCard(order, editor, tracking, itemResult);
   const printing = useProductionOrderPrint();
 
   if (id === null) return <Alert severity="error">Такого завдання немає.</Alert>;
@@ -88,14 +92,14 @@ export function ProductionOrderPage() {
               label: `${item.position}. ${item.modelName}`,
             }))}
             statusBusy={status.busy}
-            onBack={() => navigate('/production/orders')}
+            onBack={() => (state?.fromList ? navigate(-1) : navigate('/production/orders'))}
             onHistory={() => setHistoryOpen(true)}
             onCopy={() => void actions.copy()}
             onClose={() => void status.close()}
             onCancel={status.requestCancel}
             onReopen={() => void status.reopen()}
             onDelete={actions.requestDelete}
-            onEdit={editor.editHeader}
+            onEdit={() => card.unsaved.run(editor.editHeader)}
           />
         }
       />
@@ -108,32 +112,31 @@ export function ProductionOrderPage() {
       />
       <ProductionOrderContent
         order={order}
-        editing={Boolean(editor.editing)}
-        panel={panel}
+        card={card}
+        editor={editor}
         tracking={tracking}
         files={files}
         telegram={telegram}
-        onEditItem={editor.editItem}
-        onMessage={setMessage}
       />
       <ProductionOrderDialogs
         order={order}
-        panel={panel}
+        card={card}
         tracking={tracking}
         status={status}
         files={files}
         actions={actions}
       />
-      {historyOpen && (
-        <ProductionOrderHistoryDrawer
-          number={order.number}
-          changes={data.history}
-          loading={data.historyLoading}
-          error={data.historyError}
-          onClose={() => setHistoryOpen(false)}
-        />
-      )}
-      <ProductionOrderEditDrawers order={order} editor={editor} tracking={tracking} />
+      <ProductionOrderSidePanels
+        order={order}
+        editor={editor}
+        history={{
+          open: historyOpen,
+          changes: data.history,
+          loading: data.historyLoading,
+          error: data.historyError,
+          onClose: () => setHistoryOpen(false),
+        }}
+      />
       <ProductionOrderPrintPreview order={order} printing={printing} />
     </Box>
   );

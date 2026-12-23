@@ -6,8 +6,11 @@ import {
   validateOrderHeader,
   validateProductionItem,
 } from '@admin/production/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
+
+import { latestOrder } from './latest-order';
 
 import type {
   ProductionItem,
@@ -22,8 +25,24 @@ type Editing =
   | { kind: 'header'; values: ProductionOrderHeaderValues }
   | { kind: 'item'; item: ProductionItem; values: ProductionItemFormValues };
 
-/** Edits the order header or one item in a side panel; the server keeps the history. */
-export function useProductionOrderEditor(order: ProductionOrder | null, onSaved: () => void) {
+/** The form as the server saved it. */
+function savedEditing(editing: Editing, saved: ProductionOrder): Editing {
+  if (editing.kind === 'header') return { kind: 'header', values: orderHeaderValues(saved) };
+  const item = saved.items.find((x) => x.id === editing.item.id);
+  return item ? { kind: 'item', item, values: createProductionItemFormValues(item) } : editing;
+}
+
+/**
+ * Edits the order header or one item; the server keeps the history. A save keeps the
+ * form open on the values and the version the server returned.
+ */
+export function useProductionOrderEditor(
+  card: ProductionOrder | null,
+  onSaved: (message: string) => void,
+) {
+  const [answer, setAnswer] = useState<ProductionOrder | null>(null);
+  const order = latestOrder(card, answer);
+  const { notice, showNotice, clearNotice } = useSavedNotice();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [headerErrors, setHeaderErrors] = useState<ProductionOrderHeaderErrors>({});
   const [itemErrors, setItemErrors] = useState<ProductionItemErrors>({});
@@ -32,6 +51,7 @@ export function useProductionOrderEditor(order: ProductionOrder | null, onSaved:
 
   function open(next: Editing) {
     setEditing(next);
+    clearNotice();
     setHeaderErrors({});
     setItemErrors({});
     setMessage(null);
@@ -56,9 +76,13 @@ export function useProductionOrderEditor(order: ProductionOrder | null, onSaved:
     }
     setMessage(null);
     try {
-      await update({ id: order.id, body }).unwrap();
-      setEditing(null);
-      onSaved();
+      const saved = await update({ id: order.id, body }).unwrap();
+      setAnswer(saved);
+      setEditing(savedEditing(editing, saved));
+      const text = 'Зміни збережено.';
+      showNotice(text);
+      // The form of an item is on the page and says it itself; the page message is far above it.
+      if (editing.kind === 'header') onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти завдання.'));
     }
@@ -69,6 +93,7 @@ export function useProductionOrderEditor(order: ProductionOrder | null, onSaved:
     headerErrors,
     itemErrors,
     message,
+    notice,
     saving: updating.isLoading,
     editHeader: () => order && open({ kind: 'header', values: orderHeaderValues(order) }),
     editItem: (item: ProductionItem) =>

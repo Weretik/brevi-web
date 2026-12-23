@@ -219,7 +219,7 @@ function stubSupplierList() {
 }
 
 describe('suppliers workshop page', () => {
-  it('edits a viewed supplier through the feature editor and closes after saving', async () => {
+  it('edits a viewed supplier through the feature editor and stays open after saving', async () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .fn()
@@ -237,11 +237,14 @@ describe('suppliers workshop page', () => {
     await user.clear(name);
     await user.type(name, 'Атлас оновлений');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
-    expect(await screen.findByText('Постачальника збережено.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Постачальника збережено.'),
+    ).toBeVisible();
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/counterparties/suppliers/1',
       expect.objectContaining({ method: 'PUT' }),
     );
+    await user.click(screen.getByRole('button', { name: 'Закрити' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
@@ -382,7 +385,9 @@ describe('suppliers from KeepinCRM', () => {
     expect(screen.getByRole('textbox', { name: 'Назва' })).toBeDisabled();
     await user.click(screen.getByRole('switch', { name: 'Використовувати в проєкті' }));
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
-    expect(await screen.findByText('Постачальника збережено.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Постачальника збережено.'),
+    ).toBeVisible();
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/counterparties/suppliers/1/brevi-fields',
       expect.objectContaining({ method: 'PUT' }),

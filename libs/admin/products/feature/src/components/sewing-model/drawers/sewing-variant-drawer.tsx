@@ -4,7 +4,7 @@ import {
   validateSewingVariant,
 } from '@admin/products/model';
 import { SewingVariantForm } from '@admin/products/ui';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, Stack } from '@mui/material';
 import { useState } from 'react';
 
@@ -29,6 +29,7 @@ export function SewingVariantDrawer(props: Props) {
   const { variant, variants } = props;
   const references = useSewingReferenceOptions('fabrics');
   const [values, setValues] = useState(() => createSewingVariantFormValues(variant, variants));
+  const { notice, showNotice } = useSavedNotice();
   const [errors, setErrors] = useState<ReturnType<typeof validateSewingVariant>>({});
   const others = variants.filter((item) => item.id !== variant?.id);
 
@@ -41,10 +42,11 @@ export function SewingVariantDrawer(props: Props) {
     if (Object.keys(found).length) return;
     const sortOrder =
       variant?.sortOrder ?? Math.max(-1, ...variants.map((item) => item.sortOrder)) + 1;
-    if (
-      await props.onSave(variant?.id ?? null, sewingVariantInput(values, sortOrder, props.version))
-    )
-      props.onClose();
+    const input = sewingVariantInput(values, sortOrder, props.version);
+    if (!(await props.onSave(variant?.id ?? null, input))) return;
+    // A new line empties the form for the next one, so another press never adds it twice.
+    if (!variant) setValues(createSewingVariantFormValues(null, variants));
+    showNotice(variant ? 'Тканину збережено.' : 'Тканину додано.');
   };
 
   return (
@@ -56,6 +58,7 @@ export function SewingVariantDrawer(props: Props) {
       paperWidth={480}
       readOnly={props.readOnly}
       saving={props.saving}
+      notice={notice}
       onClose={props.onClose}
       onEdit={props.onEdit}
       onSubmit={submit}

@@ -15,8 +15,10 @@ interface Props {
   id: number | null;
   viewer: ArticlesViewer;
   onClose: () => void;
-  /** The article was saved or deleted: the panel closes and the list shows the text. */
-  onDone: (text: string) => void;
+  /** Saved: the panel stays open and the list shows the text too. */
+  onSaved: (text: string) => void;
+  /** Deleted: the panel closes and the list shows the text. */
+  onDeleted: (text: string) => void;
 }
 
 type PhotosDone = (photos: RichTextImage[]) => void;
@@ -26,8 +28,8 @@ type PhotosDone = (photos: RichTextImage[]) => void;
  * as a form. The cover and the photos of the text are chosen in the «Фото» library, so every picture
  * of an article lives on our CDN.
  */
-export function ArticleDrawer({ id, viewer, onClose, onDone }: Props) {
-  const editor = useArticleEditor(id, onDone);
+export function ArticleDrawer({ id, viewer, onClose, onSaved, onDeleted }: Props) {
+  const editor = useArticleEditor(id, onSaved, onDeleted);
   // The form waiting for photos of the library; null keeps the library closed.
   const [picking, setPicking] = useState<{ done: PhotosDone } | null>(null);
   const readOnly = editor.mode === 'view';
@@ -49,6 +51,7 @@ export function ArticleDrawer({ id, viewer, onClose, onDone }: Props) {
         paperWidth={760}
         readOnly={readOnly}
         saving={editor.saving}
+        notice={editor.notice}
         submitLabel={editor.isNew ? 'Додати' : 'Зберегти'}
         editLabel={viewer.canEdit && editor.article ? 'Редагувати' : null}
         readActions={

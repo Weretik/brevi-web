@@ -8,15 +8,18 @@ import {
   createShipmentFormValues,
   shipmentBody,
   todayIso,
-  toggleStage,
   validateShipment,
 } from '@admin/production/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
+
+import { latestOrder } from '../order-editor/latest-order';
 
 import type {
   ProductionItem,
   ProductionOrder,
+  ProductionShipment,
   ProductionShipmentErrors,
   ProductionShipmentFormValues,
   ProductionStage,
@@ -29,30 +32,37 @@ interface Shipping {
   confirm: boolean;
 }
 
-/** Етапи and «Відвантажити» of the items; the server answers with the whole card. */
+/**
+ * Етапи and «Відвантажити» of the items; the server answers with the whole card. After a shipment the
+ * form stays open with the pieces left and an empty quantity, so a second press ships nothing.
+ */
 export function useProductionItemTracking(
-  order: ProductionOrder | null,
-  onMessage: (message: string) => void,
+  card: ProductionOrder | null,
+  onMessage: (message: string, error?: boolean) => void,
 ) {
+  const [answer, setAnswer] = useState<ProductionOrder | null>(null);
+  const order = latestOrder(card, answer);
+  const { notice, showNotice, clearNotice } = useSavedNotice();
   const [setStages, settingStages] = useSetProductionItemStagesMutation();
   const [createShipment, creating] = useCreateProductionShipmentMutation();
   const [confirmShipment, confirming] = useConfirmProductionShipmentMutation();
   const [cancelShipment, cancelling] = useCancelProductionShipmentMutation();
   const [shipping, setShipping] = useState<Shipping | null>(null);
+  const [shipmentToCancel, setShipmentToCancel] = useState<ProductionShipment | null>(null);
   const [errors, setErrors] = useState<ProductionShipmentErrors>({});
   const [message, setMessage] = useState<string | null>(null);
 
-  async function toggle(item: ProductionItem, stage: ProductionStage) {
+  async function changeStages(item: ProductionItem, stages: ProductionStage[]) {
     if (!order) return;
     try {
       await setStages({
         id: order.id,
         itemId: item.id,
         version: order.version,
-        stages: toggleStage(item.stages, stage),
+        stages,
       }).unwrap();
     } catch (error) {
-      onMessage(adminApiErrorMessage(error, 'Не вдалося змінити етапи.'));
+      onMessage(adminApiErrorMessage(error, 'Не вдалося змінити етапи.'), true);
     }
   }
 
@@ -64,6 +74,7 @@ export function useProductionItemTracking(
     });
     setErrors({});
     setMessage(null);
+    clearNotice();
   }
 
   async function ship() {
@@ -75,25 +86,33 @@ export function useProductionItemTracking(
     setMessage(null);
     try {
       const send = shipping.confirm ? confirmShipment : createShipment;
-      await send({
+      const saved = await send({
         id: order.id,
         itemId: shipping.item.id,
         body: shipmentBody(shipping.values, order.version),
       }).unwrap();
-      setShipping(null);
-      onMessage(shipping.confirm ? 'Кількість відвантаження вказано.' : 'Відвантаження записано.');
+      setAnswer(saved);
+      setShipping({
+        item: saved.items.find((x) => x.id === shipping.item.id) ?? shipping.item,
+        values: { ...createShipmentFormValues(0, todayIso()), quantity: '' },
+        confirm: false,
+      });
+      showNotice(shipping.confirm ? 'Кількість відвантаження вказано.' : 'Відвантаження записано.');
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося записати відвантаження.'));
     }
   }
 
-  async function cancel(shipmentId: number) {
-    if (!order) return;
+  async function confirmCancel() {
+    if (!order || !shipmentToCancel) return;
     try {
+      const shipmentId = shipmentToCancel.id;
       await cancelShipment({ id: order.id, shipmentId, version: order.version }).unwrap();
       onMessage('Відвантаження скасовано.');
     } catch (error) {
-      onMessage(adminApiErrorMessage(error, 'Не вдалося скасувати відвантаження.'));
+      onMessage(adminApiErrorMessage(error, 'Не вдалося скасувати відвантаження.'), true);
+    } finally {
+      setShipmentToCancel(null);
     }
   }
 
@@ -103,13 +122,17 @@ export function useProductionItemTracking(
     shipping,
     errors,
     message,
+    notice,
     saving: creating.isLoading || confirming.isLoading,
-    toggle,
+    changeStages,
     openShipping,
     changeShipping: (values: ProductionShipmentFormValues) =>
       setShipping((current) => (current ? { ...current, values } : current)),
     closeShipping: () => setShipping(null),
     ship,
-    cancel,
+    shipmentToCancel,
+    requestCancel: setShipmentToCancel,
+    keepShipment: () => setShipmentToCancel(null),
+    confirmCancel,
   };
 }

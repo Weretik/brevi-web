@@ -42,8 +42,8 @@ describe('ItemFabricUsageTable', () => {
     );
     const [, first, second] = screen.getAllByRole('row');
     expect(within(first!).getByText('05.12.2026')).toBeTruthy();
-    expect(within(first!).getByText('Заміна')).toBeTruthy();
-    expect(within(first!).getByText(/FAB-023 · Грета/)).toBeTruthy();
+    expect(within(first!).getByText('Заміна · Юлія')).toBeTruthy();
+    expect(within(first!).getByText(/FAB-023 · Грета · Сірий/)).toBeTruthy();
     fireEvent.click(within(first!).getByRole('button', { name: 'Виправити' }));
     fireEvent.click(within(first!).getByRole('button', { name: 'Скасувати' }));
     expect(onEdit).toHaveBeenCalledWith(

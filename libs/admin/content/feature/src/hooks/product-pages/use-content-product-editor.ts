@@ -9,10 +9,15 @@ import {
   hasContentProductErrors,
   validateContentProduct,
 } from '@admin/content/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
-import type { ContentProductErrors, ContentProductFormValues } from '@admin/content/model';
+import type {
+  ContentProduct,
+  ContentProductErrors,
+  ContentProductFormValues,
+} from '@admin/content/model';
 
 /**
  * Side panel of one product: view first, «Редагувати» opens the form. The save sends the revision
@@ -22,16 +27,25 @@ export function useContentProductEditor(
   productId: number,
   /** False when the tree of «Розділи сайту» is not available: the save then keeps the categories. */
   categoriesKnown: boolean,
-  onDone: (text: string) => void,
+  onSaved: (text: string) => void,
+  onDeleted: (text: string) => void,
 ) {
   const query = useGetContentProductQuery(productId);
-  const product = query.currentData ?? null;
+  // After a save the server's answer is newer than the loaded copy: it carries the next revision.
+  const [saved, setSaved] = useState<ContentProduct | null>(null);
+  const product = saved ?? query.currentData ?? null;
   const [values, setValues] = useState<ContentProductFormValues | null>(null);
   const [errors, setErrors] = useState<ContentProductErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice, showNotice } = useSavedNotice();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [save, saveState] = useSaveContentProductMutation();
   const [remove, removeState] = useDeleteContentProductMutation();
+
+  function formOf(source: ContentProduct): ContentProductFormValues {
+    const form = contentProductFormOf(source);
+    return categoriesKnown ? form : { ...form, categoryIds: null };
+  }
 
   async function submit() {
     if (!product || !values || saveState.isLoading) return;
@@ -40,12 +54,14 @@ export function useContentProductEditor(
     if (hasContentProductErrors(found)) return;
     setMessage(null);
     try {
-      const saved = await save(contentProductInputOf(product, values)).unwrap();
-      onDone(
-        saved.product.onSite
-          ? `Збережено: «${saved.product.name}» показується на сайті.`
-          : `Збережено: «${saved.product.name}».`,
-      );
+      const answer = await save(contentProductInputOf(product, values)).unwrap();
+      setSaved(answer);
+      setValues(formOf(answer));
+      const text = answer.product.onSite
+        ? `Збережено: «${answer.product.name}» показується на сайті.`
+        : `Збережено: «${answer.product.name}».`;
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти сторінку товару.'));
     }
@@ -56,7 +72,7 @@ export function useContentProductEditor(
     setMessage(null);
     try {
       await remove(productId).unwrap();
-      onDone(`Сторінку товару «${product.product.name}» видалено.`);
+      onDeleted(`Сторінку товару «${product.product.name}» видалено.`);
     } catch (error) {
       setConfirmingDelete(false);
       setMessage(adminApiErrorMessage(error, 'Не вдалося видалити сторінку товару.'));
@@ -71,9 +87,7 @@ export function useContentProductEditor(
       : null,
     mode: values ? ('edit' as const) : ('view' as const),
     enableEditing: () => {
-      if (!product) return;
-      const form = contentProductFormOf(product);
-      setValues(categoriesKnown ? form : { ...form, categoryIds: null });
+      if (product) setValues(formOf(product));
     },
     values,
     errors,
@@ -82,6 +96,7 @@ export function useContentProductEditor(
       if (hasContentProductErrors(errors)) setErrors(validateContentProduct(next));
     },
     message,
+    notice,
     saving: saveState.isLoading,
     submit,
     confirmingDelete,

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { QuoteChangeModelDrawer } from '../custom-sewing/quote-change-model-drawer';
 import { QuoteCustomSewingDrawer } from '../custom-sewing/quote-custom-sewing-drawer';
 import { QuoteModelChangesDrawer } from '../custom-sewing/quote-model-changes-drawer';
@@ -29,10 +31,12 @@ interface Props {
 /** The side panels that add or change items: Catalog, fabrics, «Виріб з нуля», changes, photo, embroidery. */
 export function QuoteEditorItemPanels({ panel, editor, onClose }: Props) {
   const { quote, draft } = editor;
-  const item =
-    'itemKey' in panel && panel.itemKey
-      ? draft.items.find((candidate) => candidate.key === panel.itemKey)
-      : undefined;
+  // «Виріб з нуля» stays open on the item it has just added, so another press changes that item.
+  const [addedKey, setAddedKey] = useState<string>();
+  const itemKey = ('itemKey' in panel ? panel.itemKey : undefined) ?? addedKey;
+  const item = itemKey ? draft.items.find((candidate) => candidate.key === itemKey) : undefined;
+  // The first save turns a Catalog model into «CustomSewing»; the open panel stays the same.
+  const [changingModel] = useState(item?.kind === 'Sewing');
 
   switch (panel.kind) {
     case 'catalog':
@@ -59,15 +63,12 @@ export function QuoteEditorItemPanels({ panel, editor, onClose }: Props) {
         />
       ) : null;
     case 'custom':
-      if (item?.kind === 'Sewing')
+      if (item && changingModel)
         return (
           <QuoteChangeModelDrawer
             item={item}
             onClose={onClose}
-            onDone={(next) => {
-              editor.updateItem(item.key, { ...next, key: item.key });
-              onClose();
-            }}
+            onDone={(next) => editor.updateItem(item.key, { ...next, key: item.key })}
           />
         );
       if (panel.itemKey && !item) return null;
@@ -77,9 +78,12 @@ export function QuoteEditorItemPanels({ panel, editor, onClose }: Props) {
           addVariant={panel.addVariant}
           onClose={onClose}
           onDone={(next) => {
-            if (item) editor.updateItem(item.key, { ...next, key: item.key });
-            else editor.addItems([next]);
-            onClose();
+            if (item) {
+              editor.updateItem(item.key, { ...next, key: item.key });
+              return;
+            }
+            editor.addItems([next]);
+            setAddedKey(next.key);
           }}
         />
       );
@@ -88,10 +92,7 @@ export function QuoteEditorItemPanels({ panel, editor, onClose }: Props) {
         <QuoteEmbroideryDrawer
           ensureSaved={() => (quote && !editor.dirty ? Promise.resolve(quote) : editor.save())}
           onClose={onClose}
-          onAdded={(next) => {
-            editor.applyServerQuote(next);
-            onClose();
-          }}
+          onAdded={editor.applyServerQuote}
         />
       );
     case 'photo':

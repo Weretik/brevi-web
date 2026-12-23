@@ -82,10 +82,7 @@ export function ProductionItemWorkSection({ order, item, onMessage }: Props) {
             sewingRate: data.sewingRate,
           }}
           onClose={() => setRecording(false)}
-          onSaved={(message) => {
-            setRecording(false);
-            onMessage(message);
-          }}
+          onSaved={onMessage}
         />
       )}
       <ProductionWorkVoidDialog reversal={reversal} />

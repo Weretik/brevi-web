@@ -4,7 +4,7 @@ import {
   validateSewingOperationForm,
 } from '@admin/products/model';
 import { SewingOperationForm } from '@admin/products/ui';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, Stack } from '@mui/material';
 import { useState } from 'react';
 
@@ -28,6 +28,7 @@ export function SewingOperationDrawer(props: Props) {
   const { operation, operations } = props;
   const references = useSewingReferenceOptions('operations');
   const [values, setValues] = useState(() => createSewingOperationFormValues(operation));
+  const { notice, showNotice } = useSavedNotice();
   const [errors, setErrors] = useState<ReturnType<typeof validateSewingOperationForm>>({});
 
   const submit = async () => {
@@ -42,7 +43,10 @@ export function SewingOperationDrawer(props: Props) {
     const next = operation
       ? operations.map((item) => (item.clientId === operation.clientId ? line : item))
       : [...operations, line];
-    if (await props.onSave(next)) props.onClose();
+    if (!(await props.onSave(next))) return;
+    // A new line empties the form for the next one, so another press never adds it twice.
+    if (!operation) setValues(createSewingOperationFormValues(null));
+    showNotice(operation ? 'Операцію збережено.' : 'Операцію додано.');
   };
 
   return (
@@ -54,6 +58,7 @@ export function SewingOperationDrawer(props: Props) {
       paperWidth={480}
       readOnly={props.readOnly}
       saving={props.saving}
+      notice={notice}
       onClose={props.onClose}
       onEdit={props.onEdit}
       onSubmit={submit}

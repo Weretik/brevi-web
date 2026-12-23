@@ -3,13 +3,14 @@ import CloseIcon from '@mui/icons-material/Close';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import { Button, IconButton, List, ListItem, ListItemText, Stack, Typography } from '@mui/material';
 
-import type { ProductionItem } from '@admin/production/model';
+import type { ProductionItem, ProductionShipment } from '@admin/production/model';
 
 interface Props {
   item: ProductionItem;
   /** Absent: the person may not ship. An unconfirmed old shipment asks «Вказати кількість» instead. */
   onShip?: () => void;
-  onCancel?: (shipmentId: number) => void;
+  /** «×» of a shipment; the page asks before cancelling. */
+  onCancel?: (shipment: ProductionShipment) => void;
   busy?: boolean;
 }
 
@@ -21,7 +22,7 @@ export function ProductionItemShipments({ item, onShip, onCancel, busy = false }
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography variant="body2" sx={{ fontFamily: 'var(--admin-font-mono)' }}>
           {item.shipmentUnconfirmed
-            ? 'Відвантажено, кількість не підтверджена'
+            ? 'Відвантажено, кількість не вказана'
             : `Відвантажено ${item.shippedQuantity} з ${item.quantity} шт.`}
         </Typography>
         {onShip && remaining > 0 && (
@@ -49,7 +50,7 @@ export function ProductionItemShipments({ item, onShip, onCancel, busy = false }
                     size="small"
                     disabled={busy}
                     aria-label={`Скасувати відвантаження ${shipment.quantity} шт. ${formatDay(shipment.shippedOn)}`}
-                    onClick={() => onCancel(shipment.id)}
+                    onClick={() => onCancel(shipment)}
                   >
                     <CloseIcon fontSize="small" />
                   </IconButton>

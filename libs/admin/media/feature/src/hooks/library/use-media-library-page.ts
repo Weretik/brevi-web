@@ -28,19 +28,15 @@ export function useMediaLibraryPage() {
   const search = useMediaFileSearch(state);
   const selection = useMediaSelection();
   const upload = useMediaUploadQueue();
-  const fileEditor = useMediaFileEditor(notify);
-  const move = useMediaMove((message) => {
-    selection.clear();
-    notify(message);
-  });
+  const fileEditor = useMediaFileEditor();
+  const move = useMediaMove(selection.clear);
   const fileDeletion = useMediaFileDeletion((message) => {
     selection.clear();
     notify(message);
   });
-  const folderEditor = useMediaFolderEditor(folders.tree, (folder, message) => {
-    notify(message);
-    navigate({ folderId: folder.id });
-  });
+  const folderEditor = useMediaFolderEditor(folders.tree, (folder) =>
+    navigate({ folderId: folder.id }),
+  );
   const folderDeletion = useMediaFolderDeletion((node, message) => {
     notify(message);
     if (state.folderId === node.folder.id) navigate({ folderId: node.folder.parentId });

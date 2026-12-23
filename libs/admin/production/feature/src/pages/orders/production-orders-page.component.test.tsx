@@ -1,11 +1,13 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ProductionOrderOldLink } from './production-order-old-link';
 import { ProductionOrdersPage } from './production-orders-page';
 
 const fixture = vi.hoisted(() => ({
+  items: [] as unknown[],
   lists: [] as Record<string, unknown>[],
   summaries: [] as { query: Record<string, unknown>; skip: boolean }[],
 }));
@@ -31,12 +33,43 @@ const page = {
   ],
   attention: { overdue: 1, dueSoon: 2 },
 };
+const row = {
+  id: 5,
+  number: 12,
+  status: 'New',
+  clientName: 'School 5',
+  quoteId: 7,
+  quoteNumber: 'КП-7',
+  managerName: 'Олена',
+  orderDate: '2026-11-04',
+  itemsCount: 1,
+  totalQuantity: 10,
+  nearestDueDate: '2099-11-20',
+  isTransferred: false,
+  updatedAt: '2026-11-04T10:00:00Z',
+  stage: 'Cutting',
+  shippedQuantity: 0,
+  items: [
+    {
+      modelCode: 'MOD-025',
+      modelName: 'Куртка',
+      quantity: 10,
+      stage: 'Cutting',
+      fabricName: 'Оксфорд',
+      mainColor: 'чорний',
+      additionalColors: [],
+      applications: [],
+      shippedQuantity: 0,
+      shipmentUnconfirmed: false,
+    },
+  ],
+};
 const idle = { isLoading: false, isFetching: false, error: undefined, refetch: vi.fn() };
 
 vi.mock('@admin/production/data-access', () => ({
   useGetProductionOrdersQuery: (query: Record<string, unknown>) => {
     fixture.lists.push(query);
-    return { ...idle, data: page };
+    return { ...idle, data: { ...page, items: fixture.items, total: fixture.items.length } };
   },
   useLazyGetProductionOrdersQuery: () => [vi.fn()],
   useGetProductionOrderFilterOptionsQuery: () => ({
@@ -75,17 +108,23 @@ vi.mock('@admin/production/data-access', () => ({
 const actor = () => ({ canCreate: false, canImport: false }) as never;
 const admin = () => ({ canCreate: true, canImport: true }) as never;
 
-function renderPage(useOrderActor = actor) {
+function renderPage(useOrderActor = actor, address = '/production/orders') {
   const router = createMemoryRouter(
     [
       {
         path: '/production/orders',
-        element: <ProductionOrdersPage useOrderActor={useOrderActor} />,
+        element: (
+          <ProductionOrderOldLink>
+            <ProductionOrdersPage useOrderActor={useOrderActor} />
+          </ProductionOrderOldLink>
+        ),
       },
+      { path: '/production/orders/:id', element: <p>Сторінка завдання</p> },
     ],
-    { initialEntries: ['/production/orders'] },
+    { initialEntries: [address] },
   );
   render(<RouterProvider router={router} />);
+  return router;
 }
 
 afterEach(() => {
@@ -95,6 +134,26 @@ afterEach(() => {
 });
 
 describe('ProductionOrdersPage', () => {
+  it('opens the page of a task from its row and comes back to the same selection', async () => {
+    const user = userEvent.setup();
+    fixture.items = [row];
+    const router = renderPage();
+    await user.click(screen.getByRole('button', { name: 'Усі 4' }));
+    await user.click(await screen.findByText('School 5'));
+    expect(await screen.findByText('Сторінка завдання')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/production/orders/5');
+    fixture.lists = [];
+    await act(() => router.navigate(-1));
+    expect(fixture.lists.at(-1)).toEqual(expect.objectContaining({ status: null }));
+    fixture.items = [];
+  });
+
+  it('opens the page of the task from an old link of the side panel', async () => {
+    const router = renderPage(actor, '/production/orders?order=17');
+    expect(await screen.findByText('Сторінка завдання')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/production/orders/17');
+  });
+
   it('opens on «Нові» sorted by the nearest due date', () => {
     renderPage();
 

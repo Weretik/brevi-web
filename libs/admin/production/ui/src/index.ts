@@ -44,7 +44,6 @@ export { ProductionCancelDialog } from './dialogs/production-cancel-dialog';
 export { ProductionFiles } from './details/tracking/production-files';
 export { ProductionItemShipments } from './details/tracking/production-item-shipments';
 export { ProductionItemStages } from './details/tracking/production-item-stages';
-export { ProductionItemSteps } from './details/tracking/production-item-steps';
 export { ProductionOrderTelegram } from './details/tracking/production-order-telegram';
 export { ProductionShipmentForm } from './forms/tracking/production-shipment-form';
 export {

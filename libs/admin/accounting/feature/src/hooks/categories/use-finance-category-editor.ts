@@ -9,6 +9,7 @@ import {
   financeCategoryUpdateBody,
   validateFinanceCategory,
 } from '@admin/accounting/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -17,6 +18,7 @@ import type {
   FinanceCategoryField,
   FinanceCategoryFieldErrors,
   FinanceCategoryFormValues,
+  FinanceCategory,
   FinanceCategoryRow,
   LedgerScope,
 } from '@admin/accounting/model';
@@ -38,6 +40,9 @@ export function useFinanceCategoryEditor(
   );
   const [errors, setErrors] = useState<FinanceCategoryFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice: savedNotice, showNotice } = useSavedNotice();
+  // The server's answer to a save carries the next version; a new category becomes an edit of itself.
+  const [current, setCurrent] = useState<FinanceCategory | null>(category);
   const [create, createState] = useCreateFinanceCategoryMutation();
   const [update, updateState] = useUpdateFinanceCategoryMutation();
   const history = useGetFinanceCategoryHistoryQuery(category?.id ?? '', {
@@ -60,13 +65,17 @@ export function useFinanceCategoryEditor(
     if (Object.keys(validation).length) return;
     setMessage(null);
     try {
-      if (category)
-        await update({
-          id: category.id,
-          body: financeCategoryUpdateBody(values, category),
-        }).unwrap();
-      else await create(financeCategoryCreateBody(values, scope, newSortOrder)).unwrap();
-      onSaved(category ? 'Категорію збережено.' : 'Категорію додано.');
+      const saved = current
+        ? await update({
+            id: current.id,
+            body: financeCategoryUpdateBody(values, current),
+          }).unwrap()
+        : await create(financeCategoryCreateBody(values, scope, newSortOrder)).unwrap();
+      const text = current ? 'Категорію збережено.' : 'Категорію додано.';
+      setCurrent(saved);
+      setMode('edit');
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти категорію.'));
@@ -78,6 +87,7 @@ export function useFinanceCategoryEditor(
     values,
     errors,
     message,
+    savedNotice,
     saving,
     history: {
       entries: history.data ?? [],

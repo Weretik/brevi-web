@@ -83,6 +83,7 @@ export function FinanceTransactionDrawer({
       paperWidth={600}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.savedNotice}
       editLabel={editable ? 'Редагувати' : null}
       onClose={onClose}
       onEdit={editor.enableEditing}
@@ -101,13 +102,11 @@ export function FinanceTransactionDrawer({
             <ReferenceFormSection title="Історія змін">
               <FinanceHistoryList {...editor.history} />
             </ReferenceFormSection>
-            {editable && (
+            {editable && canEdit && (
               <Stack direction="row">
-                {canEdit && (
-                  <Button color="error" variant="outlined" onClick={() => onVoid(transaction)}>
-                    Анулювати
-                  </Button>
-                )}
+                <Button color="error" variant="outlined" onClick={() => onVoid(transaction)}>
+                  Анулювати
+                </Button>
               </Stack>
             )}
           </>

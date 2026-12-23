@@ -120,19 +120,6 @@ describe('AdminLayout', () => {
     expect(onColorModeChange).toHaveBeenCalledWith('dark');
   });
 
-  it('shows where the user is in the top bar and links home', () => {
-    renderShell('/example');
-
-    const breadcrumbs = screen.getByRole('navigation', { name: 'Розташування' });
-    expect(breadcrumbs).toHaveTextContent('Приклади');
-    expect(within(breadcrumbs).getByText('Приклад')).toHaveAttribute('aria-current', 'location');
-    expect(
-      within(screen.getByRole('navigation', { name: 'Основна навігація' })).getByRole('link', {
-        name: 'Робочий стіл',
-      }),
-    ).toHaveAttribute('href', '/');
-  });
-
   it('collapses the desktop menu to icons, remembers it, and opens a group as a flyout', async () => {
     const user = userEvent.setup();
     renderShell();

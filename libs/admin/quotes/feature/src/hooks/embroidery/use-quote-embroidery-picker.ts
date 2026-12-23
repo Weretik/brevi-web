@@ -1,5 +1,6 @@
 import { useGetEmbroideryCalculationsQuery } from '@admin/embroidery/data-access';
 import { useAddQuoteEmbroideryMutation } from '@admin/quotes/data-access';
+import { useSavedNotice } from '@admin/references/ui';
 import { useDeferredValue, useState } from 'react';
 
 import type { EmbroiderySavedSummary } from '@admin/embroidery/model';
@@ -16,6 +17,7 @@ export function useQuoteEmbroideryPicker({
   const [search, setSearch] = useState('');
   const [calculation, setCalculation] = useState<EmbroiderySavedSummary | null>(null);
   const [tried, setTried] = useState(false);
+  const { notice, showNotice } = useSavedNotice();
   const [saveFailed, setSaveFailed] = useState(false);
   const deferred = useDeferredValue(search);
   const list = useGetEmbroideryCalculationsQuery({ search: deferred, page: 1, pageSize: 25 });
@@ -32,7 +34,13 @@ export function useQuoteEmbroideryPicker({
       return;
     }
     const result = await add({ id: quote.id, calculationId: calculation.id });
-    if ('data' in result && result.data) onAdded(result.data);
+    if (!('data' in result && result.data)) return;
+    // Empty again: the same press must not add the row twice.
+    setCalculation(null);
+    setTried(false);
+    setSearch('');
+    showNotice(`Вишивку ${calculation.number} додано.`);
+    onAdded(result.data);
   };
   return {
     setSearch,
@@ -40,6 +48,7 @@ export function useQuoteEmbroideryPicker({
     setCalculation,
     tried,
     saveFailed,
+    notice,
     list,
     adding,
     options,

@@ -1,6 +1,8 @@
 import { lazy } from 'react';
 import { Navigate } from 'react-router-dom';
 
+import { ProductionOrderOldLink } from './pages/orders/production-order-old-link';
+
 import type { ProductionOrderActor, WorkshopPeopleAccess } from '@admin/production/model';
 
 const WorkshopPeoplePage = lazy(() => import('./pages/people/workshop-people-page'));
@@ -57,7 +59,14 @@ interface ProductionOrderRouteOptions {
  */
 export function createProductionOrderRoutes({ useOrderActor }: ProductionOrderRouteOptions) {
   return [
-    { path: '/production/orders', element: <ProductionOrdersPage useOrderActor={useOrderActor} /> },
+    {
+      path: '/production/orders',
+      element: (
+        <ProductionOrderOldLink>
+          <ProductionOrdersPage useOrderActor={useOrderActor} />
+        </ProductionOrderOldLink>
+      ),
+    },
     {
       path: '/production/orders/new',
       element: <ProductionOrderCreatePage useOrderActor={useOrderActor} />,

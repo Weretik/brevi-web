@@ -100,7 +100,8 @@ describe('useShipmentEditor', () => {
         form: expect.objectContaining({ seats: '3', addressId: 'a-2', legalEntityId: 'le-2' }),
       }),
     );
-    expect(done).toHaveBeenCalled();
+    expect(result.current.notice?.text).toBe('Відправку збережено.');
+    expect(done).not.toHaveBeenCalled();
   });
 
   it.each([

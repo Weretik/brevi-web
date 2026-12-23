@@ -16,7 +16,7 @@ interface Props {
   rates: OperationLabourRates | null;
   nextId: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<GarmentPartOperationEditorMode, string> = {
@@ -49,6 +49,7 @@ export function GarmentPartOperationDrawer({
       paperWidth={640}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       saveDisabled={editor.groupsLoading || Boolean(editor.groupsError)}
       onClose={onClose}
       onEdit={editor.enableEditing}

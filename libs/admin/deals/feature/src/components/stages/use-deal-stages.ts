@@ -1,4 +1,5 @@
 import { useGetDealOptionsQuery, useSaveDealStagesMutation } from '@admin/deals/data-access';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -24,9 +25,10 @@ export function duplicateStage(rows: readonly DealStageRow[]): string | null {
 }
 
 /** «Етапи угод» (DEAL-003 D2): the list as rows, moved, added and removed, saved as a whole. */
-export function useDealStages(onSaved: () => void) {
+export function useDealStages() {
   const options = useGetDealOptionsQuery();
   const [rows, setRows] = useState<DealStageRow[] | null>(null);
+  const { notice, showNotice } = useSavedNotice();
   const [error, setError] = useState<string | null>(null);
   const [save, state] = useSaveDealStagesMutation();
   const current = rows ?? (options.data?.stageNames ?? []).map(row);
@@ -44,8 +46,9 @@ export function useDealStages(onSaved: () => void) {
     setError(null);
     if (duplicate) return;
     try {
-      await save(current.map((item) => item.name.trim()).filter(Boolean)).unwrap();
-      onSaved();
+      const saved = await save(current.map((item) => item.name.trim()).filter(Boolean)).unwrap();
+      setRows(saved.map(row));
+      showNotice('Етапи збережено.');
     } catch (cause) {
       setError(adminApiErrorMessage(cause, 'Не вдалося зберегти етапи. Спробуйте ще раз.'));
     }
@@ -55,6 +58,7 @@ export function useDealStages(onSaved: () => void) {
     rows: current,
     loading: options.isLoading,
     saving: state.isLoading,
+    notice,
     error: error ?? (duplicate ? `Етап «${duplicate}» повторюється.` : null),
     rename: (index: number, name: string) =>
       change(current.map((item, i) => (i === index ? { ...item, name } : item))),

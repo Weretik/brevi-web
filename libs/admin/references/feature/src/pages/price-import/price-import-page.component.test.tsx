@@ -135,7 +135,9 @@ describe('price import page', () => {
     expect(problemRow).toBeVisible();
 
     await user.click(within(panel).getByRole('button', { name: 'Застосувати (1)' }));
-    expect(await screen.findByText('Ціни «СЕМТО» оновлено: змінено 1.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Ціни «СЕМТО» оновлено: змінено 1.'),
+    ).toBeVisible();
     expect(
       fetcher.mock.calls.some(([path]) => String(path).includes('/cemto/import?dryRun=false')),
     ).toBe(true);
@@ -158,7 +160,9 @@ describe('price import page', () => {
     ).toBe(true);
 
     await user.click(within(panel).getByRole('button', { name: 'Застосувати (1)' }));
-    expect(await screen.findByText('Ціни «АВ-Центр» оновлено: змінено 1.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Ціни «АВ-Центр» оновлено: змінено 1.'),
+    ).toBeVisible();
     expect(
       fetcher.mock.calls.some(([path]) => String(path).includes('/av-center/refresh?dryRun=false')),
     ).toBe(true);
@@ -181,7 +185,9 @@ describe('price import page', () => {
     await user.clear(input);
     await user.type(input, '18,5');
     await user.click(within(panel).getByRole('button', { name: 'Зберегти' }));
-    expect(await screen.findByText('Знижку «АВ-Центр» збережено.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Знижку «АВ-Центр» збережено.'),
+    ).toBeVisible();
     const put = fetcher.mock.calls.find(
       ([, init]) => (init as RequestInit | undefined)?.method === 'PUT',
     );

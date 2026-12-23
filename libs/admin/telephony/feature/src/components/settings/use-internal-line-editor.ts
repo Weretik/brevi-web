@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import {
   useCreateInternalLineMutation,
@@ -12,18 +13,24 @@ import type { InternalLine, InternalLineForm } from '@admin/telephony/model';
 /** What the drawer opens on: an existing line, or a new one (maybe with a number from «Без менеджера»). */
 export type InternalLineTarget = { line: InternalLine } | { number: string };
 
+type ExistingLine = Pick<InternalLine, 'id' | 'number' | 'staffUserId' | 'binotelName'>;
+
 /**
  * State and actions of the internal number drawer (TEL-001 R-09): a new line starts editable, an existing one
  * read-only until «Редагувати». Every mutation has a pending lock; the server's Ukrainian text is shown as it is.
  */
 export function useInternalLineEditor(target: InternalLineTarget, onDone: () => void) {
-  const existing = 'line' in target ? target.line : null;
+  // After «Додати» the panel keeps editing the created number, so another save changes it and never adds it twice.
+  const [existing, setExisting] = useState<ExistingLine | null>(
+    'line' in target ? target.line : null,
+  );
   const [editing, setEditing] = useState(existing === null);
   const [values, setValues] = useState<InternalLineForm>({
     number: existing?.number ?? ('number' in target ? target.number : ''),
     staffUserId: existing?.staffUserId ?? 0,
   });
   const [touched, setTouched] = useState(false);
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const [create, created] = useCreateInternalLineMutation();
   const [update, updated] = useUpdateInternalLineMutation();
@@ -35,7 +42,6 @@ export function useInternalLineEditor(target: InternalLineTarget, onDone: () => 
     setMessage(null);
     try {
       await action();
-      onDone();
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти внутрішній номер.'));
     }
@@ -44,16 +50,25 @@ export function useInternalLineEditor(target: InternalLineTarget, onDone: () => 
   async function save() {
     setTouched(true);
     if (saving || Object.keys(internalLineErrors(values)).length > 0) return;
-    await run(() =>
-      existing
-        ? update({ id: existing.id, staffUserId: values.staffUserId }).unwrap()
-        : create({ number: values.number.trim(), staffUserId: values.staffUserId }).unwrap(),
-    );
+    const { staffUserId } = values;
+    await run(async () => {
+      if (existing) {
+        await update({ id: existing.id, staffUserId }).unwrap();
+      } else {
+        const number = values.number.trim();
+        const id = await create({ number, staffUserId }).unwrap();
+        setExisting({ id, number, staffUserId, binotelName: null });
+      }
+      showNotice('Внутрішній номер збережено.');
+    });
   }
 
   async function deleteLine() {
     if (!existing || saving) return;
-    await run(() => remove(existing.id).unwrap());
+    await run(async () => {
+      await remove(existing.id).unwrap();
+      onDone();
+    });
   }
 
   return {
@@ -62,6 +77,7 @@ export function useInternalLineEditor(target: InternalLineTarget, onDone: () => 
     values,
     errors,
     message,
+    notice,
     saving,
     enableEditing: () => setEditing(true),
     change: (patch: Partial<InternalLineForm>) =>

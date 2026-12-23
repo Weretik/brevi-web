@@ -6,8 +6,8 @@ import {
 } from '@admin/references/model';
 import { Alert, Box, Stack, Typography } from '@mui/material';
 
-import { ReferenceDetailsList } from '../../components/reference-editor/reference-details-list';
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
+import { ReferenceDetailsList } from '../../components/reference-editor/content/reference-details-list';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
 
 import type { PriceSource } from '@admin/references/model';
 

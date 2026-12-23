@@ -11,7 +11,7 @@ interface Props {
   others: readonly FabricColor[];
   newSortOrder: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<PricingEditorMode, string> = {
@@ -44,6 +44,7 @@ export function FabricColorDrawer({
       paperWidth={480}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}

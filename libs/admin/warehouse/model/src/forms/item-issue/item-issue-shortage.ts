@@ -50,6 +50,6 @@ export function issueShortages(
     .map(({ asked, ...x }) => ({ ...x, missing: hundredths(asked - x.held) }));
 }
 
-/** «Не вистачає 2 м, на складі 12 м. Списати неможливо.» */
+/** «Не вистачає 2 м, на складі 12 м.» and what the person can do about it. */
 export const shortageText = (shortage: Pick<ItemIssueShortage, 'missing' | 'held'>) =>
-  `Не вистачає ${formatMeters(shortage.missing)}, на складі ${formatMeters(shortage.held)}. Списати неможливо.`;
+  `Не вистачає ${formatMeters(shortage.missing)}, на складі ${formatMeters(shortage.held)}. Зменште метри, оберіть іншу тканину або спершу внесіть прихід.`;

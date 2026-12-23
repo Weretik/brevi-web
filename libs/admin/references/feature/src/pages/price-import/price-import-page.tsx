@@ -46,11 +46,7 @@ export function PriceImportPage() {
           source={open}
           canChangeDiscounts={data?.canChangeDiscounts ?? false}
           onClose={() => setOpenKey(null)}
-          onDiscountSaved={() => setActionMessage(`Знижку «${open.title}» збережено.`)}
-          onApplied={(result) => {
-            setOpenKey(null);
-            setActionMessage(`Ціни «${open.title}» оновлено: змінено ${result.changed}.`);
-          }}
+          onSaved={setActionMessage}
         />
       )}
     </Box>

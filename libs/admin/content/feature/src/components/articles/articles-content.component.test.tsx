@@ -176,7 +176,9 @@ describe('ArticlesContent', () => {
       }),
     );
     expect(fixture.save.mock.calls[0][0].uk.title).toBe('Нова стаття');
-    expect(await screen.findByText(/Статтю «Нова стаття» додано/)).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole('dialog')).findByText(/Статтю «Нова стаття» додано/),
+    ).toBeInTheDocument();
   });
 
   it('edits an article in the visual editor, adds a photo and saves it with its revision', async () => {

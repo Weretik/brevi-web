@@ -101,7 +101,7 @@ describe('«Операції» page', () => {
         categoryId: 'c2',
       },
     });
-    expect(await screen.findByText('Операцію додано.')).toBeVisible();
+    expect(await within(screen.getByRole('dialog')).findByText('Операцію додано.')).toBeVisible();
   });
 
   it('picks a counterparty that brings its default category', async () => {

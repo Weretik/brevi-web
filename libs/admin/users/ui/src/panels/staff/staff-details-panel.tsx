@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { validateStaffDetails } from '@admin/users/model';
 import { Alert, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
@@ -33,6 +34,8 @@ export function StaffDetailsPanel({
   const [input, setInput] = useState(() => toInput(account));
   const [fieldErrors, setFieldErrors] = useState<StaffDetailsFieldErrors>({});
 
+  const { notice, showNotice } = useSavedNotice();
+
   const update = (change: Partial<StaffDetailsInput>) =>
     setInput((current) => ({ ...current, ...change }));
 
@@ -42,11 +45,12 @@ export function StaffDetailsPanel({
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
-    if (await onSubmit(input)) onClose();
+    if (await onSubmit(input)) showNotice('Дані користувача збережено.');
   };
 
   return (
     <StaffSidePanel
+      notice={notice}
       description="Якщо змінити email, користувач входитиме з новим, а його сесії завершаться."
       onClose={onClose}
       onSubmit={(event) => void handleSubmit(event)}

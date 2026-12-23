@@ -63,7 +63,7 @@ libs/admin/references/
 └── ui/src/components/
     ├── reference-list-controls/ # header, search, filters, bulk delete, alerts
     ├── reference-list/ # data grid, status pill, row menu, footer
-    ├── reference-editor/ # drawer, form section, details list, supplier select
+    ├── reference-editor/ # drawer/ (panel, saved notice), content/ (form section, details list, supplier select)
     ├── fabrics/ # grid, form, details, delete dialog
     ├── garment-accessories/ # grid, form, details, delete dialog
     └── fabric-colors/ # grid, form, details, delete dialog

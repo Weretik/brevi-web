@@ -16,7 +16,7 @@ interface Props {
   groups: string[];
   units: string[];
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<PricingEditorMode, string> = {
@@ -50,6 +50,7 @@ export function PricingParameterDrawer({
       paperWidth={560}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}
@@ -60,7 +61,7 @@ export function PricingParameterDrawer({
           <PricingParameterDetails parameter={parameter} />
         ) : (
           <PricingParameterForm
-            creating={!parameter}
+            creating={editor.mode === 'create'}
             values={editor.values}
             errors={editor.errors}
             groups={groups}

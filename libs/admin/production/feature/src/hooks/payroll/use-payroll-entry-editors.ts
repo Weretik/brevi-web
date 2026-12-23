@@ -11,6 +11,7 @@ import {
   validatePayrollAdjustment,
   validatePayrollPayment,
 } from '@admin/production/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -21,11 +22,12 @@ import type {
   PayrollPaymentFormValues,
 } from '@admin/production/model';
 
-/** «Додати виплату» of a month. */
+/** «Додати виплату» of a month; a save keeps the panel open with an empty form for the next one. */
 export function usePayrollPaymentEditor(month: string, onSaved: (message: string) => void) {
   const today = todayIso();
   const [values, setValues] = useState(() => createPayrollPaymentValues(today));
   const [errors, setErrors] = useState<PayrollPaymentErrors>({});
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const [create, state] = useCreatePayrollPaymentMutation();
   const requestId = useRequestId();
@@ -42,6 +44,8 @@ export function usePayrollPaymentEditor(month: string, onSaved: (message: string
         body: { ...payrollPaymentBody(values), requestId: requestId.forPayload({ month, values }) },
       }).unwrap();
       requestId.renew();
+      setValues(createPayrollPaymentValues(today));
+      showNotice('Виплату додано.');
       onSaved('Виплату додано.');
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося додати виплату.'));
@@ -53,6 +57,7 @@ export function usePayrollPaymentEditor(month: string, onSaved: (message: string
     values,
     errors,
     message,
+    notice,
     saving: state.isLoading,
     save,
     change: (next: PayrollPaymentFormValues) => {
@@ -66,6 +71,7 @@ export function usePayrollPaymentEditor(month: string, onSaved: (message: string
 export function usePayrollAdjustmentEditor(month: string, onSaved: (message: string) => void) {
   const [values, setValues] = useState(() => createPayrollAdjustmentValues());
   const [errors, setErrors] = useState<PayrollAdjustmentErrors>({});
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const [create, state] = useCreatePayrollAdjustmentMutation();
   const requestId = useRequestId();
@@ -85,7 +91,10 @@ export function usePayrollAdjustmentEditor(month: string, onSaved: (message: str
         },
       }).unwrap();
       requestId.renew();
-      onSaved(values.sign === 'deduction' ? 'Утримання додано.' : 'Нарахування додано.');
+      const text = values.sign === 'deduction' ? 'Утримання додано.' : 'Нарахування додано.';
+      setValues(createPayrollAdjustmentValues());
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти запис.'));
     }
@@ -95,6 +104,7 @@ export function usePayrollAdjustmentEditor(month: string, onSaved: (message: str
     values,
     errors,
     message,
+    notice,
     saving: state.isLoading,
     save,
     change: (next: PayrollAdjustmentFormValues) => {

@@ -10,11 +10,12 @@ import {
 import { FabricAdjustmentForm } from '@admin/warehouse/ui';
 import { Alert, Stack } from '@mui/material';
 
-import { operationMessage, useStockOperation } from '../../hooks/operations/use-stock-operation';
+import { useStockOperation } from '../../hooks/operations/use-stock-operation';
 
 import type { FabricStockPair } from '@admin/warehouse/model';
 
 interface Props {
+  /** The live pair: its metres and version follow the stock after a save. */
   pair: FabricStockPair;
   onClose: () => void;
   onSaved: (message: string) => void;
@@ -30,7 +31,11 @@ export function FabricAdjustmentDrawer({ pair, onClose, onSaved }: Props) {
     body: (values, operationId) => fabricAdjustmentBody(values, pair, operationId),
     send: (body) => adjust(body).unwrap(),
     fallback: 'Не вдалося уточнити залишок.',
-    onSaved: (result) => onSaved(operationMessage(result, 'Залишок уточнено.')),
+    savedText: 'Залишок уточнено.',
+    onSaved: (text, values) => {
+      onSaved(text);
+      form.reset({ ...values, reason: '' });
+    },
   });
   return (
     <ReferenceEditorDrawer
@@ -42,6 +47,7 @@ export function FabricAdjustmentDrawer({ pair, onClose, onSaved }: Props) {
       readOnly={false}
       editLabel={null}
       saving={form.saving}
+      notice={form.notice}
       submitLabel="Уточнити"
       onClose={onClose}
       onEdit={() => undefined}

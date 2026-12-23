@@ -9,7 +9,6 @@ import { SewingCreateSidePanel } from './sewing-create-side-panel';
 import { useSewingModelForm } from '../../hooks/sewing-create/use-sewing-model-form';
 
 interface Props {
-  listHref: string;
   onCreated: (id: number) => void;
   onExit: () => void;
 }
@@ -17,7 +16,7 @@ interface Props {
 const emptyChecks = sewingCreateChecklist({ articles: null, operations: null });
 
 /** Step 1 before the draft exists; «Далі» saves the model as an inactive draft. */
-export function SewingCreateNewModel({ listHref, onCreated, onExit }: Props) {
+export function SewingCreateNewModel({ onCreated, onExit }: Props) {
   const form = useSewingModelForm();
   const sectionsResult = useListProductSectionsQuery();
   const sections = useMemo(
@@ -32,7 +31,6 @@ export function SewingCreateNewModel({ listHref, onCreated, onExit }: Props) {
 
   return (
     <SewingCreateLayout
-      listHref={listHref}
       name={null}
       code={null}
       step={1}
