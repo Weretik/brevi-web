@@ -22,7 +22,7 @@ const item = (shipmentUnconfirmed: boolean) =>
 describe('ProductionItemShipments', () => {
   it('says an old shipment has no confirmed quantity instead of showing 0', () => {
     render(<ProductionItemShipments item={item(true)} />);
-    expect(screen.getByText('Відвантажено, кількість не підтверджена')).toBeInTheDocument();
+    expect(screen.getByText('Відвантажено, кількість не вказана')).toBeInTheDocument();
     expect(screen.queryByText(/Відвантажено 0 з 5/)).not.toBeInTheDocument();
   });
 

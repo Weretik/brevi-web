@@ -449,6 +449,7 @@ describe('ProductionOrderPage', () => {
     };
     api.ship.mockClear();
     renderPage();
+    expect(screen.getByText('Кількість не вказана')).toBeTruthy();
     openItem();
     openTab('Стадії');
     fireEvent.click(await screen.findByRole('button', { name: /Вказати кількість позицію 1/ }));

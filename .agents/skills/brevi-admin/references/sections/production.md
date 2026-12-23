@@ -18,7 +18,7 @@ managers see their orders and dates.
   відвантаження → Фактично відвантажено → Завершено. Ticking «Завершено» ticks every earlier stage
   (`setProductionItemStages`).
 - **Shipments** (`createProductionShipment`, `cancelProductionShipment`; `confirmProductionShipment` gives the real
-  pieces of old orders marked «Кількість не підтверджена»). An order closes when everything is shipped
+  pieces of old orders marked «Кількість не вказана»). An order closes when everything is shipped
   (`closeProductionOrder`) or is cancelled with a reason (`cancelProductionOrder`); `reopenProductionOrder`.
 - Item colours only from «Кольори» (`getProductionColors`). Files on the CDN per order and item
   (`uploadProductionOrderFile`, multipart: admin only). One Telegram message to the workshop group
