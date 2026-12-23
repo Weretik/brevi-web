@@ -32,10 +32,12 @@ export function QuoteEditorPanels({ panel, editor, actor, onClose, onHandedOver,
           quote={quote}
           onClose={onClose}
           onDone={(next) => {
-            onClose();
-            if (actor.canSeeAll || next.responsible.userId === actor.userId)
+            if (actor.canSeeAll || next.responsible.userId === actor.userId) {
               editor.applyServerQuote(next);
-            else onHandedOver();
+            } else {
+              onClose();
+              onHandedOver();
+            }
           }}
         />
       ) : null;
@@ -44,10 +46,7 @@ export function QuoteEditorPanels({ panel, editor, actor, onClose, onHandedOver,
         <QuoteRepriceDrawer
           quote={quote}
           onClose={onClose}
-          onApplied={() => {
-            onClose();
-            void editor.reload();
-          }}
+          onApplied={() => void editor.reload()}
         />
       ) : null;
     case 'history':
@@ -61,7 +60,6 @@ export function QuoteEditorPanels({ panel, editor, actor, onClose, onHandedOver,
           actor={actor}
           onClose={onClose}
           onSent={(next) => {
-            onClose();
             editor.applyServerQuote(next);
             onSent(next);
           }}

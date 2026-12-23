@@ -12,8 +12,10 @@ interface Props {
   redirect: SiteRedirect | null;
   viewer: RedirectsViewer;
   onClose: () => void;
-  /** Saved or deleted: the panel closes and the list shows the text. */
-  onDone: (text: string) => void;
+  /** Saved: the panel stays open and the list shows the text too. */
+  onSaved: (text: string) => void;
+  /** Deleted: the panel closes and the list shows the text. */
+  onDeleted: (text: string) => void;
 }
 
 const mono = { fontFamily: 'var(--admin-font-mono)', wordBreak: 'break-all' } as const;
@@ -32,8 +34,9 @@ function Field({ label, value, code = false }: { label: string; value: string; c
 }
 
 /** One redirect of «Контент → Переадресації» in the «Цех» side panel. */
-export function RedirectDrawer({ redirect, viewer, onClose, onDone }: Props) {
-  const editor = useRedirectEditor(redirect, onDone);
+export function RedirectDrawer({ redirect: initial, viewer, onClose, onSaved, onDeleted }: Props) {
+  const editor = useRedirectEditor(initial, onSaved, onDeleted);
+  const { redirect } = editor;
   const readOnly = editor.values === null;
 
   return (
@@ -46,6 +49,7 @@ export function RedirectDrawer({ redirect, viewer, onClose, onDone }: Props) {
         paperWidth={520}
         readOnly={readOnly}
         saving={editor.saving}
+        notice={editor.notice}
         submitLabel={editor.isNew ? 'Додати' : 'Зберегти'}
         editLabel={viewer.canEdit ? 'Редагувати' : null}
         readActions={

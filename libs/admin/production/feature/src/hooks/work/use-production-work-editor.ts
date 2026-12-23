@@ -8,6 +8,7 @@ import {
   workLeft,
   workTarget,
 } from '@admin/production/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -18,7 +19,10 @@ import type {
   WorkItemChoice,
 } from '@admin/production/model';
 
-/** «Додати роботу» for a fixed item (from the order card) or any item of a «Нове» order (from the log). */
+/**
+ * «Додати роботу» for a fixed item (from the order card) or any item of a «Нове» order (from the log). A save
+ * keeps the panel open and empties the pieces, so a second press records nothing twice.
+ */
 export function useProductionWorkEditor(
   choices: WorkChoices,
   fixedItem: WorkItemChoice | null,
@@ -32,6 +36,7 @@ export function useProductionWorkEditor(
     ),
   );
   const [errors, setErrors] = useState<ProductionWorkErrors>({});
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const [create, state] = useCreateProductionWorkMutation();
   const requestId = useRequestId();
@@ -59,13 +64,19 @@ export function useProductionWorkEditor(
         body: { ...productionWorkBody(values), requestId: requestId.forPayload(values) },
       }).unwrap();
       requestId.renew();
-      onSaved(
-        `${saved.modelName}: пошито ${saved.sewn} з ${saved.quantity}, покроєно ${saved.cut}.`,
-      );
+      setValues({
+        ...createProductionWorkValues(today, values.target),
+        employeeId: values.employeeId,
+        kind: values.kind,
+        workDate: values.workDate,
+      });
+      const text = `${saved.modelName}: пошито ${saved.sewn} з ${saved.quantity}, покроєно ${saved.cut}.`;
+      showNotice(`Роботу збережено. ${text}`);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти роботу.'));
     }
   }
 
-  return { values, errors, message, left, today, saving: state.isLoading, change, save };
+  return { values, errors, message, notice, left, today, saving: state.isLoading, change, save };
 }

@@ -22,6 +22,7 @@ export function DealsPage() {
   const page = useDealsPage();
   const { imports } = page;
   const { canCreate, canEdit } = usePageRights();
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const [stagesOpen, setStagesOpen] = useState(false);
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -116,10 +117,21 @@ export function DealsPage() {
           target={
             page.openId === newDeal
               ? { kind: 'new' }
-              : { kind: 'deal', id: page.openId, title: page.openTitle }
+              : {
+                  kind: 'deal',
+                  id: page.openId,
+                  title: page.openTitle,
+                  justCreated: page.openId === createdId,
+                }
           }
-          onClose={page.close}
-          onCreated={page.open}
+          onClose={() => {
+            setCreatedId(null);
+            page.close();
+          }}
+          onCreated={(deal) => {
+            setCreatedId(deal.id);
+            page.open(deal);
+          }}
         />
       )}
       {stagesOpen && <DealStagesDrawer onClose={() => setStagesOpen(false)} />}

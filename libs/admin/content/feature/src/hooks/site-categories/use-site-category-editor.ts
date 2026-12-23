@@ -11,11 +11,16 @@ import {
   siteCategoryName,
   validateSiteCategory,
 } from '@admin/content/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useState } from 'react';
 
-import type { SiteCategoryErrors, SiteCategoryFormValues } from '@admin/content/model';
+import type {
+  SiteCategory,
+  SiteCategoryErrors,
+  SiteCategoryFormValues,
+} from '@admin/content/model';
 
 /** What the side panel opened: a category of the tree, or a new one under `parentId` (null = top level). */
 export type SiteCategoryTarget = { id: number } | { id: null; parentId: number | null };
@@ -25,15 +30,22 @@ export type SiteCategoryTarget = { id: number } | { id: null; parentId: number |
  * one opens as the form at once. The save sends the revision the user opened; a newer change by
  * someone else comes back as an error to reopen.
  */
-export function useSiteCategoryEditor(target: SiteCategoryTarget, onDone: (text: string) => void) {
-  const isNew = target.id === null;
+export function useSiteCategoryEditor(
+  target: SiteCategoryTarget,
+  onSaved: (text: string) => void,
+  onDeleted: (text: string) => void,
+) {
+  // The server's answer to a save: it carries the next revision and turns a new category into an edit.
+  const [saved, setSaved] = useState<SiteCategory | null>(null);
+  const isNew = target.id === null && !saved;
   const query = useGetSiteCategoryQuery(target.id ?? skipToken);
-  const category = query.currentData ?? null;
+  const category = saved ?? query.currentData ?? null;
   const [values, setValues] = useState<SiteCategoryFormValues | null>(() =>
     target.id === null ? newSiteCategoryForm(target.parentId) : null,
   );
   const [errors, setErrors] = useState<SiteCategoryErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice, showNotice } = useSavedNotice();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [save, saveState] = useSaveSiteCategoryMutation();
   const [remove, removeState] = useDeleteSiteCategoryMutation();
@@ -45,15 +57,17 @@ export function useSiteCategoryEditor(target: SiteCategoryTarget, onDone: (text:
     if (hasSiteCategoryErrors(found)) return;
     setMessage(null);
     try {
-      const saved = await save(siteCategoryInputOf(category, values)).unwrap();
-      const name = siteCategoryName(saved.category);
-      onDone(
-        isNew
-          ? `Розділ «${name}» додано.${saved.category.showOnSite ? '' : ' Він прихований, доки не ввімкнете «На сайті».'}`
-          : saved.category.onSite
-            ? `Збережено: «${name}» показується на сайті.`
-            : `Збережено: «${name}».`,
-      );
+      const answer = await save(siteCategoryInputOf(category, values)).unwrap();
+      const name = siteCategoryName(answer.category);
+      setSaved(answer);
+      setValues(siteCategoryFormOf(answer));
+      const text = isNew
+        ? `Розділ «${name}» додано.${answer.category.showOnSite ? '' : ' Він прихований, доки не ввімкнете «На сайті».'}`
+        : answer.category.onSite
+          ? `Збережено: «${name}» показується на сайті.`
+          : `Збережено: «${name}».`;
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти розділ.'));
     }
@@ -64,7 +78,7 @@ export function useSiteCategoryEditor(target: SiteCategoryTarget, onDone: (text:
     setMessage(null);
     try {
       await remove(category.category.id).unwrap();
-      onDone(`Розділ «${siteCategoryName(category.category)}» видалено.`);
+      onDeleted(`Розділ «${siteCategoryName(category.category)}» видалено.`);
     } catch (error) {
       setConfirmingDelete(false);
       setMessage(adminApiErrorMessage(error, 'Не вдалося видалити розділ.'));
@@ -89,6 +103,7 @@ export function useSiteCategoryEditor(target: SiteCategoryTarget, onDone: (text:
       if (hasSiteCategoryErrors(errors)) setErrors(validateSiteCategory(next, isNew));
     },
     message,
+    notice,
     saving: saveState.isLoading,
     submit,
     confirmingDelete,

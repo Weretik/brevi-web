@@ -26,6 +26,7 @@ export function ItemIssueDrawer({ card, fabrics, onClose, onSaved }: Props) {
       readOnly={false}
       editLabel={null}
       saving={issue.saving}
+      notice={issue.notice}
       saveDisabled={issue.shortages.length > 0}
       submitLabel="Списати"
       onClose={onClose}

@@ -68,7 +68,7 @@ export function SewingMaterialsTab({ model, writes }: Props) {
           material={material}
           materials={materials}
           readOnly={open.readOnly || !model.canManage}
-          saving={writes.busy}
+          saving={writes.busy || model.refreshing}
           error={writes.error}
           onEdit={() => material && model.canManage && lines.edit(material.clientId)}
           onClose={lines.close}

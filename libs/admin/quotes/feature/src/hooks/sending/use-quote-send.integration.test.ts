@@ -38,5 +38,9 @@ describe('useQuoteSend', () => {
     expect(retried).toBe(failed);
     expect(next).not.toBe(retried);
     expect(onSent).toHaveBeenCalledTimes(2);
+    // «Надіслати» waits for a change of the letter after it went out.
+    expect(result.current.alreadySent).toBe(true);
+    act(() => result.current.change({ body: 'Ще раз' }));
+    expect(result.current.alreadySent).toBe(false);
   });
 });

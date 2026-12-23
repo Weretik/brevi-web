@@ -95,10 +95,7 @@ export function GarmentPartsContent({ tabs }: Props) {
           garmentPart={activeEditor.garmentPart}
           nextId={Math.max(0, ...rows.map(({ id }) => id)) + 1}
           onClose={() => setActiveEditor(null)}
-          onSaved={() => {
-            setActiveEditor(null);
-            setActionResult({ message: 'Групу збережено.', severity: 'success' });
-          }}
+          onSaved={(message) => setActionResult({ message, severity: 'success' })}
         />
       )}
       <GarmentPartDeleteDialog

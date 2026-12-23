@@ -7,6 +7,7 @@ import {
   purchaseReviewInputOf,
   validatePurchaseReview,
 } from '@admin/purchasing/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -30,6 +31,9 @@ export function usePurchaseReviewEditor(
     purchaseReviewFormOf(invoice),
   );
   const [errors, setErrors] = useState<PurchaseReviewErrors>({});
+  const { notice, showNotice } = useSavedNotice();
+  /** Version of the last own save: the list may still show the earlier one. */
+  const [savedVersion, setSavedVersion] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const suppliers = useGetPurchaseSuppliersQuery(undefined, { skip: mode === 'view' });
   const [review, state] = useReviewPurchaseInvoiceMutation();
@@ -41,7 +45,13 @@ export function usePurchaseReviewEditor(
     if (Object.keys(found).length > 0) return;
     setMessage(null);
     try {
-      onSaved(await review(purchaseReviewInputOf(invoice, values)).unwrap());
+      const reviewVersion = Math.max(invoice.reviewVersion, savedVersion);
+      const saved = await review(
+        purchaseReviewInputOf({ ...invoice, reviewVersion }, values),
+      ).unwrap();
+      setSavedVersion(saved.reviewVersion);
+      showNotice('Збережено.');
+      onSaved(saved);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти постачальника і примітку.'));
     }
@@ -57,6 +67,7 @@ export function usePurchaseReviewEditor(
       if (Object.keys(errors).length > 0) setErrors(validatePurchaseReview(next));
     },
     message,
+    notice,
     suppliers: suppliers.currentData ?? [],
     suppliersLoading: suppliers.isFetching,
     suppliersError: suppliers.error

@@ -1,5 +1,5 @@
-import { ReferenceDetailsList } from '../../components/reference-editor/reference-details-list';
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
+import { ReferenceDetailsList } from '../../components/reference-editor/content/reference-details-list';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
 
 import type { FabricColor } from '@admin/references/model';
 

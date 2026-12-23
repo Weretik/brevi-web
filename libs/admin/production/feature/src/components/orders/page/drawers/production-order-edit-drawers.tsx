@@ -25,6 +25,7 @@ export function ProductionOrderEditDrawers({
           values={editing.values}
           errors={editor.headerErrors}
           message={editor.message}
+          notice={editor.notice}
           saving={editor.saving}
           onChange={editor.changeHeader}
           onClose={editor.close}
@@ -38,6 +39,7 @@ export function ProductionOrderEditDrawers({
           errors={editor.itemErrors}
           withRate={order.permissions.seesSewingRate}
           message={editor.message}
+          notice={editor.notice}
           saving={editor.saving}
           onChange={editor.changeItem}
           onClose={editor.close}
@@ -51,6 +53,7 @@ export function ProductionOrderEditDrawers({
           confirm={tracking.shipping.confirm}
           errors={tracking.errors}
           message={tracking.message}
+          notice={tracking.notice}
           saving={tracking.saving}
           onChange={tracking.changeShipping}
           onClose={tracking.closeShipping}

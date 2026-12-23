@@ -10,6 +10,7 @@ import type {
   SupplierField,
   SupplierFieldErrors,
 } from '@admin/counterparties/model';
+import type { SavedNotice } from '@admin/references/ui';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
   draft: SupplierDraft;
   errors: SupplierFieldErrors;
   message: string | null;
+  notice?: SavedNotice | null;
   saving: boolean;
   /** KeepinCRM ID when the supplier's contacts come from KeepinCRM. */
   keepinCrmId?: string | null;
@@ -38,6 +40,7 @@ export function SupplierEditorDrawer({
   draft,
   errors,
   message,
+  notice = null,
   saving,
   keepinCrmId = null,
   invoices,
@@ -72,6 +75,7 @@ export function SupplierEditorDrawer({
       paperWidth={finance !== undefined && readOnly ? 860 : withTabs ? 640 : 520}
       readOnly={readOnly}
       saving={saving}
+      notice={notice}
       onClose={onClose}
       onEdit={onEnableEditing}
       onSubmit={onSave}

@@ -34,7 +34,8 @@ export function QuoteSendDrawer({ quote, actor, onClose, onSent }: Props) {
       paperWidth={560}
       readOnly={false}
       saving={send.sending}
-      saveDisabled={!ready}
+      saveDisabled={!ready || send.alreadySent}
+      notice={send.notice}
       submitLabel={send.sending ? 'Надсилаємо…' : 'Надіслати'}
       onClose={onClose}
       onEdit={() => undefined}

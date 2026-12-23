@@ -29,6 +29,7 @@ export function InternalLineDrawer({ target, onClose }: Props) {
       paperWidth={480}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       readActions={
         existing && canEdit ? (
           <Button color="error" disabled={editor.saving} onClick={() => void editor.deleteLine()}>

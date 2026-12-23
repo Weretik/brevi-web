@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { useReturnItemFabricMutation } from '@admin/warehouse/data-access';
 import {
@@ -12,11 +13,13 @@ import type { ItemFabric, ItemReturnErrors, ItemReturnFormValues } from '@admin/
 
 /**
  * «Повернення на склад» of unused fabric. The operation id stays while the values stay the same, so a
- * lost answer is replayed by the server instead of returning the metres twice.
+ * lost answer is replayed by the server instead of returning the metres twice. After a save the panel
+ * stays open with no metres.
  */
 export function useItemReturn(card: ItemFabric, onSaved: (message: string) => void) {
   const [values, setValues] = useState(() => createItemReturnValues(card.pairs, kyivToday()));
   const [errors, setErrors] = useState<ItemReturnErrors>({});
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const operationId = useRequestId();
   const [returnFabric, state] = useReturnItemFabricMutation();
@@ -29,9 +32,16 @@ export function useItemReturn(card: ItemFabric, onSaved: (message: string) => vo
     if (!body) return;
     setMessage(null);
     try {
-      await returnFabric({ orderId: card.orderId, itemId: card.itemId, body }).unwrap();
+      const saved = await returnFabric({
+        orderId: card.orderId,
+        itemId: card.itemId,
+        body,
+      }).unwrap();
       operationId.renew();
-      onSaved('Тканину повернено на склад.');
+      setValues(createItemReturnValues(saved.pairs, kyivToday()));
+      const text = 'Тканину повернено на склад.';
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося повернути тканину.'));
     }
@@ -41,6 +51,7 @@ export function useItemReturn(card: ItemFabric, onSaved: (message: string) => vo
     values,
     errors,
     message,
+    notice,
     saving: state.isLoading,
     change: (next: ItemReturnFormValues) => {
       setValues(next);

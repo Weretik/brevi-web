@@ -113,7 +113,6 @@ export default function SupplierCardPage({ access }: { access: SupplierCardAcces
           supplier={supplier}
           nextId={card.nextId}
           onClose={() => setEditing(false)}
-          onSaved={() => setEditing(false)}
         />
       )}
     </Box>

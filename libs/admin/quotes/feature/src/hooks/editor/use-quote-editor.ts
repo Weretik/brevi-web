@@ -88,7 +88,8 @@ export function useQuoteEditor(id: number | null, prefill: QuoteStartPrefill | n
       setQuote(next);
       reset(quoteToDraft(next));
     },
-    loading: id !== null && loaded.isLoading,
+    // A КП just created here is already on the page: no spinner, so the open side panel stays open.
+    loading: id !== null && quote === null && loaded.isLoading,
     loadError:
       id !== null && loaded.isError ? messageOf(loaded.error, 'Не вдалося відкрити КП.') : null,
     reload: async () => {

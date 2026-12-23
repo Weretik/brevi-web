@@ -21,6 +21,8 @@ export function MediaMoveDrawer({ move, folderOptions }: Props) {
       paperWidth={440}
       readOnly={false}
       saving={move.saving}
+      saveDisabled={move.moved}
+      notice={move.notice}
       onClose={move.close}
       onEdit={() => undefined}
       onSubmit={async () => {

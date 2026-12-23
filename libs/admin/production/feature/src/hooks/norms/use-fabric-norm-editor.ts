@@ -4,6 +4,7 @@ import {
   fabricNormBody,
   validateFabricNorm,
 } from '@admin/production/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -13,11 +14,12 @@ import type { FabricNormErrors, FabricNormField, FabricNormRow } from '@admin/pr
 export function useFabricNormEditor(
   initialMode: Exclude<ProductionEditorMode, 'create'>,
   row: FabricNormRow,
-  onSaved: () => void,
+  onSaved: (message: string) => void,
 ) {
   const [mode, setMode] = useState(initialMode);
   const [values, setValues] = useState(() => createFabricNormFormValues(row.norm));
   const [errors, setErrors] = useState<FabricNormErrors>({});
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const [saveNorm, state] = useSaveFabricNormMutation();
 
@@ -33,8 +35,14 @@ export function useFabricNormEditor(
     if (Object.keys(validation).length) return;
     setMessage(null);
     try {
-      await saveNorm({ modelCode: row.modelCode, norm: fabricNormBody(values) }).unwrap();
-      onSaved();
+      const saved = await saveNorm({
+        modelCode: row.modelCode,
+        norm: fabricNormBody(values),
+      }).unwrap();
+      setValues(createFabricNormFormValues(saved.norm));
+      const text = `Норму ${row.modelCode} збережено.`;
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти норму.'));
     }
@@ -45,6 +53,7 @@ export function useFabricNormEditor(
     values,
     errors,
     message,
+    notice,
     saving: state.isLoading,
     change,
     save,

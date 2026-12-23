@@ -10,13 +10,13 @@ interface Props {
   page: SitePage;
   viewer: SitePagesViewer;
   onClose: () => void;
-  /** Saved: the panel closes and the list shows the text. */
-  onDone: (text: string) => void;
+  /** Saved: the panel stays open and the page shows the text too. */
+  onSaved: (text: string) => void;
 }
 
 /** One page of «Контент → Сторінки сайту» in the «Цех» side panel. */
-export function SitePageDrawer({ page, viewer, onClose, onDone }: Props) {
-  const editor = useSitePageEditor(page, onDone);
+export function SitePageDrawer({ page, viewer, onClose, onSaved }: Props) {
+  const editor = useSitePageEditor(page, onSaved);
   const readOnly = editor.values === null;
 
   return (
@@ -28,6 +28,7 @@ export function SitePageDrawer({ page, viewer, onClose, onDone }: Props) {
       paperWidth={760}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       submitLabel="Зберегти"
       editLabel={viewer.canEdit ? 'Редагувати' : null}
       onClose={onClose}

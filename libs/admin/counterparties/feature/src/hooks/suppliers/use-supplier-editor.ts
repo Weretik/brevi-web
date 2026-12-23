@@ -8,6 +8,7 @@ import {
   isKeepinCrmSupplier,
   validateSupplier,
 } from '@admin/counterparties/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -23,11 +24,12 @@ export function useSupplierEditor(
   initialMode: SupplierDialogMode,
   supplier: Supplier | null,
   nextId: number,
-  onSaved: () => void,
+  onSaved: (message: string) => void,
 ) {
   const [mode, setMode] = useState<SupplierDialogMode>(initialMode);
   const [draft, setDraft] = useState<SupplierDraft>(() => createSupplierDraft(supplier, nextId));
   const [errors, setErrors] = useState<SupplierFieldErrors>({});
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const [createSupplier, createState] = useCreateSupplierMutation();
   const [updateSupplier, updateState] = useUpdateSupplierMutation();
@@ -52,7 +54,10 @@ export function useSupplierEditor(
       if (mode === 'create') await createSupplier(draft).unwrap();
       else if (fromKeepinCrm) await updateBreviFields(draft).unwrap();
       else await updateSupplier(draft).unwrap();
-      onSaved();
+      const text = mode === 'create' ? 'Постачальника додано.' : 'Постачальника збережено.';
+      setMode('edit');
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти постачальника.'));
@@ -64,6 +69,7 @@ export function useSupplierEditor(
     draft,
     errors,
     message,
+    notice,
     saving,
     change,
     save,

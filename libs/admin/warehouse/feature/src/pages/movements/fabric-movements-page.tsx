@@ -29,11 +29,11 @@ export function FabricMovementsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const movements = useGetFabricMovementsQuery(query);
   const stock = useGetFabricStockQuery();
-  const saved = (text: string) => {
+  // Cancelling removes the record, so its panel closes; every other save leaves the panel open.
+  const cancelling = useMovementCancel((text) => {
     setMessage(text);
     setPanel(null);
-  };
-  const cancelling = useMovementCancel(saved);
+  });
   const exporter = useMovementsExport(setMessage);
   const rights = usePageRights();
   const canMoveStock = Boolean(
@@ -94,10 +94,10 @@ export function FabricMovementsPage() {
       )}
       <FabricMovementPanels
         panel={panel}
+        rows={movements.data?.rows ?? []}
         fabrics={stock.data?.fabrics ?? null}
         canChange={canChange}
         onPanel={setPanel}
-        onSaved={saved}
         onMessage={setMessage}
         onCancel={cancelling.request}
       />

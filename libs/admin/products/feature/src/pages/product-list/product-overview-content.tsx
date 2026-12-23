@@ -128,10 +128,7 @@ export function ProductOverviewContent({ type, tabs }: Props) {
           sectionNames={sectionNames}
           showPrices
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Товар збережено.');
-          }}
+          onSaved={() => setActionMessage('Товар збережено.')}
         />
       )}
       <ProductOverviewDeleteDialog

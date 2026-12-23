@@ -11,8 +11,11 @@ import {
   toggleStage,
   validateShipment,
 } from '@admin/production/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
+
+import { latestOrder } from '../order-editor/latest-order';
 
 import type {
   ProductionItem,
@@ -29,11 +32,17 @@ interface Shipping {
   confirm: boolean;
 }
 
-/** Етапи and «Відвантажити» of the items; the server answers with the whole card. */
+/**
+ * Етапи and «Відвантажити» of the items; the server answers with the whole card. After a shipment the
+ * panel stays open with the pieces left and an empty quantity, so a second press ships nothing.
+ */
 export function useProductionItemTracking(
-  order: ProductionOrder | null,
+  card: ProductionOrder | null,
   onMessage: (message: string) => void,
 ) {
+  const [answer, setAnswer] = useState<ProductionOrder | null>(null);
+  const order = latestOrder(card, answer);
+  const { notice, showNotice, clearNotice } = useSavedNotice();
   const [setStages, settingStages] = useSetProductionItemStagesMutation();
   const [createShipment, creating] = useCreateProductionShipmentMutation();
   const [confirmShipment, confirming] = useConfirmProductionShipmentMutation();
@@ -64,6 +73,7 @@ export function useProductionItemTracking(
     });
     setErrors({});
     setMessage(null);
+    clearNotice();
   }
 
   async function ship() {
@@ -75,13 +85,22 @@ export function useProductionItemTracking(
     setMessage(null);
     try {
       const send = shipping.confirm ? confirmShipment : createShipment;
-      await send({
+      const saved = await send({
         id: order.id,
         itemId: shipping.item.id,
         body: shipmentBody(shipping.values, order.version),
       }).unwrap();
-      setShipping(null);
-      onMessage(shipping.confirm ? 'Кількість відвантаження вказано.' : 'Відвантаження записано.');
+      setAnswer(saved);
+      setShipping({
+        item: saved.items.find((x) => x.id === shipping.item.id) ?? shipping.item,
+        values: { ...createShipmentFormValues(0, todayIso()), quantity: '' },
+        confirm: false,
+      });
+      const text = shipping.confirm
+        ? 'Кількість відвантаження вказано.'
+        : 'Відвантаження записано.';
+      showNotice(text);
+      onMessage(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося записати відвантаження.'));
     }
@@ -103,6 +122,7 @@ export function useProductionItemTracking(
     shipping,
     errors,
     message,
+    notice,
     saving: creating.isLoading || confirming.isLoading,
     toggle,
     openShipping,

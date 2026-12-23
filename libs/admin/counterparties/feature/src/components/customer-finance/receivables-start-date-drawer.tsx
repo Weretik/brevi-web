@@ -9,7 +9,7 @@ import { useReceivablesStartDate } from '../../hooks/customer-card/use-receivabl
  * payments before it leave «Взаєморозрахунки»; old debts are typed as «Початковий борг».
  */
 export function ReceivablesStartDateDrawer({ onClose }: { onClose: () => void }) {
-  const editor = useReceivablesStartDate(onClose);
+  const editor = useReceivablesStartDate();
   const { policy } = editor;
   return (
     <ReferenceEditorDrawer
@@ -21,6 +21,7 @@ export function ReceivablesStartDateDrawer({ onClose }: { onClose: () => void })
       readOnly={false}
       saving={editor.saving}
       saveDisabled={!editor.changed}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={editor.submit}

@@ -16,7 +16,7 @@ import type { DealDetail } from '@admin/deals/model';
 interface Props {
   target: DealDrawerTarget;
   onClose: () => void;
-  /** A new deal was saved: the page opens it. */
+  /** A new deal was saved: the caller shows it in this panel (`justCreated`). */
   onCreated: (deal: DealDetail) => void;
 }
 
@@ -52,6 +52,7 @@ export function DealDrawer({ target, onClose, onCreated }: Props) {
       paperWidth={760}
       readOnly={!editor.editing}
       saving={editor.saving}
+      notice={editor.notice}
       submitLabel={editor.creating ? 'Створити угоду' : 'Зберегти'}
       editLabel={deal && canEdit ? 'Редагувати' : null}
       readActions={

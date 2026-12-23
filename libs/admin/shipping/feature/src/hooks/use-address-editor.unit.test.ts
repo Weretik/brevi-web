@@ -72,7 +72,21 @@ describe('useAddressEditor', () => {
 
     const [first, second] = api.create.mock.calls.map(([arg]) => arg as { requestId: string });
     expect(second.requestId).toBe(first.requestId);
-    expect(done).toHaveBeenCalledTimes(1);
+    expect(result.current.notice?.text).toBe('Адресу збережено.');
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('changes the address it has just added instead of adding it twice', async () => {
+    api.create.mockResolvedValue(address);
+    api.update.mockResolvedValue(address);
+    const { result } = renderHook(() => useAddressEditor('c-1', null, vi.fn()));
+
+    act(() => result.current.change(filled));
+    await act(() => result.current.save());
+    await act(() => result.current.save());
+
+    expect(api.create).toHaveBeenCalledTimes(1);
+    expect(api.update).toHaveBeenCalledWith(expect.objectContaining({ id: 'a-2' }));
   });
 
   it('opens an existing address read-only and saves a change without a request id', async () => {

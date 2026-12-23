@@ -1,6 +1,6 @@
 import { useCreateQuoteIntroTemplateMutation } from '@admin/quotes/data-access';
 import { quoteIntroTemplateNameError, quoteIntroTemplateNameMax } from '@admin/quotes/model';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, TextField } from '@mui/material';
 import { useState } from 'react';
 
@@ -16,6 +16,7 @@ interface Props {
 export function QuoteIntroTemplateSaveDrawer({ draft, onClose, onSaved }: Props) {
   const [name, setName] = useState('');
   const [touched, setTouched] = useState(false);
+  const { notice, showNotice } = useSavedNotice();
   const [error, setError] = useState<string | null>(null);
   const [create, creating] = useCreateQuoteIntroTemplateMutation();
   const nameError = touched ? quoteIntroTemplateNameError(name) : null;
@@ -29,6 +30,7 @@ export function QuoteIntroTemplateSaveDrawer({ draft, onClose, onSaved }: Props)
       paperWidth={440}
       readOnly={false}
       saving={creating.isLoading}
+      notice={notice}
       submitLabel="Зберегти шаблон"
       onClose={onClose}
       onEdit={() => undefined}
@@ -38,6 +40,10 @@ export function QuoteIntroTemplateSaveDrawer({ draft, onClose, onSaved }: Props)
         if (quoteIntroTemplateNameError(name)) return;
         try {
           const saved = await create({ name, draft }).unwrap();
+          // Empty again: the same press must not save a second template.
+          setName('');
+          setTouched(false);
+          showNotice(`Шаблон «${saved.name}» збережено.`);
           onSaved(saved.name);
         } catch (cause) {
           setError((cause as { message?: string }).message ?? 'Не вдалося зберегти шаблон.');

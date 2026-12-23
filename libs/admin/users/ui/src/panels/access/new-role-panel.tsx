@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { roleTitleMaxLength, validateRoleTitle } from '@admin/users/model';
 import { Alert, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ interface NewRolePanelProps {
   /** Server error to show above the form. */
   error: string | null;
   onClose: () => void;
-  /** Resolves true when the role was created and the panel may close. */
+  /** Resolves true when the role was created; the panel empties for the next one and stays open. */
   onSubmit: (title: string) => Promise<boolean>;
 }
 
@@ -21,9 +22,12 @@ export function NewRolePanel({ error, onClose, onSubmit, open, submitting }: New
   const [title, setTitle] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
 
+  const { notice, showNotice, clearNotice } = useSavedNotice();
+
   const handleClose = () => {
     setTitle('');
     setFieldError(null);
+    clearNotice();
     onClose();
   };
 
@@ -33,11 +37,15 @@ export function NewRolePanel({ error, onClose, onSubmit, open, submitting }: New
     setFieldError(validation);
     if (validation) return;
 
-    if (await onSubmit(title)) handleClose();
+    if (await onSubmit(title)) {
+      setTitle('');
+      showNotice(`Роль «${title.trim()}» створено. Закрийте панель і позначте, що вона бачить.`);
+    }
   };
 
   return (
     <StaffSidePanel
+      notice={notice}
       description="Нова роль спочатку нічого не бачить. Потім позначте права або скопіюйте їх з іншої ролі."
       onClose={handleClose}
       onSubmit={(event) => void handleSubmit(event)}

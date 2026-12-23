@@ -5,6 +5,7 @@ import {
   createBankLineFormValues,
   validateBankLine,
 } from '@admin/accounting/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -31,6 +32,7 @@ export function useBankLineEditor(
   const [values, setValues] = useState(() => createBankLineFormValues(line));
   const [errors, setErrors] = useState<BankLineFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice: savedNotice, showNotice } = useSavedNotice();
   const [update, updateState] = useUpdateBankStatementLineMutation();
   const legalEntities = useFinanceLegalEntities(values, line);
 
@@ -64,8 +66,11 @@ export function useBankLineEditor(
     setMessage(null);
     try {
       const body = bankLineBody(legalEntities.withEntity(values), line);
-      await update({ statementId, lineId: line.id, body }).unwrap();
-      onSaved(`Рядок ${line.rowNumber} збережено.`);
+      const saved = await update({ statementId, lineId: line.id, body }).unwrap();
+      const text = `Рядок ${line.rowNumber} збережено.`;
+      setValues(createBankLineFormValues(saved));
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors as BankLineFieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти рядок.'));
@@ -77,6 +82,7 @@ export function useBankLineEditor(
     errors,
     legalEntities: legalEntities.options,
     message,
+    savedNotice,
     saving: updateState.isLoading,
     change,
     save,

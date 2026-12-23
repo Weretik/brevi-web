@@ -299,7 +299,11 @@ describe('FabricMovementsPage', () => {
       movementId: 1,
       body: { expectedRevision: 1, meters: 18, fabricId: null, color: null },
     });
-    expect(await screen.findByText('Правку збережено. Залишки перераховано.')).toBeTruthy();
+    expect(
+      await within(screen.getByRole('dialog')).findByText(
+        'Правку збережено. Залишки перераховано.',
+      ),
+    ).toBeTruthy();
   });
 
   it('takes a movement out of the account with a reason by default', async () => {

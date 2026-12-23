@@ -142,7 +142,7 @@ describe('AiSettingsPage', () => {
         expect.objectContaining({ fastInputPrice: 0.2, enabled: true, version: 3 }),
       ),
     );
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await within(panel).findByRole('status')).toHaveTextContent('Моделі й ціни збережено.');
   });
 
   it('marks a reached limit as the reason', () => {

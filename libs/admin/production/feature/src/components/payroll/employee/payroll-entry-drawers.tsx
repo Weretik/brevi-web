@@ -29,6 +29,7 @@ export function PayrollPaymentDrawer({ month, monthLabel, people, onClose, onSav
       readOnly={false}
       editLabel={null}
       saving={editor.saving}
+      notice={editor.notice}
       submitLabel="Зберегти"
       onClose={onClose}
       onEdit={() => undefined}
@@ -61,6 +62,7 @@ export function PayrollAdjustmentDrawer({ month, monthLabel, people, onClose, on
       readOnly={false}
       editLabel={null}
       saving={editor.saving}
+      notice={editor.notice}
       submitLabel="Зберегти"
       onClose={onClose}
       onEdit={() => undefined}

@@ -109,7 +109,7 @@ describe('CustomerShipments', () => {
 
   it('adds a waybill to the default address with a request id', async () => {
     fixture.addresses = [branch];
-    fixture.createShipment.mockReturnValue({ unwrap: () => Promise.resolve({}) });
+    fixture.createShipment.mockReturnValue({ unwrap: () => Promise.resolve(shipment) });
     render(<CustomerShipments customerPublicId="c-1" />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Додати ТТН' }));

@@ -15,7 +15,7 @@ export function MediaFolderDrawer({ editor }: Props) {
   return (
     <ReferenceEditorDrawer
       titleId="media-folder-drawer-title"
-      title={mode.kind === 'create' ? 'Нова папка' : `Папка «${mode.node.folder.name}»`}
+      title={mode.kind === 'create' ? 'Нова папка' : `Папка «${mode.folder.name}»`}
       description={
         creating
           ? 'Папки лише впорядковують фото, файли на CDN не переїжджають.'
@@ -25,6 +25,7 @@ export function MediaFolderDrawer({ editor }: Props) {
       paperWidth={440}
       readOnly={false}
       saving={editor.saving}
+      notice={editor.notice}
       saveDisabled={Boolean(editor.parentError)}
       onClose={editor.close}
       onEdit={() => undefined}

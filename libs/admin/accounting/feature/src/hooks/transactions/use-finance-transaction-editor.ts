@@ -11,6 +11,7 @@ import {
   nextFinanceTransactionFormValues,
   validateFinanceTransaction,
 } from '@admin/accounting/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -52,12 +53,14 @@ export const canEditTransaction = (transaction: FinanceTransaction) =>
 export function useFinanceTransactionEditor(options: Options) {
   const { scope, cutoverDate, categories, onSaved } = options;
   const [mode, setMode] = useState(options.mode);
-  const transaction = options.transaction;
+  // The server's answer to a save carries the next version; a new operation becomes an edit of itself.
+  const [transaction, setTransaction] = useState(options.transaction);
   const [values, setValues] = useState(() =>
     createFinanceTransactionFormValues(options.transaction, options.type, options.date),
   );
   const [errors, setErrors] = useState<FinanceTransactionFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice: savedNotice, showNotice } = useSavedNotice();
   const [notice, setNotice] = useState<string | null>(null);
   const [addNext, setAddNext] = useState(false);
   const [create, createState] = useCreateFinanceTransactionMutation();
@@ -130,7 +133,12 @@ export function useFinanceTransactionEditor(options: Options) {
         );
         return;
       }
-      onSaved(transaction ? 'Операцію збережено.' : 'Операцію додано.');
+      const text = transaction ? 'Операцію збережено.' : 'Операцію додано.';
+      setTransaction(saved);
+      setValues(createFinanceTransactionFormValues(saved, saved.type, saved.date));
+      setMode('edit');
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти операцію.'));
@@ -144,6 +152,7 @@ export function useFinanceTransactionEditor(options: Options) {
     errors,
     legalEntities: legalEntities.options,
     message,
+    savedNotice,
     notice,
     saving,
     addNext,

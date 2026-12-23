@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -402,13 +402,22 @@ describe('ProductionOrderPage', () => {
       target: { value: '11' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
-    expect(await screen.findByText('Зміни збережено.', {}, { timeout: 3000 })).toBeTruthy();
+    expect(
+      await within(screen.getByRole('dialog')).findByText(
+        'Зміни збережено.',
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeTruthy();
     expect(api.update.mock.calls[0][0]).toMatchObject({
       id: 5,
       body: { version: 2, items: [{ id: 3, sewingRate: null, details: { quantity: 11 } }] },
     });
 
+    // The editor first, then the item panel under it.
+    fireEvent.click(screen.getByRole('button', { name: 'Закрити панель' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Закрити панель' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     openMore();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Історія змін' }));
     expect(await screen.findByText('Куртка: Кількість')).toBeTruthy();
@@ -433,7 +442,13 @@ describe('ProductionOrderPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Відвантажити позицію 1/ }));
     expect(await screen.findByDisplayValue('6', {}, { timeout: 3000 })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
-    expect(await screen.findByText('Відвантаження записано.', {}, { timeout: 3000 })).toBeTruthy();
+    expect(
+      await within(screen.getByRole('dialog')).findByText(
+        'Відвантаження записано.',
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeTruthy();
     expect(api.ship.mock.calls[0][0]).toMatchObject({
       id: 5,
       itemId: 3,
@@ -454,7 +469,11 @@ describe('ProductionOrderPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Вказати кількість позицію 1/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(
-      await screen.findByText('Кількість відвантаження вказано.', {}, { timeout: 3000 }),
+      await within(screen.getByRole('dialog')).findByText(
+        'Кількість відвантаження вказано.',
+        {},
+        { timeout: 3000 },
+      ),
     ).toBeTruthy();
     expect(api.confirm.mock.calls[0][0]).toMatchObject({ id: 5, itemId: 3, body: { version: 2 } });
     expect(api.ship).not.toHaveBeenCalled();

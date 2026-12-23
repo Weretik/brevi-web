@@ -13,9 +13,9 @@ import {
 } from '@admin/warehouse/model';
 import { FabricReceiptForm } from '@admin/warehouse/ui';
 import { Alert, LinearProgress, Stack } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { operationMessage, useStockOperation } from '../../hooks/operations/use-stock-operation';
+import { useStockOperation } from '../../hooks/operations/use-stock-operation';
 
 import type { FabricReceiptPreset } from '@admin/warehouse/model';
 
@@ -30,16 +30,14 @@ interface Props {
 export function FabricReceiptDrawer({ preset, onClose, onSaved }: Props) {
   const choices = useGetFabricStockChoicesQuery();
   const [receive] = useReceiveFabricMutation();
-  const [saved, setSaved] = useState<string | null>(null);
   const form = useStockOperation({
     initial: () => createFabricReceiptValues(kyivToday()),
     validate: validateFabricReceipt,
     body: fabricReceiptBody,
     send: (body) => receive(body).unwrap(),
     fallback: 'Не вдалося записати прихід.',
-    onSaved: (result, values) => {
-      const text = operationMessage(result, 'Прихід записано. Залишок оновлено.');
-      setSaved(text);
+    savedText: 'Прихід записано. Залишок оновлено.',
+    onSaved: (text, values) => {
       onSaved(text);
       form.reset(nextFabricReceiptValues(values));
     },
@@ -61,18 +59,15 @@ export function FabricReceiptDrawer({ preset, onClose, onSaved }: Props) {
       readOnly={false}
       editLabel={null}
       saving={form.saving}
+      notice={form.notice}
       submitLabel="Записати прихід"
       onClose={onClose}
       onEdit={() => undefined}
-      onSubmit={() => {
-        setSaved(null);
-        void form.save();
-      }}
+      onSubmit={() => void form.save()}
     >
       <Stack sx={{ gap: 2 }}>
         {choices.isFetching && <LinearProgress />}
         {choices.error && <Alert severity="error">Не вдалося завантажити тканини й кольори.</Alert>}
-        {saved && <Alert severity="success">{saved}</Alert>}
         {form.message && <Alert severity="error">{form.message}</Alert>}
         {choices.data && (
           <FabricReceiptForm
@@ -80,10 +75,7 @@ export function FabricReceiptDrawer({ preset, onClose, onSaved }: Props) {
             errors={form.errors}
             choices={choices.data}
             disabled={form.saving}
-            onChange={(values) => {
-              setSaved(null);
-              form.change(values);
-            }}
+            onChange={form.change}
           />
         )}
       </Stack>

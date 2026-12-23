@@ -14,8 +14,8 @@ export function sewingCardToDraft(card: SewingArticleSummary): SewingComposition
     version: card.version,
     modelMaterials: [...card.materials]
       .sort((left, right) => left.sortOrder - right.sortOrder || left.id - right.id)
-      .map((line) => ({
-        clientId: sewingMaterialKey(line.id),
+      .map((line, index) => ({
+        clientId: sewingMaterialKey(index),
         kind: line.kind,
         referenceId: line.referenceId,
         costCode: line.costCode,
@@ -26,8 +26,8 @@ export function sewingCardToDraft(card: SewingArticleSummary): SewingComposition
       })),
     operations: [...card.operations]
       .sort((left, right) => left.sortOrder - right.sortOrder || left.id - right.id)
-      .map((line) => ({
-        clientId: sewingOperationKey(line.id),
+      .map((line, index) => ({
+        clientId: sewingOperationKey(index),
         operationId: line.operationId,
         quantity: line.quantity,
         manualMinutes: line.manualMinutes,

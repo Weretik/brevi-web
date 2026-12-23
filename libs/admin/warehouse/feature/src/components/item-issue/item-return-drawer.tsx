@@ -25,6 +25,7 @@ export function ItemReturnDrawer({ card, onClose, onSaved }: Props) {
       readOnly={false}
       editLabel={null}
       saving={flow.saving}
+      notice={flow.notice}
       submitLabel="Повернути"
       onClose={onClose}
       onEdit={() => undefined}

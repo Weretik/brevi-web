@@ -1,6 +1,6 @@
 import { EmbroideryAddToQuoteForm } from '@admin/embroidery/ui';
 import { useAddQuoteEmbroideryMutation } from '@admin/quotes/data-access';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, Stack } from '@mui/material';
 import { useState } from 'react';
 
@@ -20,6 +20,7 @@ export function EmbroideryAddToQuoteDrawer({ summary, onClose, onAdded }: Props)
   const [values, setValues] = useState<EmbroideryAddToQuoteValues>({ quote: null });
   const [tried, setTried] = useState(false);
   const quotes = useEmbroideryQuotes();
+  const { notice, showNotice } = useSavedNotice();
   const [add, state] = useAddQuoteEmbroideryMutation();
 
   const submit = async () => {
@@ -29,8 +30,12 @@ export function EmbroideryAddToQuoteDrawer({ summary, onClose, onAdded }: Props)
       id: values.quote.id,
       calculationId: summary.id,
     });
-    if ('data' in result && result.data)
-      onAdded({ id: result.data.id, number: result.data.number });
+    if (!('data' in result && result.data)) return;
+    // Empty again: the same press must not add the row twice.
+    setValues({ quote: null });
+    setTried(false);
+    showNotice(`Вишивку додано в ${result.data.number}.`);
+    onAdded({ id: result.data.id, number: result.data.number });
   };
 
   return (
@@ -42,6 +47,7 @@ export function EmbroideryAddToQuoteDrawer({ summary, onClose, onAdded }: Props)
       paperWidth={440}
       readOnly={false}
       saving={state.isLoading}
+      notice={notice}
       submitLabel="Додати"
       onClose={onClose}
       onEdit={() => undefined}

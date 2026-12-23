@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { validateStaffEmail } from '@admin/users/model';
 import { Alert, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
@@ -33,6 +34,8 @@ export function ChangeEmailPanel({
   const [currentPassword, setCurrentPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; currentPassword?: string }>({});
 
+  const { notice, showNotice, clearNotice } = useSavedNotice();
+
   const reset = () => {
     setEmail('');
     setCurrentPassword('');
@@ -54,15 +57,17 @@ export function ChangeEmailPanel({
 
     if (await onSubmit({ email: email.trim(), currentPassword })) {
       reset();
-      onClose();
+      showNotice('Email змінено.');
     }
   };
 
   return (
     <StaffSidePanel
+      notice={notice}
       description={`Зараз: ${currentEmail}. На інших пристроях потрібно буде увійти знову.`}
       onClose={() => {
         reset();
+        clearNotice();
         onClose();
       }}
       onSubmit={(event) => void handleSubmit(event)}

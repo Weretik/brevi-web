@@ -35,7 +35,7 @@ export function ProductionOrderPage() {
   const [message, setMessage] = useState<string | null>(null);
   const data = useProductionOrder(id, historyOpen);
   const order = data.order;
-  const editor = useProductionOrderEditor(order, () => setMessage('Зміни збережено.'));
+  const editor = useProductionOrderEditor(order, setMessage);
   const actions = useProductionOrderActions(order, {
     onCopied: (copy) => {
       setHistoryOpen(false);

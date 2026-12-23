@@ -125,10 +125,7 @@ export function FinanceCategoriesPage() {
             setActive({ mode: 'create', category: null, parentId: parent.id })
           }
           onClose={() => setActive(null)}
-          onSaved={(message) => {
-            setActive(null);
-            setActionMessage(message);
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <FinanceDeleteDialog

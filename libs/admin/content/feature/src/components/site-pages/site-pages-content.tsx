@@ -53,14 +53,11 @@ export function SitePagesContent({ viewer }: { viewer: SitePagesViewer }) {
       </Paper>
       {opened && (
         <SitePageDrawer
-          key={`${opened.key}-${opened.revision}`}
+          key={opened.key}
           page={opened}
           viewer={viewer}
           onClose={() => setOpenedKey(null)}
-          onDone={(text) => {
-            setOpenedKey(null);
-            setNotice(text);
-          }}
+          onSaved={setNotice}
         />
       )}
     </Box>

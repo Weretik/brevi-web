@@ -55,6 +55,7 @@ export function SiteRequestDrawer({ panel }: { panel: SiteRequestPanel }) {
       paperWidth={520}
       readOnly
       saving={panel.busy}
+      notice={panel.notice}
       editLabel={primary ? siteRequestActionLabels[primary] : null}
       readActions={others.map(button)}
       onClose={panel.close}

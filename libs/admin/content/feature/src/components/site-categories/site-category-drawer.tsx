@@ -14,18 +14,21 @@ interface Props {
   rows: readonly SiteCategoryRow[];
   viewer: SiteCategoriesViewer;
   onClose: () => void;
-  /** The category was saved or deleted: the panel closes and the list shows the text. */
-  onDone: (text: string) => void;
+  /** Saved: the panel stays open and the list shows the text too. */
+  onSaved: (text: string) => void;
+  /** Deleted: the panel closes and the list shows the text. */
+  onDeleted: (text: string) => void;
 }
 
 /** A category of «Контент → Розділи» in the «Цех» side panel: view, then «Редагувати»; a new one opens as a form. */
-export function SiteCategoryDrawer({ target, rows, viewer, onClose, onDone }: Props) {
-  const editor = useSiteCategoryEditor(target, onDone);
+export function SiteCategoryDrawer({ target, rows, viewer, onClose, onSaved, onDeleted }: Props) {
+  const editor = useSiteCategoryEditor(target, onSaved, onDeleted);
   const readOnly = editor.mode === 'view';
-  const row = target.id === null ? null : (rows.find((item) => item.id === target.id) ?? null);
+  const id = editor.category?.category.id ?? target.id;
+  const row = id === null ? null : (rows.find((item) => item.id === id) ?? null);
   const name = row ? siteCategoryName(row) : 'Новий розділ';
   const hasChildren = row !== null && rows.some((item) => item.parentId === row.id);
-  const parents = rows.filter((item) => item.parentId === null && item.id !== target.id);
+  const parents = rows.filter((item) => item.parentId === null && item.id !== id);
   const parentId = editor.category?.category.parentId ?? row?.parentId ?? null;
   const parent = parentId === null ? null : (rows.find((item) => item.id === parentId) ?? null);
 
@@ -45,6 +48,7 @@ export function SiteCategoryDrawer({ target, rows, viewer, onClose, onDone }: Pr
         paperWidth={680}
         readOnly={readOnly}
         saving={editor.saving}
+        notice={editor.notice}
         submitLabel={editor.isNew ? 'Додати' : 'Зберегти'}
         editLabel={viewer.canEdit && editor.category ? 'Редагувати' : null}
         readActions={

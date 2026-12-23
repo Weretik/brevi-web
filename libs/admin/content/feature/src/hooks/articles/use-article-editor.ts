@@ -11,11 +11,12 @@ import {
   newArticleForm,
   validateArticle,
 } from '@admin/content/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useState } from 'react';
 
-import type { ArticleErrors, ArticleFormValues } from '@admin/content/model';
+import type { Article, ArticleErrors, ArticleFormValues } from '@admin/content/model';
 
 /** Today in the browser's time zone as `YYYY-MM-DD`. */
 function today(): string {
@@ -29,15 +30,22 @@ function today(): string {
  * «Редагувати» opens the form; a new one opens as the form at once. The save sends the revision the
  * user opened; a newer change by someone else comes back as an error to reopen.
  */
-export function useArticleEditor(id: number | null, onDone: (text: string) => void) {
-  const isNew = id === null;
+export function useArticleEditor(
+  id: number | null,
+  onSaved: (text: string) => void,
+  onDeleted: (text: string) => void,
+) {
+  // The server's answer to a save: it carries the next revision and turns a new article into an edit.
+  const [saved, setSaved] = useState<Article | null>(null);
+  const isNew = id === null && !saved;
   const query = useGetContentArticleQuery(id ?? skipToken);
-  const article = query.currentData ?? null;
+  const article = saved ?? query.currentData ?? null;
   const [values, setValues] = useState<ArticleFormValues | null>(() =>
     id === null ? newArticleForm(today()) : null,
   );
   const [errors, setErrors] = useState<ArticleErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice, showNotice } = useSavedNotice();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [save, saveState] = useSaveContentArticleMutation();
   const [remove, removeState] = useDeleteContentArticleMutation();
@@ -49,15 +57,17 @@ export function useArticleEditor(id: number | null, onDone: (text: string) => vo
     if (hasArticleErrors(found)) return;
     setMessage(null);
     try {
-      const saved = await save(articleInputOf(article, values)).unwrap();
-      const title = articleTitle(saved.article);
-      onDone(
-        isNew
-          ? `Статтю «${title}» додано.${saved.article.showOnSite ? '' : ' Вона прихована, доки не ввімкнете «На сайті».'}`
-          : saved.article.showOnSite
-            ? `Збережено: «${title}» показується на сайті.`
-            : `Збережено: «${title}».`,
-      );
+      const answer = await save(articleInputOf(article, values)).unwrap();
+      const title = articleTitle(answer.article);
+      setSaved(answer);
+      setValues(articleFormOf(answer));
+      const text = isNew
+        ? `Статтю «${title}» додано.${answer.article.showOnSite ? '' : ' Вона прихована, доки не ввімкнете «На сайті».'}`
+        : answer.article.showOnSite
+          ? `Збережено: «${title}» показується на сайті.`
+          : `Збережено: «${title}».`;
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти статтю.'));
     }
@@ -68,7 +78,7 @@ export function useArticleEditor(id: number | null, onDone: (text: string) => vo
     setMessage(null);
     try {
       await remove(article.article.id).unwrap();
-      onDone(`Статтю «${articleTitle(article.article)}» видалено.`);
+      onDeleted(`Статтю «${articleTitle(article.article)}» видалено.`);
     } catch (error) {
       setConfirmingDelete(false);
       setMessage(adminApiErrorMessage(error, 'Не вдалося видалити статтю.'));
@@ -93,6 +103,7 @@ export function useArticleEditor(id: number | null, onDone: (text: string) => vo
       if (hasArticleErrors(errors)) setErrors(validateArticle(next, isNew));
     },
     message,
+    notice,
     saving: saveState.isLoading,
     submit,
     confirmingDelete,

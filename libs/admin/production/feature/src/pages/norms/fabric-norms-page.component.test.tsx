@@ -174,7 +174,9 @@ describe('FabricNormsPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
 
-    expect(await screen.findByText('Норму MOD-030 збережено.')).toBeTruthy();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Норму MOD-030 збережено.'),
+    ).toBeTruthy();
     expect(api.save).toHaveBeenCalledWith({
       modelCode: 'MOD-030',
       norm: expect.objectContaining({ oneColor: 2.5, twoColorsMain: null }),

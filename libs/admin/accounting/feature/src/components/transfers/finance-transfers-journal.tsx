@@ -127,10 +127,7 @@ export function FinanceTransfersJournal({
           date={newDate}
           choices={choices}
           onClose={() => setActive(null)}
-          onSaved={(message) => {
-            setActive(null);
-            setActionMessage(message);
-          }}
+          onSaved={setActionMessage}
           onVoid={requestVoid}
         />
       )}

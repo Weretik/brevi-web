@@ -114,7 +114,8 @@ export function ArticlesContent({ viewer }: { viewer: ArticlesViewer }) {
           id={opened}
           viewer={viewer}
           onClose={() => setOpened(undefined)}
-          onDone={(text) => {
+          onSaved={(text) => setNotice({ text, ok: true })}
+          onDeleted={(text) => {
             setOpened(undefined);
             setNotice({ text, ok: true });
           }}

@@ -36,16 +36,11 @@ export function useProfileActions(
   // The change is already saved; a failed session refresh only delays the header update.
   const refreshHeader = () => onProfileChanged().catch(() => undefined);
 
-  const save = async (
-    run: () => Promise<unknown>,
-    message: string,
-    refresh = true,
-  ): Promise<boolean> => {
+  const save = async (run: () => Promise<unknown>, refresh = true): Promise<boolean> => {
     try {
       await run();
       setError(null);
       if (refresh) await refreshHeader();
-      onSuccess(message);
       return true;
     } catch (saveError) {
       setError(getProfileErrorMessage(saveError));
@@ -85,7 +80,9 @@ export function useProfileActions(
   };
 
   const confirmRemoveAvatar = async () => {
-    if (await save(() => removeAvatar().unwrap(), 'Фото видалено.')) setConfirmRemove(false);
+    if (!(await save(() => removeAvatar().unwrap()))) return;
+    setConfirmRemove(false);
+    onSuccess('Фото видалено.');
   };
 
   return {
@@ -99,12 +96,11 @@ export function useProfileActions(
     photoError,
     removing: removeState.isLoading,
     requestRemoveAvatar,
-    submitEmail: (change: OwnEmailChange) =>
-      save(() => changeEmail(change).unwrap(), 'Email змінено.'),
-    submitName: (fullName: string) => save(() => changeName(fullName).unwrap(), 'Імʼя змінено.'),
+    submitEmail: (change: OwnEmailChange) => save(() => changeEmail(change).unwrap()),
+    submitName: (fullName: string) => save(() => changeName(fullName).unwrap()),
     submitPassword: (change: OwnPasswordChange) =>
-      save(() => changePassword(change).unwrap(), 'Пароль змінено.', false),
-    submitPhone: (phone: string) => save(() => changePhone(phone).unwrap(), 'Телефон змінено.'),
+      save(() => changePassword(change).unwrap(), false),
+    submitPhone: (phone: string) => save(() => changePhone(phone).unwrap()),
     submitting:
       nameState.isLoading ||
       phoneState.isLoading ||

@@ -17,10 +17,10 @@ interface Props {
 const kinds = Object.keys(deliveryKindLabels) as DeliveryKind[];
 
 /** «Адреса доставки» of a client (SHP-001 R-01, R-02): a Nova Poshta branch, parcel locker or courier address. */
-export function AddressDrawer({ customerId, address, onClose }: Props) {
-  const editor = useAddressEditor(customerId, address, onClose);
+export function AddressDrawer({ customerId, address: opened, onClose }: Props) {
+  const editor = useAddressEditor(customerId, opened, onClose);
   const { canEdit, canDelete } = usePageRights();
-  const { values, errors } = editor;
+  const { address, values, errors } = editor;
   const readOnly = !editor.editing;
   const field = (name: keyof typeof values) => ({
     value: values[name],
@@ -40,6 +40,7 @@ export function AddressDrawer({ customerId, address, onClose }: Props) {
       paperWidth={480}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       readActions={
         address ? (
           <>

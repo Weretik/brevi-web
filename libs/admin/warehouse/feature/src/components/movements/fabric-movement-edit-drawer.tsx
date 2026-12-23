@@ -11,12 +11,14 @@ import {
 } from '@admin/warehouse/model';
 import { FabricMovementEditForm } from '@admin/warehouse/ui';
 import { Alert, LinearProgress, Stack } from '@mui/material';
+import { useState } from 'react';
 
-import { operationMessage, useStockOperation } from '../../hooks/operations/use-stock-operation';
+import { useStockOperation } from '../../hooks/operations/use-stock-operation';
 
 import type { FabricMovementRow, FabricStockFabric } from '@admin/warehouse/model';
 
 interface Props {
+  /** The live row: after a save it comes back with the next revision and the form follows it. */
   row: FabricMovementRow;
   /** Pairs the stock holds, for moving an issue. */
   fabrics: readonly FabricStockFabric[];
@@ -40,9 +42,14 @@ export function FabricMovementEditDrawer({ row, fabrics, onClose, onSaved }: Pro
       ),
     send: (body) => edit({ movementId: row.id, body }).unwrap(),
     fallback: 'Не вдалося зберегти правку.',
-    onSaved: (result) =>
-      onSaved(operationMessage(result, 'Правку збережено. Залишки перераховано.')),
+    savedText: 'Правку збережено. Залишки перераховано.',
+    onSaved,
   });
+  const [revision, setRevision] = useState(row.revision);
+  if (row.revision !== revision) {
+    setRevision(row.revision);
+    form.reset(createMovementEditValues(row));
+  }
   return (
     <ReferenceEditorDrawer
       titleId="fabric-movement-edit-title"
@@ -53,6 +60,7 @@ export function FabricMovementEditDrawer({ row, fabrics, onClose, onSaved }: Pro
       readOnly={false}
       editLabel={null}
       saving={form.saving}
+      notice={form.notice}
       submitLabel="Зберегти правку"
       onClose={onClose}
       onEdit={() => undefined}

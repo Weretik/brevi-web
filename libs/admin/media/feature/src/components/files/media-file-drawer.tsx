@@ -25,6 +25,7 @@ export function MediaFileDrawer({ editor, folderOptions, pathOf, onCopyUrl }: Pr
       paperWidth={480}
       readOnly={!draft}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={editor.close}
       onEdit={editor.edit}
       onSubmit={editor.submit}
