@@ -1,6 +1,6 @@
 import {
+  Box,
   Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
@@ -38,7 +38,7 @@ interface Props {
 
 /**
  * «Позиції» of an order: one row per item with its stage bar, due date (red when late, amber when due
- * soon), sewn pieces, fabric plan/fact and shipped pieces. A row shows its item under the table. On a phone the
+ * soon), sewn pieces, fabric plan/fact and shipped pieces. A row shows its item under the table. On a phone or a tablet the
  * rows are cards with the same figures.
  */
 export function ProductionItemsTable({
@@ -53,7 +53,8 @@ export function ProductionItemsTable({
 }: Props) {
   const late = new Set(overview.overdue.map((x) => x.item.id));
   const soon = new Set(overview.soon.map((x) => x.item.id));
-  const phone = useMediaQuery(useTheme().breakpoints.down('sm'));
+  // Below this width the columns do not fit, and the stage button would hide behind a sideways scroll.
+  const narrow = useMediaQuery(useTheme().breakpoints.down(1000));
   const rowProps = (item: ProductionItem) => ({
     item,
     selected: item.id === selectedId,
@@ -65,17 +66,30 @@ export function ProductionItemsTable({
     sewn: renderSewn?.(item),
     fabric: renderFabric?.(item),
   });
-  if (phone)
+  if (narrow)
     return (
-      <Stack role="list" aria-label="Позиції завдання" sx={{ gap: 1 }}>
+      <Box
+        role="list"
+        aria-label="Позиції завдання"
+        sx={{
+          display: 'grid',
+          gap: 1,
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
+        }}
+      >
         {items.map((item) => (
           <ProductionItemMobileCard key={item.id} {...rowProps(item)} />
         ))}
-      </Stack>
+      </Box>
     );
   return (
     <TableContainer component={Paper} variant="outlined">
-      <Table size="small" aria-label="Позиції завдання">
+      <Table
+        size="small"
+        aria-label="Позиції завдання"
+        // Narrower cells keep the stage button in sight on a laptop.
+        sx={{ '& th, & td': { px: { sm: 1, xl: 2 } } }}
+      >
         <TableHead>
           <TableRow>
             <TableCell>Позиція</TableCell>

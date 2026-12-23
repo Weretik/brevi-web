@@ -35,7 +35,7 @@ function Figure({
   );
 }
 
-/** A row of the items table on a phone: the same figures under each other instead of a sideways scroll. */
+/** A row of the items table on a narrow screen: the same figures under each other instead of a sideways scroll. */
 export function ProductionItemMobileCard({
   item,
   selected,
