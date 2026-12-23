@@ -1,3 +1,4 @@
+import { itemFabricPlan } from '@admin/production/model';
 import { ItemFabricCell } from '@admin/production/ui';
 import { useGetItemFabricQuery } from '@admin/warehouse/data-access';
 
@@ -15,5 +16,10 @@ export function ItemFabricRowCell({
   item: ProductionItem;
 }) {
   const { data } = useGetItemFabricQuery({ orderId: order.id, itemId: item.id, scope: 'orders' });
-  return <ItemFabricCell plan={item.plannedFabricMeters} fact={data ? data.issued : null} />;
+  return (
+    <ItemFabricCell
+      plan={itemFabricPlan(data?.plan, item.plannedFabricMeters)}
+      fact={data ? data.issued : null}
+    />
+  );
 }
