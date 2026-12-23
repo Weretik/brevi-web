@@ -2,6 +2,7 @@ import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { useIssueFabricToItemMutation } from '@admin/warehouse/data-access';
 import {
   createItemIssueValues,
+  createPlanTransferValues,
   hasItemIssueErrors,
   issueShortages,
   itemIssueBody,
@@ -20,14 +21,17 @@ import type {
 /**
  * «Фактична витрата»: rows checked on the form, then one package spent at once. The operation id is
  * kept while the values stay the same, so a lost answer is replayed by the server instead of
- * spending the fabric twice.
+ * spending the fabric twice. `fromPlan` starts with the rows of the plan not written off yet.
  */
 export function useItemIssue(
   card: ItemFabric,
   fabrics: readonly FabricStockFabric[],
   onSaved: (message: string) => void,
+  fromPlan = false,
 ) {
-  const [values, setValues] = useState(() => createItemIssueValues(card, fabrics, kyivToday()));
+  const [values, setValues] = useState(() =>
+    (fromPlan ? createPlanTransferValues : createItemIssueValues)(card, fabrics, kyivToday()),
+  );
   const [errors, setErrors] = useState<ItemIssueErrors>({ line: {} });
   const [message, setMessage] = useState<string | null>(null);
   const operationId = useRequestId();
