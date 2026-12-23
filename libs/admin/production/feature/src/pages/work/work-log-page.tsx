@@ -113,10 +113,7 @@ export function WorkLogPage({ useOrderActor }: Props) {
           choices={choices}
           item={null}
           onClose={() => setPanel(null)}
-          onSaved={(text) => {
-            setPanel(null);
-            setMessage(text);
-          }}
+          onSaved={setMessage}
         />
       )}
       {panel === 'import' && (

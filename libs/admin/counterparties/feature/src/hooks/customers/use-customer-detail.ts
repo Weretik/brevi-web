@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { customerError } from '../../errors/customer-error';
 import { useClientDirtyGuard } from '../navigation/use-client-dirty-guard';
 
-import type { CustomerContact, CustomerDraft } from '@admin/counterparties/model';
+import type { CustomerContact, CustomerDetail, CustomerDraft } from '@admin/counterparties/model';
 
 export function useCustomerDetail() {
   const { customerId = '' } = useParams();
@@ -37,20 +37,22 @@ export function useCustomerDetail() {
       setError(customerError(error));
     }
   }
-  /** Saves the edited client; true when the server accepted it. */
-  async function save(draft: CustomerDraft): Promise<boolean> {
-    if (!customer) return false;
-    const intent = { customerId, revision: customer.revision, draft };
+  /** Saves the edited client at the revision the panel shows; null when the server refused. */
+  async function save(draft: CustomerDraft, revision: number): Promise<CustomerDetail | null> {
+    const intent = { customerId, revision, draft };
     setError(null);
     setSaved(false);
     try {
-      await revise({ ...intent, requestId: requestId.forPayload(intent) }).unwrap();
+      const answer = await revise({
+        ...intent,
+        requestId: requestId.forPayload(intent),
+      }).unwrap();
       setDirty(false);
       setSaved(true);
-      return true;
+      return answer;
     } catch (error) {
       setError(customerError(error));
-      return false;
+      return null;
     }
   }
   const pending = state.isLoading || query.isFetching;

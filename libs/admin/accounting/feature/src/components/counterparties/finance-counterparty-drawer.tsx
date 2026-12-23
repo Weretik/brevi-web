@@ -22,6 +22,7 @@ interface Props {
   categories: FinanceCategory[];
   onClose: () => void;
   onSaved: (message: string) => void;
+  onMerged: (message: string) => void;
 }
 
 const titles: Record<FinanceCounterpartyEditorMode, string> = {
@@ -36,9 +37,10 @@ export function FinanceCounterpartyDrawer({
   categories,
   onClose,
   onSaved,
+  onMerged,
 }: Props) {
   const { canEdit } = usePageRights();
-  const editor = useFinanceCounterpartyEditor(mode, counterparty, categories, onSaved);
+  const editor = useFinanceCounterpartyEditor(mode, counterparty, categories, onSaved, onMerged);
   const current = editor.counterparty;
   const readOnly = editor.mode === 'view';
   const keep = current?.defaultCategoryId ?? '';
@@ -64,6 +66,7 @@ export function FinanceCounterpartyDrawer({
       paperWidth={600}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.savedNotice}
       editLabel={editable || !current ? 'Редагувати' : null}
       onClose={onClose}
       onEdit={editor.enableEditing}

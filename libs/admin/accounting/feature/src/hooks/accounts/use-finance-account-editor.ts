@@ -13,6 +13,7 @@ import {
   validateFinanceAccount,
   validateFinanceCutover,
 } from '@admin/accounting/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -46,6 +47,7 @@ export function useFinanceAccountEditor(
   );
   const [cutoverError, setCutoverError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const { notice: savedNotice, showNotice } = useSavedNotice();
   const [create, createState] = useCreateFinanceAccountMutation();
   const [update, updateState] = useUpdateFinanceAccountMutation();
   const [setBalance, balanceState] = useSetFinanceAccountCutoverMutation();
@@ -80,6 +82,11 @@ export function useFinanceAccountEditor(
     }
   }
 
+  function said(text: string) {
+    showNotice(text);
+    onSaved(text);
+  }
+
   async function save() {
     if (saving || mode === 'view') return;
     if (mode === 'cutover') {
@@ -94,7 +101,10 @@ export function useFinanceAccountEditor(
           }).unwrap(),
         'Не вдалося підтвердити залишок.',
       );
-      if (saved) setMode('view');
+      if (saved) {
+        setMode('view');
+        said('Залишок підтверджено.');
+      }
       return;
     }
     const validation = validateFinanceAccount(values);
@@ -108,7 +118,9 @@ export function useFinanceAccountEditor(
           : create(body).unwrap(),
       'Не вдалося зберегти рахунок.',
     );
-    if (saved) onSaved(account ? 'Рахунок збережено.' : 'Рахунок додано.');
+    if (!saved) return;
+    setMode('edit');
+    said(account ? 'Рахунок збережено.' : 'Рахунок додано.');
   }
 
   async function clearCutover() {
@@ -121,7 +133,9 @@ export function useFinanceAccountEditor(
         }).unwrap(),
       'Не вдалося скасувати залишок.',
     );
-    if (saved) setCutover({ balance: '' });
+    if (!saved) return;
+    setCutover({ balance: '' });
+    said('Підтвердження залишку скасовано.');
   }
 
   async function toggleActive() {
@@ -131,7 +145,7 @@ export function useFinanceAccountEditor(
         setActive({ id: account.id, active: !account.active, version: account.version }).unwrap(),
       account.active ? 'Не вдалося архівувати рахунок.' : 'Не вдалося відновити рахунок.',
     );
-    if (saved) onSaved(saved.active ? 'Рахунок відновлено.' : 'Рахунок перенесено в архів.');
+    if (saved) said(saved.active ? 'Рахунок відновлено.' : 'Рахунок перенесено в архів.');
   }
 
   return {
@@ -142,6 +156,7 @@ export function useFinanceAccountEditor(
     cutover,
     cutoverError,
     message,
+    savedNotice,
     saving,
     history: {
       entries: history.data ?? [],

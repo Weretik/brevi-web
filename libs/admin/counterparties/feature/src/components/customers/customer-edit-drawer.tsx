@@ -1,11 +1,11 @@
 import { useGetCustomerResponsiblesQuery } from '@admin/counterparties/data-access';
-import { customerDraft, customerErrors } from '@admin/counterparties/model';
 import { CustomerFields } from '@admin/counterparties/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Button, Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { DuplicateCandidates } from './duplicate-candidates';
+import { useCustomerEdit } from '../../hooks/customers/use-customer-edit';
 
 import type { CustomerDetail, CustomerDraft } from '@admin/counterparties/model';
 
@@ -14,28 +14,23 @@ interface Props {
   saving: boolean;
   error: string | null;
   onDirty: (dirty: boolean) => void;
-  onSave: (draft: CustomerDraft) => Promise<boolean>;
+  onSave: (draft: CustomerDraft, revision: number) => Promise<CustomerDetail | null>;
   onClose: () => void;
 }
 
-/** «Редагувати» of a client card: the same side panel as adding a client (CARD-001). */
-export function CustomerEditDrawer({ customer, saving, error, onDirty, onSave, onClose }: Props) {
-  const [draft, setDraft] = useState(() => customerDraft(customer));
+/** «Редагувати» of a client card: the same side panel as adding a client (CARD-001). It stays open after a save. */
+export function CustomerEditDrawer({
+  customer: opened,
+  saving,
+  error,
+  onDirty,
+  onSave,
+  onClose,
+}: Props) {
+  const editor = useCustomerEdit({ opened, onDirty, onSave });
+  const { customer, draft } = editor;
   const responsibles = useGetCustomerResponsiblesQuery();
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [duplicates, setDuplicates] = useState('');
-  const dirty = JSON.stringify(draft) !== JSON.stringify(customerDraft(customer));
-  useEffect(() => {
-    onDirty(dirty);
-    return () => onDirty(false);
-  }, [dirty, onDirty]);
-
-  async function submit() {
-    const found = customerErrors(draft);
-    setErrors(found);
-    if (Object.keys(found).length) return;
-    if (await onSave(draft)) onClose();
-  }
 
   return (
     <ReferenceEditorDrawer
@@ -46,22 +41,23 @@ export function CustomerEditDrawer({ customer, saving, error, onDirty, onSave, o
       paperWidth={560}
       readOnly={false}
       saving={saving}
-      saveDisabled={!dirty}
+      saveDisabled={!editor.dirty}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={() => undefined}
-      onSubmit={submit}
+      onSubmit={editor.submit}
     >
       <Stack sx={{ gap: 2 }}>
         {error && <Alert severity="error">{error}</Alert>}
         <CustomerFields
           draft={draft}
-          errors={errors}
+          errors={editor.errors}
           disabled={saving || !customer.canEdit}
           showActive
           responsibles={responsibles.data ?? []}
           responsibleName={customer.responsibleName}
           showLegal={false}
-          onChange={setDraft}
+          onChange={editor.setDraft}
         />
         <Button
           sx={{ alignSelf: 'flex-start' }}

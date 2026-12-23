@@ -88,6 +88,7 @@ const card: ItemFabric = {
 describe('ItemIssueDrawer', () => {
   it('records the actual usage at once, on the day given, with no cut count', async () => {
     const onSaved = vi.fn();
+    api.issue.mockReturnValue(card);
     render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={onSaved} />);
 
     expect(screen.queryByLabelText(/Розкроєно виробів/)).toBeNull();

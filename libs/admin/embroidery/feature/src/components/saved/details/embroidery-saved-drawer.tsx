@@ -89,14 +89,11 @@ export function EmbroiderySavedDrawer({ id, canDelete, onClose, onRepeat }: Prop
         <EmbroideryAddToQuoteDrawer
           summary={saved.summary}
           onClose={() => setAdding(false)}
-          onAdded={(quote) => {
-            setAdding(false);
-            setAddedTo(quote);
-          }}
+          onAdded={setAddedTo}
         />
       )}
       <Snackbar
-        open={addedTo !== null}
+        open={addedTo !== null && !adding}
         autoHideDuration={8000}
         onClose={() => setAddedTo(null)}
         message={`Вишивку додано в ${addedTo?.number ?? 'КП'}.`}

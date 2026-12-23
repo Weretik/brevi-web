@@ -10,14 +10,14 @@ interface Props {
   customer: CustomerDetail;
   /** null for «Додати юрособу». */
   entity: LegalEntity | null;
-  /** The card has no entity yet: this one becomes the primary. */
-  first: boolean;
+  /** Every entity of the card; the first one becomes the primary. */
+  entities: readonly LegalEntity[];
   onClose: () => void;
 }
 
 /** «Юрособа» of a client in the side panel (CP-004): name, code, IBAN, address, «Основна». */
-export function LegalEntityDrawer({ customer, entity, first, onClose }: Props) {
-  const editor = useLegalEntityEditor(customer, entity, first, onClose);
+export function LegalEntityDrawer({ customer, entity, entities, onClose }: Props) {
+  const editor = useLegalEntityEditor(customer, entity, entities);
   return (
     <ReferenceEditorDrawer
       titleId="legal-entity-drawer-title"
@@ -31,7 +31,8 @@ export function LegalEntityDrawer({ customer, entity, first, onClose }: Props) {
       paperWidth={480}
       readOnly={false}
       saving={editor.saving}
-      saveDisabled={!editor.dirty}
+      saveDisabled={!editor.dirty || editor.settling}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={editor.save}
@@ -42,7 +43,7 @@ export function LegalEntityDrawer({ customer, entity, first, onClose }: Props) {
           draft={editor.draft}
           errors={editor.errors}
           disabled={editor.saving}
-          primaryLocked={first || !!entity?.isPrimary}
+          primaryLocked={editor.primaryLocked}
           onChange={editor.change}
         />
       </Stack>

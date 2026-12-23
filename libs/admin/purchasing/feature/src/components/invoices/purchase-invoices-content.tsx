@@ -122,7 +122,6 @@ export function PurchaseInvoicesContent() {
           onFix={setFixing}
           onClose={close}
           onSaved={(review) => {
-            close();
             setNotice({
               text: review.supplierName
                 ? `Збережено: постачальник «${review.supplierName}».`
@@ -137,10 +136,7 @@ export function PurchaseInvoicesContent() {
           key={fixing.id}
           link={fixing}
           onClose={() => setFixing(null)}
-          onSaved={(text) => {
-            setFixing(null);
-            setNotice({ text, ok: true });
-          }}
+          onSaved={(text) => setNotice({ text, ok: true })}
         />
       )}
     </Box>

@@ -76,7 +76,7 @@ export function SewingLabourTab({ model, writes, seamstressPerMinute }: Props) {
           operation={operation}
           operations={operations}
           readOnly={open.readOnly || !model.canManage}
-          saving={writes.busy}
+          saving={writes.busy || model.refreshing}
           error={writes.error}
           onEdit={() => operation && model.canManage && lines.edit(operation.clientId)}
           onClose={lines.close}

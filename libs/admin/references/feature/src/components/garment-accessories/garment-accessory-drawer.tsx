@@ -16,7 +16,7 @@ interface Props {
   accessory: GarmentAccessory | null;
   nextId: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<GarmentAccessoryEditorMode, string> = {
@@ -49,6 +49,7 @@ export function GarmentAccessoryDrawer({
       paperWidth={600}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       saveDisabled={editor.suppliersLoading || Boolean(editor.supplierError)}
       onClose={onClose}
       onEdit={editor.enableEditing}

@@ -99,10 +99,7 @@ export function FabricNormsPage() {
           key={editing.modelCode}
           row={editing}
           onClose={() => setEditing(null)}
-          onSaved={() => {
-            setMessage(`Норму ${editing.modelCode} збережено.`);
-            setEditing(null);
-          }}
+          onSaved={setMessage}
         />
       )}
       {importing && (

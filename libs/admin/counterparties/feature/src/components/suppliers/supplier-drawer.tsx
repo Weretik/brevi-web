@@ -11,7 +11,8 @@ interface Props {
   supplier: Supplier | null;
   nextId: number;
   onClose: () => void;
-  onSaved: () => void;
+  /** The panel stays open; the page may show the same message. */
+  onSaved?: (message: string) => void;
   /** Accountant, Admin and Director: the viewed card gets the tab «Рахунки на закупку». */
   canSeePurchaseInvoices?: boolean;
   /** The «Бухгалтерія» right: the viewed card gets the tab «Фінанси». */
@@ -23,7 +24,7 @@ export function SupplierDrawer({
   supplier,
   nextId,
   onClose,
-  onSaved,
+  onSaved = () => undefined,
   canSeePurchaseInvoices = false,
   canSeeFinance = false,
 }: Props) {
@@ -34,6 +35,7 @@ export function SupplierDrawer({
       draft={editor.draft}
       errors={editor.errors}
       message={editor.message}
+      notice={editor.notice}
       saving={editor.saving}
       keepinCrmId={supplier?.keepinCrmId ?? null}
       invoices={

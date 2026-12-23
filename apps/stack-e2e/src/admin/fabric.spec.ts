@@ -11,7 +11,10 @@ test('a fabric is added in the reference side panel and appears in the list', as
   await panel.getByRole('spinbutton', { name: 'Ціна за 1 м, грн' }).fill('155');
   await panel.getByRole('button', { name: 'Зберегти' }).click();
 
-  await expect(page.getByRole('alert')).toContainText('Тканину збережено.');
+  // The panel stays open after a save; only the person closes it.
+  await expect(panel.getByRole('status')).toContainText('Тканину збережено.');
+  await panel.getByRole('button', { name: 'Закрити', exact: true }).click();
+  await expect(panel).toBeHidden();
   await page.getByRole('textbox', { name: 'Пошук тканин' }).fill('Тканина E2E');
   await expect(page.getByRole('row').filter({ hasText: 'Тканина E2E саржа' })).toContainText(
     '155,00',

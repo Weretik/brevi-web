@@ -7,6 +7,7 @@ import {
   validateWorkshopEmployee,
   workshopEmployeeBody,
 } from '@admin/production/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -20,11 +21,13 @@ export type ProductionEditorMode = 'create' | 'view' | 'edit';
 
 export function useWorkshopEmployeeEditor(
   initialMode: ProductionEditorMode,
-  employee: WorkshopEmployee | null,
-  onSaved: (employee: WorkshopEmployee) => void,
+  opened: WorkshopEmployee | null,
+  onSaved: (message: string) => void,
 ) {
   const [mode, setMode] = useState(initialMode);
-  const [values, setValues] = useState(() => createWorkshopEmployeeDraft(employee));
+  const [employee, setEmployee] = useState(opened);
+  const [values, setValues] = useState(() => createWorkshopEmployeeDraft(opened));
+  const { notice, showNotice } = useSavedNotice();
   const [errors, setErrors] = useState<WorkshopEmployeeErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [create, createState] = useCreateWorkshopEmployeeMutation();
@@ -47,7 +50,12 @@ export function useWorkshopEmployeeEditor(
       const saved = employee
         ? await update({ id: employee.id, draft }).unwrap()
         : await create(draft).unwrap();
-      onSaved(saved);
+      setEmployee(saved);
+      setValues(createWorkshopEmployeeDraft(saved));
+      setMode('edit');
+      const text = `${saved.fullName}: збережено.`;
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти працівника.'));
@@ -59,6 +67,7 @@ export function useWorkshopEmployeeEditor(
     values,
     errors,
     message,
+    notice,
     saving,
     change,
     save,

@@ -130,10 +130,7 @@ export function CustomersReferenceContent({ tabs }: Props) {
       {creating && (
         <CustomerCreateDrawer
           onClose={() => setCreating(false)}
-          onCreated={(customer) => {
-            setCreating(false);
-            setNotice({ text: `Клієнта «${customer.displayName}» створено.`, ok: true });
-          }}
+          onSaved={(text) => setNotice({ text, ok: true })}
         />
       )}
     </Box>

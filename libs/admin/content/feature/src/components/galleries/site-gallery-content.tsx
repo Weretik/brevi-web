@@ -105,11 +105,11 @@ export function SiteGalleryContent({ kind, viewer }: Props) {
       )}
       {editing && (
         <SiteGalleryItemDrawer
-          key={editing.index ?? 'new'}
           kind={kind}
           item={editing.item}
           isNew={editing.index === null}
-          saving={actions.saving}
+          // The next save sends the revision of the reloaded list.
+          saving={actions.saving || query.isFetching}
           takenIds={takenIds}
           onClose={() => setEditing(null)}
           onSubmit={async (item) => {
@@ -120,7 +120,8 @@ export function SiteGalleryContent({ kind, viewer }: Props) {
               next,
               'Збережено. Сайт покаже зміни протягом кількох хвилин.',
             );
-            if (!reason) setEditing(null);
+            // The panel stays open; a new picture is now the last one of the list, so it is edited, not added again.
+            if (!reason) setEditing({ index: at ?? items.length, item });
             return reason;
           }}
         />

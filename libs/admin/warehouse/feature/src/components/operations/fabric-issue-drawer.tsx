@@ -11,7 +11,7 @@ import {
 import { FabricIssueForm } from '@admin/warehouse/ui';
 import { Alert, Stack } from '@mui/material';
 
-import { operationMessage, useStockOperation } from '../../hooks/operations/use-stock-operation';
+import { useStockOperation } from '../../hooks/operations/use-stock-operation';
 
 import type { FabricStockFabric } from '@admin/warehouse/model';
 
@@ -35,7 +35,11 @@ export function FabricIssueDrawer({ fabrics, onClose, onSaved }: Props) {
     },
     send: (body) => issue(body).unwrap(),
     fallback: 'Не вдалося записати витрату.',
-    onSaved: (result) => onSaved(operationMessage(result, 'Витрату записано. Залишок оновлено.')),
+    savedText: 'Витрату записано. Залишок оновлено.',
+    onSaved: (text, values) => {
+      onSaved(text);
+      form.reset(createFabricIssueValues(values.operationDate));
+    },
   });
   const pair = pairOf(form.values);
   return (
@@ -48,6 +52,7 @@ export function FabricIssueDrawer({ fabrics, onClose, onSaved }: Props) {
       readOnly={false}
       editLabel={null}
       saving={form.saving}
+      notice={form.notice}
       submitLabel="Записати витрату"
       onClose={onClose}
       onEdit={() => undefined}

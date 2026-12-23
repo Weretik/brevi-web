@@ -12,6 +12,7 @@ import {
   emptyDealForm,
   validateDealForm,
 } from '@admin/deals/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -21,7 +22,7 @@ import type { DealCustomerOption, DealDetail, DealFormValues } from '@admin/deal
 
 /** What the drawer opens: a deal by id, or a new one (with the client of the card it came from). */
 export type DealDrawerTarget =
-  | { kind: 'deal'; id: string; title?: string }
+  | { kind: 'deal'; id: string; title?: string; justCreated?: boolean }
   | { kind: 'new'; customer?: DealCustomerOption | null };
 
 const failed = 'Не вдалося зберегти угоду. Спробуйте ще раз.';
@@ -35,6 +36,9 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
   const [editing, setEditing] = useState(creating);
   const [values, setValues] = useState<DealFormValues>(() =>
     emptyDealForm(creating ? (target.customer ?? null) : null),
+  );
+  const { notice, showNotice } = useSavedNotice(
+    target.kind === 'deal' && target.justCreated ? 'Угоду створено.' : undefined,
   );
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +72,7 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
       } else if (deal) {
         await editDeal({ id: deal.id, version: deal.version, input }).unwrap();
         setEditing(false);
+        showNotice('Угоду збережено.');
       }
     } catch (cause) {
       setError(adminApiErrorMessage(cause, failed));
@@ -86,6 +91,7 @@ export function useDealEditor(target: DealDrawerTarget, onCreated: (deal: DealDe
     values,
     errors: showErrors ? errors : {},
     error,
+    notice,
     saving: createState.isLoading || editState.isLoading,
     customerRequired,
     names: options.data ?? { responsibles: [], funnelNames: [], stageNames: [] },

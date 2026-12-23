@@ -90,10 +90,7 @@ export function WorkshopStaffPage() {
           mode={active.mode}
           employee={active.employee}
           onClose={() => setActive(null)}
-          onSaved={(employee) => {
-            setActive(null);
-            setMessage(`${employee.fullName}: збережено.`);
-          }}
+          onSaved={setMessage}
         />
       )}
       {importing && (

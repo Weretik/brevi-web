@@ -54,10 +54,7 @@ export function SeoSettingsContent({ viewer }: { viewer: SeoSettingsViewer }) {
         <SeoSettingsDrawer
           settings={settings}
           onClose={() => setEditing(false)}
-          onDone={(text) => {
-            setEditing(false);
-            setNotice(text);
-          }}
+          onSaved={setNotice}
         />
       )}
     </Box>

@@ -71,7 +71,7 @@ export function SewingVariantsTab({ model, writes }: Props) {
           variants={model.variants}
           version={model.version}
           readOnly={open.readOnly || !model.canManage}
-          saving={writes.busy}
+          saving={writes.busy || model.refreshing}
           error={writes.error}
           onEdit={() => variant && model.canManage && lines.edit(variant.id)}
           onClose={lines.close}

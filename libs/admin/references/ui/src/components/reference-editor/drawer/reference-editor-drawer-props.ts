@@ -1,3 +1,4 @@
+import type { SavedNotice } from './use-saved-notice';
 import type { PageAction } from '@admin/shared/ui';
 import type { ReactNode } from 'react';
 
@@ -8,6 +9,8 @@ interface DrawerFrame {
   paperWidth: number;
   /** Extra buttons of the read-only footer, between «Закрити» and the main button. */
   readActions?: ReactNode;
+  /** «Збережено» after a save: the panel stays open and shows it above the footer for a few seconds. */
+  notice?: SavedNotice | null;
   children: ReactNode;
   onClose: () => void;
 }

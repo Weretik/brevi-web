@@ -134,7 +134,8 @@ export function RedirectsContent({ viewer }: { viewer: RedirectsViewer }) {
           redirect={opened}
           viewer={viewer}
           onClose={() => setOpened(undefined)}
-          onDone={(text) => {
+          onSaved={setNotice}
+          onDeleted={(text) => {
             setOpened(undefined);
             setNotice(text);
           }}

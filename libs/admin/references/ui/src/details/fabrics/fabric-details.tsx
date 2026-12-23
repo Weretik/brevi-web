@@ -1,8 +1,8 @@
 import { formatIsoDate, formatUah } from '@admin/references/model';
 import { Stack } from '@mui/material';
 
-import { ReferenceDetailsList } from '../../components/reference-editor/reference-details-list';
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
+import { ReferenceDetailsList } from '../../components/reference-editor/content/reference-details-list';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
 import { ReferenceStatusPill } from '../../components/reference-list/reference-status-pill';
 
 import type { FabricFormValues } from '@admin/references/model';

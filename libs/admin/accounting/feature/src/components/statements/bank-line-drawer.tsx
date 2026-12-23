@@ -42,6 +42,7 @@ export function BankLineDrawer({ statementId, line, readOnly, onClose, onSaved }
       readOnly={readOnly}
       editLabel={null}
       saving={editor.saving}
+      notice={editor.savedNotice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={editor.save}

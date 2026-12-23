@@ -135,7 +135,9 @@ describe('operations page', () => {
     await user.click(screen.getByRole('switch', { name: 'Час вказується для кожного виробу' }));
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 
-    expect(await screen.findByText('Операцію збережено.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Операцію збережено.'),
+    ).toBeVisible();
     expect(bodies[0]).toMatchObject({
       garmentPartName: 'Рукав',
       code: 'OP-001',

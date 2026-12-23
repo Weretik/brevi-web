@@ -259,8 +259,8 @@ describe('«Бухгалтерія → Рахунки на закупку»', ()
       note: 'Березень',
       version: 0,
     });
-    expect(await screen.findByText('Збережено: постачальник «ФОП Бистров».')).toBeVisible();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText('Збережено: постачальник «ФОП Бистров».')).toBeInTheDocument();
+    expect(within(form).getByRole('status')).toHaveTextContent('Збережено.');
   });
 
   it('keeps the panel open with the reason when someone saved first', async () => {
@@ -410,6 +410,8 @@ describe('«Бухгалтерія → Рахунки на закупку»', ()
         items: [{ name: 'Реклама', quantity: '1', unit: null, price: '8000', sum: '8000' }],
       }),
     });
-    expect(await screen.findByText('Дані рахунку збережено.')).toBeVisible();
+    expect(
+      await within(screen.getByRole('dialog')).findByText('Дані рахунку збережено.'),
+    ).toBeVisible();
   });
 });

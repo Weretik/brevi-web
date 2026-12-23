@@ -7,6 +7,7 @@ import type {
   ProductionShipmentErrors,
   ProductionShipmentFormValues,
 } from '@admin/production/model';
+import type { SavedNotice } from '@admin/references/ui';
 
 interface Props {
   item: ProductionItem;
@@ -15,6 +16,7 @@ interface Props {
   confirm?: boolean;
   errors: ProductionShipmentErrors;
   message: string | null;
+  notice: SavedNotice | null;
   saving: boolean;
   onChange: (values: ProductionShipmentFormValues) => void;
   onClose: () => void;
@@ -28,6 +30,7 @@ export function ProductionShipmentDrawer({
   confirm = false,
   errors,
   message,
+  notice,
   saving,
   onChange,
   onClose,
@@ -42,6 +45,8 @@ export function ProductionShipmentDrawer({
       paperWidth={480}
       readOnly={false}
       saving={saving}
+      saveDisabled={item.quantity - item.shippedQuantity <= 0}
+      notice={notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={onSubmit}

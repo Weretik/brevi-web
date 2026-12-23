@@ -110,7 +110,7 @@ export function CustomerNames({ customer, canEdit }: Props) {
         <LegalEntityDrawer
           customer={customer}
           entity={panel.value}
-          first={!entities.length}
+          entities={entities}
           onClose={() => setPanel(null)}
         />
       )}
@@ -118,6 +118,7 @@ export function CustomerNames({ customer, canEdit }: Props) {
         <CustomerAliasDrawer
           customer={customer}
           alias={panel.value}
+          aliases={aliases}
           onClose={() => setPanel(null)}
         />
       )}

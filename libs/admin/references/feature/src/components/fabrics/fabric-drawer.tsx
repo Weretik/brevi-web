@@ -12,7 +12,7 @@ interface Props {
   fabric: Fabric | null;
   nextId: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<FabricEditorMode, string> = {
@@ -39,6 +39,7 @@ export function FabricDrawer({ mode: initialMode, fabric, nextId, onClose, onSav
       paperWidth={600}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       saveDisabled={editor.suppliersLoading || Boolean(editor.supplierError)}
       onClose={onClose}
       onEdit={editor.enableEditing}

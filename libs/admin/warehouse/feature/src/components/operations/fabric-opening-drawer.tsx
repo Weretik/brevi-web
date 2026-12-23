@@ -11,9 +11,8 @@ import {
 } from '@admin/warehouse/model';
 import { FabricOpeningForm } from '@admin/warehouse/ui';
 import { Alert, LinearProgress, Stack } from '@mui/material';
-import { useState } from 'react';
 
-import { operationMessage, useStockOperation } from '../../hooks/operations/use-stock-operation';
+import { useStockOperation } from '../../hooks/operations/use-stock-operation';
 
 interface Props {
   onClose: () => void;
@@ -27,16 +26,14 @@ interface Props {
 export function FabricOpeningDrawer({ onClose, onSaved }: Props) {
   const choices = useGetFabricStockChoicesQuery();
   const [open] = useOpenFabricStockMutation();
-  const [saved, setSaved] = useState<string | null>(null);
   const form = useStockOperation({
     initial: () => createFabricOpeningValues(kyivToday()),
     validate: validateFabricOpening,
     body: fabricOpeningBody,
     send: (body) => open(body).unwrap(),
     fallback: 'Не вдалося внести початковий залишок.',
-    onSaved: (result, values) => {
-      const text = operationMessage(result, 'Початковий залишок внесено.');
-      setSaved(text);
+    savedText: 'Початковий залишок внесено.',
+    onSaved: (text, values) => {
       onSaved(text);
       form.reset({ ...createFabricOpeningValues(values.operationDate), fabricId: values.fabricId });
     },
@@ -51,18 +48,15 @@ export function FabricOpeningDrawer({ onClose, onSaved }: Props) {
       readOnly={false}
       editLabel={null}
       saving={form.saving}
+      notice={form.notice}
       submitLabel="Внести початковий залишок"
       onClose={onClose}
       onEdit={() => undefined}
-      onSubmit={() => {
-        setSaved(null);
-        void form.save();
-      }}
+      onSubmit={() => void form.save()}
     >
       <Stack sx={{ gap: 2 }}>
         {choices.isFetching && <LinearProgress />}
         {choices.error && <Alert severity="error">Не вдалося завантажити тканини й кольори.</Alert>}
-        {saved && <Alert severity="success">{saved}</Alert>}
         {form.message && <Alert severity="error">{form.message}</Alert>}
         {choices.data && (
           <FabricOpeningForm
@@ -70,10 +64,7 @@ export function FabricOpeningDrawer({ onClose, onSaved }: Props) {
             errors={form.errors}
             choices={choices.data}
             disabled={form.saving}
-            onChange={(values) => {
-              setSaved(null);
-              form.change(values);
-            }}
+            onChange={form.change}
           />
         )}
       </Stack>

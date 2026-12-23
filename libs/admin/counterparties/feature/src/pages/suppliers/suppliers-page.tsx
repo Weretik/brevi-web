@@ -107,10 +107,7 @@ export function SuppliersPage({ tabs, onOpenCard }: Props = {}) {
           supplier={active.supplier}
           nextId={nextId}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Постачальника збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <SupplierDeleteDialog

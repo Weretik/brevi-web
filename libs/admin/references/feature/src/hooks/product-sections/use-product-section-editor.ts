@@ -7,6 +7,7 @@ import {
   productSectionBody,
   validateProductSection,
 } from '@admin/references/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -24,12 +25,16 @@ export function useProductSectionEditor(
   section: ProductSection | null,
   newType: ProductSectionType,
   newSortOrder: number,
-  onSaved: () => void,
+  onSaved: (message: string) => void,
 ) {
   const [mode, setMode] = useState(initialMode);
   const [values, setValues] = useState(() => createProductSectionFormValues(section, newType));
   const [errors, setErrors] = useState<ProductSectionFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice, showNotice } = useSavedNotice();
+  // A new record becomes an edit of itself once saved, so a second press never adds a copy.
+  const [savedId, setSavedId] = useState(section?.id ?? null);
+  const [sortOrder] = useState(section?.sortOrder ?? newSortOrder);
   const [create, createState] = useCreateProductSectionMutation();
   const [update, updateState] = useUpdateProductSectionMutation();
   const saving = createState.isLoading || updateState.isLoading;
@@ -49,10 +54,12 @@ export function useProductSectionEditor(
     if (Object.keys(validation).length) return;
     setMessage(null);
     try {
-      const body = productSectionBody(values, section?.sortOrder ?? newSortOrder);
-      if (section) await update({ id: section.id, body }).unwrap();
-      else await create(body).unwrap();
-      onSaved();
+      const body = productSectionBody(values, sortOrder);
+      if (savedId !== null) await update({ id: savedId, body }).unwrap();
+      else setSavedId(await create(body).unwrap());
+      setMode('edit');
+      showNotice('Розділ збережено.');
+      onSaved('Розділ збережено.');
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти розділ.'));
@@ -64,6 +71,7 @@ export function useProductSectionEditor(
     values,
     errors,
     message,
+    notice,
     saving,
     change,
     save,

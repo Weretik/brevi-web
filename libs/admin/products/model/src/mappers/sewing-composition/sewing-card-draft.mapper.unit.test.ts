@@ -52,7 +52,7 @@ describe('sewing card draft', () => {
     expect(draft.version).toBe(3);
     expect(draft.modelMaterials.map((line) => line.clientId)).toEqual(['material-1', 'material-2']);
     expect(draft.operations[0]).toEqual({
-      clientId: 'operation-3',
+      clientId: 'operation-1',
       operationId: 7,
       quantity: 2,
       manualMinutes: null,

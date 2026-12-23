@@ -50,6 +50,7 @@ export function FinanceTransferDrawer({ choices, onClose, onVoid, ...props }: Pr
       paperWidth={560}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.savedNotice}
       editLabel={editable ? 'Редагувати' : null}
       onClose={onClose}
       onEdit={editor.enableEditing}

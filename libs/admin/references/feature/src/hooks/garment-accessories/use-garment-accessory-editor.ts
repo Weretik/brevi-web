@@ -7,6 +7,7 @@ import {
   createGarmentAccessoryFormValues,
   validateGarmentAccessory,
 } from '@admin/references/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -38,12 +39,13 @@ export function useGarmentAccessoryEditor(
   initialMode: GarmentAccessoryEditorMode,
   accessory: GarmentAccessory | null,
   nextId: number,
-  onSaved: () => void,
+  onSaved: (message: string) => void,
 ) {
   const [mode, setMode] = useState(initialMode);
   const [values, setValues] = useState(() => createGarmentAccessoryFormValues(accessory, nextId));
   const [errors, setErrors] = useState<GarmentAccessoryFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice, showNotice } = useSavedNotice();
   const [createGarmentAccessory, createState] = useCreateGarmentAccessoryMutation();
   const [updateGarmentAccessory, updateState] = useUpdateGarmentAccessoryMutation();
   const saving = createState.isLoading || updateState.isLoading;
@@ -71,7 +73,10 @@ export function useGarmentAccessoryEditor(
       if (mode === 'create')
         await createGarmentAccessory({ id: Number(values.id), ...body }).unwrap();
       else await updateGarmentAccessory({ id: Number(values.id), body }).unwrap();
-      onSaved();
+      // A new record becomes an edit of itself, so a second press never adds a copy.
+      setMode('edit');
+      showNotice('Фурнітуру збережено.');
+      onSaved('Фурнітуру збережено.');
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти фурнітуру.'));
@@ -83,6 +88,7 @@ export function useGarmentAccessoryEditor(
     values,
     errors,
     message,
+    notice,
     saving,
     suppliers,
     suppliersLoading,

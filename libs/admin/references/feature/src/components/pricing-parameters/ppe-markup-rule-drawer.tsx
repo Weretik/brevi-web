@@ -14,7 +14,7 @@ interface Props {
   rule: PpeMarkupRule | null;
   newSortOrder: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<PricingEditorMode, string> = {
@@ -46,6 +46,7 @@ export function PpeMarkupRuleDrawer({
       paperWidth={560}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}
@@ -56,7 +57,7 @@ export function PpeMarkupRuleDrawer({
           <PpeMarkupRuleDetails rule={rule} />
         ) : (
           <PpeMarkupRuleForm
-            creating={!rule}
+            creating={editor.mode === 'create'}
             values={editor.values}
             errors={editor.errors}
             onChange={editor.change}

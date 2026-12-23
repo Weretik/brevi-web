@@ -22,7 +22,7 @@ export function CustomerCardDialogs({ detail, customer, editing, onCloseEdit }: 
     <>
       {editing && (
         <CustomerEditDrawer
-          key={`${customer.publicId}:${customer.revision}`}
+          key={`${customer.publicId}:${detail.epoch}`}
           customer={customer}
           saving={detail.pending}
           error={detail.error}

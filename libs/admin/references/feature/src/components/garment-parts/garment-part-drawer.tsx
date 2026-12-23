@@ -11,7 +11,7 @@ interface Props {
   garmentPart: GarmentPart | null;
   nextId: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<GarmentPartEditorMode, string> = {
@@ -27,7 +27,7 @@ export function GarmentPartDrawer({
   onClose,
   onSaved,
 }: Props) {
-  const { mode, draft, errors, message, saving, change, save, enableEditing } =
+  const { mode, draft, errors, message, notice, saving, change, save, enableEditing } =
     useGarmentPartEditor(initialMode, garmentPart, nextId, onSaved);
   const readOnly = mode === 'view';
 
@@ -44,6 +44,7 @@ export function GarmentPartDrawer({
       paperWidth={520}
       readOnly={readOnly}
       saving={saving}
+      notice={notice}
       onClose={onClose}
       onEdit={enableEditing}
       onSubmit={save}

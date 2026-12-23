@@ -11,13 +11,13 @@ import type { SeoSettings } from '@admin/content/model';
 interface Props {
   settings: SeoSettings;
   onClose: () => void;
-  /** Saved: the panel closes and the page shows the text. */
-  onDone: (text: string) => void;
+  /** Saved: the panel stays open and the page shows the text too. */
+  onSaved: (text: string) => void;
 }
 
 /** The form of «Налаштування SEO сайту» in the «Цех» side panel; the picture comes from «Фото». */
-export function SeoSettingsDrawer({ settings, onClose, onDone }: Props) {
-  const editor = useSeoSettingsEditor(settings, onDone);
+export function SeoSettingsDrawer({ settings, onClose, onSaved }: Props) {
+  const editor = useSeoSettingsEditor(settings, onSaved);
   const [picking, setPicking] = useState(false);
 
   return (
@@ -30,6 +30,7 @@ export function SeoSettingsDrawer({ settings, onClose, onDone }: Props) {
         paperWidth={560}
         readOnly={false}
         saving={editor.saving}
+        notice={editor.notice}
         submitLabel="Зберегти"
         editLabel={null}
         onClose={onClose}

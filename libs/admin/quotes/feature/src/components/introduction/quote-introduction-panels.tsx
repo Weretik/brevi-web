@@ -76,10 +76,7 @@ export function QuoteIntroductionPanels({
         <QuoteIntroTemplateSaveDrawer
           draft={draft}
           onClose={onClose}
-          onSaved={(name) => {
-            onClose();
-            onNotice({ severity: 'success', text: `Шаблон «${name}» збережено.` });
-          }}
+          onSaved={(name) => onNotice({ severity: 'success', text: `Шаблон «${name}» збережено.` })}
         />
       )}
       {panel?.kind === 'history' && quote && (
@@ -91,7 +88,6 @@ export function QuoteIntroductionPanels({
           actor={actor}
           onClose={onClose}
           onSent={(next) => {
-            onClose();
             editor.applyServerQuote(next);
             onNotice({ severity: 'success', text: `КП ${next.number} надіслано.` });
           }}

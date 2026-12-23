@@ -1,4 +1,4 @@
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import {
   useGetFabricMovementHistoryQuery,
@@ -28,6 +28,7 @@ export function FabricMovementHistoryDrawer({ row, canMove, onClose, onRestored 
   const history = useGetFabricMovementHistoryQuery(row.id);
   const [restore] = useRestoreFabricMovementMutation();
   const [operationId, setOperationId] = useState(() => crypto.randomUUID());
+  const { notice, showNotice } = useSavedNotice();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -41,7 +42,9 @@ export function FabricMovementHistoryDrawer({ row, canMove, onClose, onRestored 
         body: { operationId, expectedRevision: history.data.revision },
       }).unwrap();
       setOperationId(crypto.randomUUID());
-      onRestored(operationMessage(result, 'Останню правку скасовано. Залишки перераховано.'));
+      const text = operationMessage(result, 'Останню правку скасовано. Залишки перераховано.');
+      showNotice(text);
+      onRestored(text);
     } catch (failure) {
       setError(adminApiErrorMessage(failure, 'Не вдалося скасувати правку.'));
     } finally {
@@ -59,9 +62,14 @@ export function FabricMovementHistoryDrawer({ row, canMove, onClose, onRestored 
       readOnly
       editLabel={null}
       saving={busy}
+      notice={notice}
       readActions={
         canMove && history.data?.canRestore ? (
-          <Button variant="contained" disabled={busy} onClick={() => void restoreLast()}>
+          <Button
+            variant="contained"
+            disabled={busy || history.isFetching}
+            onClick={() => void restoreLast()}
+          >
             {busy ? 'Скасовую…' : 'Скасувати останню правку'}
           </Button>
         ) : null

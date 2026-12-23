@@ -9,7 +9,7 @@ import {
   TextField,
 } from '@mui/material';
 
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
 
 import type {
   GarmentPart,

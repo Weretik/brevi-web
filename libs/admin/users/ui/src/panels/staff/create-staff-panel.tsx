@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { directorRole, validateStaffAccountInput } from '@admin/users/model';
 import { Alert, MenuItem, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
@@ -29,7 +30,7 @@ interface CreateStaffPanelProps {
   /** Server error to show above the form. */
   error: string | null;
   onClose: () => void;
-  /** Resolves true when the account was created and the dialog may close. */
+  /** Resolves true when the account was created; the panel empties for the next one and stays open. */
   onSubmit: (input: CreateStaffAccountInput) => Promise<boolean>;
 }
 
@@ -45,12 +46,15 @@ export function CreateStaffPanel({
   const [input, setInput] = useState(emptyInput);
   const [fieldErrors, setFieldErrors] = useState<StaffAccountFieldErrors>({});
 
+  const { notice, showNotice, clearNotice } = useSavedNotice();
+
   const update = (change: Partial<CreateStaffAccountInput>) =>
     setInput((current) => ({ ...current, ...change }));
 
   const handleClose = () => {
     setInput(emptyInput);
     setFieldErrors({});
+    clearNotice();
     onClose();
   };
 
@@ -61,12 +65,14 @@ export function CreateStaffPanel({
     if (Object.keys(errors).length > 0) return;
 
     if (await onSubmit(input)) {
-      handleClose();
+      setInput(emptyInput);
+      showNotice(`Користувача ${input.email.trim()} створено.`);
     }
   };
 
   return (
     <StaffSidePanel
+      notice={notice}
       description="Співробітник входить до кабінету з цим email і паролем."
       onClose={handleClose}
       onSubmit={(event) => void handleSubmit(event)}

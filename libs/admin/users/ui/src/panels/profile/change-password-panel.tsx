@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { validateStaffPassword } from '@admin/users/model';
 import { Alert, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
@@ -30,6 +31,8 @@ export function ChangePasswordPanel({
   const [values, setValues] = useState({ currentPassword: '', newPassword: '', repeat: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof values, string>>>({});
 
+  const { notice, showNotice, clearNotice } = useSavedNotice();
+
   const reset = () => {
     setValues({ currentPassword: '', newPassword: '', repeat: '' });
     setErrors({});
@@ -52,15 +55,17 @@ export function ChangePasswordPanel({
       await onSubmit({ currentPassword: values.currentPassword, newPassword: values.newPassword })
     ) {
       reset();
-      onClose();
+      showNotice('Пароль змінено.');
     }
   };
 
   return (
     <StaffSidePanel
+      notice={notice}
       description="На цьому пристрої ви залишитеся в системі, на інших — потрібно буде увійти знову."
       onClose={() => {
         reset();
+        clearNotice();
         onClose();
       }}
       onSubmit={(event) => void handleSubmit(event)}

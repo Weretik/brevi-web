@@ -110,10 +110,7 @@ export function ProductSectionsPage() {
           newType={type ?? 'Sewing'}
           newSortOrder={nextSortOrder(rows)}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Розділ збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <ProductSectionDeleteDialog

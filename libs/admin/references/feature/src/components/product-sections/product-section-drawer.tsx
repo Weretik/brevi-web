@@ -19,7 +19,7 @@ interface Props {
   newType: ProductSectionType;
   newSortOrder: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<PricingEditorMode, string> = {
@@ -52,6 +52,7 @@ export function ProductSectionDrawer({
       paperWidth={520}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}

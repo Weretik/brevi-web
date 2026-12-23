@@ -13,8 +13,9 @@ interface Props {
 }
 
 /** «Початковий борг» of a client (REC-001), director only: the debt on the start date. */
-export function CustomerOpeningBalanceDrawer({ balance, startDate, onClose }: Props) {
-  const editor = useCustomerOpeningBalance(balance, onClose);
+export function CustomerOpeningBalanceDrawer({ balance: opened, startDate, onClose }: Props) {
+  const editor = useCustomerOpeningBalance(opened);
+  const { balance } = editor;
   return (
     <ReferenceEditorDrawer
       titleId="customer-opening-balance-title"
@@ -25,6 +26,7 @@ export function CustomerOpeningBalanceDrawer({ balance, startDate, onClose }: Pr
       readOnly={false}
       saving={editor.saving}
       saveDisabled={!editor.changed}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={editor.submit}

@@ -10,6 +10,7 @@ import {
   financeTransactionReviewBody,
   validateFinanceTransactionReview,
 } from '@admin/accounting/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -29,15 +30,18 @@ import type {
  * default) makes the category the default of a finance counterparty.
  */
 export function useFinanceTransactionReview(
-  transaction: FinanceTransaction,
+  initial: FinanceTransaction,
   categories: readonly FinanceCategory[],
   onSaved: (message: string) => void,
 ) {
+  // The server's answer to a save carries the next version and the cleared problem.
+  const [transaction, setTransaction] = useState(initial);
   const [values, setValues] = useState(() =>
     createFinanceTransactionFormValues(transaction, transaction.type, transaction.date),
   );
   const [errors, setErrors] = useState<FinanceTransactionFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice: savedNotice, showNotice } = useSavedNotice();
   const [remember, setRemember] = useState(true);
   const [review, reviewState] = useReviewFinanceTransactionMutation();
   const [verify, verifyState] = useVerifyFinanceCounterpartyMutation();
@@ -100,7 +104,7 @@ export function useFinanceTransactionReview(
     if (Object.keys(validation).length) return;
     setMessage(null);
     try {
-      await review({
+      const saved = await review({
         id: transaction.id,
         body: financeTransactionReviewBody(
           legalEntities.withEntity(values),
@@ -108,7 +112,10 @@ export function useFinanceTransactionReview(
           remember,
         ),
       }).unwrap();
-      onSaved('Операцію перевірено.');
+      const text = 'Операцію перевірено.';
+      setTransaction(saved);
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти перевірку.'));
@@ -120,6 +127,7 @@ export function useFinanceTransactionReview(
     : undefined;
 
   return {
+    transaction,
     values,
     legalEntities: legalEntities.options,
     /** «Запамʼятати: наступні операції «X» одразу в «Y»», or null when it does not apply. */
@@ -131,6 +139,7 @@ export function useFinanceTransactionReview(
     setRemember,
     errors,
     message,
+    savedNotice,
     saving: reviewState.isLoading,
     /** An unconfirmed finance counterparty of the form, with «Підтвердити» when found. */
     pending: pending

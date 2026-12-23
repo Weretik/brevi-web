@@ -9,7 +9,7 @@ import { useDealStages } from './use-deal-stages';
 
 /** «Етапи угод» (DEAL-003 D2): the only stages the deal form offers, in this order. */
 export function DealStagesDrawer({ onClose }: { onClose: () => void }) {
-  const stages = useDealStages(onClose);
+  const stages = useDealStages();
   const last = stages.rows.length - 1;
   return (
     <ReferenceEditorDrawer
@@ -20,6 +20,7 @@ export function DealStagesDrawer({ onClose }: { onClose: () => void }) {
       paperWidth={560}
       readOnly={false}
       saving={stages.saving}
+      notice={stages.notice}
       saveDisabled={stages.loading}
       onClose={onClose}
       onEdit={() => undefined}

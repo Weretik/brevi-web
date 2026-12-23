@@ -30,7 +30,7 @@ describe('CreateStaffPanel', () => {
     expect(screen.getByText('Пароль має містити щонайменше 8 символів.')).toBeTruthy();
   });
 
-  it('sends an admin account', async () => {
+  it('sends an admin account, stays open and empties the form for the next one', async () => {
     const onSubmit = vi.fn().mockResolvedValue(true);
     const onClose = vi.fn();
     render(
@@ -62,7 +62,10 @@ describe('CreateStaffPanel', () => {
         phoneNumber: '+380 50 123 45 67',
       }),
     );
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect((await screen.findByRole('status')).textContent).toContain('ivan@brevi.com.ua створено');
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('does not offer a second director', () => {

@@ -193,7 +193,9 @@ describe('SiteCategoriesContent', () => {
       }),
     );
     expect(fixture.save.mock.calls[0][0].uk.name).toBe('Жилети');
-    expect(await screen.findByText(/Розділ «Жилети» додано/)).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole('dialog')).findByText(/Розділ «Жилети» додано/),
+    ).toBeInTheDocument();
   });
 
   it('edits a category in the visual editor and saves it with its revision', async () => {

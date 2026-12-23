@@ -124,10 +124,7 @@ export function SewingProductCard({ product, onDeleted }: Props) {
           sections={card.sections}
           sectionNames={card.sectionNames}
           onClose={() => setEditing(false)}
-          onSaved={() => {
-            setEditing(false);
-            card.reloadOverview();
-          }}
+          onSaved={card.reloadOverview}
         />
       )}
       <ProductDeleteDialog

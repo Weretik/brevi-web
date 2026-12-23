@@ -1,8 +1,8 @@
 import { formatPercent } from '@admin/references/model';
 import { Stack } from '@mui/material';
 
-import { ReferenceDetailsList } from '../../components/reference-editor/reference-details-list';
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
+import { ReferenceDetailsList } from '../../components/reference-editor/content/reference-details-list';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
 
 import type { PpeMarkupRule } from '@admin/references/model';
 
