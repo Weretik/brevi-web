@@ -27,7 +27,7 @@ export default function LeadStatsPage({ viewer }: { viewer: LeadStatsViewer }) {
   const tab = leadStatsTabOf(searchParams.get('tab'));
   const notice = useLeadNotice();
   const stats = useLeadStats(notice.notify);
-  const references = useLeadReferences(notice.notify);
+  const references = useLeadReferences();
 
   const syncButton = viewer.canSync && (
     <Button

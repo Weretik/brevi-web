@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import {
   useCreateDeliveryAddressMutation,
@@ -17,9 +18,12 @@ import type { AddressForm, DeliveryAddress } from '@admin/shipping/model';
  */
 export function useAddressEditor(
   customerId: string,
-  address: DeliveryAddress | null,
+  opened: DeliveryAddress | null,
   onDone: () => void,
 ) {
+  // After «Додати» the panel keeps editing the created record, so another save never adds a second one.
+  const [address, setAddress] = useState(opened);
+  const { notice, showNotice } = useSavedNotice();
   const [editing, setEditing] = useState(address === null);
   const [values, setValues] = useState<AddressForm>(
     address ? addressFormOf(address) : emptyAddressForm,
@@ -38,7 +42,6 @@ export function useAddressEditor(
     setMessage(null);
     try {
       await action();
-      onDone();
     } catch (error) {
       setMessage(adminApiErrorMessage(error, fallback));
     }
@@ -49,11 +52,13 @@ export function useAddressEditor(
     if (saving || Object.keys(addressFormErrors(values)).length > 0) return;
     await run(async () => {
       if (address) {
-        await update({ customerId, id: address.id, form: values }).unwrap();
-        return;
+        setAddress(await update({ customerId, id: address.id, form: values }).unwrap());
+      } else {
+        const id = requestId.forPayload(values);
+        setAddress(await create({ customerId, form: values, requestId: id }).unwrap());
+        requestId.renew();
       }
-      await create({ customerId, form: values, requestId: requestId.forPayload(values) }).unwrap();
-      requestId.renew();
+      showNotice('Адресу збережено.');
     }, 'Не вдалося зберегти адресу.');
   }
 
@@ -62,20 +67,26 @@ export function useAddressEditor(
     values,
     errors,
     message,
+    notice,
+    address,
     saving,
     enableEditing: () => setEditing(true),
     change: (patch: Partial<AddressForm>) => setValues((current) => ({ ...current, ...patch })),
     save,
     makeDefault: () =>
       address && !saving
-        ? run(
-            () => makeDefault({ customerId, id: address.id }).unwrap(),
-            'Не вдалося зробити адресу основною.',
-          )
+        ? run(async () => {
+            await makeDefault({ customerId, id: address.id }).unwrap();
+            setAddress({ ...address, isDefault: true });
+            showNotice('Адреса тепер основна.');
+          }, 'Не вдалося зробити адресу основною.')
         : Promise.resolve(),
     remove: () =>
       address && !saving
-        ? run(() => remove({ customerId, id: address.id }).unwrap(), 'Не вдалося видалити адресу.')
+        ? run(async () => {
+            await remove({ customerId, id: address.id }).unwrap();
+            onDone();
+          }, 'Не вдалося видалити адресу.')
         : Promise.resolve(),
   };
 }

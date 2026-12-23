@@ -1,5 +1,6 @@
 import { useGetCustomerNamesQuery } from '@admin/counterparties/data-access';
 import { resolveLegalEntity } from '@admin/counterparties/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import {
   useCreateShipmentMutation,
@@ -36,11 +37,14 @@ function matchingAddress(shipment: Shipment, addresses: DeliveryAddress[]): stri
  */
 export function useShipmentEditor(
   customerId: string,
-  shipment: Shipment | null,
+  opened: Shipment | null,
   addresses: DeliveryAddress[],
   onDone: () => void,
 ) {
   const today = kyivToday();
+  // After «Додати» the panel keeps editing the created record, so another save never adds a second one.
+  const [shipment, setShipment] = useState(opened);
+  const { notice, showNotice } = useSavedNotice();
   const [editing, setEditing] = useState(shipment === null);
   const [values, setValues] = useState<ShipmentForm>(() =>
     shipment
@@ -62,7 +66,6 @@ export function useShipmentEditor(
     setMessage(null);
     try {
       await action();
-      onDone();
     } catch (error) {
       setMessage(adminApiErrorMessage(error, fallback));
     }
@@ -77,11 +80,13 @@ export function useShipmentEditor(
     };
     await run(async () => {
       if (shipment) {
-        await update({ customerId, id: shipment.id, form }).unwrap();
-        return;
+        setShipment(await update({ customerId, id: shipment.id, form }).unwrap());
+      } else {
+        const id = requestId.forPayload(form);
+        setShipment(await create({ customerId, form, requestId: id }).unwrap());
+        requestId.renew();
       }
-      await create({ customerId, form, requestId: requestId.forPayload(form) }).unwrap();
-      requestId.renew();
+      showNotice('Відправку збережено.');
     }, 'Не вдалося зберегти відправку.');
   }
 
@@ -91,6 +96,8 @@ export function useShipmentEditor(
     values,
     errors,
     message,
+    notice,
+    shipment,
     saving,
     legalEntities,
     enableEditing: () => setEditing(true),
@@ -98,10 +105,10 @@ export function useShipmentEditor(
     save,
     remove: () =>
       shipment && !saving
-        ? run(
-            () => remove({ customerId, id: shipment.id }).unwrap(),
-            'Не вдалося видалити відправку.',
-          )
+        ? run(async () => {
+            await remove({ customerId, id: shipment.id }).unwrap();
+            onDone();
+          }, 'Не вдалося видалити відправку.')
         : Promise.resolve(),
   };
 }

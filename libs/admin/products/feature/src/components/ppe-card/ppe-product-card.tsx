@@ -122,7 +122,6 @@ export function PpeProductCard({ product, onDeleted }: Props) {
           sectionNames={card.sectionNames}
           onClose={() => setEditing(false)}
           onSaved={() => {
-            setEditing(false);
             card.reloadOverview();
             card.reloadOffer();
           }}

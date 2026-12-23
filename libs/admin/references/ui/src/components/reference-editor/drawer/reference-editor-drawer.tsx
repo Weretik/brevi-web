@@ -11,6 +11,8 @@ import {
   Typography,
 } from '@mui/material';
 
+import { SavedNoticeBar } from './saved-notice-bar';
+
 import type { ReferenceEditorDrawerProps } from './reference-editor-drawer-props';
 import type { FormEvent } from 'react';
 
@@ -22,7 +24,8 @@ export type {
 
 /**
  * The «Цех» side panel of a row: a form that saves (read-only until «Редагувати»), or with no
- * editor props a view-only panel with «Закрити» alone.
+ * editor props a view-only panel with «Закрити» alone. A save never closes it: the caller passes the
+ * `notice` of `useSavedNotice`, and only the person closes the panel.
  */
 export function ReferenceEditorDrawer({
   titleId,
@@ -37,6 +40,7 @@ export function ReferenceEditorDrawer({
   editLabel = 'Редагувати',
   editRight = 'edit',
   readActions,
+  notice = null,
   children,
   onClose,
   onEdit,
@@ -99,6 +103,7 @@ export function ReferenceEditorDrawer({
           {children}
         </Box>
 
+        {notice && <SavedNoticeBar key={notice.id} text={notice.text} />}
         <Divider />
         <Stack
           component="footer"
@@ -106,7 +111,7 @@ export function ReferenceEditorDrawer({
           sx={{ justifyContent: 'flex-end', gap: 1, px: 3, py: 2 }}
         >
           <Button type="button" onClick={onClose} disabled={saving}>
-            {readOnly ? 'Закрити' : 'Скасувати'}
+            {readOnly || notice ? 'Закрити' : 'Скасувати'}
           </Button>
           {readOnly && readActions}
           {readOnly ? (

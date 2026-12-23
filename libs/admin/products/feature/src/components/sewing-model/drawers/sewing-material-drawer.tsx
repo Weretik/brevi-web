@@ -4,7 +4,7 @@ import {
   validateSewingMaterialForm,
 } from '@admin/products/model';
 import { SewingMaterialForm } from '@admin/products/ui';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, Stack } from '@mui/material';
 import { useState } from 'react';
 
@@ -28,6 +28,7 @@ export function SewingMaterialDrawer(props: Props) {
   const { material, materials } = props;
   const references = useSewingReferenceOptions('fabrics', 'accessories');
   const [values, setValues] = useState(() => createSewingMaterialFormValues(material));
+  const { notice, showNotice } = useSavedNotice();
   const [errors, setErrors] = useState<ReturnType<typeof validateSewingMaterialForm>>({});
 
   const submit = async () => {
@@ -42,7 +43,10 @@ export function SewingMaterialDrawer(props: Props) {
     const next = material
       ? materials.map((item) => (item.clientId === material.clientId ? line : item))
       : [...materials, line];
-    if (await props.onSave(next)) props.onClose();
+    if (!(await props.onSave(next))) return;
+    // A new line empties the form for the next one, so another press never adds it twice.
+    if (!material) setValues(createSewingMaterialFormValues(null));
+    showNotice(material ? 'Матеріал збережено.' : 'Матеріал додано.');
   };
 
   return (
@@ -54,6 +58,7 @@ export function SewingMaterialDrawer(props: Props) {
       paperWidth={480}
       readOnly={props.readOnly}
       saving={props.saving}
+      notice={notice}
       onClose={props.onClose}
       onEdit={props.onEdit}
       onSubmit={submit}

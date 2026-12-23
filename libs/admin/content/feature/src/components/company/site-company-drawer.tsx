@@ -12,13 +12,13 @@ import type { SiteCompany } from '@admin/content/model';
 interface Props {
   company: SiteCompany;
   onClose: () => void;
-  /** Saved: the panel closes and the page shows the text. */
-  onDone: (text: string) => void;
+  /** Saved: the panel stays open and the page shows the text too. */
+  onSaved: (text: string) => void;
 }
 
 /** The form of «Контакти та компанія» in the «Цех» side panel; manager photos come from «Фото». */
-export function SiteCompanyDrawer({ company, onClose, onDone }: Props) {
-  const editor = useSiteCompanyEditor(company, onDone);
+export function SiteCompanyDrawer({ company, onClose, onSaved }: Props) {
+  const editor = useSiteCompanyEditor(company, onSaved);
   const [pickingFor, setPickingFor] = useState<number | null>(null);
 
   return (
@@ -31,6 +31,7 @@ export function SiteCompanyDrawer({ company, onClose, onDone }: Props) {
         paperWidth={680}
         readOnly={false}
         saving={editor.saving}
+        notice={editor.notice}
         submitLabel="Зберегти"
         editLabel={null}
         onClose={onClose}

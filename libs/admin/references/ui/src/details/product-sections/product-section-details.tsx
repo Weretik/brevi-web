@@ -1,7 +1,7 @@
 import { productSectionTypeLabels } from '@admin/references/model';
 
-import { ReferenceDetailsList } from '../../components/reference-editor/reference-details-list';
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
+import { ReferenceDetailsList } from '../../components/reference-editor/content/reference-details-list';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
 
 import type { ProductSection } from '@admin/references/model';
 

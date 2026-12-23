@@ -80,7 +80,7 @@ describe('product sections page', () => {
     await user.type(comment, 'Літо');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 
-    expect(await screen.findByText('Розділ збережено.')).toBeVisible();
+    expect(await within(screen.getByRole('dialog')).findByText('Розділ збережено.')).toBeVisible();
     expect(writes[0]?.path).toMatch(/\/api\/reference\/product-sections\/1$/);
     expect(writes[0]?.body).toEqual({
       type: 'Sewing',

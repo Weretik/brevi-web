@@ -32,9 +32,12 @@ export const sewingMaterialUnitLabels: Record<SewingMaterialUnit, string> = {
   Kilogram: 'кг',
 };
 
-/** Draft key of a saved shared line; the side panel edits the draft line with the same key. */
-export const sewingMaterialKey = (id: number) => `material-${id}`;
-export const sewingOperationKey = (id: number) => `operation-${id}`;
+/**
+ * Draft key of a saved shared line: its place in the list. Each save gives the lines new ids but keeps their order, so
+ * the side panel stays on the same line.
+ */
+export const sewingMaterialKey = (index: number) => `material-${index + 1}`;
+export const sewingOperationKey = (index: number) => `operation-${index + 1}`;
 
 /** Rows of the shared composition with the reference names and prices from the card response. */
 export function sewingMaterialLines(
@@ -42,8 +45,8 @@ export function sewingMaterialLines(
 ): SewingMaterialLine[] {
   return [...materials]
     .sort((left, right) => left.sortOrder - right.sortOrder || left.id - right.id)
-    .map((material) => ({
-      key: sewingMaterialKey(material.id),
+    .map((material, index) => ({
+      key: sewingMaterialKey(index),
       kind: material.kind,
       kindLabel: sewingMaterialKindLabels[material.kind],
       name:

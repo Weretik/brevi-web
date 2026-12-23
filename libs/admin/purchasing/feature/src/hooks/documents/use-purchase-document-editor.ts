@@ -7,6 +7,7 @@ import {
   purchaseDocumentFormOf,
   purchaseDocumentJsonOf,
 } from '@admin/purchasing/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -22,6 +23,7 @@ export function usePurchaseDocumentEditor(fileId: string, onSaved: (message: str
   const [values, setValues] = useState<PurchaseDocumentFormValues | null>(null);
   const [identity, setIdentity] = useState<PurchaseDocumentIdentity | null>(null);
   const [showErrors, setShowErrors] = useState(false);
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,7 +53,9 @@ export function usePurchaseDocumentEditor(fileId: string, onSaved: (message: str
         document: purchaseDocumentJsonOf(values, identity),
         replace: true,
       }).unwrap();
-      onSaved(saved.unchanged ? 'Дані не змінилися.' : 'Дані рахунку збережено.');
+      const text = saved.unchanged ? 'Дані не змінилися.' : 'Дані рахунку збережено.';
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти дані рахунку.'));
     }
@@ -66,6 +70,7 @@ export function usePurchaseDocumentEditor(fileId: string, onSaved: (message: str
     check,
     showErrors,
     message,
+    notice,
     saving: saving.isLoading,
     change: setValues,
     submit,

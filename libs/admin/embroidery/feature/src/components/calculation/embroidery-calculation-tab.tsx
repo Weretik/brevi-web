@@ -104,7 +104,7 @@ export function EmbroideryCalculationTab({
         message={copier.message}
       />
       <Snackbar
-        open={savedNumber !== null}
+        open={savedNumber !== null && !saving}
         autoHideDuration={6000}
         onClose={() => setSavedNumber(null)}
         message={`Збережено як ${savedNumber ?? ''}.`}
@@ -119,10 +119,7 @@ export function EmbroideryCalculationTab({
           request={calculator.priced}
           prices={calculation?.prices ?? []}
           onClose={() => setSaving(false)}
-          onSaved={(summary) => {
-            setSaving(false);
-            setSavedNumber(summary.number);
-          }}
+          onSaved={(summary) => setSavedNumber(summary.number)}
         />
       )}
     </Box>

@@ -31,14 +31,14 @@ describe('useFabricStockPage', () => {
     expect([...result.current.expanded]).toEqual(['FAB-1']);
   });
 
-  it('lets a person who may create records move stock and closes the panel after a save', () => {
+  it('lets a person who may create records move stock and keeps the panel open with the message', () => {
     const { result } = renderHook(() => useFabricStockPage());
     expect(result.current.canMove).toBe(true);
 
     act(() => result.current.setPanel({ kind: 'receipt' }));
-    act(() => result.current.saved('Прихід записано.'));
+    act(() => result.current.setMessage('Прихід записано.'));
 
-    expect(result.current.panel).toBeNull();
+    expect(result.current.panel).toEqual({ kind: 'receipt' });
     expect(result.current.message).toBe('Прихід записано.');
   });
 });

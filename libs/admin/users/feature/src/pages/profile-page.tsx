@@ -72,34 +72,36 @@ export default function ProfilePage({ onProfileChanged }: ProfilePageProps) {
         <ProfileDetailsCard onEdit={actions.openPanel} profile={profile} />
       </Box>
       <CliTokensSection />
-      <EditTextPanel
-        description="Імʼя видно в шапці та на сторінці «Користувачі»."
-        error={actions.error}
-        initialValue={profile.fullName}
-        key={`name-${profile.fullName}`}
-        label="Імʼя"
-        onClose={actions.close}
-        onSubmit={actions.submitName}
-        open={actions.panel === 'name'}
-        submitting={actions.submitting}
-        title="Змінити імʼя"
-        validate={validateFullName}
-      />
-      <EditTextPanel
-        description="Робочий телефон для колег. Порожнє поле прибирає телефон."
-        error={actions.error}
-        hint="Наприклад +380 50 123 45 67."
-        initialValue={profile.phoneNumber ?? ''}
-        key={`phone-${profile.phoneNumber ?? ''}`}
-        label="Телефон"
-        onClose={actions.close}
-        onSubmit={actions.submitPhone}
-        open={actions.panel === 'phone'}
-        submitting={actions.submitting}
-        title="Змінити телефон"
-        type="tel"
-        validate={validatePhoneNumber}
-      />
+      {actions.panel === 'name' && (
+        <EditTextPanel
+          description="Імʼя видно в шапці та на сторінці «Користувачі»."
+          error={actions.error}
+          initialValue={profile.fullName}
+          label="Імʼя"
+          onClose={actions.close}
+          onSubmit={actions.submitName}
+          open
+          submitting={actions.submitting}
+          title="Змінити імʼя"
+          validate={validateFullName}
+        />
+      )}
+      {actions.panel === 'phone' && (
+        <EditTextPanel
+          description="Робочий телефон для колег. Порожнє поле прибирає телефон."
+          error={actions.error}
+          hint="Наприклад +380 50 123 45 67."
+          initialValue={profile.phoneNumber ?? ''}
+          label="Телефон"
+          onClose={actions.close}
+          onSubmit={actions.submitPhone}
+          open
+          submitting={actions.submitting}
+          title="Змінити телефон"
+          type="tel"
+          validate={validatePhoneNumber}
+        />
+      )}
       <ChangeEmailPanel
         currentEmail={profile.email}
         error={actions.error}

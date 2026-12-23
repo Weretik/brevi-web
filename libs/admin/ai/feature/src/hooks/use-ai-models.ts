@@ -1,5 +1,6 @@
 import { useTestAiConnectionMutation } from '@admin/ai/data-access';
 import { aiSettingsFormOf } from '@admin/ai/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { useState } from 'react';
 
 import type { AiModelValues, AiSettingsContext } from './use-ai-settings';
@@ -12,6 +13,7 @@ export function useAiModels({ settings, notify, fail, saveWith }: AiSettingsCont
   const [test, testing] = useTestAiConnectionMutation();
   const [models, setModels] = useState<AiModelValues | null>(null);
   const [modelErrors, setModelErrors] = useState<AiSettingsErrors>({});
+  const { notice, showNotice, clearNotice } = useSavedNotice();
   const [testingTier, setTestingTier] = useState<AiModelTier | null>(null);
 
   function openModels() {
@@ -26,13 +28,14 @@ export function useAiModels({ settings, notify, fail, saveWith }: AiSettingsCont
       strongOutputPrice: form.strongOutputPrice,
     });
     setModelErrors({});
+    clearNotice();
   }
 
   async function saveModels() {
     if (!models) return;
     const { errors, saved } = await saveWith(models, 'models', 'Моделі й ціни збережено.');
     setModelErrors(errors);
-    if (saved) setModels(null);
+    if (saved) showNotice('Моделі й ціни збережено.');
   }
 
   async function check(tier: AiModelTier) {
@@ -55,6 +58,7 @@ export function useAiModels({ settings, notify, fail, saveWith }: AiSettingsCont
     busy: testing.isLoading,
     models,
     modelErrors,
+    modelsNotice: notice,
     changeModels: setModels,
     openModels,
     closeModels: () => setModels(null),

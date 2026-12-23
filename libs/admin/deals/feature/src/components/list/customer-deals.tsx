@@ -10,6 +10,7 @@ import { DealsTable } from './deals-table';
 import { dealPath } from '../../deals.routes';
 import { DealDrawer } from '../editor/deal-drawer';
 
+import type { DealDrawerTarget } from '../editor/use-deal-editor';
 import type { DealCustomerOption } from '@admin/deals/model';
 
 const pageSize = 20;
@@ -37,7 +38,7 @@ function CustomerDealsTab({ customerPublicId, customerName }: Props) {
   const navigate = useNavigate();
   const { canCreate } = usePageRights();
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
+  const [panel, setPanel] = useState<DealDrawerTarget | null>(null);
   const list = useGetDealsQuery({ page, pageSize, customerId: customerPublicId });
   const customer: DealCustomerOption = { publicId: customerPublicId, name: customerName };
 
@@ -45,7 +46,11 @@ function CustomerDealsTab({ customerPublicId, customerName }: Props) {
     <Stack sx={{ gap: 1.5 }}>
       {canCreate && (
         <Box>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setPanel({ kind: 'new', customer })}
+          >
             Нова угода
           </Button>
         </Box>
@@ -69,11 +74,14 @@ function CustomerDealsTab({ customerPublicId, customerName }: Props) {
         onPage={setPage}
         onOpen={(deal) => navigate(dealPath(deal.id))}
       />
-      {creating && (
+      {panel && (
         <DealDrawer
-          target={{ kind: 'new', customer }}
-          onClose={() => setCreating(false)}
-          onCreated={() => setCreating(false)}
+          key={panel.kind}
+          target={panel}
+          onClose={() => setPanel(null)}
+          onCreated={(deal) =>
+            setPanel({ kind: 'deal', id: deal.id, title: deal.title, justCreated: true })
+          }
         />
       )}
     </Stack>

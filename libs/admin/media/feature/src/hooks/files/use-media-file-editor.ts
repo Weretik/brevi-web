@@ -1,5 +1,6 @@
 import { useGetMediaFileQuery, useUpdateMediaFileMutation } from '@admin/media/data-access';
 import { validateMediaFileDraft } from '@admin/media/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -12,11 +13,12 @@ const toDraft = (file: MediaFile): MediaFileDraft => ({
 });
 
 /** Side panel of one photo: view with usages, then «Редагувати» for name, alt and folder. */
-export function useMediaFileEditor(onSaved: (message: string) => void) {
+export function useMediaFileEditor() {
   const [file, setFile] = useState<MediaFile | null>(null);
   const [draft, setDraft] = useState<MediaFileDraft | null>(null);
   const [errors, setErrors] = useState<MediaFileDraftErrors>({});
   const [saveError, setSaveError] = useState<string | null>(null);
+  const { notice, showNotice, clearNotice } = useSavedNotice();
   const [updateMediaFile, updateState] = useUpdateMediaFileMutation();
   const detail = useGetMediaFileQuery(file?.id ?? 0, { skip: !file });
 
@@ -27,10 +29,10 @@ export function useMediaFileEditor(onSaved: (message: string) => void) {
     if (Object.keys(found).length > 0) return;
     setSaveError(null);
     try {
-      await updateMediaFile({ id: file.id, draft }).unwrap();
-      onSaved('Фото збережено.');
-      setFile(null);
-      setDraft(null);
+      const saved = await updateMediaFile({ id: file.id, draft }).unwrap();
+      setFile(saved);
+      setDraft(toDraft(saved));
+      showNotice('Фото збережено.');
     } catch (cause) {
       setSaveError(adminApiErrorMessage(cause, 'Не вдалося зберегти фото.'));
     }
@@ -45,12 +47,14 @@ export function useMediaFileEditor(onSaved: (message: string) => void) {
     draft,
     errors,
     saveError,
+    notice,
     saving: updateState.isLoading,
     open: (next: MediaFile) => {
       setFile(next);
       setDraft(null);
       setErrors({});
       setSaveError(null);
+      clearNotice();
     },
     edit: () => {
       const current = detail.currentData?.file ?? file;

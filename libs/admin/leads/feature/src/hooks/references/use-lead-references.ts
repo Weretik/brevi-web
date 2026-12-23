@@ -10,6 +10,7 @@ import {
   leadCategoryDescriptionMaxLength,
   validateLeadCallResultForm,
 } from '@admin/leads/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -20,12 +21,13 @@ type Editing =
   | { kind: 'category'; code: string; description: string };
 
 /** «Довідники» of leads: call results and category descriptions, each edited in the side panel. */
-export function useLeadReferences(notify: (message: string) => void) {
+export function useLeadReferences() {
   const results = useGetLeadStatsCallResultsQuery();
   const categories = useGetLeadCategoriesQuery();
   const [saveResult, savingResult] = useSaveLeadCallResultMutation();
   const [saveCategory, savingCategory] = useSaveLeadCategoryMutation();
   const [editing, setEditing] = useState<Editing | null>(null);
+  const { notice, showNotice, clearNotice } = useSavedNotice();
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,6 +46,7 @@ export function useLeadReferences(notify: (message: string) => void) {
     setEditing(next);
     setShowErrors(false);
     setError(null);
+    clearNotice();
   };
 
   async function submit() {
@@ -55,12 +58,13 @@ export function useLeadReferences(notify: (message: string) => void) {
     try {
       if (editing.kind === 'result') {
         const saved = await saveResult({ id: editing.id, values: editing.values }).unwrap();
-        notify(`Результат «${saved.name}» збережено`);
+        // A created result stays open as this result, so another save changes it.
+        setEditing({ ...editing, id: saved.id });
+        showNotice(`Результат «${saved.name}» збережено.`);
       } else {
         await saveCategory({ code: editing.code, description: editing.description }).unwrap();
-        notify(`Категорію ${editing.code} збережено`);
+        showNotice(`Категорію ${editing.code} збережено.`);
       }
-      setEditing(null);
     } catch (failure) {
       setError(adminApiErrorMessage(failure, 'Не вдалося зберегти.'));
     }
@@ -82,6 +86,7 @@ export function useLeadReferences(notify: (message: string) => void) {
     resultErrors,
     categoryError,
     error,
+    notice,
     saving: savingResult.isLoading || savingCategory.isLoading,
     createResult: () =>
       start({

@@ -24,6 +24,7 @@ export function PurchaseDocumentEditor({ link, onClose, onSaved }: Props) {
       paperWidth={640}
       readOnly={false}
       saving={editor.saving}
+      notice={editor.notice}
       saveDisabled={!editor.values}
       onClose={onClose}
       onEdit={() => undefined}

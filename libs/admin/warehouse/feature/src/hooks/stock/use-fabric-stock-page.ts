@@ -2,6 +2,7 @@ import { usePageRights } from '@admin/shared/ui';
 import { useGetFabricStockQuery } from '@admin/warehouse/data-access';
 import {
   filterFabricStock,
+  findStockPair,
   searchFabricStock,
   sortFabricStock,
   stockProblemCounts,
@@ -60,10 +61,9 @@ export function useFabricStockPage() {
   // Openings, receipts, issues and «Уточнити» are new records: «Створення» on «Склад тканин».
   const { canCreate } = usePageRights();
   const canMove = Boolean(data?.permissions.canMove) && canCreate;
-  const saved = (text: string) => {
-    setMessage(text);
-    setPanel(null);
-  };
+  /** The pair of an open panel as the stock has it now, after a save in that panel. */
+  const livePair = (pair: FabricStockPair) =>
+    findStockPair(data?.fabrics ?? [], pair.fabric.fabricCode, pair.color.colorKey) ?? pair;
   return {
     stock,
     search,
@@ -85,6 +85,6 @@ export function useFabricStockPage() {
     expanded,
     toggle,
     canMove,
-    saved,
+    livePair,
   };
 }

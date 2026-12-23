@@ -128,10 +128,7 @@ export function GarmentPartOperationsContent({ tabs }: Props) {
           rates={rates}
           nextId={nextId}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Операцію збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <GarmentPartOperationDeleteDialog

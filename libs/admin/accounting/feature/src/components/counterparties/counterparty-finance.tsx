@@ -129,10 +129,7 @@ export function CounterpartyFinance({ kind, id }: Props) {
           date={today}
           choices={choices}
           onClose={() => setActive(null)}
-          onSaved={(saved) => {
-            setActive(null);
-            setMessage(saved);
-          }}
+          onSaved={setMessage}
           onVoid={requestVoid}
         />
       )}

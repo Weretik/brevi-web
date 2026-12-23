@@ -14,12 +14,12 @@ interface Props {
 
 /** The side panels of «Залишки»; one is open at a time. */
 export function FabricStockPanels({ page }: Props) {
-  const { panel, setPanel, data, canMove, saved, setMessage } = page;
+  const { panel, setPanel, data, canMove, livePair, setMessage } = page;
   return (
     <>
       {panel?.kind === 'pair' && (
         <FabricStockPairDrawer
-          pair={panel.pair}
+          pair={livePair(panel.pair)}
           canMove={canMove}
           onClose={() => setPanel(null)}
           onAdjust={(pair) => setPanel({ kind: 'adjust', pair })}
@@ -29,16 +29,20 @@ export function FabricStockPanels({ page }: Props) {
       {panel?.kind === 'adjust' && (
         <FabricAdjustmentDrawer
           key={`${panel.pair.fabric.fabricCode}|${panel.pair.color.colorKey}`}
-          pair={panel.pair}
+          pair={livePair(panel.pair)}
           onClose={() => setPanel(null)}
-          onSaved={saved}
+          onSaved={setMessage}
         />
       )}
       {panel?.kind === 'receipt' && (
         <FabricReceiptDrawer onClose={() => setPanel(null)} onSaved={setMessage} />
       )}
       {panel?.kind === 'issue' && data && (
-        <FabricIssueDrawer fabrics={data.fabrics} onClose={() => setPanel(null)} onSaved={saved} />
+        <FabricIssueDrawer
+          fabrics={data.fabrics}
+          onClose={() => setPanel(null)}
+          onSaved={setMessage}
+        />
       )}
       {panel?.kind === 'item-issue' && (
         <IssueToItemDrawer onClose={() => setPanel(null)} onMessage={setMessage} />

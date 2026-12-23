@@ -30,6 +30,7 @@ export function ReferenceDrawer({ references }: { references: LeadReferences }) 
       paperWidth={480}
       readOnly={false}
       saving={references.saving}
+      notice={references.notice}
       submitLabel={isResult && !editing.id ? 'Додати' : 'Зберегти'}
       onClose={references.close}
       onEdit={() => undefined}

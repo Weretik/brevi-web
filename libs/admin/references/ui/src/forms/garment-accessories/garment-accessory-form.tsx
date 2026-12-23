@@ -1,8 +1,8 @@
 import { garmentAccessoryUnits } from '@admin/references/model';
 import { FormControlLabel, MenuItem, Stack, Switch, TextField } from '@mui/material';
 
-import { ReferenceFormSection } from '../../components/reference-editor/reference-form-section';
-import { ReferenceSupplierSelect } from '../../components/reference-editor/reference-supplier-select';
+import { ReferenceFormSection } from '../../components/reference-editor/content/reference-form-section';
+import { ReferenceSupplierSelect } from '../../components/reference-editor/content/reference-supplier-select';
 
 import type { Supplier } from '@admin/counterparties/model';
 import type {

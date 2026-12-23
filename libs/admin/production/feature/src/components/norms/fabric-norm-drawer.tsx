@@ -9,7 +9,7 @@ import type { FabricNormRow } from '@admin/production/model';
 interface Props {
   row: FabricNormRow;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }
 
 /** Edits the norm of a model; the work card of the page is the read-only view. */
@@ -25,6 +25,7 @@ export function FabricNormDrawer({ row, onClose, onSaved }: Props) {
       paperWidth={520}
       readOnly={false}
       saving={editor.saving}
+      notice={editor.notice}
       editLabel={null}
       onClose={onClose}
       onEdit={editor.enableEditing}

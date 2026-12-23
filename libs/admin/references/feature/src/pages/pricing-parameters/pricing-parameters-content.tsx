@@ -120,10 +120,7 @@ export function PricingParametersContent({ tabs }: Props) {
           groups={distinct(rows.map((row) => row.group))}
           units={distinct(rows.map((row) => row.unit))}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Параметр збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <PricingDeleteDialog

@@ -291,7 +291,9 @@ describe('ContentProductsContent', () => {
       ru: { name: 'Костюм «Лидер»' },
     });
     expect(
-      await screen.findByText('Збережено: «Костюм Лідер» показується на сайті.'),
+      await within(screen.getByRole('dialog')).findByText(
+        'Збережено: «Костюм Лідер» показується на сайті.',
+      ),
     ).toBeInTheDocument();
   });
 

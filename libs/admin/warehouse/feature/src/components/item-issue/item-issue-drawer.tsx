@@ -33,6 +33,7 @@ export function ItemIssueDrawer({ card, fabrics, fromPlan = false, onClose, onSa
       readOnly={false}
       editLabel={null}
       saving={issue.saving}
+      notice={issue.notice}
       saveDisabled={issue.shortages.length > 0}
       submitLabel="Списати"
       onClose={onClose}

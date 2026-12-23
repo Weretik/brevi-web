@@ -66,14 +66,14 @@ describe('useFinanceAccountsPage', () => {
     expect(result.current.message).toContain('можна лише перенести в архів');
   });
 
-  it('opens a panel and closes it with a message after a save', () => {
+  it('keeps the panel open after a save and shows the message on the page', () => {
     const { result } = renderHook(() => useFinanceAccountsPage());
 
     act(() => result.current.open('edit', rows[0]));
     expect(result.current.active).toEqual({ mode: 'edit', account: rows[0] });
 
     act(() => result.current.saved('Рахунок збережено.'));
-    expect(result.current.active).toBeNull();
+    expect(result.current.active).not.toBeNull();
     expect(result.current.message).toBe('Рахунок збережено.');
   });
 });

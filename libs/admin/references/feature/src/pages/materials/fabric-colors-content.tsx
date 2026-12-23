@@ -108,10 +108,7 @@ export function FabricColorsContent({ tabs }: Props) {
           others={rows}
           newSortOrder={nextSortOrder(rows)}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Колір збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <FabricColorDeleteDialog

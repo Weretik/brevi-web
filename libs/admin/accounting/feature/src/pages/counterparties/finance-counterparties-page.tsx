@@ -111,7 +111,8 @@ export function FinanceCounterpartiesPage() {
           counterparty={active.counterparty}
           categories={categories}
           onClose={() => setActive(null)}
-          onSaved={(message) => {
+          onSaved={setActionMessage}
+          onMerged={(message) => {
             setActive(null);
             setActionMessage(message);
           }}
@@ -122,10 +123,7 @@ export function FinanceCounterpartiesPage() {
           key={reviewing.id}
           transaction={reviewing}
           onClose={() => setReviewing(null)}
-          onSaved={(message) => {
-            setReviewing(null);
-            setActionMessage(message);
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <FinanceCounterpartyDialogs actions={actions} />

@@ -118,10 +118,7 @@ export function FabricsContent({ tabs }: Props) {
           fabric={active.fabric}
           nextId={nextId}
           onClose={() => setActive(null)}
-          onSaved={() => {
-            setActive(null);
-            setActionMessage('Тканину збережено.');
-          }}
+          onSaved={setActionMessage}
         />
       )}
       <FabricDeleteDialog

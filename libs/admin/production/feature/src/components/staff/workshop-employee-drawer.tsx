@@ -11,7 +11,7 @@ interface Props {
   mode: ProductionEditorMode;
   employee: WorkshopEmployee | null;
   onClose: () => void;
-  onSaved: (employee: WorkshopEmployee) => void;
+  onSaved: (message: string) => void;
 }
 
 const titles: Record<ProductionEditorMode, string> = {
@@ -32,6 +32,7 @@ export function WorkshopEmployeeDrawer({ mode: initialMode, employee, onClose, o
       paperWidth={480}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}

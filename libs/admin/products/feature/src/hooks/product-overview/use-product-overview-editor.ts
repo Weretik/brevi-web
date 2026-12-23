@@ -4,6 +4,7 @@ import {
   productOverviewBody,
   validateProductOverview,
 } from '@admin/products/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -24,6 +25,7 @@ export function useProductOverviewEditor(
   const [mode, setMode] = useState(initialMode);
   const [values, setValues] = useState(() => createProductOverviewFormValues(row));
   const [errors, setErrors] = useState<ProductOverviewFieldErrors>({});
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const [update, updateState] = useUpdateProductOverviewMutation();
   const saving = updateState.isLoading;
@@ -44,6 +46,7 @@ export function useProductOverviewEditor(
     setMessage(null);
     try {
       await update({ id: row.id, body: productOverviewBody(values, row) }).unwrap();
+      showNotice('Товар збережено.');
       onSaved();
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
@@ -56,6 +59,7 @@ export function useProductOverviewEditor(
     values,
     errors,
     message,
+    notice,
     saving,
     change,
     save,

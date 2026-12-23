@@ -1,3 +1,4 @@
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, useRequestId } from '@admin/shared/api-client';
 import { hasStockFormErrors } from '@admin/warehouse/model';
 import { useState } from 'react';
@@ -11,7 +12,10 @@ interface Options<Values, Errors extends object, Body> {
   body: (values: Values, operationId: string) => Body | null;
   send: (body: Body) => Promise<FabricStockOperationResult>;
   fallback: string;
-  onSaved: (result: FabricStockOperationResult, values: Values) => void;
+  /** «Записано» of the panel, which stays open; a replayed operation says so instead. */
+  savedText: string;
+  /** The page gets the same message; `values` are the ones just saved, to reset the form from. */
+  onSaved: (message: string, values: Values) => void;
 }
 
 /**
@@ -25,10 +29,12 @@ export function useStockOperation<Values, Errors extends object, Body>({
   body,
   send,
   fallback,
+  savedText,
   onSaved,
 }: Options<Values, Errors, Body>) {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<Errors>({} as Errors);
+  const { notice, showNotice } = useSavedNotice();
   const [message, setMessage] = useState<string | null>(null);
   const operationId = useRequestId();
   const [saving, setSaving] = useState(false);
@@ -50,7 +56,9 @@ export function useStockOperation<Values, Errors extends object, Body>({
     try {
       const result = await send(request);
       operationId.renew();
-      onSaved(result, values);
+      const text = operationMessage(result, savedText);
+      showNotice(text);
+      onSaved(text, values);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, fallback));
     } finally {
@@ -58,7 +66,7 @@ export function useStockOperation<Values, Errors extends object, Body>({
     }
   }
 
-  return { values, errors, message, saving, change, reset: setValues, save };
+  return { values, errors, message, notice, saving, change, reset: setValues, save };
 }
 
 /** «Цю операцію вже записано» when the server replays a saved operation id. */

@@ -12,6 +12,7 @@ import {
   financeCounterpartyBody,
   validateFinanceCounterparty,
 } from '@admin/accounting/model';
+import { useSavedNotice } from '@admin/references/ui';
 import { adminApiErrorMessage, isAdminApiError } from '@admin/shared/api-client';
 import { useState } from 'react';
 
@@ -39,6 +40,8 @@ export function useFinanceCounterpartyEditor(
   initial: FinanceCounterparty | null,
   categories: readonly FinanceCategory[],
   onSaved: (message: string) => void,
+  /** Joined with another one: this record is gone, so the panel closes. */
+  onMerged: (message: string) => void,
 ) {
   const [mode, setMode] = useState(initialMode);
   const [counterparty, setCounterparty] = useState(initial);
@@ -47,6 +50,7 @@ export function useFinanceCounterpartyEditor(
   );
   const [errors, setErrors] = useState<FinanceCounterpartyFieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const { notice: savedNotice, showNotice } = useSavedNotice();
   const [notice, setNotice] = useState<string | null>(null);
   const [create, createState] = useCreateFinanceCounterpartyMutation();
   const [update, updateState] = useUpdateFinanceCounterpartyMutation();
@@ -84,13 +88,17 @@ export function useFinanceCounterpartyEditor(
     setMessage(null);
     const body = financeCounterpartyBody(values);
     try {
-      if (counterparty)
-        await update({
-          id: counterparty.id,
-          body: { ...body, version: counterparty.version },
-        }).unwrap();
-      else await create({ ...body, verified: false }).unwrap();
-      onSaved(counterparty ? 'Контрагента збережено.' : 'Контрагента додано.');
+      const saved = counterparty
+        ? await update({
+            id: counterparty.id,
+            body: { ...body, version: counterparty.version },
+          }).unwrap()
+        : await create({ ...body, verified: false }).unwrap();
+      const text = counterparty ? 'Контрагента збережено.' : 'Контрагента додано.';
+      setCounterparty(saved);
+      setMode('edit');
+      showNotice(text);
+      onSaved(text);
     } catch (error) {
       if (isAdminApiError(error)) setErrors(error.fieldErrors);
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти контрагента.'));
@@ -121,7 +129,7 @@ export function useFinanceCounterpartyEditor(
         targetId: target.id,
         targetVersion: target.version,
       }).unwrap();
-      onSaved(`«${counterparty.name}» обʼєднано з «${target.name}».`);
+      onMerged(`«${counterparty.name}» обʼєднано з «${target.name}».`);
       return true;
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося обʼєднати контрагентів.'));
@@ -135,6 +143,7 @@ export function useFinanceCounterpartyEditor(
     values,
     errors,
     message,
+    savedNotice,
     notice,
     saving,
     busy,

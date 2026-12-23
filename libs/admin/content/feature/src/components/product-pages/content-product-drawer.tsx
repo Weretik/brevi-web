@@ -15,15 +15,17 @@ interface Props {
   row: ContentProductRow;
   viewer: ContentProductsViewer;
   onClose: () => void;
-  /** The page was saved or deleted: the panel closes and the list shows the text. */
-  onDone: (text: string) => void;
+  /** Saved: the panel stays open and the list shows the text too. */
+  onSaved: (text: string) => void;
+  /** Deleted: the panel closes and the list shows the text. */
+  onDeleted: (text: string) => void;
 }
 
 /** A product of «Контент → Товари» in the «Цех» side panel: view, then «Редагувати». */
-export function ContentProductDrawer({ row, viewer, onClose, onDone }: Props) {
+export function ContentProductDrawer({ row, viewer, onClose, onSaved, onDeleted }: Props) {
   // Without the right to see «Розділи сайту» the list does not load: categories stay as they are.
   const categories = useGetSiteCategoriesQuery().currentData ?? null;
-  const editor = useContentProductEditor(row.productId, categories !== null, onDone);
+  const editor = useContentProductEditor(row.productId, categories !== null, onSaved, onDeleted);
   const readOnly = editor.mode === 'view';
   const product = editor.product;
 
@@ -41,6 +43,7 @@ export function ContentProductDrawer({ row, viewer, onClose, onDone }: Props) {
         paperWidth={680}
         readOnly={readOnly}
         saving={editor.saving}
+        notice={editor.notice}
         editLabel={viewer.canEdit && product ? 'Редагувати' : null}
         readActions={
           viewer.canDelete &&

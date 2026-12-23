@@ -27,9 +27,10 @@ interface Props {
  * «Перевірити» one operation from «Контрагенти → Разові»: the date, account and amount stay; the
  * category and counterparty change. «Потребують перевірки» reviews the same way in cards.
  */
-export function FinanceReviewDrawer({ transaction, onClose, onSaved }: Props) {
-  const choices = useFinanceChoices(transaction.scope);
-  const review = useFinanceTransactionReview(transaction, choices.categories, onSaved);
+export function FinanceReviewDrawer({ transaction: initial, onClose, onSaved }: Props) {
+  const choices = useFinanceChoices(initial.scope);
+  const review = useFinanceTransactionReview(initial, choices.categories, onSaved);
+  const { transaction } = review;
   const counterparties = useFinanceCounterpartySearch(true, (choice) =>
     review.change('counterparty', choice),
   );
@@ -45,6 +46,7 @@ export function FinanceReviewDrawer({ transaction, onClose, onSaved }: Props) {
       paperWidth={600}
       readOnly={false}
       saving={review.saving}
+      notice={review.savedNotice}
       submitLabel="Підтвердити"
       onClose={onClose}
       onEdit={() => undefined}

@@ -49,6 +49,7 @@ export function ProductOverviewDrawer({
       paperWidth={560}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}

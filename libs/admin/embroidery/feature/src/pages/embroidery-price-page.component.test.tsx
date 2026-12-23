@@ -279,7 +279,11 @@ describe('«Ціна вишивки»', () => {
       calculation: expect.objectContaining({ quantity: 50, stitchesPerUnit: 10_000 }),
       category: 'Категорія 2',
     });
-    expect(screen.getByText('Збережено як ВШ-0007.')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Розрахунок збережено як ВШ-0007.');
+    // The same calculation is not saved twice; a change makes a new one.
+    expect(screen.getByRole('button', { name: 'Зберегти' })).toBeDisabled();
+    type('Назва', 'Поло 2');
+    expect(screen.getByRole('button', { name: 'Зберегти' })).toBeEnabled();
   });
 
   it('lists saved calculations and repeats one in «Розрахунок»', () => {

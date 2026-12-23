@@ -64,7 +64,6 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
     try {
       await createStaff(input).unwrap();
       setError(null);
-      onSuccess(`Користувача ${input.email.trim()} створено.`);
       return true;
     } catch (createError) {
       setError(getStaffErrorMessage(createError));
@@ -78,7 +77,6 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
     try {
       await setPassword({ userId: passwordTarget.id, password }).unwrap();
       setError(null);
-      onSuccess(`Пароль для ${passwordTarget.email} змінено.`);
       return true;
     } catch (passwordError) {
       setError(getStaffErrorMessage(passwordError));
@@ -92,7 +90,6 @@ export function useStaffAccountActions(onSuccess: (message: string) => void) {
     try {
       await updateDetails({ userId: detailsTarget.id, details }).unwrap();
       setError(null);
-      onSuccess('Дані користувача збережено.');
       return true;
     } catch (detailsError) {
       setError(getStaffErrorMessage(detailsError));

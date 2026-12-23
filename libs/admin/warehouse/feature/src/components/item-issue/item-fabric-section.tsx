@@ -4,7 +4,11 @@ import {
   useGetItemFabricQuery,
   useRefreshItemFabricPlanMutation,
 } from '@admin/warehouse/data-access';
+<<<<<<< HEAD
 import { planLeftToTransfer, returnablePairs, usageMovementRow } from '@admin/warehouse/model';
+=======
+import { itemUsageRows, returnablePairs, usageMovementRow } from '@admin/warehouse/model';
+>>>>>>> origin/fix/keep-drawers-open-after-save
 import { ItemFabricCard, MovementCancelDialog } from '@admin/warehouse/ui';
 import { Alert, LinearProgress } from '@mui/material';
 import { useState } from 'react';
@@ -52,10 +56,7 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
   if (isLoading) return <LinearProgress />;
   if (error || !data) return <Alert severity="error">Не вдалося завантажити тканину.</Alert>;
   const busy = cancelling.busy || refreshing.isLoading;
-  const saved = (close: () => void) => (message: string) => {
-    close();
-    onMessage(message);
-  };
+  const edited = itemUsageRows(data).find((row) => row.movement.id === editing?.id);
   return (
     <>
       <ItemFabricCard
@@ -79,11 +80,7 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         }
       />
       {returning && (
-        <ItemReturnDrawer
-          card={data}
-          onClose={() => setReturning(false)}
-          onSaved={saved(() => setReturning(false))}
-        />
+        <ItemReturnDrawer card={data} onClose={() => setReturning(false)} onSaved={onMessage} />
       )}
       {(issuing || editing) && stock.isFetching && <LinearProgress />}
       {(issuing || editing) && stock.error && (
@@ -93,17 +90,22 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
         <ItemIssueDrawer
           card={data}
           fabrics={stock.data.fabrics}
+<<<<<<< HEAD
           fromPlan={issuing === 'plan'}
           onClose={() => setIssuing(null)}
           onSaved={saved(() => setIssuing(null))}
+=======
+          onClose={() => setIssuing(false)}
+          onSaved={onMessage}
+>>>>>>> origin/fix/keep-drawers-open-after-save
         />
       )}
       {editing && stock.data && (
         <FabricMovementEditDrawer
-          row={editing}
+          row={edited ? usageMovementRow(edited, data) : editing}
           fabrics={stock.data.fabrics}
           onClose={() => setEditing(null)}
-          onSaved={saved(() => setEditing(null))}
+          onSaved={onMessage}
         />
       )}
       <MovementCancelDialog

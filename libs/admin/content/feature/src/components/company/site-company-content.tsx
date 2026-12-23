@@ -49,13 +49,9 @@ export function SiteCompanyContent({ viewer }: { viewer: SiteCompanyViewer }) {
       {company && <SiteCompanyView company={company} />}
       {editing && company && (
         <SiteCompanyDrawer
-          key={company.revision}
           company={company}
           onClose={() => setEditing(false)}
-          onDone={(text) => {
-            setEditing(false);
-            setNotice(text);
-          }}
+          onSaved={setNotice}
         />
       )}
     </Box>

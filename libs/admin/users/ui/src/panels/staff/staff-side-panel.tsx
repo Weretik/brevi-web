@@ -1,3 +1,4 @@
+import { SavedNoticeBar } from '@admin/references/ui';
 import CloseIcon from '@mui/icons-material/Close';
 import {
   Box,
@@ -11,6 +12,7 @@ import {
 } from '@mui/material';
 import { useId } from 'react';
 
+import type { SavedNotice } from '@admin/references/ui';
 import type { FormEvent, ReactNode } from 'react';
 
 interface StaffSidePanelProps {
@@ -19,6 +21,8 @@ interface StaffSidePanelProps {
   description: string;
   submitLabel: string;
   submitting: boolean;
+  /** «Збережено» after a success: the panel stays open until the person closes it. */
+  notice?: SavedNotice | null;
   children: ReactNode;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -31,6 +35,7 @@ export function StaffSidePanel({
   description,
   submitLabel,
   submitting,
+  notice = null,
   children,
   onClose,
   onSubmit,
@@ -87,6 +92,7 @@ export function StaffSidePanel({
         >
           {children}
         </Box>
+        {notice && <SavedNoticeBar key={notice.id} text={notice.text} />}
         <Divider />
         <Stack
           component="footer"
@@ -94,7 +100,7 @@ export function StaffSidePanel({
           sx={{ gap: 1, justifyContent: 'flex-end', px: 3, py: 2 }}
         >
           <Button disabled={submitting} onClick={onClose} type="button">
-            Скасувати
+            {notice ? 'Закрити' : 'Скасувати'}
           </Button>
           <Button disabled={submitting} form={formId} type="submit" variant="contained">
             {submitting && <CircularProgress color="inherit" size={18} sx={{ mr: 1 }} />}

@@ -74,6 +74,7 @@ export function FinanceCategoryDrawer({
       paperWidth={520}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.savedNotice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}
@@ -101,7 +102,7 @@ export function FinanceCategoryDrawer({
             values={editor.values}
             errors={editor.errors}
             parents={financeCategoryParents(all, scope, editor.values.direction)}
-            creating={!category}
+            creating={editor.mode === 'create'}
             onChange={editor.change}
           />
         )}

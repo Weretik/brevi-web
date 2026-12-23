@@ -42,6 +42,7 @@ export function PurchaseInvoiceDrawer({ invoice, onFix, onClose, onSaved }: Prop
       paperWidth={560}
       readOnly={readOnly}
       saving={editor.saving}
+      notice={editor.notice}
       onClose={onClose}
       onEdit={editor.enableEditing}
       onSubmit={editor.save}

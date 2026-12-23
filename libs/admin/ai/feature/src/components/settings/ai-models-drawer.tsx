@@ -3,11 +3,13 @@ import { Stack, TextField, Typography } from '@mui/material';
 
 import type { AiModelValues } from '../../hooks/use-ai-settings';
 import type { AiSettingsErrors } from '@admin/ai/model';
+import type { SavedNotice } from '@admin/references/ui';
 
 interface Props {
   values: AiModelValues;
   errors: AiSettingsErrors;
   saving: boolean;
+  notice: SavedNotice | null;
   onChange: (values: AiModelValues) => void;
   onClose: () => void;
   onSave: () => void;
@@ -31,7 +33,15 @@ const tiers = [
 ];
 
 /** Models and their prices in the «Цех» side panel; changed rarely. */
-export function AiModelsDrawer({ values, errors, saving, onChange, onClose, onSave }: Props) {
+export function AiModelsDrawer({
+  values,
+  errors,
+  saving,
+  notice,
+  onChange,
+  onClose,
+  onSave,
+}: Props) {
   const set = (field: keyof AiModelValues, value: string) =>
     onChange({ ...values, [field]: value });
   return (
@@ -43,6 +53,7 @@ export function AiModelsDrawer({ values, errors, saving, onChange, onClose, onSa
       paperWidth={520}
       readOnly={false}
       saving={saving}
+      notice={notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={onSave}

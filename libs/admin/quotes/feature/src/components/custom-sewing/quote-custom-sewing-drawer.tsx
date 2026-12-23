@@ -1,5 +1,5 @@
 import { QuoteCustomPriceSummary } from '@admin/quotes/ui';
-import { ReferenceEditorDrawer } from '@admin/references/ui';
+import { ReferenceEditorDrawer, useSavedNotice } from '@admin/references/ui';
 import { Alert, Divider, Stack, TextField } from '@mui/material';
 
 import { QuoteCustomSharedLines } from './quote-custom-shared-lines';
@@ -26,6 +26,7 @@ interface Props {
 export function QuoteCustomSewingDrawer({ item, model, addVariant, onClose, onDone }: Props) {
   const panel = useQuoteCustomSewing(item, model, addVariant);
   const { draft } = panel;
+  const { notice, showNotice } = useSavedNotice();
   const changingModel =
     model !== undefined || (item?.kind === 'CustomSewing' && item.productId !== null);
   return (
@@ -42,11 +43,14 @@ export function QuoteCustomSewingDrawer({ item, model, addVariant, onClose, onDo
       readOnly={false}
       saving={false}
       saveDisabled={!panel.canAdd}
+      notice={notice}
       submitLabel={item?.kind === 'CustomSewing' || model ? 'Зберегти склад' : 'Додати в КП'}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={() => {
-        if (panel.canAdd) onDone(panel.build());
+        if (!panel.canAdd) return;
+        onDone(panel.build());
+        showNotice(item ? 'Склад оновлено в КП.' : 'Виріб додано в КП.');
       }}
     >
       <Stack sx={{ gap: 2 }}>

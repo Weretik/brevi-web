@@ -10,6 +10,7 @@ const fixture = vi.hoisted(() => ({
   queries: [] as Record<string, unknown>[],
   sync: vi.fn(),
   create: vi.fn(),
+  revise: vi.fn(),
 }));
 const row = {
   publicId: '11111111-1111-4111-8111-111111111111',
@@ -46,6 +47,7 @@ vi.mock('@admin/counterparties/data-access', () => ({
   },
   useSyncCustomersFromKeepinCrmMutation: () => [fixture.sync, { isLoading: false }],
   useCreateCustomerMutation: () => [fixture.create, { isLoading: false }],
+  useReviseCustomerMutation: () => [fixture.revise, { isLoading: false }],
   useGetCustomerResponsiblesQuery: () => ({ data: [{ id: 17, name: 'Олена Коваль' }] }),
 }));
 
@@ -79,10 +81,13 @@ describe('«Контрагенти → Клієнти»', () => {
     expect(screen.getByText('ТОВ Нове')).toBeInTheDocument();
   });
 
-  it('adds a client in the side panel and stays on the list', async () => {
+  it('adds a client, keeps the panel open and never adds the same client twice', async () => {
     const user = userEvent.setup();
     fixture.create.mockReturnValue({
       unwrap: () => Promise.resolve({ ...row, displayName: 'ТОВ Старт' }),
+    });
+    fixture.revise.mockReturnValue({
+      unwrap: () => Promise.resolve({ ...row, displayName: 'ТОВ Старт', revision: 3 }),
     });
     const router = renderContent();
 
@@ -95,8 +100,12 @@ describe('«Контрагенти → Клієнти»', () => {
     await user.type(screen.getAllByRole('textbox')[0]!, 'ТОВ Старт');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 
-    expect(await screen.findByText('Клієнта «ТОВ Старт» створено.')).toBeVisible();
-    expect(screen.queryByRole('dialog', { name: 'Новий клієнт' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent('Клієнта «ТОВ Старт» створено.');
+    expect(screen.getByRole('button', { name: 'Зберегти' })).toBeDisabled();
+    await user.type(screen.getAllByRole('textbox')[0]!, ' плюс');
+    await user.click(screen.getByRole('button', { name: 'Зберегти' }));
+    await waitFor(() => expect(fixture.revise).toHaveBeenCalledTimes(1));
+    expect(fixture.create).toHaveBeenCalledTimes(1);
     expect(router.state.location.pathname).toBe('/crm/counterparties');
   });
 

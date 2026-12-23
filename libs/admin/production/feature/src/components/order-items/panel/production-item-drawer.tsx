@@ -11,6 +11,7 @@ import type {
   ProductionItemErrors,
   ProductionItemFormValues,
 } from '@admin/production/model';
+import type { SavedNotice } from '@admin/references/ui';
 
 interface Props {
   item: ProductionItem;
@@ -18,6 +19,7 @@ interface Props {
   errors: ProductionItemErrors;
   withRate: boolean;
   message: string | null;
+  notice: SavedNotice | null;
   saving: boolean;
   onChange: (values: ProductionItemFormValues) => void;
   onClose: () => void;
@@ -31,6 +33,7 @@ export function ProductionItemDrawer({
   errors,
   withRate,
   message,
+  notice,
   saving,
   onChange,
   onClose,
@@ -48,6 +51,7 @@ export function ProductionItemDrawer({
       paperWidth={640}
       readOnly={false}
       saving={saving}
+      notice={notice}
       onClose={onClose}
       onEdit={() => undefined}
       onSubmit={onSubmit}
