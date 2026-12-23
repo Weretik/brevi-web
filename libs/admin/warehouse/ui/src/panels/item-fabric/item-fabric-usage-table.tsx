@@ -46,11 +46,8 @@ export function ItemFabricUsageTable({ rows, busy, onEdit, onCancel }: Props) {
         <TableHead>
           <TableRow>
             <TableCell>Дата</TableCell>
-            <TableCell>Тканина</TableCell>
-            <TableCell>Колір</TableCell>
+            <TableCell>Тканина й колір</TableCell>
             <TableCell align="right">Метри</TableCell>
-            <TableCell>Що</TableCell>
-            <TableCell>Хто</TableCell>
             {actions && <TableCell />}
           </TableRow>
         </TableHead>
@@ -62,14 +59,14 @@ export function ItemFabricUsageTable({ rows, busy, onEdit, onCancel }: Props) {
               <TableRow key={x.id} sx={{ opacity: x.isVoided ? 0.6 : 1 }}>
                 <TableCell>{formatDay(x.operationDate)}</TableCell>
                 <TableCell>
-                  {x.fabricCode} · {x.fabricName}
+                  {x.fabricCode} · {x.fabricName} · {x.color}
+                  <Typography variant="caption" color="text.secondary" component="div">
+                    {purposeText(row)} · {x.createdByName}
+                  </Typography>
                 </TableCell>
-                <TableCell>{x.color}</TableCell>
                 <TableCell align="right">
                   {x.isVoided ? 'скасовано' : formatMeters(x.meters)}
                 </TableCell>
-                <TableCell>{purposeText(row)}</TableCell>
-                <TableCell>{x.createdByName}</TableCell>
                 {actions && (
                   <TableCell align="right">
                     {editable && (

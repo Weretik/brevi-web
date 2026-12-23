@@ -60,7 +60,7 @@ libs/admin/warehouse/ui/src/
   components/stock/, panels/stock/        # «Залишки» search, problem and supplier chips; pair details
   dialogs/stock-reason-dialog.tsx         # reason of a stock change
   dialogs/movement-cancel-dialog.tsx      # «Відмінити операцію…»: «Прибрати з обліку» or storno, with a reason
-  panels/item-fabric/item-fabric-card.tsx # item fabric card: «План» and «Факт» as two equal blocks (item-fabric-block.tsx)
+  panels/item-fabric/item-fabric-card.tsx # item fabric card: «План» and «Факт» as two equal blocks (item-fabric-block.tsx, item-fabric-fact.tsx)
   panels/item-fabric/item-fabric-plan-table.tsx, item-fabric-comparison-table.tsx # plan with its booking; fact against plan
   panels/item-fabric/item-fabric-usage-table.tsx # «Фактична витрата» rows with «Виправити» and «Скасувати»
   forms/item-issue/                       # «Фактична витрата» rows (pair, plan part, metres, day) and returns

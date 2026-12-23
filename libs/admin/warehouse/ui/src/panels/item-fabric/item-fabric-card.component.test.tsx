@@ -68,4 +68,12 @@ describe('ItemFabricCard', () => {
     render(<ItemFabricCard fabric={fabric} />);
     expect(screen.queryByRole('button', { name: 'Перенести план у витрату' })).toBeNull();
   });
+
+  it('says plainly when the item has no plan', () => {
+    render(
+      <ItemFabricCard fabric={{ ...fabric, plan: [], planMissing: 'Для моделі немає норми.' }} />,
+    );
+    expect(screen.getByText(/Плану немає\. Для моделі немає норми\./)).toBeTruthy();
+    expect(screen.queryByRole('table', { name: 'План тканини' })).toBeNull();
+  });
 });
