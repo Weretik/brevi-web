@@ -8,6 +8,7 @@ import {
   shiftWorkMonth,
   validateProductionWork,
   workLeft,
+  workLeftError,
 } from './production-work-form';
 import {
   parsePayrollPaymentImportFile,
@@ -34,6 +35,16 @@ describe('production work form', () => {
       reason: 'Запас',
       comment: null,
     });
+  });
+
+  it('says at once that the pieces do not fit in what is left', () => {
+    const typed = (quantity: string, overPlan = false) => ({ quantity, overPlan });
+    expect(workLeftError(typed('11'), 10)).toContain('Залишилось 10 шт.');
+    expect(workLeftError(typed('10'), 10)).toBeNull();
+    expect(workLeftError(typed(''), 0)).toBeNull();
+    expect(workLeftError(typed('1'), 0)).toContain('вже все зроблено');
+    expect(workLeftError(typed('11', true), 10)).toBeNull();
+    expect(workLeftError(typed('11'), null)).toBeNull();
   });
 
   it('refuses a future day, an empty target and a fraction', () => {

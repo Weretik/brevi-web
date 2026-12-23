@@ -92,10 +92,10 @@ const issue = (value: unknown): FabricIssue => {
     note: nullableText(row['note'], 'примітка'),
     createdByName: nonEmptyText(row['createdByName'], 'хто видав'),
     createdAt: dateTime(row['createdAt'], 'час видачі'),
-    isReversed: boolean(row['isReversed'], 'сторновано'),
-    reversedAt: nullableDateTime(row['reversedAt'], 'час сторно'),
-    reversedByName: nullableText(row['reversedByName'], 'хто сторнував'),
-    reverseReason: nullableText(row['reverseReason'], 'причина сторно'),
+    isReversed: boolean(row['isReversed'], 'скасовано'),
+    reversedAt: nullableDateTime(row['reversedAt'], 'час скасування'),
+    reversedByName: nullableText(row['reversedByName'], 'хто скасував'),
+    reverseReason: nullableText(row['reverseReason'], 'причина скасування'),
     issuedQuantity: nullableInteger(row['issuedQuantity'], 'виробів розкроєно', 1),
     comparison: list(row['comparison'], 'план і факт').map((item) => {
       const x = record(item, 'план і факт');

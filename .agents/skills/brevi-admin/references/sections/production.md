@@ -39,7 +39,7 @@ managers see their orders and dates.
 
 - **«Журнал робіт»** (`ProductionWork`): a worker sewed or cut pieces of an item on a day; the item's sewing rate is
   kept with the record. Above the item quantity it is «понад план» with a reason. A record is never edited: a wrong one
-  is cancelled with «Сторно» and a reason (`voidProductionWork`). After a rate change `recalculateProductionWork`
+  is cancelled with «Скасувати запис» and a reason (`voidProductionWork`). After a rate change `recalculateProductionWork`
   moves open months to the new rate. `getWorkLog`, `createProductionWork`, `getProductionItemWork`.
 - **«Прогноз пошиття»** (`ProductionForecast`): «Нове» orders still being sewn in a saved queue with the approximate
   end date from work left and capacity; `getSewingForecast`, `saveSewingForecastQueue`.

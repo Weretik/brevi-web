@@ -339,6 +339,7 @@ export {
   shiftWorkMonth,
   validateProductionWork,
   workLeft,
+  workLeftError,
   workMonth,
   workTarget,
 } from './forms/work/production-work-form';

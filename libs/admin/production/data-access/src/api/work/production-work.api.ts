@@ -108,7 +108,9 @@ export const productionWorkApi = productionBaseApi.injectEndpoints({
           mapProductionItemWork,
           workErrors,
         ),
-      invalidatesTags: workChanged,
+      // A refusal may mean that someone else recorded work first, so what is left is read again.
+      invalidatesTags: (result, error) =>
+        error ? [{ type: 'ProductionWork' }] : workChanged(result, error),
     }),
     voidProductionWork: build.mutation<ProductionItemWorkCard, { workId: number; reason: string }>({
       queryFn: ({ workId, reason }, { signal }) =>

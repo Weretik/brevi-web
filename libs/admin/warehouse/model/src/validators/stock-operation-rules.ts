@@ -40,7 +40,7 @@ export const noteError = (value: string) =>
     ? `Не довше ${FABRIC_STOCK_NOTE_MAX_LENGTH} символів.`
     : undefined;
 
-/** «Уточнити» and «Сторно» need a reason of 3…500 characters. */
+/** «Уточнити» and «Відмінити операцію» need a reason of 3…500 characters. */
 export function stockReasonError(value: string): string | undefined {
   const length = value.trim().length;
   return length < FABRIC_STOCK_REASON_MIN_LENGTH || length > FABRIC_STOCK_REASON_MAX_LENGTH

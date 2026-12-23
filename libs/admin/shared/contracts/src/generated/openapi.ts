@@ -3238,7 +3238,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** «Сторно» of a record with a reason */
+        /** Cancels a work record with a reason */
         post: operations["voidProductionWork"];
         delete?: never;
         options?: never;

@@ -15,7 +15,7 @@ import {
 
 import type { FabricMovementRow } from '@admin/warehouse/model';
 
-/** «Прибрати з обліку» keeps the row with no effect and can be undone; «Сторно» writes the opposite movement. */
+/** «Прибрати з обліку» keeps the row with no effect and can be undone; «Записати зворотну операцію» writes the opposite movement. */
 export type MovementCancelMode = 'void' | 'reverse';
 
 interface Props {
@@ -38,7 +38,7 @@ const options: Record<MovementCancelMode, { label: string; text: string }> = {
     text: 'Запис лишиться в журналі як «Прибрано з обліку» і не впливатиме на залишок. Повернути можна в «Історії правок».',
   },
   reverse: {
-    label: 'Записати зворотну операцію (сторно)',
+    label: 'Записати зворотну операцію',
     text: 'Буде додано новий запис з протилежною кількістю сьогоднішньою датою. Обидва записи лишаться в журналі.',
   },
 };

@@ -50,7 +50,7 @@ export function useMovementCancel(onDone: (message: string) => void) {
         onDone(operationMessage(result, 'Операцію прибрано з обліку. Залишок оновлено.'));
       } else {
         await reverse({ movementId: pending.id, reason: reason.trim() }).unwrap();
-        onDone('Записано сторно. Залишок оновлено.');
+        onDone('Записано зворотну операцію. Залишок оновлено.');
       }
       setPending(null);
     } catch (failure) {

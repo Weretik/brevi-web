@@ -1,4 +1,9 @@
-import { productionWorkKindLabels, productionWorkKinds, workTarget } from '@admin/production/model';
+import {
+  productionWorkKindLabels,
+  productionWorkKinds,
+  workLeftError,
+  workTarget,
+} from '@admin/production/model';
 import { ReferenceFormSection } from '@admin/references/ui';
 import { Autocomplete, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
 
@@ -42,6 +47,7 @@ export function ProductionWorkForm({
   const set = (patch: Partial<ProductionWorkFormValues>) => onChange({ ...values, ...patch });
   const item = choices.items.find((x) => workTarget(x.orderId, x.itemId) === values.target) ?? null;
   const employee = choices.employees.find((x) => x.id === values.employeeId) ?? null;
+  const quantityError = errors.quantity ?? workLeftError(values, left);
   return (
     <Stack sx={{ gap: 2 }}>
       <ReferenceFormSection title="Робота">
@@ -108,10 +114,10 @@ export function ProductionWorkForm({
           label="Кількість, шт."
           required
           value={values.quantity}
-          error={Boolean(errors.quantity)}
+          error={Boolean(quantityError)}
           helperText={
-            errors.quantity ??
-            (left !== null && !values.overPlan ? `За планом залишилось ${left} шт.` : undefined)
+            quantityError ??
+            (left !== null && !values.overPlan ? `Залишилось ${left} шт.` : undefined)
           }
           disabled={disabled}
           slotProps={{ htmlInput: { inputMode: 'numeric' } }}

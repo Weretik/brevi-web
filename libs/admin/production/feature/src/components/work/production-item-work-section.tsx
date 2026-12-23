@@ -21,7 +21,7 @@ interface Props {
   onMessage: (message: string) => void;
 }
 
-/** «Робота» of an item in the order card: plan sewn and cut, records, «Додати роботу» and «Сторно». */
+/** «Робота» of an item in the order card: plan sewn and cut, records, «Додати роботу» and «Скасувати запис». */
 export function ProductionItemWorkSection({ order, item, onMessage }: Props) {
   const { data, isLoading, error } = useGetProductionItemWorkQuery({
     orderId: order.id,
@@ -35,7 +35,7 @@ export function ProductionItemWorkSection({ order, item, onMessage }: Props) {
   const reversal = useStockReason<ProductionWork>(
     (work, reason) => voidWork({ workId: work.id, reason }).unwrap(),
     onMessage,
-    'Не вдалося сторнувати роботу.',
+    'Не вдалося скасувати запис роботи.',
   );
 
   const onRecalculate = async () => {

@@ -65,7 +65,7 @@ describe('movement labels', () => {
 
   it('marks only cancelled rows', () => {
     expect(movementCancelMark(row({ isVoided: true }))).toBe('Прибрано з обліку');
-    expect(movementCancelMark(row({ isReversed: true }))).toBe('Сторновано');
+    expect(movementCancelMark(row({ isReversed: true }))).toBe('Скасовано');
     expect(movementCancelMark(row({}))).toBeNull();
   });
 });

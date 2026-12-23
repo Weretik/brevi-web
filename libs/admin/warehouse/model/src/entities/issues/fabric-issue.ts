@@ -16,7 +16,7 @@ export interface FabricIssueMovement {
   createdByName: string;
   createdAt: string;
   isVoided: boolean;
-  /** Not taken back by a «Сторно»: may be corrected or voided. */
+  /** Not cancelled: may be corrected or voided. */
   canEdit: boolean;
 }
 
