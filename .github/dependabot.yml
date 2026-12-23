@@ -1,20 +1,96 @@
-# Dependency updates (security rules: known vulnerabilities in packages).
-# One grouped pull request per ecosystem a month keeps the review load small;
-# security updates arrive separately as soon as GitHub publishes an advisory.
+# Dependency updates.
+# Once a month: one grouped pull request with minor and patch updates, one with GitHub Actions updates.
+# Major versions of the framework, the compiler and the linter are ignored here and upgraded by hand as separate tasks;
+# a major version of any other package gets its own pull request.
+# Security updates do not follow this schedule: GitHub opens them as soon as an advisory is published.
+# Every `ignore` entry must keep `update-types`: it limits only version updates, while an entry
+# without it would also block security updates of that package.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 3
+      time: '06:00'
+      timezone: Europe/Kyiv
+    # A fresh release waits a week, so a broken or malicious version is withdrawn before it reaches us.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    open-pull-requests-limit: 5
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Compiler and linter: their plugins and the framework have to support the new version first.
+      - dependency-name: '@babel/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Follows the Node.js version in .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # React, Next.js and MUI.
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: next
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@next/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@mui/*'
+        update-types: ['version-update:semver-major']
+      # Nx and the build tools it supports (upgraded with `nx migrate`).
+      - dependency-name: nx
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@nx/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: vite
+        update-types: ['version-update:semver-major']
+      - dependency-name: vitest
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitest/*'
+        update-types: ['version-update:semver-major']
+      # Angular storefront: everything tied to the Angular version.
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@schematics/angular'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-eslint/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: angular-eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: ng-packagr
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@analogjs/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: primeng
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+      time: '06:00'
+      timezone: Europe/Kyiv
+    # A fresh release waits a week, so a broken or malicious version is withdrawn before it reaches us.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
     groups:
       github-actions:
         patterns: ['*']
