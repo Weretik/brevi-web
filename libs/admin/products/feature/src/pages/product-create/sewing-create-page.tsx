@@ -19,13 +19,12 @@ export function SewingCreatePage() {
   return (
     <Box sx={{ p: { xs: 2, sm: 3, lg: 3.5 }, maxWidth: 1440 }}>
       {route.productId === null ? (
-        <SewingCreateNewModel listHref={listHref} onCreated={route.openDraft} onExit={exit} />
+        <SewingCreateNewModel onCreated={route.openDraft} onExit={exit} />
       ) : (
         <SewingCreateDraftWizard
           key={route.productId}
           productId={route.productId}
           step={route.step}
-          listHref={listHref}
           onStep={route.goTo}
           onExit={exit}
           onLaunched={() => navigate(`/references/products/${route.productId}`)}

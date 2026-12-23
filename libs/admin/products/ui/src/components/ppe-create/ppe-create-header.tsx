@@ -1,8 +1,7 @@
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import { Breadcrumbs, Button, CircularProgress, Link, Stack, Typography } from '@mui/material';
+import { Button, CircularProgress, Stack, Typography } from '@mui/material';
 
 interface Props {
-  /** The PPE tab of «Товари»; «Скасувати» and the breadcrumb lead there. */
+  /** The PPE tab of «Товари»; «Скасувати» leads there. */
   listHref: string;
   canSubmit: boolean;
   saving: boolean;
@@ -16,17 +15,6 @@ export function PpeCreateHeader({ listHref, canSubmit, saving }: Props) {
       sx={{ gap: 2, justifyContent: 'space-between', alignItems: { md: 'flex-end' } }}
     >
       <Stack sx={{ gap: 1, minWidth: 0 }}>
-        <Breadcrumbs aria-label="Шлях" separator={<NavigateNextIcon fontSize="small" />}>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Довідники
-          </Typography>
-          <Link href={listHref} variant="body2" underline="hover" sx={{ color: 'primary.dark' }}>
-            Товари
-          </Link>
-          <Typography variant="body2" aria-current="page" sx={{ color: 'text.primary' }}>
-            Новий ЗІЗ
-          </Typography>
-        </Breadcrumbs>
         <Typography variant="h1">Новий ЗІЗ</Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Перепродаж: ціна рахується від ціни постачальника і правила націнки
