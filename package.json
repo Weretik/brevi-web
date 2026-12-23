@@ -165,7 +165,7 @@
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "jiti": "2.7.0",
-    "jsdom": "~30.1.3",
+    "jsdom": "~31.3.0",
     "jsonc-eslint-parser": "^3.3.2",
     "lint-staged": "^17.6.3",
     "ng-packagr": "22.3.0",
