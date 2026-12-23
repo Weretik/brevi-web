@@ -27,7 +27,8 @@ interface Props {
   itemId: number;
   /** «orders» in «Виробничі завдання», «stock» in «Склад тканин». */
   scope: ItemFabricScope;
-  onMessage: (message: string) => void;
+  /** The result of an action; `error` when it failed. */
+  onMessage: (message: string, error?: boolean) => void;
 }
 
 /** The fabric card of an item: «План», «Факт» and the panels that write off, correct and return fabric. */
@@ -50,7 +51,7 @@ export function ItemFabricSection({ orderId, itemId, scope, onMessage }: Props) 
       }).unwrap();
       onMessage('План оновлено за поточною нормою.');
     } catch (failure) {
-      onMessage(adminApiErrorMessage(failure, 'Не вдалося оновити план.'));
+      onMessage(adminApiErrorMessage(failure, 'Не вдалося оновити план.'), true);
     }
   }
 

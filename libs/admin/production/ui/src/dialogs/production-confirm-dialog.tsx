@@ -12,7 +12,11 @@ interface Props {
   title: string;
   text: string;
   confirmLabel: string;
+  /** Text of the button that changes nothing; «Скасувати» by default. */
+  cancelLabel?: string;
   danger?: boolean;
+  /** A second choice next to the main one. */
+  extra?: { label: string; run: () => void };
   busy: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -23,7 +27,9 @@ export function ProductionConfirmDialog({
   title,
   text,
   confirmLabel,
+  cancelLabel = 'Скасувати',
   danger = false,
+  extra,
   busy,
   onClose,
   onConfirm,
@@ -40,8 +46,13 @@ export function ProductionConfirmDialog({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Скасувати
+          {cancelLabel}
         </Button>
+        {extra && (
+          <Button onClick={extra.run} disabled={busy}>
+            {extra.label}
+          </Button>
+        )}
         <Button
           variant="contained"
           color={danger ? 'error' : 'primary'}

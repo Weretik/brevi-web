@@ -27,7 +27,7 @@ interface Props {
 }
 
 /** One position of the order: quantity, date, colours, sizes, changes and applications. */
-export function ProductionItemDrawer({
+export function ProductionItemEditor({
   item,
   values,
   errors,

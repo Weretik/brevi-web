@@ -1,24 +1,26 @@
-import { productionStageLabels } from '@admin/production/model';
+import { formatDay } from '@admin/production/model';
 import { ProductionCancelDialog, ProductionConfirmDialog } from '@admin/production/ui';
+
+import { ProductionStageDialog } from './production-stage-dialog';
 
 import type { useProductionOrderFiles } from '../../../../hooks/files/use-production-order-files';
 import type { useProductionOrderActions } from '../../../../hooks/order-editor/use-production-order-actions';
-import type { useProductionItemPanel } from '../../../../hooks/order-items/use-production-item-panel';
+import type { useProductionItemCard } from '../../../../hooks/order-items/use-production-item-card';
 import type { useProductionItemTracking } from '../../../../hooks/tracking/use-production-item-tracking';
 import type { useProductionOrderStatus } from '../../../../hooks/tracking/use-production-order-status';
 import type { ProductionOrder } from '@admin/production/model';
 
-/** The confirmations of the order page: next stage, cancelling the order, deleting a file or the order. */
+/** The confirmations of the order page: a stage, unsaved changes, cancelling a shipment or the order, deletions. */
 export function ProductionOrderDialogs({
   order,
-  panel,
+  card,
   tracking,
   status,
   files,
   actions,
 }: {
   order: ProductionOrder;
-  panel: ReturnType<typeof useProductionItemPanel>;
+  card: ReturnType<typeof useProductionItemCard>;
   tracking: ReturnType<typeof useProductionItemTracking>;
   status: ReturnType<typeof useProductionOrderStatus>;
   files: ReturnType<typeof useProductionOrderFiles>;
@@ -26,22 +28,40 @@ export function ProductionOrderDialogs({
 }) {
   return (
     <>
+      <ProductionStageDialog
+        pending={card.pending}
+        busy={tracking.busy}
+        onClose={card.cancelStage}
+        onConfirm={(item, stages) => {
+          card.cancelStage();
+          void tracking.changeStages(item, stages);
+        }}
+      />
       <ProductionConfirmDialog
-        open={panel.pending !== null}
-        title="Відмітити етап?"
+        open={card.unsaved.asking}
+        title="Не зберігати зміни?"
+        text="У відкритій формі є незбережені зміни. Якщо піти далі, вони зникнуть."
+        cancelLabel="Залишитись"
+        confirmLabel="Не зберігати"
+        danger
+        busy={false}
+        onClose={card.unsaved.stay}
+        onConfirm={card.unsaved.discard}
+      />
+      <ProductionConfirmDialog
+        open={tracking.shipmentToCancel !== null}
+        title="Скасувати відвантаження?"
         text={
-          panel.pending
-            ? `Позиція ${panel.pending.item.position} «${panel.pending.item.modelName}»: етап «${productionStageLabels[panel.pending.stage]}».`
+          tracking.shipmentToCancel
+            ? `${formatDay(tracking.shipmentToCancel.shippedOn)} · ${tracking.shipmentToCancel.quantity} шт. знову рахуватимуться невідвантаженими.`
             : ''
         }
-        confirmLabel="Відмітити"
+        cancelLabel="Залишити"
+        confirmLabel="Скасувати відвантаження"
+        danger
         busy={tracking.busy}
-        onClose={panel.cancelStage}
-        onConfirm={() => {
-          const pending = panel.pending;
-          panel.cancelStage();
-          if (pending) void tracking.toggle(pending.item, pending.stage);
-        }}
+        onClose={tracking.keepShipment}
+        onConfirm={() => void tracking.confirmCancel()}
       />
       <ProductionCancelDialog
         open={status.cancelling}

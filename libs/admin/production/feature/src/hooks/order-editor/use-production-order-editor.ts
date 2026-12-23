@@ -33,8 +33,8 @@ function savedEditing(editing: Editing, saved: ProductionOrder): Editing {
 }
 
 /**
- * Edits the order header or one item in a side panel; the server keeps the history. A save keeps the
- * panel open on the values and the version the server returned.
+ * Edits the order header or one item; the server keeps the history. A save keeps the
+ * form open on the values and the version the server returned.
  */
 export function useProductionOrderEditor(
   card: ProductionOrder | null,
@@ -81,7 +81,8 @@ export function useProductionOrderEditor(
       setEditing(savedEditing(editing, saved));
       const text = 'Зміни збережено.';
       showNotice(text);
-      onSaved(text);
+      // The form of an item is on the page and says it itself; the page message is far above it.
+      if (editing.kind === 'header') onSaved(text);
     } catch (error) {
       setMessage(adminApiErrorMessage(error, 'Не вдалося зберегти завдання.'));
     }

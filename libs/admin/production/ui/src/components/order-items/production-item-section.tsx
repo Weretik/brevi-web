@@ -9,7 +9,7 @@ interface Props {
   aside?: ReactNode;
 }
 
-/** A bordered block of the item side panel with a small caps title. */
+/** A bordered block of the item card with a small caps title. */
 export function ProductionItemSection({ title, aside, children }: Props) {
   return (
     <Box

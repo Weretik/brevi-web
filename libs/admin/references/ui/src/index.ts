@@ -1,4 +1,6 @@
 export * from './components/reference-editor/drawer/reference-editor-drawer';
+export { InlineEditors } from './components/reference-editor/inline/inline-editors';
+export type { InlineEditorsState } from './components/reference-editor/inline/inline-editors';
 export { SavedNoticeBar } from './components/reference-editor/drawer/saved-notice-bar';
 export { useSavedNotice } from './components/reference-editor/drawer/use-saved-notice';
 export type { SavedNotice } from './components/reference-editor/drawer/use-saved-notice';

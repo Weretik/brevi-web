@@ -16,7 +16,6 @@ import { useNavigate } from 'react-router-dom';
 import { ProductionOrdersSelection } from './production-orders-selection';
 import { ProductionOrdersImportDrawers } from '../../components/import/production-orders-import-drawers';
 import { ProductionModelSummaryView } from '../../components/orders/list/production-model-summary-view';
-import { ProductionOrderQuickPanel } from '../../components/orders/list/production-order-quick-panel';
 import { useProductionOrdersPage } from '../../hooks/orders-list/use-production-orders-page';
 
 import type { ProductionOrderActor } from '@admin/production/model';
@@ -28,7 +27,7 @@ interface Props {
 /**
  * «Швейний цех › Виробничі завдання»: what the workshop sews, made from КП. The stage «конвеєр» shows the open
  * orders by stage and filters the list (a stage keeps the list on «Нові»); «Прострочені» and «Термін горить» chips
- * appear only when there are such orders. A row opens the order in a side panel (`?order=`). «Фільтри» narrow
+ * appear only when there are such orders. A row opens the page of the order. «Фільтри» narrow
  * both the list and «Зведення за моделями»; «Переглянути» in the summary opens the list of that model. The one-time
  * transfers from the old «Цех» live in «⋯».
  */
@@ -48,7 +47,7 @@ export function ProductionOrdersPage({ useOrderActor }: Props) {
     importing,
     setImporting,
     exporter,
-    quick,
+    openOrder,
     page,
     attention,
   } = useProductionOrdersPage();
@@ -111,7 +110,7 @@ export function ProductionOrdersPage({ useOrderActor }: Props) {
           today={list.today}
           paginationModel={list.pagination}
           onPaginationModelChange={list.setPagination}
-          onOpen={(row) => quick.open(row.id)}
+          onOpen={(row) => void openOrder(row.id)}
           sort={list.sort}
           onSortChange={list.setSort}
           modelCode={list.filters.model}
@@ -124,9 +123,6 @@ export function ProductionOrdersPage({ useOrderActor }: Props) {
             setView('list');
           }}
         />
-      )}
-      {quick.orderId !== null && (
-        <ProductionOrderQuickPanel orderId={quick.orderId} onClose={quick.close} />
       )}
       <ProductionOrderFilterPanel
         open={filtersOpen}
