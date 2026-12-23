@@ -5,18 +5,18 @@ import { Chip, Stack } from '@mui/material';
 import type { ProductionItem, ProductionStage } from '@admin/production/model';
 
 interface Props {
-  item: Pick<ProductionItem, 'modelName' | 'stages' | 'applications'>;
+  item: Pick<ProductionItem, 'modelName' | 'stages' | 'currentStage' | 'applications'>;
   /** Absent: the person only sees the stages. */
-  onToggle?: (stage: ProductionStage) => void;
+  onSelect?: (stage: ProductionStage) => void;
   busy?: boolean;
 }
 
 /**
- * «Етапи» of an item: several can be ticked; the head of the workshop ticks them. «Нове» is where an item
- * starts, not a stage to tick, and «Нанесення» is left out of an item without applications.
+ * The stage bar of an item in workshop order: the current stage is orange, the ticked ones have a check mark. The
+ * head of the workshop clicks any stage, forward or back. «Нове» is where an item starts, not a stage, and
+ * «Нанесення» is left out of an item without applications.
  */
-export function ProductionItemStages({ item, onToggle, busy = false }: Props) {
-  const stages = item.stages;
+export function ProductionItemStages({ item, onSelect, busy = false }: Props) {
   return (
     <Stack
       direction="row"
@@ -25,19 +25,20 @@ export function ProductionItemStages({ item, onToggle, busy = false }: Props) {
       sx={{ flexWrap: 'wrap', gap: 0.75 }}
     >
       {itemStageSteps(item).map((stage) => {
-        const ticked = stages.includes(stage);
-        if (!onToggle && !ticked) return null;
+        const ticked = item.stages.includes(stage);
+        const current = stage === item.currentStage;
         return (
           <Chip
             key={stage}
-            size="small"
             label={productionStageLabels[stage]}
-            color={ticked ? 'primary' : 'default'}
+            color={current ? 'primary' : 'default'}
             variant={ticked ? 'filled' : 'outlined'}
             icon={ticked ? <CheckIcon /> : undefined}
             disabled={busy}
-            aria-pressed={onToggle ? ticked : undefined}
-            onClick={onToggle ? () => onToggle(stage) : undefined}
+            aria-current={current ? 'step' : undefined}
+            aria-pressed={onSelect ? ticked : undefined}
+            onClick={onSelect ? () => onSelect(stage) : undefined}
+            sx={ticked ? undefined : { color: 'text.secondary' }}
           />
         );
       })}

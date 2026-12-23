@@ -20,6 +20,10 @@ interface Props {
   /** For screen readers: «Файли завдання» or «Файли: Куртка». */
   label: string;
   files: ProductionOrderFile[];
+  /** Text of the button: whose files it adds. */
+  addLabel: string;
+  /** Kinds offered on adding, all by default; a single one is chosen without a menu. */
+  kinds?: readonly ProductionFileKind[];
   onUpload?: (kind: ProductionFileKind, file: File) => void;
   onDelete?: (file: ProductionOrderFile) => void;
   busy?: boolean;
@@ -31,11 +35,19 @@ const size = (bytes: number) =>
     : `${Math.max(1, Math.round(bytes / 1024))} КБ`;
 
 /** Files of the order or one item: open, add with its kind, delete. */
-export function ProductionFiles({ label, files, onUpload, onDelete, busy = false }: Props) {
+export function ProductionFiles({
+  label,
+  files,
+  addLabel,
+  kinds = productionFileKinds,
+  onUpload,
+  onDelete,
+  busy = false,
+}: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [kind, setKind] = useState<ProductionFileKind>('Sizes');
+  const [kind, setKind] = useState<ProductionFileKind>(kinds[0]);
 
   function choose(next: ProductionFileKind) {
     setKind(next);
@@ -88,13 +100,13 @@ export function ProductionFiles({ label, files, onUpload, onDelete, busy = false
             size="small"
             startIcon={<AttachFileIcon />}
             disabled={busy}
-            aria-haspopup="menu"
-            onClick={() => setMenuOpen(true)}
+            aria-haspopup={kinds.length > 1 ? 'menu' : undefined}
+            onClick={() => (kinds.length > 1 ? setMenuOpen(true) : choose(kinds[0]))}
           >
-            Додати файл
+            {addLabel}
           </Button>
           <Menu anchorEl={button.current} open={menuOpen} onClose={() => setMenuOpen(false)}>
-            {productionFileKinds.map((value) => (
+            {kinds.map((value) => (
               <MenuItem key={value} onClick={() => choose(value)}>
                 {productionFileKindLabels[value]}
               </MenuItem>

@@ -13,7 +13,7 @@ vi.mock('./use-production-orders', () => ({
 }));
 vi.mock('./use-production-model-summary', () => ({ useProductionModelSummary: summary }));
 vi.mock('./use-production-orders-export', () => ({ useProductionOrdersExport: () => ({}) }));
-vi.mock('./use-order-quick-param', () => ({ useOrderQuickParam: () => ({ orderId: null }) }));
+vi.mock('./use-orders-navigation', () => ({ useOrdersNavigation: () => ({}) }));
 
 describe('useProductionOrdersPage', () => {
   it('loads the model summary only on the summary view', () => {

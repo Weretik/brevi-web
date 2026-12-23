@@ -240,7 +240,13 @@ export {
 } from './queries/orders/production-order-row';
 export type { DueState } from './queries/orders/production-order-row';
 export { itemsWord, productionOrderOverview } from './queries/orders/production-order-overview';
-export { itemStageSteps, nextItemStage } from './queries/orders/production-item-steps';
+export {
+  itemShippedText,
+  itemStageMove,
+  itemStageSteps,
+  nextItemStage,
+} from './queries/orders/production-item-steps';
+export type { ItemStageMove } from './queries/orders/production-item-steps';
 export type {
   ProductionDueItem,
   ProductionOrderOverview,

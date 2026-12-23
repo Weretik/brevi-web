@@ -31,22 +31,44 @@ const addDays = (today: string, days: number) => {
 /** «Прострочені»: due before today; «Термін горить»: also due today or within three days. */
 export type ProductionOrderUrgency = 'overdue' | 'dueSoon';
 
+/** What the person has chosen on the list; the page keeps it in the history entry for «Назад». */
+export interface ProductionOrdersSelectionState {
+  search: string;
+  status: ProductionOrderStatus | null;
+  urgency: ProductionOrderUrgency | null;
+  sort: ProductionOrderSort;
+  manager: string | null;
+  stage: ProductionStage | null;
+  filters: ProductionOrderFilterValues;
+  pagination: GridPaginationModel;
+}
+
+const firstSelection: ProductionOrdersSelectionState = {
+  search: '',
+  status: 'New',
+  urgency: null,
+  sort: 'due',
+  manager: null,
+  stage: null,
+  filters: emptyProductionOrderFilters,
+  pagination: { page: 0, pageSize: 50 },
+};
+
 /**
  * «Виробничі завдання» list: search, status, «Прострочені» / «Термін горить», manager, stage and «Фільтри» (client,
- * period, model, fabric, colour, season), server sort and pages. It opens on «Нові», nearest due date first.
+ * period, model, fabric, colour, season), server sort and pages. It opens on «Нові», nearest due date first, or on
+ * the `initial` selection.
  */
-export function useProductionOrders() {
+export function useProductionOrders(initial: ProductionOrdersSelectionState = firstSelection) {
   const today = todayIso();
-  const [search, setSearchValue] = useState('');
-  const [status, setStatusValue] = useState<ProductionOrderStatus | null>('New');
-  const [urgency, setUrgencyValue] = useState<ProductionOrderUrgency | null>(null);
-  const [sort, setSortValue] = useState<ProductionOrderSort>('due');
-  const [manager, setManagerValue] = useState<string | null>(null);
-  const [stage, setStageValue] = useState<ProductionStage | null>(null);
-  const [filters, setFiltersValue] = useState<ProductionOrderFilterValues>(
-    emptyProductionOrderFilters,
-  );
-  const [pagination, setPagination] = useState<GridPaginationModel>({ page: 0, pageSize: 50 });
+  const [search, setSearchValue] = useState(initial.search);
+  const [status, setStatusValue] = useState(initial.status);
+  const [urgency, setUrgencyValue] = useState(initial.urgency);
+  const [sort, setSortValue] = useState(initial.sort);
+  const [manager, setManagerValue] = useState(initial.manager);
+  const [stage, setStageValue] = useState(initial.stage);
+  const [filters, setFiltersValue] = useState(initial.filters);
+  const [pagination, setPagination] = useState(initial.pagination);
   const debouncedSearch = useDebouncedValue(search);
 
   const query: ProductionOrderListQuery = {
@@ -72,8 +94,20 @@ export function useProductionOrders() {
   const options = useGetProductionOrderFilterOptionsQuery();
   const firstPage = () => setPagination((current) => ({ ...current, page: 0 }));
 
+  const selection: ProductionOrdersSelectionState = {
+    search,
+    status,
+    urgency,
+    sort,
+    manager,
+    stage,
+    filters,
+    pagination,
+  };
+
   return {
     today,
+    selection,
     query,
     search,
     status,

@@ -1,26 +1,27 @@
-import { formatDay, nextItemStage, productionStageLabels } from '@admin/production/model';
-import { Button, TableCell, TableRow, Typography } from '@mui/material';
+import { formatDay, itemShippedText } from '@admin/production/model';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
+import { ProductionNextStageButton } from '../../components/order-items/production-next-stage-button';
 import { ProductionItemSteps } from '../../details/tracking/production-item-steps';
 
 import type { ProductionItem, ProductionStage } from '@admin/production/model';
 import type { ReactNode } from 'react';
 
-interface Props {
+export interface ProductionItemRowProps {
   item: ProductionItem;
   selected: boolean;
   late: boolean;
   soon: boolean;
   busy: boolean;
   onOpen: (item: ProductionItem) => void;
-  onNextStage?: (item: ProductionItem, stage: ProductionStage) => void;
+  onSelectStage?: (item: ProductionItem, stage: ProductionStage) => void;
   sewn?: ReactNode;
   fabric?: ReactNode;
 }
 
 const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabular-nums' };
 
-/** One row of the items table: opens the item panel; «→ next stage» ticks the next stage. */
+/** One row of the items table: a click shows the item under the table, the last button moves its stage. */
 export function ProductionItemRow({
   item,
   selected,
@@ -28,11 +29,10 @@ export function ProductionItemRow({
   soon,
   busy,
   onOpen,
-  onNextStage,
+  onSelectStage,
   sewn,
   fabric,
-}: Props) {
-  const next = onNextStage ? nextItemStage(item) : null;
+}: ProductionItemRowProps) {
   const line = [item.fabricCode, [item.mainColor, ...item.additionalColors].join(' + ')]
     .filter(Boolean)
     .join(' · ');
@@ -42,11 +42,19 @@ export function ProductionItemRow({
       selected={selected}
       tabIndex={0}
       aria-label={`Відкрити позицію ${item.position}: ${item.modelName}`}
+      aria-current={selected ? 'true' : undefined}
       onClick={() => onOpen(item)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' && event.target === event.currentTarget) onOpen(item);
       }}
-      sx={{ cursor: 'pointer', '& td': { py: 1.25 } }}
+      sx={{
+        cursor: 'pointer',
+        '& td': { py: 1.25 },
+        '& td:first-of-type': {
+          boxShadow: (theme) =>
+            selected ? `inset 4px 0 0 ${theme.palette.primary.main}` : undefined,
+        },
+      }}
     >
       <TableCell sx={{ minWidth: 220 }}>
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -85,26 +93,15 @@ export function ProductionItemRow({
         </TableCell>
       )}
       <TableCell align="right" sx={{ ...mono, whiteSpace: 'nowrap' }}>
-        {item.shipmentUnconfirmed
-          ? 'Кількість не вказана'
-          : `${item.shippedQuantity} / ${item.quantity}`}
+        {itemShippedText(item)}
       </TableCell>
-      {onNextStage && (
+      {onSelectStage && (
         <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-          {next && (
-            <Button
-              size="small"
-              variant="outlined"
-              disabled={busy}
-              aria-label={`Відмітити етап «${productionStageLabels[next]}»: ${item.modelName}`}
-              onClick={(event) => {
-                event.stopPropagation();
-                onNextStage(item, next);
-              }}
-            >
-              → {productionStageLabels[next]}
-            </Button>
-          )}
+          <ProductionNextStageButton
+            item={item}
+            busy={busy}
+            onSelect={(stage) => onSelectStage(item, stage)}
+          />
         </TableCell>
       )}
     </TableRow>

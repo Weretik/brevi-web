@@ -24,7 +24,7 @@ interface Props {
 }
 
 /** «Відвантажити» or «Вказати кількість»: how much of the item went to the client and when. */
-export function ProductionShipmentDrawer({
+export function ProductionShipmentEditor({
   item,
   values,
   confirm = false,

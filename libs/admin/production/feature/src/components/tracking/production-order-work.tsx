@@ -63,6 +63,7 @@ export function ProductionOrderWork({
             <Cell title="Файли завдання">
               <ProductionFiles
                 label="Файли завдання"
+                addLabel="Додати файл до завдання"
                 files={files}
                 busy={filesBusy}
                 onUpload={permissions.canManageFiles ? onUpload : undefined}
