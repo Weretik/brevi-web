@@ -21,7 +21,7 @@ export function ProductionItemShipments({ item, onShip, onCancel, busy = false }
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography variant="body2" sx={{ fontFamily: 'var(--admin-font-mono)' }}>
           {item.shipmentUnconfirmed
-            ? 'Відвантажено, кількість не підтверджена'
+            ? 'Відвантажено, кількість не вказана'
             : `Відвантажено ${item.shippedQuantity} з ${item.quantity} шт.`}
         </Typography>
         {onShip && remaining > 0 && (

@@ -38,7 +38,7 @@ export interface ProductionOrderSummaryItem {
   applications: ItemApplicationKind[];
   /** Pieces of this item shipped. */
   shippedQuantity: number;
-  /** Shipped by its stage but with no shipment on record (an old order): «Кількість не підтверджена». */
+  /** Shipped by its stage but with no shipment on record (an old order): «Кількість не вказана». */
   shipmentUnconfirmed: boolean;
 }
 
