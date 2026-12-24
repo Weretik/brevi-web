@@ -1,4 +1,4 @@
-import { formatDay, itemsWord } from '@admin/production/model';
+import { formatDay, itemsWord, unconfirmedShippedText } from '@admin/production/model';
 import { Box, LinearProgress, Link, Paper, Typography } from '@mui/material';
 
 import type { ProductionOrder, ProductionOrderOverview } from '@admin/production/model';
@@ -43,12 +43,28 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 const dueRange = ({ dueFrom, dueTo }: ProductionOrderOverview) =>
   dueFrom === dueTo ? formatDay(dueFrom) : `${formatDay(dueFrom)} – ${formatDay(dueTo)}`;
 
+function ShippedProgress({ shipped, quantity }: { shipped: number; quantity: number }) {
+  return (
+    <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <LinearProgress
+        variant="determinate"
+        value={quantity > 0 ? (shipped / quantity) * 100 : 0}
+        color="success"
+        aria-hidden
+        sx={{ width: 64, height: 6, borderRadius: 3, flexShrink: 0 }}
+      />
+      <Box component="span" sx={mono}>
+        {shipped} / {quantity}
+      </Box>
+    </Box>
+  );
+}
+
 /**
  * One strip of the order facts (the «Цех» metric strip): КП, manager, date, items, due dates and shipped
  * pieces and sewn pieces. «Коментар» shows only when it is set; nothing shows «—».
  */
 export function ProductionOrderFacts({ order, overview, onOpenQuote, sewn }: Props) {
-  const shippedShare = overview.quantity > 0 ? (overview.shipped / overview.quantity) * 100 : 0;
   const late = overview.overdue.length > 0;
   return (
     <Paper variant="outlined" sx={{ mb: 2, overflow: 'hidden' }}>
@@ -99,18 +115,11 @@ export function ProductionOrderFacts({ order, overview, onOpenQuote, sewn }: Pro
           </Fact>
         )}
         <Fact label="Відвантажено">
-          <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <LinearProgress
-              variant="determinate"
-              value={shippedShare}
-              color="success"
-              aria-hidden
-              sx={{ width: 64, height: 6, borderRadius: 3, flexShrink: 0 }}
-            />
-            <Box component="span" sx={mono}>
-              {overview.shipped} / {overview.quantity}
-            </Box>
-          </Box>
+          {overview.shipmentUnconfirmed ? (
+            unconfirmedShippedText(overview.shipped)
+          ) : (
+            <ShippedProgress shipped={overview.shipped} quantity={overview.quantity} />
+          )}
         </Fact>
         {sewn && (
           <Fact label="Пошито">

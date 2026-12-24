@@ -75,6 +75,18 @@ describe('order row cells', () => {
     expect(screen.getByTitle('Причина: Запас')).toBeTruthy();
   });
 
+  it('says an old shipment has no quantity instead of zero of all', () => {
+    const [first, second] = row.items;
+    const items = [
+      { ...first!, shippedQuantity: 0 },
+      { ...second!, shipmentUnconfirmed: true },
+    ];
+    render(<OrderCell row={{ ...row, shippedQuantity: 0, items }} firstModelCode={null} />);
+    expect(screen.getByText('Кількість не вказана')).toBeTruthy();
+    expect(screen.getByTitle('Відвантаження: Кількість не вказана')).toBeTruthy();
+    expect(screen.queryByTitle(/0 з 25/)).toBeNull();
+  });
+
   it('lists the application kinds, the fabric and the colours once', () => {
     render(
       <>

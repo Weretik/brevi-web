@@ -1,3 +1,4 @@
+import { unconfirmedShippedText } from './production-item-steps';
 import { orderModelsText } from './production-order-row';
 import { productionOrderStatusLabels } from '../../entities/orders/production-order';
 import { productionStageLabels } from '../../entities/orders/production-tracking';
@@ -16,7 +17,13 @@ const columns: [string, (row: ProductionOrderSummary) => string | number][] = [
   ['Дата створення', (row) => formatDay(row.orderDate)],
   ['Позицій', (row) => row.itemsCount],
   ['Кількість', (row) => row.totalQuantity],
-  ['Відвантажено', (row) => row.shippedQuantity],
+  [
+    'Відвантажено',
+    (row) =>
+      row.items.some((item) => item.shipmentUnconfirmed)
+        ? unconfirmedShippedText(row.shippedQuantity)
+        : row.shippedQuantity,
+  ],
   ['Найближче «Готово до»', (row) => (row.nearestDueDate ? formatDay(row.nearestDueDate) : '')],
 ];
 

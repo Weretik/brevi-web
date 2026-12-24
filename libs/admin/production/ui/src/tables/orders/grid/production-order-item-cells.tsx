@@ -5,6 +5,7 @@ import {
   orderOverPlan,
   overPlanPiecesText,
   overPlanReasonText,
+  unconfirmedShippedText,
   uniqueValues,
 } from '@admin/production/model';
 import { Box, Typography } from '@mui/material';
@@ -21,8 +22,8 @@ const dash = (
 
 /**
  * The main cell of a row: the models in bold, under them the client in small plain text, then the stage. The model
- * of the chosen filter stands first; the shipped pieces are in the tooltip. Work beyond the task stands in red
- * next to the client.
+ * of the chosen filter stands first; the shipped pieces are in the tooltip, and an unknown shipped quantity
+ * is written beside the stage. Work beyond the task stands in red next to the client.
  */
 export function OrderCell({
   row,
@@ -34,12 +35,15 @@ export function OrderCell({
   const models = orderModelsText(row.items, firstModelCode);
   const over = orderOverPlan(row.items);
   const overPieces = overPlanPiecesText(over);
+  const unconfirmed = row.items.some((item) => item.shipmentUnconfirmed)
+    ? unconfirmedShippedText(row.shippedQuantity)
+    : null;
   return (
     <Box
       sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0, py: 0.5 }}
       title={
-        row.items.some((item) => item.shipmentUnconfirmed)
-          ? `Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт. · кількість не вказана`
+        unconfirmed
+          ? `Відвантаження: ${unconfirmed}`
           : `Відвантажено ${row.shippedQuantity} з ${row.totalQuantity} шт.`
       }
     >
@@ -65,7 +69,19 @@ export function OrderCell({
           {row.clientName}
         </Typography>
       )}
-      <StageCell row={row} />
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, minWidth: 0 }}>
+        <StageCell row={row} />
+        {unconfirmed && (
+          <Typography
+            component="span"
+            variant="caption"
+            color="warning.main"
+            className="order-ellipsis"
+          >
+            {unconfirmed}
+          </Typography>
+        )}
+      </Box>
     </Box>
   );
 }

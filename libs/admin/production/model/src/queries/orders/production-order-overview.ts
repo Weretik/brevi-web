@@ -21,6 +21,8 @@ export interface ProductionOrderOverview {
   itemsCount: number;
   quantity: number;
   shipped: number;
+  /** Some item has an old shipment without pieces, so `shipped` counts only the known ones. */
+  shipmentUnconfirmed: boolean;
   /** Earliest and latest «Готово до» of the items. */
   dueFrom: string | null;
   dueTo: string | null;
@@ -46,6 +48,7 @@ export function productionOrderOverview(
     itemsCount: order.items.length,
     quantity: order.items.reduce((sum, item) => sum + item.quantity, 0),
     shipped: order.items.reduce((sum, item) => sum + item.shippedQuantity, 0),
+    shipmentUnconfirmed: order.items.some((item) => item.shipmentUnconfirmed),
     dueFrom: dates[0] ?? null,
     dueTo: dates[dates.length - 1] ?? null,
     overdue,
