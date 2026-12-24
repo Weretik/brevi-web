@@ -92,6 +92,9 @@ const api = vi.hoisted(() => {
     sewingRate: 120,
     sewn: 4,
     cut: 10,
+    overPlanSewn: 1,
+    overPlanCut: 0,
+    overPlanReasons: ['Зразок'],
     rows: [
       {
         id: 9,
@@ -109,6 +112,7 @@ const api = vi.hoisted(() => {
         reason: null,
         comment: null,
         rate: 120,
+        amount: 480,
         isVoided: false,
         voidedAt: null,
         voidedByName: null,
@@ -558,6 +562,9 @@ describe('ProductionOrderPage', () => {
     expect(screen.getByRole('button', { name: 'Додати роботу' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'ЗП' })).toBeTruthy();
     expect(screen.getByText('480,00 грн')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Понад завдання: пошито 1 шт. Причина: Зразок.',
+    );
     expect(screen.getByText(/ЗП за місяцями:/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Скасувати запис роботи Андреева/ }));
     expect(screen.getByText('Скасувати запис роботи?')).toBeTruthy();
@@ -627,6 +634,7 @@ describe('ProductionOrderPage', () => {
     const row = screen.getByRole('row', { name: 'Відкрити позицію 1: Куртка' });
     expect(within(row).getAllByText('4 / 10')).toHaveLength(2);
     expect(within(row).getByText('крій 10 / 10')).toBeTruthy();
+    expect(within(row).getByText('понад завдання: пошито 1 шт.')).toBeTruthy();
     expect(within(row).getByText('15 м / 17 м').getAttribute('class')).toBeTruthy();
     expect(within(row).getByText(/перевитрата 2 м/)).toBeTruthy();
     expect(within(screen.getByLabelText('Про завдання')).getByText('Пошито')).toBeTruthy();

@@ -60,6 +60,15 @@ export function workLeftError(
   return `${rest} Більше — лише з позначкою «Робота понад кількість у позиції».`;
 }
 
+/** Why the form may not be closed yet: pieces beyond what is left are neither corrected nor marked. */
+export const workCloseRefusal = (
+  values: Pick<ProductionWorkFormValues, 'quantity' | 'overPlan'>,
+  left: number | null,
+): string | null =>
+  workLeftError(values, left) === null
+    ? null
+    : 'Кількість більша, ніж залишилось. Щоб закрити вікно, виправте або очистіть її чи поставте позначку «Робота понад кількість у позиції» і збережіть з причиною.';
+
 export function validateProductionWork(
   values: ProductionWorkFormValues,
   today: string,

@@ -2,6 +2,9 @@ import {
   itemApplicationKindLabels,
   itemColorsText,
   orderModelsText,
+  orderOverPlan,
+  overPlanPiecesText,
+  overPlanReasonText,
   unconfirmedShippedText,
   uniqueValues,
 } from '@admin/production/model';
@@ -20,7 +23,7 @@ const dash = (
 /**
  * The main cell of a row: the models in bold, under them the client in small plain text, then the stage. The model
  * of the chosen filter stands first; the shipped pieces are in the tooltip, and an unknown shipped quantity
- * is written beside the stage.
+ * is written beside the stage. Work beyond the task stands in red next to the client.
  */
 export function OrderCell({
   row,
@@ -30,6 +33,8 @@ export function OrderCell({
   firstModelCode: string | null;
 }) {
   const models = orderModelsText(row.items, firstModelCode);
+  const over = orderOverPlan(row.items);
+  const overPieces = overPlanPiecesText(over);
   const unconfirmed = row.items.some((item) => item.shipmentUnconfirmed)
     ? unconfirmedShippedText(row.shippedQuantity)
     : null;
@@ -52,6 +57,15 @@ export function OrderCell({
           color="text.secondary"
           className="order-ellipsis"
         >
+          {overPieces && (
+            <Box
+              component="span"
+              title={overPlanReasonText(over)}
+              sx={{ color: 'error.main', fontWeight: 600 }}
+            >
+              Понад завдання: {overPieces} ·{' '}
+            </Box>
+          )}
           {row.clientName}
         </Typography>
       )}

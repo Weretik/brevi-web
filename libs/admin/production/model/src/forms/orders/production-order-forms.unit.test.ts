@@ -15,6 +15,7 @@ import {
 } from './production-shipment-form';
 import { toggleStage } from '../../entities/orders/production-tracking';
 import { productionOrdersCsv } from '../../queries/orders/production-orders-csv';
+import { noWorkOverPlan } from '../../queries/work/work-over-plan';
 import { parseProductionOrderImportFile } from '../../validators/production-order-import-file';
 import { plannedFabricMeters } from '../order-create/fabric/fabric-breakdown';
 import {
@@ -311,6 +312,7 @@ describe('production order forms', () => {
           stage: 'Cutting',
           shippedQuantity: 10,
           shipmentUnconfirmed: false,
+          ...noWorkOverPlan,
         },
         {
           modelCode: null,
@@ -323,6 +325,7 @@ describe('production order forms', () => {
           stage: 'Sewing',
           shippedQuantity: 0,
           shipmentUnconfirmed: false,
+          ...noWorkOverPlan,
         },
       ],
     };

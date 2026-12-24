@@ -35,6 +35,9 @@ const row: ProductionOrderSummary = {
       applications: ['Embroidery'],
       shippedQuantity: 5,
       shipmentUnconfirmed: false,
+      overPlanSewn: 0,
+      overPlanCut: 0,
+      overPlanReasons: [],
     },
     {
       modelCode: 'MOD-2',
@@ -47,6 +50,9 @@ const row: ProductionOrderSummary = {
       applications: ['Embroidery', 'Print'],
       shippedQuantity: 0,
       shipmentUnconfirmed: false,
+      overPlanSewn: 0,
+      overPlanCut: 0,
+      overPlanReasons: [],
     },
   ],
 };
@@ -57,6 +63,16 @@ describe('order row cells', () => {
     expect(screen.getByText('Штани ×10 · Куртка ×15')).toBeTruthy();
     expect(screen.getByText('Будмонтаж')).toBeTruthy();
     expect(screen.getByTitle('Відвантажено 5 з 25 шт.')).toBeTruthy();
+  });
+
+  it('marks work beyond the task in red with its reason', () => {
+    const { rerender } = render(<OrderCell row={row} firstModelCode={null} />);
+    expect(screen.queryByText(/Понад завдання/)).toBeNull();
+    const [first, second] = row.items;
+    const over = { ...second!, overPlanSewn: 2, overPlanReasons: ['Запас'] };
+    rerender(<OrderCell row={{ ...row, items: [first!, over] }} firstModelCode={null} />);
+    expect(screen.getByText(/Понад завдання: пошито 2 шт\./)).toBeTruthy();
+    expect(screen.getByTitle('Причина: Запас')).toBeTruthy();
   });
 
   it('says an old shipment has no quantity instead of zero of all', () => {

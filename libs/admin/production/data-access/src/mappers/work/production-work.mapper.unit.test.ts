@@ -54,6 +54,14 @@ describe('production work mappers', () => {
       closedRateRows: 1,
       canRecalculate: true,
     });
+    expect(mapProductionItemWork(card)).toMatchObject({ overPlanSewn: 0, overPlanReasons: [] });
+    expect(mapProductionItemWork(card).rows[0]?.amount).toBe(393.24);
+    const cutting = { ...work, kind: 'Cutting', quantity: 9, rate: 434.61, amount: 850.36 };
+    const over = { overPlanSewn: 2, overPlanCut: 0, overPlanReasons: ['Запас'] };
+    expect(mapProductionItemWork({ ...card, ...over, rows: [cutting] })).toMatchObject({
+      ...over,
+      rows: [{ rate: 434.61, amount: 850.36 }],
+    });
     expect(() =>
       mapProductionItemWork({ ...card, rows: [{ ...work, kind: 'Ironing' }] }),
     ).toThrow();

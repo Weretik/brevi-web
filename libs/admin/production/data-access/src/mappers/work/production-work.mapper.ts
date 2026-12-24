@@ -1,5 +1,6 @@
 import { forecastReasons, forecastStatuses, productionWorkKinds } from '@admin/production/model';
 
+import { mapWorkOverPlan } from './work-over-plan.mapper';
 import {
   boolean,
   dateTime,
@@ -28,6 +29,8 @@ import type {
 
 export function mapProductionWork(value: unknown): ProductionWork {
   const row = record(value, 'запис роботи');
+  const quantity = integer(row['quantity'], 'кількість', 1);
+  const rate = decimal(row['rate'], 'розцінка');
   return {
     id: integer(row['id'], 'id запису', 1),
     orderId: integer(row['orderId'], 'id завдання', 1),
@@ -38,12 +41,14 @@ export function mapProductionWork(value: unknown): ProductionWork {
     employeeId: integer(row['employeeId'], 'id працівника', 1),
     employeeName: nonEmptyText(row['employeeName'], 'працівник'),
     kind: oneOf(row['kind'], productionWorkKinds, 'вид роботи'),
-    quantity: integer(row['quantity'], 'кількість', 1),
+    quantity,
     workDate: day(row['workDate'], 'дата роботи'),
     overPlan: boolean(row['overPlan'], 'понад план'),
     reason: nullableText(row['reason'], 'причина'),
     comment: nullableText(row['comment'], 'коментар'),
-    rate: decimal(row['rate'], 'розцінка'),
+    rate,
+    // An API older than PRD-D81 sends no amount: the row then shows pieces times the rate, as before.
+    amount: row['amount'] === undefined ? quantity * rate : decimal(row['amount'], 'сума'),
     isVoided: boolean(row['isVoided'], 'скасовано'),
     voidedAt: nullableDateTime(row['voidedAt'], 'час скасування'),
     voidedByName: nullableText(row['voidedByName'], 'хто скасував'),
@@ -107,6 +112,7 @@ export function mapProductionItemWork(value: unknown): ProductionItemWorkCard {
     sewingRate: nullableNumber(row['sewingRate'], 'розцінка'),
     sewn: integer(row['sewn'], 'пошито'),
     cut: integer(row['cut'], 'покроєно'),
+    ...mapWorkOverPlan(row),
     rows: list(row['rows'], 'записи').map(mapProductionWork),
     canRecord: boolean(row['canRecord'], 'можна записати'),
     cannotRecord: nullableText(row['cannotRecord'], 'чому не можна'),

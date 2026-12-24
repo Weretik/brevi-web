@@ -13168,6 +13168,11 @@ export interface components {
             sewn: number;
             /** Format: int32 */
             cut: number;
+            /** Format: int32 */
+            overPlanSewn: number;
+            /** Format: int32 */
+            overPlanCut: number;
+            overPlanReasons: string[];
             rows: components["schemas"]["ProductionWorkResponse"][];
             canRecord: boolean;
             cannotRecord: null | string;
@@ -13335,6 +13340,7 @@ export interface components {
             mainColor: string;
             additionalColors: string[];
             applications: string[];
+            overPlanReasons: string[];
             /**
              * Format: int32
              * @default 0
@@ -13342,6 +13348,16 @@ export interface components {
             shippedQuantity: number;
             /** @default false */
             shipmentUnconfirmed: boolean;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            overPlanSewn: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            overPlanCut: number;
         };
         ProductionOrderSummaryResponse: {
             /** Format: int32 */
@@ -13590,6 +13606,8 @@ export interface components {
             comment: null | string;
             /** Format: double */
             rate: number;
+            /** Format: double */
+            amount: number;
             isVoided: boolean;
             /** Format: date-time */
             voidedAt: null | string;

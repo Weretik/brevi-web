@@ -268,6 +268,9 @@ describe('production order mappers', () => {
               applications: ['Embroidery', 'Print'],
               shippedQuantity: 0,
               shipmentUnconfirmed: true,
+              overPlanSewn: 2,
+              overPlanCut: 0,
+              overPlanReasons: ['Запас'],
             },
           ],
         },
@@ -295,6 +298,9 @@ describe('production order mappers', () => {
         applications: ['Embroidery', 'Print'],
         shippedQuantity: 0,
         shipmentUnconfirmed: true,
+        overPlanSewn: 2,
+        overPlanCut: 0,
+        overPlanReasons: ['Запас'],
       },
     ]);
     expect(page.stages).toEqual([{ stage: 'Cutting', count: 1, overdue: 0 }]);

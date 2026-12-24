@@ -16,7 +16,14 @@ vi.mock('@admin/production/model', async (original) => ({
   validateProductionWork: () => ({}),
 }));
 
-const item = { orderId: 3, itemId: 9, modelName: 'Костюм', quantity: 10 } as WorkItemChoice;
+const item = {
+  orderId: 3,
+  itemId: 9,
+  modelName: 'Костюм',
+  quantity: 10,
+  sewn: 0,
+  cut: 0,
+} as WorkItemChoice;
 
 const sentIds = () =>
   create.mock.calls.map(([call]) => (call as { body: { requestId: string } }).body.requestId);
@@ -26,7 +33,15 @@ describe('useProductionWorkEditor', () => {
     create
       .mockReturnValueOnce({ unwrap: () => Promise.reject(new Error('Мережа')) })
       .mockReturnValue({
-        unwrap: () => Promise.resolve({ modelName: 'Костюм', sewn: 1, quantity: 10, cut: 0 }),
+        unwrap: () =>
+          Promise.resolve({
+            modelName: 'Костюм',
+            sewn: 1,
+            quantity: 10,
+            cut: 0,
+            overPlanSewn: 0,
+            overPlanCut: 0,
+          }),
       });
     const { result } = renderHook(() =>
       useProductionWorkEditor({ items: [] } as unknown as WorkChoices, item, vi.fn()),
@@ -40,5 +55,22 @@ describe('useProductionWorkEditor', () => {
     expect(failed).toMatch(/^[0-9a-f-]{36}$/);
     expect(retried).toBe(failed);
     expect(next).not.toBe(retried);
+  });
+
+  it('stays open while the typed pieces exceed what is left', () => {
+    const onClose = vi.fn();
+    const { result } = renderHook(() =>
+      useProductionWorkEditor({ items: [] } as unknown as WorkChoices, item, vi.fn()),
+    );
+
+    act(() => result.current.change({ ...result.current.values, quantity: '11' }));
+    act(() => result.current.close(onClose));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(result.current.message).toContain('Щоб закрити вікно');
+
+    act(() => result.current.change({ ...result.current.values, quantity: '10' }));
+    expect(result.current.message).toBeNull();
+    act(() => result.current.close(onClose));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
