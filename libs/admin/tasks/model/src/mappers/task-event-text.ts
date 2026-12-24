@@ -22,5 +22,7 @@ export function describeTaskEvent(event: TaskEvent): string {
       return `Виконав крок «${event.details ?? ''}»`;
     case 'StepUnchecked':
       return `Повернув крок «${event.details ?? ''}»`;
+    case 'CustomerLinked':
+      return `Прив’язано клієнта: ${event.details ?? ''}`;
   }
 }

@@ -19,7 +19,8 @@ export type TaskEventKind =
   | 'StatusChanged'
   | 'UrgentChanged'
   | 'StepChecked'
-  | 'StepUnchecked';
+  | 'StepUnchecked'
+  | 'CustomerLinked';
 
 export interface TaskPerson {
   readonly userId: number;
