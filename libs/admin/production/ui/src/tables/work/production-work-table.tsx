@@ -1,4 +1,4 @@
-import { formatDay, formatMoney, productionWorkKindLabels, workPay } from '@admin/production/model';
+import { formatDay, formatMoney, productionWorkKindLabels } from '@admin/production/model';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
 import {
   IconButton,
@@ -115,7 +115,7 @@ export function ProductionWorkTable({
                   align="right"
                   sx={{ ...mono, textDecoration: row.isVoided ? 'line-through' : undefined }}
                 >
-                  {formatMoney(workPay({ ...row, isVoided: false }))}
+                  {formatMoney(row.amount)}
                 </TableCell>
               )}
               <TableCell>

@@ -3,6 +3,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 
 import { ProductionWorkMonthTotals } from '../components/order-items/production-work-month-totals';
+import { ProductionWorkOverPlanNotice } from '../components/work/production-work-over-plan-notice';
 import { ProductionWorkRateNotice } from '../components/work/production-work-rate-notice';
 import { ProductionWorkTable } from '../tables/work/production-work-table';
 
@@ -50,6 +51,7 @@ export function ProductionItemWorkPanel({
       {work.cannotRecord && work.sewingRate === null && (
         <Alert severity="warning">{work.cannotRecord}</Alert>
       )}
+      <ProductionWorkOverPlanNotice work={work} />
       {withPay && (
         <ProductionWorkRateNotice work={work} busy={busy} onRecalculate={onRecalculate} />
       )}

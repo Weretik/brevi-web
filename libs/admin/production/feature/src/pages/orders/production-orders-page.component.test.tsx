@@ -61,6 +61,9 @@ const row = {
       applications: [],
       shippedQuantity: 0,
       shipmentUnconfirmed: false,
+      overPlanSewn: 0,
+      overPlanCut: 0,
+      overPlanReasons: [],
     },
   ],
 };

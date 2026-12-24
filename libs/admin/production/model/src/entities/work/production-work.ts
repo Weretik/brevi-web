@@ -1,3 +1,5 @@
+import type { WorkOverPlan } from '../../queries/work/work-over-plan';
+
 export const PRODUCTION_WORK_MAX_QUANTITY = 100_000;
 export const PRODUCTION_WORK_COMMENT_MAX_LENGTH = 1000;
 export const PRODUCTION_WORK_REASON_MAX_LENGTH = 500;
@@ -29,6 +31,8 @@ export interface ProductionWork {
   comment: string | null;
   /** Sewing rate of the item in UAH when the work was recorded. */
   rate: number;
+  /** Pay in UAH as «Зарплата» counts it: cutting by its share, a closed month as it was kept. */
+  amount: number;
   isVoided: boolean;
   voidedAt: string | null;
   voidedByName: string | null;
@@ -75,7 +79,7 @@ export interface WorkLogQuery {
 }
 
 /** «Робота» of an item in the order card. */
-export interface ProductionItemWorkCard {
+export interface ProductionItemWorkCard extends WorkOverPlan {
   orderId: number;
   itemId: number;
   orderNumber: number;

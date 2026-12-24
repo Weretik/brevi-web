@@ -1,6 +1,7 @@
 import type { ProductionOrderStatus } from './production-order';
 import type { ItemApplicationKind } from './production-order-applications';
 import type { ProductionStage } from './production-tracking';
+import type { WorkOverPlan } from '../../queries/work/work-over-plan';
 
 export interface ProductionOrderSummary {
   id: number;
@@ -25,7 +26,8 @@ export interface ProductionOrderSummary {
   items: ProductionOrderSummaryItem[];
 }
 
-export interface ProductionOrderSummaryItem {
+/** The work beyond the task is given only to those who see «Робота»; zero for the rest. */
+export interface ProductionOrderSummaryItem extends WorkOverPlan {
   /** Null for a «Виріб з нуля» of the КП. */
   modelCode: string | null;
   modelName: string;

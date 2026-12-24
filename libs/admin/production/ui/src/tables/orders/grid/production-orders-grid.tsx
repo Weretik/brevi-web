@@ -1,3 +1,4 @@
+import { orderOverPlan, overPlanPiecesText } from '@admin/production/model';
 import { useGridLocaleText } from '@admin/shared/ui';
 import { Box, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -29,7 +30,7 @@ interface Props {
 /**
  * «Виробничі завдання»: one page from the server; a row shows the models with the client and the stage under them, the
  * applications, fabric and colours, and the nearest due date (the last column), marked only when overdue or due
- * within three days. The shipped pieces are in the tooltip of the models and in the order card.
+ * within three days. An order with work beyond the task is red, for those who see «Робота». The shipped pieces are in the tooltip of the models and in the order card.
  */
 export function ProductionOrdersGrid({
   rows,
@@ -66,6 +67,9 @@ export function ProductionOrdersGrid({
           pageSizeOptions={[25, 50, 100]}
           paginationModel={paginationModel}
           onPaginationModelChange={onPaginationModelChange}
+          getRowClassName={({ row }) =>
+            overPlanPiecesText(orderOverPlan(row.items)) ? 'order-over-plan' : ''
+          }
           onRowClick={({ row }) => onOpen(row)}
           localeText={useGridLocaleText({
             noRowsLabel: searching ? 'Завдань не знайдено' : 'Завдань поки немає',
@@ -74,6 +78,10 @@ export function ProductionOrdersGrid({
           sx={{
             border: 0,
             '& .MuiDataGrid-row': { cursor: 'pointer' },
+            '& .order-over-plan, & .order-over-plan:hover': {
+              bgcolor: 'error.light',
+              boxShadow: (theme) => `inset 4px 0 0 ${theme.palette.error.main}`,
+            },
             '& .order-mono': {
               fontFamily: 'var(--admin-font-mono)',
               fontVariantNumeric: 'tabular-nums',

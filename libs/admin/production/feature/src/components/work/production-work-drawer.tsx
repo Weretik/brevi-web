@@ -28,7 +28,7 @@ export function ProductionWorkDrawer({ choices, item, onClose, onSaved }: Props)
       saving={editor.saving}
       notice={editor.notice}
       submitLabel="Зберегти"
-      onClose={onClose}
+      onClose={() => editor.close(onClose)}
       onEdit={() => undefined}
       onSubmit={editor.save}
     >

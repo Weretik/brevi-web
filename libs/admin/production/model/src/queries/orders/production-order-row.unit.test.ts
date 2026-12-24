@@ -22,6 +22,9 @@ const item = (change: Partial<ProductionOrderSummaryItem>): ProductionOrderSumma
   applications: [],
   shippedQuantity: 0,
   shipmentUnconfirmed: false,
+  overPlanSewn: 0,
+  overPlanCut: 0,
+  overPlanReasons: [],
   ...change,
 });
 

@@ -2,6 +2,9 @@ import {
   itemApplicationKindLabels,
   itemColorsText,
   orderModelsText,
+  orderOverPlan,
+  overPlanPiecesText,
+  overPlanReasonText,
   uniqueValues,
 } from '@admin/production/model';
 import { Box, Typography } from '@mui/material';
@@ -18,7 +21,8 @@ const dash = (
 
 /**
  * The main cell of a row: the models in bold, under them the client in small plain text, then the stage. The model
- * of the chosen filter stands first; the shipped pieces are in the tooltip.
+ * of the chosen filter stands first; the shipped pieces are in the tooltip. Work beyond the task stands in red
+ * next to the client.
  */
 export function OrderCell({
   row,
@@ -28,6 +32,8 @@ export function OrderCell({
   firstModelCode: string | null;
 }) {
   const models = orderModelsText(row.items, firstModelCode);
+  const over = orderOverPlan(row.items);
+  const overPieces = overPlanPiecesText(over);
   return (
     <Box
       sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0, py: 0.5 }}
@@ -47,6 +53,15 @@ export function OrderCell({
           color="text.secondary"
           className="order-ellipsis"
         >
+          {overPieces && (
+            <Box
+              component="span"
+              title={overPlanReasonText(over)}
+              sx={{ color: 'error.main', fontWeight: 600 }}
+            >
+              Понад завдання: {overPieces} ·{' '}
+            </Box>
+          )}
           {row.clientName}
         </Typography>
       )}

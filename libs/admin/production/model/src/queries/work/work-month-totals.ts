@@ -7,7 +7,7 @@ export interface WorkMonthTotal {
   label: string;
   /** Pieces of the live records of the month. */
   quantity: number;
-  /** Quantity times the rate recorded with each work, UAH. */
+  /** Sum of the amounts of «Зарплата» for each record, UAH. */
   pay: number;
 }
 
@@ -19,9 +19,9 @@ const amount = new Intl.NumberFormat('uk-UA', {
 
 const cents = (value: number) => Math.round(value * 100) / 100;
 
-/** The salary of one record: pieces times the rate of the item at the time; a cancelled record pays nothing. */
-export const workPay = (row: Pick<ProductionWork, 'quantity' | 'rate' | 'isVoided'>) =>
-  row.isVoided ? 0 : cents(row.quantity * row.rate);
+/** The salary of one record as the payroll counts it; a cancelled record pays nothing. */
+export const workPay = (row: Pick<ProductionWork, 'amount' | 'isVoided'>) =>
+  row.isVoided ? 0 : row.amount;
 
 /** Live records of an item grouped by the month of the work day, oldest month first. */
 export function workMonthTotals(rows: readonly ProductionWork[]): WorkMonthTotal[] {

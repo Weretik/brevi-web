@@ -10,6 +10,7 @@ import {
   oneOf,
   record,
 } from '../../../validators/production-response';
+import { mapWorkOverPlan } from '../../work/work-over-plan.mapper';
 import { nullableDay, statuses, texts } from '../card/production-order.mapper';
 import { stage } from '../card/production-tracking.mapper';
 
@@ -71,6 +72,7 @@ function mapSummaryItem(value: unknown): ProductionOrderSummaryItem {
       row['shipmentUnconfirmed'] === undefined
         ? false
         : boolean(row['shipmentUnconfirmed'], 'кількість не підтверджена'),
+    ...mapWorkOverPlan(row),
   };
 }
 

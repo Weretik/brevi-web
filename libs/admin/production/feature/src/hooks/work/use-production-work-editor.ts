@@ -1,10 +1,12 @@
 import { useCreateProductionWorkMutation } from '@admin/production/data-access';
 import {
   createProductionWorkValues,
+  overPlanPiecesText,
   parseWorkTarget,
   productionWorkBody,
   todayIso,
   validateProductionWork,
+  workCloseRefusal,
   workLeft,
   workTarget,
 } from '@admin/production/model';
@@ -49,6 +51,14 @@ export function useProductionWorkEditor(
   function change(next: ProductionWorkFormValues) {
     setValues(next);
     setErrors({});
+    setMessage(null);
+  }
+
+  /** Closes unless the typed pieces exceed what is left: they must be corrected or marked first. */
+  function close(onClose: () => void) {
+    const refusal = workCloseRefusal(values, left);
+    if (refusal) setMessage(refusal);
+    else onClose();
   }
 
   async function save() {
@@ -70,7 +80,8 @@ export function useProductionWorkEditor(
         kind: values.kind,
         workDate: values.workDate,
       });
-      const text = `${saved.modelName}: пошито ${saved.sewn} з ${saved.quantity}, покроєно ${saved.cut}.`;
+      const over = overPlanPiecesText(saved);
+      const text = `${saved.modelName}: пошито ${saved.sewn} з ${saved.quantity}, покроєно ${saved.cut}${over ? `, понад завдання: ${over}` : '.'}`;
       showNotice(`Роботу збережено. ${text}`);
       onSaved(text);
     } catch (error) {
@@ -78,5 +89,16 @@ export function useProductionWorkEditor(
     }
   }
 
-  return { values, errors, message, notice, left, today, saving: state.isLoading, change, save };
+  return {
+    values,
+    errors,
+    message,
+    notice,
+    left,
+    today,
+    saving: state.isLoading,
+    change,
+    save,
+    close,
+  };
 }

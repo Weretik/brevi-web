@@ -339,6 +339,7 @@ export {
   shiftWorkMonth,
   validateProductionWork,
   workLeft,
+  workCloseRefusal,
   workLeftError,
   workMonth,
   workTarget,
@@ -487,6 +488,13 @@ export type { WorkshopPeopleAccess } from './entities/people/workshop-people-acc
 export { workLogOrderOptions } from './queries/work/work-log-orders';
 export { workMonthTotals, workMonthTotalsText, workPay } from './queries/work/work-month-totals';
 export type { WorkMonthTotal } from './queries/work/work-month-totals';
+export {
+  noWorkOverPlan,
+  orderOverPlan,
+  overPlanPiecesText,
+  overPlanReasonText,
+} from './queries/work/work-over-plan';
+export type { WorkOverPlan } from './queries/work/work-over-plan';
 export { fabricDeviation, itemFabricPlan } from './queries/order-items/production-item-fabric';
 export type { FabricDeviation } from './queries/order-items/production-item-fabric';
 export { orderSewnTotals } from './queries/order-items/production-order-sewn';

@@ -7,6 +7,7 @@ import {
   productionWorkBody,
   shiftWorkMonth,
   validateProductionWork,
+  workCloseRefusal,
   workLeft,
   workLeftError,
 } from './production-work-form';
@@ -45,6 +46,12 @@ describe('production work form', () => {
     expect(workLeftError(typed('1'), 0)).toContain('вже все зроблено');
     expect(workLeftError(typed('11', true), 10)).toBeNull();
     expect(workLeftError(typed('11'), null)).toBeNull();
+  });
+
+  it('may not be closed while the pieces exceed what is left and are not marked', () => {
+    expect(workCloseRefusal({ quantity: '11', overPlan: false }, 10)).toContain('виправте');
+    expect(workCloseRefusal({ quantity: '11', overPlan: true }, 10)).toBeNull();
+    expect(workCloseRefusal({ quantity: '', overPlan: false }, 0)).toBeNull();
   });
 
   it('refuses a future day, an empty target and a fraction', () => {
