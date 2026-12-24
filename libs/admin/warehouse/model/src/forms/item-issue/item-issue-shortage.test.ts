@@ -39,7 +39,7 @@ const line = (key: string, colorKey: string, meters: string) => ({
   fabricCode: 'FAB-023',
   colorKey,
   meters,
-  layer: null,
+  layer: 'Upper' as const,
   note: '',
   usedOn: '2026-12-01',
 });

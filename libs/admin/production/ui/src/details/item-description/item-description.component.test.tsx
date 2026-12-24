@@ -132,12 +132,35 @@ describe('ProductionItemDescription', () => {
 });
 
 describe('ItemFabricCell', () => {
-  it('is red with the overrun above the plan and plain under it', () => {
-    const { rerender } = render(<ItemFabricCell plan={12} fact={14} />);
-    expect(screen.getByText(/перевитрата 2 м/)).toBeTruthy();
-    rerender(<ItemFabricCell plan={12} fact={10} />);
+  const layerLabels = { Upper: 'Верх', Lining: 'Підкладка' };
+  const upper = { layer: 'Upper', plan: 25, fact: 24.69, overuse: 0 };
+
+  it('is red with the overrun of the planned fabric only and names other fabrics apart', () => {
+    const { rerender } = render(
+      <ItemFabricCell summary={{ layers: [upper], unplanned: 51.2 }} layerLabels={layerLabels} />,
+    );
+    expect(screen.getByText('25 м / 24,69 м')).toBeTruthy();
+    expect(screen.getByText('ще 51,2 м не за планом')).toBeTruthy();
     expect(screen.queryByText(/перевитрата/)).toBeNull();
-    rerender(<ItemFabricCell plan={12} fact={null} />);
-    expect(screen.getByText('12 м / —')).toBeTruthy();
+    rerender(
+      <ItemFabricCell
+        summary={{ layers: [{ ...upper, fact: null }], unplanned: 0 }}
+        layerLabels={layerLabels}
+      />,
+    );
+    expect(screen.getByText('25 м / —')).toBeTruthy();
+  });
+
+  it('gives each layer its own line', () => {
+    const lining = { layer: 'Lining', plan: 8, fact: 10, overuse: 2 };
+    render(
+      <ItemFabricCell
+        summary={{ layers: [upper, lining], unplanned: 0 }}
+        layerLabels={layerLabels}
+      />,
+    );
+    expect(screen.getByText('Верх: 25 м / 24,69 м')).toBeTruthy();
+    expect(screen.getByText('Підкладка: 8 м / 10 м')).toBeTruthy();
+    expect(screen.getByText('перевитрата 2 м')).toBeTruthy();
   });
 });

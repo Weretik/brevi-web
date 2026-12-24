@@ -184,7 +184,7 @@ export {
   issueLineFor,
   issueLinePair,
   issueLinePart,
-  issueLinePurpose,
+  leavesPlanBooked,
   planPartKey,
   validateItemIssue,
 } from './forms/item-issue/item-issue-form';
@@ -199,10 +199,12 @@ export type {
 } from './forms/item-issue/item-issue-form';
 export type { ItemFabricPair, ReturnItemFabricBody } from './entities/issues/item-fabric-return';
 export {
+  chooseReturnPair,
   createItemReturnValues,
   itemPairKey,
   itemReturnBody,
   returnablePairs,
+  returnedMeters,
   validateItemReturn,
 } from './forms/item-issue/item-return-form';
 export type { ItemReturnErrors, ItemReturnFormValues } from './forms/item-issue/item-return-form';
@@ -286,6 +288,7 @@ export type {
 export { readV133Export, v133Tables } from './mappers/transfer/v133-export';
 export type { V133ExportFile, V133ExportResult } from './mappers/transfer/v133-export';
 export type { WarehouseAccess } from './entities/access/warehouse-access';
-export { planFactState } from './mappers/movements/item-plan-fact';
+export { factTotals, planFactState, unplannedFabrics } from './mappers/movements/item-plan-fact';
+export type { UnplannedFabric } from './mappers/movements/item-plan-fact';
 export { itemUsageRows, usageMovementRow } from './mappers/movements/item-usage-rows';
 export type { ItemUsageRow } from './mappers/movements/item-usage-rows';

@@ -92,6 +92,8 @@ describe('ItemIssueDrawer', () => {
     render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={onSaved} />);
 
     expect(screen.queryByLabelText(/Розкроєно виробів/)).toBeNull();
+    expect(screen.queryByLabelText(/що з плану/)).toBeNull();
+    expect(screen.queryByText(/додаткова/i)).toBeNull();
     fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '9,5' } });
     fireEvent.change(screen.getByLabelText(/^Дата витрати/), { target: { value: '2026-12-02' } });
     fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
@@ -108,7 +110,8 @@ describe('ItemIssueDrawer', () => {
           lines: [
             expect.objectContaining({
               meters: 9.5,
-              planColorKey: 'темно-сірий',
+              planColorKey: null,
+              layer: 'Upper',
               expectedVersion: 'v1',
               usedOn: '2026-12-02',
             }),

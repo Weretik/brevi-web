@@ -1,31 +1,40 @@
 import { describe, expect, it } from 'vitest';
 
-import { fabricDeviation, itemFabricPlan } from './production-item-fabric';
+import { itemFabricSummary } from './production-item-fabric';
 
-describe('fabricDeviation', () => {
-  it('is over when the fact is above the plan', () => {
-    expect(fabricDeviation(12, 13.5)).toEqual({ difference: 1.5, over: true });
-  });
-
-  it('is not over when equal or below', () => {
-    expect(fabricDeviation(12, 12)).toEqual({ difference: 0, over: false });
-    expect(fabricDeviation(12, 9)).toEqual({ difference: -3, over: false });
-  });
-
-  it('cannot compare without a plan or a fact', () => {
-    expect(fabricDeviation(null, 5)).toEqual({ difference: null, over: false });
-    expect(fabricDeviation(5, null)).toEqual({ difference: null, over: false });
-  });
+const part = (layer: string, planned: number, consumed: number) => ({
+  layer,
+  planned,
+  consumed,
+  overuse: Math.max(0, consumed - planned),
 });
 
-describe('itemFabricPlan', () => {
-  it('takes the plan of the «Тканина» tab even when the item stores none', () => {
-    expect(itemFabricPlan([{ planned: 17.5 }], null)).toBe(17.5);
-    expect(itemFabricPlan([{ planned: 22 }, { planned: 3 }], 20)).toBe(25);
+describe('itemFabricSummary', () => {
+  it('compares the planned fabric only and shows other fabrics apart', () => {
+    const card = { plan: [part('Upper', 25, 24.69)], issued: 75.89, returned: 0 };
+    expect(itemFabricSummary(card, null)).toEqual({
+      layers: [{ layer: 'Upper', plan: 25, fact: 24.69, overuse: 0 }],
+      unplanned: 51.2,
+    });
   });
 
-  it('falls back to the stored metres, and to no plan at all', () => {
-    expect(itemFabricPlan(undefined, 15)).toBe(15);
-    expect(itemFabricPlan([], null)).toBeNull();
+  it('keeps layers apart and never lets one colour hide the overrun of another', () => {
+    const plan = [part('Upper', 10, 12), part('Upper', 5, 1), part('Lining', 8, 8)];
+    const { layers, unplanned } = itemFabricSummary({ plan, issued: 22, returned: 1 }, null);
+    expect(layers).toEqual([
+      { layer: 'Upper', plan: 15, fact: 13, overuse: 2 },
+      { layer: 'Lining', plan: 8, fact: 8, overuse: 0 },
+    ]);
+    expect(unplanned).toBe(0);
+  });
+
+  it('falls back to the stored plan and says nothing about an unknown fact', () => {
+    expect(itemFabricSummary(undefined, 15).layers).toEqual([
+      { layer: 'Upper', plan: 15, fact: null, overuse: 0 },
+    ]);
+    expect(itemFabricSummary({ plan: [], issued: 4, returned: 1 }, null)).toEqual({
+      layers: [{ layer: 'Upper', plan: null, fact: 0, overuse: 0 }],
+      unplanned: 3,
+    });
   });
 });

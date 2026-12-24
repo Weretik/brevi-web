@@ -1,6 +1,12 @@
 import { ReferenceFormSection } from '@admin/references/ui';
-import { formatMeters, itemPairKey, returnablePairs } from '@admin/warehouse/model';
-import { MenuItem, Stack, TextField } from '@mui/material';
+import {
+  chooseReturnPair,
+  formatMeters,
+  itemPairKey,
+  returnablePairs,
+  returnedMeters,
+} from '@admin/warehouse/model';
+import { MenuItem, Stack, TextField, Typography } from '@mui/material';
 
 import type {
   ItemFabricPair,
@@ -16,9 +22,10 @@ interface Props {
   onChange: (values: ItemReturnFormValues) => void;
 }
 
-/** «Повернення на склад»: which pair, how many metres, the real day it came back. */
+/** «Повернення на склад»: which pair, how much of it was really used, the day the rest came back. */
 export function ItemReturnForm({ values, errors, pairs, disabled, onChange }: Props) {
   const set = (patch: Partial<ItemReturnFormValues>) => onChange({ ...values, ...patch });
+  const returned = returnedMeters(values, pairs);
   return (
     <Stack sx={{ gap: 2 }}>
       <ReferenceFormSection title="Тканина">
@@ -28,28 +35,33 @@ export function ItemReturnForm({ values, errors, pairs, disabled, onChange }: Pr
           required
           value={values.pairKey}
           error={Boolean(errors.pairKey)}
-          helperText={errors.pairKey ?? 'Лише те, що видано на цю позицію.'}
+          helperText={errors.pairKey ?? 'Лише те, що списано на цю позицію.'}
           disabled={disabled}
-          onChange={(event) => set({ pairKey: event.target.value })}
+          onChange={(event) => set(chooseReturnPair(event.target.value, pairs))}
         >
           {returnablePairs(pairs).map((pair) => (
             <MenuItem key={itemPairKey(pair)} value={itemPairKey(pair)}>
-              {pair.fabricCode} · {pair.color} — у позиції {formatMeters(pair.consumed)}
+              {pair.fabricCode} · {pair.color} — списано {formatMeters(pair.consumed)}
             </MenuItem>
           ))}
         </TextField>
       </ReferenceFormSection>
       <ReferenceFormSection title="Повернення">
         <TextField
-          label="Метри"
+          label="Фактично використано, м"
           required
-          value={values.meters}
-          error={Boolean(errors.meters)}
-          helperText={errors.meters ?? 'До двох знаків після коми.'}
+          value={values.used}
+          error={Boolean(errors.used)}
+          helperText={errors.used ?? 'Скільки справді пішло на вироби. Решта повернеться на склад.'}
           disabled={disabled}
           slotProps={{ htmlInput: { inputMode: 'decimal' } }}
-          onChange={(event) => set({ meters: event.target.value })}
+          onChange={(event) => set({ used: event.target.value })}
         />
+        {returned !== null && (
+          <Typography variant="body2" role="status" sx={{ fontWeight: 600 }}>
+            Повернеться на склад: {formatMeters(returned)}
+          </Typography>
+        )}
         <TextField
           label="Дата повернення"
           type="date"

@@ -1,4 +1,4 @@
-import { formatMeters, itemUsageRows } from '@admin/warehouse/model';
+import { factTotals, formatMeters, itemUsageRows } from '@admin/warehouse/model';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Button, Typography } from '@mui/material';
 
@@ -27,14 +27,18 @@ export function ItemFabricFact({
   onReturn,
 }: Props) {
   const rows = itemUsageRows(fabric);
-  const factState =
-    fabric.returned > 0 ? `Повернено ${formatMeters(fabric.returned)}` : 'Списано зі складу';
+  const { planned, unplanned } = factTotals(fabric);
+  const hasPlan = fabric.plan.length > 0;
+  const factState = [
+    fabric.returned > 0 && `Повернено ${formatMeters(fabric.returned)}`,
+    hasPlan && unplanned > 0 && `Ще ${formatMeters(unplanned)} тканин, яких немає в плані`,
+  ].filter(Boolean);
   return (
     <ItemFabricBlock
       tone="success"
       title="Факт: списана тканина"
-      total={formatMeters(fabric.issued - fabric.returned)}
-      state={rows.length > 0 ? factState : 'Ще не списано'}
+      total={formatMeters(hasPlan ? planned : unplanned)}
+      state={rows.length > 0 ? factState.join(' · ') || 'Списано зі складу' : 'Ще не списано'}
       hint="Скільки тканини справді використали. Кожен запис одразу списує метри зі складу."
       actions={
         (onIssue || onReturn) && (
@@ -59,7 +63,7 @@ export function ItemFabricFact({
         )
       }
     >
-      {rows.length > 0 && fabric.plan.length > 0 && <ItemFabricComparisonTable fabric={fabric} />}
+      {rows.length > 0 && hasPlan && <ItemFabricComparisonTable fabric={fabric} />}
       {rows.length > 0 && (
         <Typography variant="subtitle2" component="h4" sx={{ px: 2, pt: 2 }}>
           Записи списання

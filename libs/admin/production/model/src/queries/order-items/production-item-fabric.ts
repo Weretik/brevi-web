@@ -1,26 +1,52 @@
-export interface FabricDeviation {
-  /** Fact minus plan, metres; null when either is unknown. */
-  difference: number | null;
-  /** The fact is above the plan: shown red. */
-  over: boolean;
+/** The fabric card of an item, as far as its row in the order needs it. */
+export interface ItemFabricFigures {
+  plan: readonly { layer: string; planned: number; consumed: number; overuse: number }[];
+  issued: number;
+  returned: number;
+}
+
+/** Plan and fact of one layer of an item (main fabric, lining…); layers are never added together. */
+export interface ItemFabricLayer {
+  layer: string;
+  plan: number | null;
+  /** Metres used; null while loading or when the person cannot read the stock. */
+  fact: number | null;
+  /** Used above the plan of the whole quantity, summed by colour: one colour never hides another. */
+  overuse: number;
+}
+
+export interface ItemFabricSummary {
+  layers: ItemFabricLayer[];
+  /** Metres of fabrics that are not in the plan, shown apart. */
+  unplanned: number;
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
-/** «Тканина план/факт» of an item: red only when the fact is above a known plan. */
-export function fabricDeviation(plan: number | null, fact: number | null): FabricDeviation {
-  if (plan === null || fact === null) return { difference: null, over: false };
-  const difference = round(fact - plan);
-  return { difference, over: difference > 0 };
-}
-
 /**
- * The plan of an item as its «Тканина» tab shows it. The metres stored on the item are only a fallback:
- * an order saved before the model had a norm keeps none, though the norm gives a plan today.
+ * «Тканина план/факт» of an item row. The metres stored on the item are only a fallback plan: an order
+ * saved before the model had a norm keeps none, though the norm gives a plan today.
  */
-export function itemFabricPlan(
-  parts: readonly { planned: number }[] | undefined,
-  stored: number | null,
-): number | null {
-  return parts?.length ? round(parts.reduce((sum, x) => sum + x.planned, 0)) : stored;
+export function itemFabricSummary(
+  card: ItemFabricFigures | undefined,
+  storedPlan: number | null,
+): ItemFabricSummary {
+  if (!card?.plan.length)
+    return {
+      layers: [{ layer: 'Upper', plan: storedPlan, fact: card ? 0 : null, overuse: 0 }],
+      unplanned: card ? round(card.issued - card.returned) : 0,
+    };
+  const layers = [...new Set(card.plan.map((x) => x.layer))].map((layer) => {
+    const parts = card.plan.filter((x) => x.layer === layer);
+    const sum = (pick: (x: (typeof parts)[number]) => number) =>
+      round(parts.reduce((total, x) => total + pick(x), 0));
+    return {
+      layer,
+      plan: sum((x) => x.planned),
+      fact: sum((x) => x.consumed),
+      overuse: sum((x) => x.overuse),
+    };
+  });
+  const used = layers.reduce((total, x) => total + x.fact, 0);
+  return { layers, unplanned: Math.max(0, round(card.issued - card.returned - used)) };
 }
