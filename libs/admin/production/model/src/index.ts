@@ -242,6 +242,7 @@ export type { DueState } from './queries/orders/production-order-row';
 export { itemsWord, productionOrderOverview } from './queries/orders/production-order-overview';
 export {
   itemShippedText,
+  unconfirmedShippedText,
   itemStageMove,
   itemStageSteps,
   nextItemStage,
