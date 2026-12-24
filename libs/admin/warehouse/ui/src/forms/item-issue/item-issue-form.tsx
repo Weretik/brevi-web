@@ -2,7 +2,7 @@ import {
   FABRIC_ISSUE_MAX_LINES,
   issueLineFor,
   issueShortages,
-  planPartKey,
+  leavesPlanBooked,
   shortageText,
 } from '@admin/warehouse/model';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -36,18 +36,6 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
       lines: values.lines.map((line) => (line.key === key ? { ...line, ...patch } : line)),
     });
 
-  function choosePart(line: ItemIssueLineValues, partKey: string) {
-    const part = card.plan.find((x) => planPartKey(x) === partKey) ?? null;
-    const fresh = issueLineFor(part, fabrics, line.usedOn);
-    // A new part brings its planned pair unless the line already took another one.
-    setLine(line.key, {
-      partKey: fresh.partKey,
-      layer: part ? null : line.layer,
-      fabricCode: line.fabricCode ?? fresh.fabricCode,
-      colorKey: line.fabricCode ? line.colorKey : fresh.colorKey,
-    });
-  }
-
   const shortages = issueShortages(values, fabrics);
   const lastDay = values.lines.at(-1)?.usedOn ?? '';
   return (
@@ -74,7 +62,6 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
               disabled={disabled}
               canRemove={values.lines.length > 1}
               onChange={(patch) => setLine(line.key, patch)}
-              onChoosePart={(partKey) => choosePart(line, partKey)}
               onRemove={() =>
                 onChange({ ...values, lines: values.lines.filter((x) => x.key !== line.key) })
               }
@@ -83,6 +70,12 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
           </Stack>
         );
       })}
+      {leavesPlanBooked(values, card, fabrics) && (
+        <Alert severity="info">
+          У плані кілька тканин. Бронь кожної зніметься, коли її спишуть або коли позиція стане
+          «Завершено».
+        </Alert>
+      )}
       <Button
         startIcon={<AddOutlinedIcon />}
         disabled={disabled || values.lines.length >= FABRIC_ISSUE_MAX_LINES}

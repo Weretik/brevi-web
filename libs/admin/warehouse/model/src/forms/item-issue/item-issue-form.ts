@@ -9,13 +9,8 @@ import {
   positiveMetersError,
 } from '../../validators/stock-operation-rules';
 
-import type {
-  FabricIssuePurpose,
-  FabricLayer,
-  FabricPlanPart,
-  ItemFabric,
-} from '../../entities/issues/item-fabric';
-import type { FabricStockFabric, FabricStockPair } from '../../entities/stock/fabric-stock';
+import type { FabricLayer, FabricPlanPart, ItemFabric } from '../../entities/issues/item-fabric';
+import type { FabricStockFabric } from '../../entities/stock/fabric-stock';
 
 /** «FAB-023|темно-сірий»: the planned part a line covers. */
 export const planPartKey = (part: Pick<FabricPlanPart, 'fabricCode' | 'colorKey'>) =>
@@ -23,14 +18,14 @@ export const planPartKey = (part: Pick<FabricPlanPart, 'fabricCode' | 'colorKey'
 
 export interface ItemIssueLineValues {
   key: string;
-  /** The planned part the line covers; null for fabric above the plan. */
+  /** The planned part of a row moved from the plan; null: the server finds the part itself (WH-D71). */
   partKey: string | null;
   /** Canonical code and colour key of a pair the stock holds. */
   fabricCode: string | null;
   colorKey: string | null;
   meters: string;
-  /** Role of an additional line. */
-  layer: FabricLayer | null;
+  /** Role of the fabric; it closes only a planned part of the same role. */
+  layer: FabricLayer;
   note: string;
   /** The day the fabric was really used. */
   usedOn: string;
@@ -54,7 +49,7 @@ export interface ItemIssueErrors {
 let nextKey = 0;
 const lineKey = () => `issue-line-${++nextKey}`;
 
-/** A line for a part: the planned pair when the stock holds it. */
+/** A line prefilled with the planned pair of a part, when the stock holds it. */
 export function issueLineFor(
   part: FabricPlanPart | null,
   fabrics: readonly FabricStockFabric[],
@@ -63,17 +58,17 @@ export function issueLineFor(
   const pair = part ? findStockPair(fabrics, part.fabricCode, part.colorKey) : null;
   return {
     key: lineKey(),
-    partKey: part ? planPartKey(part) : null,
+    partKey: null,
     fabricCode: pair?.fabric.fabricCode ?? null,
     colorKey: pair?.color.colorKey ?? null,
     meters: '',
-    layer: null,
+    layer: part?.layer ?? 'Upper',
     note: '',
     usedOn,
   };
 }
 
-/** One row for the first part still missing (or above the plan); metres are what was really used, so they start empty. */
+/** One row with the fabric of the first part still missing, if any; metres are what was really used, so they start empty. */
 export function createItemIssueValues(
   card: ItemFabric,
   fabrics: readonly FabricStockFabric[],
@@ -91,18 +86,25 @@ export const issueLinePair = (
 export const issueLinePart = (line: Pick<ItemIssueLineValues, 'partKey'>, card: ItemFabric) =>
   line.partKey === null ? null : (card.plan.find((x) => planPartKey(x) === line.partKey) ?? null);
 
-/** What the server will call the line: the planned pair is «планова», another pair «заміна». */
-export function issueLinePurpose(
-  part: FabricPlanPart | null,
-  pair: FabricStockPair | null,
-): FabricIssuePurpose {
-  if (!part) return 'Additional';
-  return pair &&
-    pair.fabric.codes.includes(part.fabricCode) &&
-    pair.color.colorKey === part.colorKey
-    ? 'Planned'
-    : 'Replacement';
-}
+/**
+ * Another fabric while several fabrics of its role are still planned: nobody is asked what it replaced,
+ * so their booking stays until each is written off or the item is «Завершено».
+ */
+export const leavesPlanBooked = (
+  values: ItemIssueFormValues,
+  card: Pick<ItemFabric, 'plan'>,
+  fabrics: readonly FabricStockFabric[],
+) =>
+  values.lines.some((line) => {
+    const pair = issueLinePair(line, fabrics);
+    if (!pair || line.partKey !== null) return false;
+    const sameRole = card.plan.filter((part) => part.layer === line.layer);
+    const planned = sameRole.some(
+      (part) =>
+        pair.fabric.codes.includes(part.fabricCode) && pair.color.colorKey === part.colorKey,
+    );
+    return !planned && sameRole.filter((part) => part.missing > 0).length > 1;
+  });
 
 export function validateItemIssue(
   values: ItemIssueFormValues,

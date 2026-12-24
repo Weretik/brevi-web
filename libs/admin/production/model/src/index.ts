@@ -496,8 +496,8 @@ export {
   overPlanReasonText,
 } from './queries/work/work-over-plan';
 export type { WorkOverPlan } from './queries/work/work-over-plan';
-export { fabricDeviation, itemFabricPlan } from './queries/order-items/production-item-fabric';
-export type { FabricDeviation } from './queries/order-items/production-item-fabric';
+export { itemFabricSummary } from './queries/order-items/production-item-fabric';
+export type { ItemFabricSummary } from './queries/order-items/production-item-fabric';
 export { orderSewnTotals } from './queries/order-items/production-order-sewn';
 export type { SewnProgress } from './queries/order-items/production-order-sewn';
 export {

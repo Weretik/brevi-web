@@ -19,6 +19,9 @@ describe('describeTaskEvent', () => {
     expect(describeTaskEvent({ kind: 'Reassigned', by, at: '', details: 'Ірина' })).toBe(
       'Передав: Ірина',
     );
+    expect(describeTaskEvent({ kind: 'CustomerLinked', by, at: '', details: 'ТОВ «Вектум»' })).toBe(
+      'Прив’язано клієнта: ТОВ «Вектум»',
+    );
   });
 });
 

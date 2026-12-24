@@ -11,10 +11,10 @@ export type FabricIssuePurpose = (typeof fabricIssuePurposes)[number];
 export const fabricIssuePurposeLabels: Record<FabricIssuePurpose, string> = {
   Planned: 'Планова',
   Replacement: 'Заміна',
-  Additional: 'Додаткова',
+  Additional: 'Немає в плані',
 };
 
-/** Layers of a product: the norms give only «Верх»; an additional line may name its role. */
+/** Layers of a product: the norms give only «Верх»; a row of «Фактична витрата» says its own. */
 export const fabricLayers = ['Upper', 'Lining', 'Insulation', 'Fleece'] as const;
 export type FabricLayer = (typeof fabricLayers)[number];
 
