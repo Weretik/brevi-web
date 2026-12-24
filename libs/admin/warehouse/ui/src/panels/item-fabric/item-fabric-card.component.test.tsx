@@ -64,6 +64,44 @@ describe('ItemFabricCard', () => {
     expect(onTransferPlan).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the fact of the planned fabric apart from fabrics that are not in the plan', () => {
+    const used = { ...part, planned: 25, issued: 24.69, consumed: 24.69, reserved: 0, covered: 25 };
+    const line = (id: number, purpose: string, layer: string, meters: number) => ({
+      id,
+      purpose,
+      layer,
+      fabricCode: `FAB-${id}`,
+      fabricName: '',
+      color: 'Сірий',
+      meters,
+      movements: [
+        {
+          id,
+          operationDate: '2026-12-20',
+          fabricCode: `FAB-${id}`,
+          fabricName: 'Діксон',
+          color: 'Сірий',
+          meters,
+          createdByName: 'Юлія',
+        },
+      ],
+    });
+    const issues = [
+      { isReversed: false, lines: [line(1, 'Planned', 'Upper', 24.69)] },
+      { isReversed: false, lines: [line(2, 'Additional', 'Lining', 51.2)] },
+    ] as unknown as ItemFabric['issues'];
+    render(<ItemFabricCard fabric={{ ...fabric, plan: [used], issues, issued: 75.89 }} />);
+    const fact = screen.getByRole('region', { name: 'Факт: списана тканина' });
+    expect(within(fact).getByText('Ще 51,2 м тканин, яких немає в плані')).toBeTruthy();
+    const rows = within(
+      within(fact).getByRole('table', { name: 'Порівняння плану й факту' }),
+    ).getAllByRole('row');
+    expect(rows[1]?.textContent).toContain('Менше плану на 0,31 м');
+    expect(rows[2]?.textContent).toContain('FAB-2 · Сірий (Підкладка)');
+    expect(rows[2]?.textContent).toContain('Немає в плані');
+    expect(within(fact).queryByText(/Понад план/)).toBeNull();
+  });
+
   it('offers no transfer without the right or with nothing left', () => {
     render(<ItemFabricCard fabric={fabric} />);
     expect(screen.queryByRole('button', { name: 'Перенести план у витрату' })).toBeNull();

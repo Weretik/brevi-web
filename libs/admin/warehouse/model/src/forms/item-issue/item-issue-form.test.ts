@@ -5,9 +5,8 @@ import {
   createItemIssueValues,
   hasItemIssueErrors,
   issueLineFor,
-  issueLinePair,
   issueLinePart,
-  issueLinePurpose,
+  leavesPlanBooked,
   validateItemIssue,
 } from './item-issue-form';
 
@@ -102,7 +101,8 @@ describe('actual usage form', () => {
     const values = createItemIssueValues(card, fabrics, '2026-11-11');
     expect(values.lines).toHaveLength(1);
     expect(values.lines[0]).toMatchObject({
-      partKey: 'FAB-023|темно-сірий',
+      partKey: null,
+      layer: 'Upper',
       fabricCode: 'FAB-023',
       colorKey: 'темно-сірий',
       meters: '',
@@ -111,19 +111,32 @@ describe('actual usage form', () => {
     expect(Object.keys(validateItemIssue(values, fabrics).line)).toHaveLength(1);
   });
 
-  it('calls a line planned, replacement or additional as the server does', () => {
-    const planned = card.plan[0] ?? null;
-    const same = issueLinePair({ fabricCode: 'FAB-023', colorKey: 'темно-сірий' }, fabrics);
-    const other = issueLinePair({ fabricCode: 'FAB-023', colorKey: 'сірий' }, fabrics);
-    expect(issueLinePurpose(planned, same)).toBe('Planned');
-    expect(issueLinePurpose(planned, other)).toBe('Replacement');
-    expect(issueLinePurpose(null, same)).toBe('Additional');
+  it('asks nothing about the replaced fabric, only says when the booking of the others stays', () => {
+    const line = {
+      ...issueLineFor(null, fabrics, '2026-11-11'),
+      fabricCode: 'FAB-023',
+      colorKey: 'сірий',
+    };
+    const several = { plan: [part('Темно-сірий', 30), part('Червоний', 3)] };
+    expect(leavesPlanBooked({ note: '', lines: [line] }, several, fabrics)).toBe(true);
+    expect(leavesPlanBooked({ note: '', lines: [line] }, card, fabrics)).toBe(false);
+    const planned = { ...line, colorKey: 'темно-сірий' };
+    expect(leavesPlanBooked({ note: '', lines: [planned] }, several, fabrics)).toBe(false);
+    const lining = { ...line, layer: 'Lining' as const };
+    expect(leavesPlanBooked({ note: '', lines: [lining] }, several, fabrics)).toBe(false);
   });
 
   it('sends rows of any held pair on their own days with no cut count', () => {
     const base = createItemIssueValues(card, fabrics, '2026-11-11');
     const first = { ...base.lines[0]!, meters: '7', usedOn: '2026-11-09' };
-    const second = { ...first, key: 'b', colorKey: 'сірий', meters: '5,5', usedOn: '2026-11-10' };
+    const second = {
+      ...first,
+      key: 'b',
+      partKey: 'FAB-023|темно-сірий',
+      colorKey: 'сірий',
+      meters: '5,5',
+      usedOn: '2026-11-10',
+    };
     const extra = {
       ...issueLineFor(null, fabrics, '2026-11-11'),
       fabricCode: 'FAB-023',
@@ -145,7 +158,7 @@ describe('actual usage form', () => {
     expect(
       body?.lines.map((x) => [x.color, x.expectedVersion, x.planColorKey, x.layer, x.usedOn]),
     ).toEqual([
-      ['Темно-сірий', 'v1', 'темно-сірий', null, '2026-11-09'],
+      ['Темно-сірий', 'v1', null, 'Upper', '2026-11-09'],
       ['Сірий', 'v2', 'темно-сірий', null, '2026-11-10'],
       ['Сірий', 'v2', null, 'Lining', '2026-11-11'],
     ]);

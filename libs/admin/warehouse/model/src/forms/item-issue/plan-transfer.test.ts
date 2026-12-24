@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { createPlanTransferValues, planLeftToTransfer } from './plan-transfer';
-import { planFactState } from '../../mappers/movements/item-plan-fact';
+import {
+  factTotals,
+  planFactState,
+  unplannedFabrics,
+} from '../../mappers/movements/item-plan-fact';
 
-import type { FabricIssue } from '../../entities/issues/fabric-issue';
+import type { FabricIssue, FabricIssueLine } from '../../entities/issues/fabric-issue';
 import type { FabricPlanPart, ItemFabric } from '../../entities/issues/item-fabric';
 import type { FabricStockFabric } from '../../entities/stock/fabric-stock';
 
@@ -27,20 +31,23 @@ const part = (patch: Partial<FabricPlanPart> = {}): FabricPlanPart => ({
   ...patch,
 });
 
-const additional = (meters: number, fabricCode: string, patch: Partial<FabricIssue> = {}) =>
+const outside = (meters: number, patch: Partial<FabricIssueLine> = {}) =>
   ({
     isReversed: false,
     lines: [
       {
         purpose: 'Additional',
-        movements: [{ stockId: 7, fabricCode, color: 'Темно-сірий', meters, isVoided: false }],
+        fabricCode: 'FAB-064',
+        color: 'Василькова',
+        layer: 'Lining',
+        meters,
+        ...patch,
       },
     ],
-    ...patch,
   }) as unknown as FabricIssue;
 
-const card = (plan: FabricPlanPart[], issues: FabricIssue[] = []) =>
-  ({ plan, issues }) as unknown as ItemFabric;
+const card = (plan: FabricPlanPart[], patch: Partial<ItemFabric> = {}) =>
+  ({ plan, issues: [], pairs: [], ...patch }) as unknown as ItemFabric;
 
 const fabrics = [
   {
@@ -68,27 +75,48 @@ describe('plan transfer', () => {
     });
   });
 
-  it('offers nothing that was already written off outside the plan', () => {
-    expect(planLeftToTransfer(card([part()], [additional(18, 'FAB-023')]))).toEqual([]);
-    expect(planLeftToTransfer(card([part()], [additional(18, 'FAB-067')]), fabrics)).toEqual([]);
-    expect(planLeftToTransfer(card([part()], [additional(5, 'FAB-023')]))[0]?.meters).toBe(13);
-  });
-
-  it('counts a reversed write-off as never made', () => {
-    const issues = [additional(18, 'FAB-023', { isReversed: true })];
-    expect(planLeftToTransfer(card([part()], issues))[0]?.meters).toBe(18);
+  it('offers nothing of a part the server counts as written off', () => {
+    expect(planLeftToTransfer(card([part({ missing: 0, covered: 18, issued: 5 })]))).toEqual([]);
   });
 });
 
 describe('planFactState', () => {
-  const text = (patch: Partial<FabricPlanPart>, issues: FabricIssue[] = []) =>
-    planFactState(part(patch), card([], issues)).text;
+  const text = (patch: Partial<FabricPlanPart>) => planFactState(part(patch)).text;
 
   it('says in words how the fact stands to the plan', () => {
     expect(text({})).toBe('Ще не списано');
     expect(text({ issued: 2, consumed: 2 })).toBe('Менше плану на 16 м');
     expect(text({ issued: 18, consumed: 18 })).toBe('Точно за планом');
     expect(text({ issued: 20, consumed: 20, overuse: 2 })).toBe('Понад план на 2 м');
-    expect(text({}, [additional(18, 'FAB-023')])).toBe('Списано поза планом 18 м');
+  });
+});
+
+describe('fabrics outside the plan', () => {
+  it('keeps each pair and layer on its own and never adds them to the planned fact', () => {
+    const fabric = card([part({ issued: 24.69, consumed: 24.69 })], {
+      issued: 75.89,
+      returned: 1,
+      issues: [
+        outside(30),
+        outside(20, { layer: 'Insulation' }),
+        outside(1.2),
+        { ...outside(9), isReversed: true },
+      ],
+      pairs: [
+        {
+          fabricCode: 'FAB-064',
+          colorKey: 'василькова',
+          color: 'Василькова',
+          issued: 51.2,
+          returned: 1,
+          consumed: 50.2,
+        },
+      ],
+    });
+    expect(unplannedFabrics(fabric).map((x) => [x.layer, x.issued, x.returned])).toEqual([
+      ['Lining', 31.2, 1],
+      ['Insulation', 20, 0],
+    ]);
+    expect(factTotals(fabric)).toEqual({ planned: 24.69, unplanned: 50.2 });
   });
 });

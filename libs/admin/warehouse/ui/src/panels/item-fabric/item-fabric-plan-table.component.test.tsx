@@ -55,7 +55,11 @@ describe('ItemFabricPlanTable', () => {
 
 describe('ItemFabricComparisonTable', () => {
   it('compares the fact with the plan of each part, returns included', () => {
-    render(<ItemFabricComparisonTable fabric={{ plan, issues: [] } as unknown as ItemFabric} />);
+    render(
+      <ItemFabricComparisonTable
+        fabric={{ plan, issues: [], pairs: [], returned: 1 } as unknown as ItemFabric}
+      />,
+    );
     const rows = screen.getAllByRole('row');
     expect(within(rows[1]!).getByText('Понад план на 2 м')).toBeInTheDocument();
     expect(within(rows[2]!).getByText('Менше плану на 27 м')).toBeInTheDocument();

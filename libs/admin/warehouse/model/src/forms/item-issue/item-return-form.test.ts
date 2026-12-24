@@ -4,6 +4,7 @@ import {
   createItemReturnValues,
   itemReturnBody,
   returnablePairs,
+  returnedMeters,
   validateItemReturn,
 } from './item-return-form';
 
@@ -19,37 +20,51 @@ const pair = (fabricCode: string, consumed: number): ItemFabricPair => ({
 });
 
 describe('item return form', () => {
-  it('chooses the only pair that still holds fabric', () => {
-    const values = createItemReturnValues([pair('FAB-1', 6), pair('FAB-2', 0)], '2026-12-14');
-    expect(values).toMatchObject({ pairKey: 'FAB-1|сірий', returnedOn: '2026-12-14' });
-    expect(returnablePairs([pair('FAB-1', 6), pair('FAB-2', 0)])).toHaveLength(1);
+  const values = { pairKey: 'FAB-1|сірий', used: '29', returnedOn: '2026-12-14', note: ' ' };
+
+  it('chooses the only pair still written off and offers nothing of it back by itself', () => {
+    const pairs = [pair('FAB-1', 24.69), pair('FAB-2', 0)];
+    const fresh = createItemReturnValues(pairs, '2026-12-14');
+    expect(fresh).toMatchObject({
+      pairKey: 'FAB-1|сірий',
+      used: '24,69',
+      returnedOn: '2026-12-14',
+    });
+    expect(returnablePairs(pairs)).toHaveLength(1);
+    expect(returnedMeters(fresh, pairs)).toBe(0);
+    expect(validateItemReturn(fresh, pairs).used).toBe(
+      'Усе списане використано: повертати нічого.',
+    );
+    expect(itemReturnBody(fresh, pairs, 'op-1')).toBeNull();
   });
 
-  it('refuses more than the item still holds of the pair', () => {
-    const pairs = [pair('FAB-1', 6)];
-    const values = { pairKey: 'FAB-1|сірий', meters: '6,5', returnedOn: '2026-12-14', note: '' };
-    expect(validateItemReturn(values, pairs).meters).toContain('6');
-    expect(itemReturnBody(values, pairs, 'op-1')).toBeNull();
-  });
-
-  it('builds the body with the pair colour and the operation id', () => {
-    const pairs = [pair('FAB-1', 6)];
-    const values = { pairKey: 'FAB-1|сірий', meters: '2,5', returnedOn: '2026-12-14', note: ' ' };
-    expect(itemReturnBody(values, pairs, 'op-1')).toEqual({
+  it('returns written off minus used: 30 written off, 29 used, 1 back', () => {
+    expect(itemReturnBody(values, [pair('FAB-1', 30)], 'op-1')).toEqual({
       operationId: 'op-1',
       fabricCode: 'FAB-1',
       color: 'Сірий',
-      meters: 2.5,
+      meters: 1,
       returnedOn: '2026-12-14',
       note: null,
     });
   });
 
+  it('refuses more used than was written off', () => {
+    const pairs = [pair('FAB-1', 6)];
+    expect(validateItemReturn({ ...values, used: '6,5' }, pairs).used).toContain('6');
+    expect(returnedMeters({ ...values, used: '6,5' }, pairs)).toBeNull();
+    expect(itemReturnBody({ ...values, used: '6,5' }, pairs, 'op-1')).toBeNull();
+  });
+
+  it('lets the whole pair back when nothing was used', () => {
+    expect(itemReturnBody({ ...values, used: '0' }, [pair('FAB-1', 6)], 'op')?.meters).toBe(6);
+  });
+
   it('asks for the pair when none is chosen', () => {
-    const errors = validateItemReturn(
-      { pairKey: '', meters: '1', returnedOn: '2026-12-14', note: '' },
-      [pair('FAB-1', 6), pair('FAB-2', 3)],
-    );
+    const errors = validateItemReturn({ ...values, pairKey: '' }, [
+      pair('FAB-1', 6),
+      pair('FAB-2', 3),
+    ]);
     expect(errors.pairKey).toBe('Оберіть тканину й колір.');
   });
 });

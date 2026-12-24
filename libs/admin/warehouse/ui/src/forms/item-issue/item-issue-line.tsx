@@ -1,15 +1,11 @@
 import {
-  fabricIssuePurposeLabels,
   fabricLayerLabels,
   fabricLayers,
   formatMeters,
-  issueLinePair,
   issueLinePart,
-  issueLinePurpose,
-  planPartKey,
 } from '@admin/warehouse/model';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import { Chip, IconButton, MenuItem, Paper, Stack, TextField, Tooltip } from '@mui/material';
+import { IconButton, MenuItem, Paper, Stack, TextField, Tooltip, Typography } from '@mui/material';
 
 import { ItemIssuePairFields } from './item-issue-pair-fields';
 
@@ -21,8 +17,6 @@ import type {
   ItemIssueLineValues,
 } from '@admin/warehouse/model';
 
-const ABOVE_PLAN = '';
-
 interface Props {
   line: ItemIssueLineValues;
   index: number;
@@ -33,11 +27,10 @@ interface Props {
   /** More than one line: this one may be removed. */
   canRemove: boolean;
   onChange: (patch: Partial<ItemIssueLineValues>) => void;
-  onChoosePart: (partKey: string) => void;
   onRemove: () => void;
 }
 
-/** One row of «Фактична витрата»: the plan part it is for (or none), the pair, metres, day and a note. */
+/** One row of «Фактична витрата»: the role of the fabric, the pair, metres, day and a note. */
 export function ItemIssueLine({
   line,
   index,
@@ -47,45 +40,28 @@ export function ItemIssueLine({
   disabled,
   canRemove,
   onChange,
-  onChoosePart,
   onRemove,
 }: Props) {
-  const pair = issueLinePair(line, fabrics);
   const part = issueLinePart(line, card);
-  const purpose = issueLinePurpose(part, pair);
   return (
     <Paper variant="outlined" sx={{ p: 1.5 }}>
       <Stack sx={{ gap: 1.5 }}>
-        <Stack direction="row" sx={{ gap: 1.5, alignItems: 'flex-start' }}>
-          <TextField
-            select
-            label={`Рядок ${index + 1}: що з плану`}
-            value={line.partKey ?? ABOVE_PLAN}
-            disabled={disabled}
-            sx={{ flex: 2 }}
-            onChange={(event) => onChoosePart(event.target.value)}
-          >
-            {card.plan.map((x) => (
-              <MenuItem key={planPartKey(x)} value={planPartKey(x)}>
-                План: {x.fabricCode} · {x.color} ({formatMeters(x.planned)})
-              </MenuItem>
-            ))}
-            <MenuItem value={ABOVE_PLAN}>Поза планом (додаткова)</MenuItem>
-          </TextField>
+        <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center' }}>
+          <Typography variant="subtitle2" component="h4" sx={{ flex: 1 }}>
+            {part
+              ? `Рядок ${index + 1} · План: ${part.fabricCode} · ${part.color}, ${formatMeters(part.planned)}`
+              : `Рядок ${index + 1}`}
+          </Typography>
           {!part && (
             <TextField
               select
-              label="Роль"
-              value={line.layer ?? ''}
+              size="small"
+              label="Шар виробу"
+              value={line.layer}
               disabled={disabled}
-              sx={{ flex: 1 }}
-              onChange={(event) =>
-                onChange({
-                  layer: (event.target.value || null) as FabricLayer | null,
-                })
-              }
+              sx={{ width: 180 }}
+              onChange={(event) => onChange({ layer: event.target.value as FabricLayer })}
             >
-              <MenuItem value="">Не вказано</MenuItem>
               {fabricLayers.map((layer) => (
                 <MenuItem key={layer} value={layer}>
                   {fabricLayerLabels[layer]}
@@ -93,12 +69,6 @@ export function ItemIssueLine({
               ))}
             </TextField>
           )}
-          <Chip
-            size="small"
-            label={fabricIssuePurposeLabels[purpose]}
-            color={purpose === 'Replacement' ? 'warning' : 'default'}
-            sx={{ mt: 2 }}
-          />
           <Tooltip title="Прибрати рядок">
             <span>
               <IconButton
