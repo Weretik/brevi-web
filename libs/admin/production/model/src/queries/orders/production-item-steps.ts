@@ -37,6 +37,10 @@ export const itemShippedText = (
 ) =>
   item.shipmentUnconfirmed ? 'Кількість не вказана' : `${item.shippedQuantity} / ${item.quantity}`;
 
+/** An order with an old shipment without pieces: the unknown is named, never counted as zero; known pieces stand apart. */
+export const unconfirmedShippedText = (confirmed: number) =>
+  confirmed > 0 ? `Кількість не вказана · підтверджено ${confirmed} шт.` : 'Кількість не вказана';
+
 /** What a click on a stage does; `stages` are the ticks to save after the confirmation. */
 export type ItemStageMove =
   /** «Фактично відвантажено» with pieces left: the quantity comes first. */

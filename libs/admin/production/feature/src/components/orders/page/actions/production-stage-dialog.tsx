@@ -23,7 +23,9 @@ function explain({ item, stage, move }: PendingStage) {
   const left = item.quantity - item.shippedQuantity;
   // Finishing ticks every stage, so say it when pieces are still in the workshop.
   if (move.kind === 'forward' && stage === 'Complete' && left > 0)
-    return `${name} Відвантажено ${item.shippedQuantity} з ${item.quantity} шт.`;
+    return item.shipmentUnconfirmed
+      ? `${name} Кількість відвантаження не вказана.`
+      : `${name} Відвантажено ${item.shippedQuantity} з ${item.quantity} шт.`;
   return name;
 }
 

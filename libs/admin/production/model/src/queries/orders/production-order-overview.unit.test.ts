@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { unconfirmedShippedText } from './production-item-steps';
 import { itemsWord, productionOrderOverview } from './production-order-overview';
 
 import type { ProductionItem } from '../../entities/orders/production-order';
@@ -12,6 +13,7 @@ const item = (id: number, dueDate: string, extra: Partial<ProductionItem> = {}) 
     quantity: 10,
     dueDate,
     shippedQuantity: 0,
+    shipmentUnconfirmed: false,
     currentStage: 'Cutting',
     ...extra,
   }) as ProductionItem;
@@ -34,9 +36,28 @@ describe('productionOrderOverview', () => {
       itemsCount: 2,
       quantity: 35,
       shipped: 4,
+      shipmentUnconfirmed: false,
       dueFrom: '2026-11-20',
       dueTo: '2026-11-28',
     });
+  });
+
+  it('keeps the known pieces apart when an old shipment has no quantity', () => {
+    const overview = productionOrderOverview(
+      {
+        status: 'New',
+        items: [
+          item(1, '2026-11-28', { shippedQuantity: 4 }),
+          item(2, '2026-11-28', { shipmentUnconfirmed: true }),
+        ],
+      },
+      today,
+    );
+    expect(overview).toMatchObject({ shipped: 4, shipmentUnconfirmed: true });
+    expect(unconfirmedShippedText(overview.shipped)).toBe(
+      'Кількість не вказана · підтверджено 4 шт.',
+    );
+    expect(unconfirmedShippedText(0)).toBe('Кількість не вказана');
   });
 
   it('marks only open items that are late or due within three days', () => {
