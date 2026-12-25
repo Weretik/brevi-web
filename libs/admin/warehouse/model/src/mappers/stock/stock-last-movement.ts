@@ -16,6 +16,8 @@ export function stockLastMovementLabel(last: FabricStockLastMovement): string {
         return 'початковий';
       case 'Adjustment':
         return 'уточнення';
+      case 'Return':
+        return last.orderNumber !== null ? `повернення Ц-${last.orderNumber}` : 'повернення';
       case 'Reversal':
         return 'скасування';
     }

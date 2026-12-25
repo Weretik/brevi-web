@@ -2,12 +2,14 @@ import type { FabricStockPermissions } from '../stock/fabric-stock';
 
 export const FABRIC_MOVEMENTS_PAGE_SIZE = 50;
 
+/** Every kind the server writes: a kind missing here stops «Залишки» and «Рух тканини» from loading. */
 export const fabricMovementKinds = [
   'Opening',
   'Receipt',
   'Issue',
   'Adjustment',
   'Reversal',
+  'Return',
 ] as const;
 export type FabricMovementKind = (typeof fabricMovementKinds)[number];
 
@@ -17,6 +19,7 @@ export const fabricMovementKindLabels: Record<FabricMovementKind, string> = {
   Issue: 'Витрата',
   Adjustment: 'Уточнення',
   Reversal: 'Скасування',
+  Return: 'Повернення на склад',
 };
 
 /**

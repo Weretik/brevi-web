@@ -45,12 +45,16 @@ describe('movement labels', () => {
     expect(movementOperationLabel(row({ kind: 'Adjustment', delta: -1 }))).toBe('Розхід');
     expect(movementOperationLabel(row({ kind: 'Adjustment', delta: 2 }))).toBe('Прихід');
     expect(movementOperationLabel(row({ kind: 'Reversal', delta: -5 }))).toBe('Розхід');
+    expect(movementOperationLabel(row({ kind: 'Return', delta: 1 }))).toBe('Прихід');
   });
 
   it('says where the fabric came from or went', () => {
     expect(
       movementSource(row({ kind: 'Issue', orderId: 4, orderNumber: 12, modelName: 'Халат' })),
     ).toBe('Ц-12 · Халат');
+    expect(movementSource(row({ kind: 'Return', orderNumber: 2, modelName: 'Флекс' }))).toBe(
+      'Повернення з Ц-2 · Флекс',
+    );
     expect(movementSource(row({ supplierName: 'Черкаси ВВ', document: 'рах 12137' }))).toBe(
       'Черкаси ВВ · рах 12137',
     );

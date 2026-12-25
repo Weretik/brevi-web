@@ -56,6 +56,7 @@ export function movementEditDelta(kind: FabricMovementKind, meters: string): num
     case 'Opening':
       return value >= 0 ? value : null;
     case 'Receipt':
+    case 'Return':
       return value > 0 ? value : null;
     case 'Issue':
       return value > 0 ? -value : null;
@@ -69,6 +70,7 @@ export function movementEditDelta(kind: FabricMovementKind, meters: string): num
 const metersRule: Record<FabricMovementKind, string> = {
   Opening: 'Метри — число від 0, до двох знаків після коми.',
   Receipt: 'Метри — число більше нуля, до двох знаків після коми.',
+  Return: 'Метри — число більше нуля, до двох знаків після коми.',
   Issue: 'Метри — число більше нуля, до двох знаків після коми.',
   Adjustment: 'Зміна — число, не нуль, до двох знаків після коми (мінус — менше на складі).',
   Reversal: 'Скасування не редагують.',

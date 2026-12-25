@@ -1,6 +1,7 @@
 import { ReferenceDetailsList, ReferenceFormSection } from '@admin/references/ui';
 import { useOpenSupplierCard } from '@admin/shared/ui';
 import {
+  fabricMovementKindLabels,
   formatDay,
   formatKyivTime,
   formatMeters,
@@ -17,6 +18,7 @@ export function FabricMovementDetails({ row }: { row: FabricMovementRow }) {
   const openSupplier = useOpenSupplierCard();
   const cancelled = movementCancelMark(row);
   const issue = row.kind === 'Issue';
+  const task = issue || row.kind === 'Return';
   return (
     <Stack sx={{ gap: 2 }}>
       {cancelled && (
@@ -27,7 +29,13 @@ export function FabricMovementDetails({ row }: { row: FabricMovementRow }) {
       <ReferenceFormSection title="Операція">
         <ReferenceDetailsList
           items={[
-            { label: 'Вид', value: movementOperationLabel(row) },
+            {
+              label: 'Вид',
+              value:
+                row.kind === 'Return'
+                  ? fabricMovementKindLabels.Return
+                  : movementOperationLabel(row),
+            },
             { label: 'Дата операції', value: formatDay(row.operationDate), mono: true },
             {
               label: 'Кількість',
@@ -66,7 +74,7 @@ export function FabricMovementDetails({ row }: { row: FabricMovementRow }) {
       <ReferenceFormSection title={issue ? 'Куди' : 'Звідки'}>
         <ReferenceDetailsList
           items={
-            issue
+            task
               ? [
                   {
                     label: 'Завдання',
