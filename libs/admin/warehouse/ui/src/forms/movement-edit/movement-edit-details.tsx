@@ -23,6 +23,7 @@ const signed = (value: number) => `${value > 0 ? '+' : ''}${formatMeters(value)}
 const metersHelp: Record<FabricMovementRow['kind'], string> = {
   Opening: 'Від 0, до двох знаків після коми.',
   Receipt: 'Більше нуля, до двох знаків після коми.',
+  Return: 'Повернуто на склад, більше нуля.',
   Issue: 'Фактично взято, більше нуля.',
   Adjustment: 'Зміна зі знаком: мінус — менше на складі.',
   Reversal: '',

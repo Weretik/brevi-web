@@ -1,10 +1,11 @@
 import type { FabricMovementRow } from '../../entities/movements/fabric-movement';
 
-/** «Операція» of a journal row: only «Прихід» or «Розхід»; an adjustment or a cancelling movement goes by the sign of its change. */
+/** «Операція» of a journal row, a return being «Прихід»: only «Прихід» or «Розхід»; an adjustment or a cancelling movement goes by the sign of its change. */
 export function movementOperationLabel(row: FabricMovementRow): string {
   switch (row.kind) {
     case 'Receipt':
     case 'Opening':
+    case 'Return':
       return 'Прихід';
     case 'Issue':
       return 'Розхід';
@@ -19,8 +20,10 @@ export function movementOperationLabel(row: FabricMovementRow): string {
  * «Куди використано» of a one-off issue, the reason of an adjustment; null where there is nothing to say.
  */
 export function movementSource(row: FabricMovementRow): string | null {
-  if (row.orderNumber !== null)
-    return `Ц-${row.orderNumber}${row.modelName ? ` · ${row.modelName}` : ''}`;
+  if (row.orderNumber !== null) {
+    const task = `Ц-${row.orderNumber}${row.modelName ? ` · ${row.modelName}` : ''}`;
+    return row.kind === 'Return' ? `Повернення з ${task}` : task;
+  }
   if (row.kind === 'Receipt' || row.kind === 'Opening') {
     const parts = [row.supplierName, row.document].filter(Boolean);
     return parts.length ? parts.join(' · ') : null;

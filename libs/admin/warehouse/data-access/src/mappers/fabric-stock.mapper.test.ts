@@ -1,3 +1,4 @@
+import { fabricMovementKinds } from '@admin/warehouse/model';
 import { describe, expect, it } from 'vitest';
 
 import { mapFabricMovementHistory, mapFabricMovementPage } from './fabric-movement.mapper';
@@ -175,6 +176,40 @@ describe('warehouse mappers', () => {
         permissions,
       }),
     ).toThrow();
+  });
+
+  it.each(fabricMovementKinds)('loads the stock whose latest movement is %s', (kind) => {
+    const list = mapFabricStockList({
+      fabrics: [
+        {
+          fabricCode: 'FAB-080',
+          codes: ['FAB-080'],
+          fabricName: 'Полет',
+          composition: null,
+          density: null,
+          meters: 15.45,
+          colors: [
+            {
+              color: 'Сірий',
+              colorKey: 'сірий',
+              meters: 15.45,
+              version: 'v',
+              sources: [],
+              lastMovement: { id: 9, kind, operationDate: '2026-12-24', delta: 1, orderNumber: 2 },
+            },
+          ],
+        },
+      ],
+      meters: 15.45,
+      pairs: 1,
+      negative: 0,
+      permissions,
+    });
+    expect(list.fabrics[0]?.colors[0]?.lastMovement?.kind).toBe(kind);
+  });
+
+  it('knows a return to the stock, which the server writes as its own kind', () => {
+    expect(fabricMovementKinds).toContain('Return');
   });
 
   it('maps the history of a movement and refuses an unknown action', () => {
