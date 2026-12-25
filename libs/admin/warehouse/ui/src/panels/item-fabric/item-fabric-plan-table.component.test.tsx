@@ -51,6 +51,12 @@ describe('ItemFabricPlanTable', () => {
     expect(within(rows[2]!).getByText(/FAB-2 · Сірий \(/)).toBeInTheDocument();
     expect(within(rows[2]!).getByText('бронь знято')).toBeInTheDocument();
   });
+
+  it('says the booking is lifted for a part nobody wrote off once the item has usage', () => {
+    const free = [part({ covered: 0, issued: 0, reserved: 0 })];
+    render(<ItemFabricPlanTable plan={free} used />);
+    expect(screen.getByText('бронь знято')).toBeInTheDocument();
+  });
 });
 
 describe('ItemFabricComparisonTable', () => {

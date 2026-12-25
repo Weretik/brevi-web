@@ -97,7 +97,9 @@ export function ItemFabricCard({
             {fabric.planMissing ?? 'Перевірте тканину, кольори й норму витрати моделі.'}
           </Alert>
         )}
-        {fabric.plan.length > 0 && <ItemFabricPlanTable plan={fabric.plan} />}
+        {fabric.plan.length > 0 && (
+          <ItemFabricPlanTable plan={fabric.plan} used={fabric.issued > 0} />
+        )}
       </ItemFabricBlock>
       <ItemFabricFact
         fabric={fabric}
