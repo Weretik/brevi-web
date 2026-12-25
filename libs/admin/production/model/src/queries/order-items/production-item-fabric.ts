@@ -1,11 +1,18 @@
 /** The fabric card of an item, as far as its row in the order needs it. */
 export interface ItemFabricFigures {
   plan: readonly { layer: string; planned: number; consumed: number; overuse: number }[];
+  /** Fabrics the plan does not have; `replaces`: instead of a planned one of the same layer. */
+  outside: readonly {
+    layer: string | null;
+    replaces: boolean;
+    consumed: number;
+    overuse: number;
+  }[];
   issued: number;
   returned: number;
 }
 
-/** Plan and fact of one layer of an item (main fabric, lining…); layers are never added together. */
+/** Plan and fact, replacements included, of one layer of an item (main fabric, lining…); layers are never added together. */
 export interface ItemFabricLayer {
   layer: string;
   plan: number | null;
@@ -38,13 +45,13 @@ export function itemFabricSummary(
     };
   const layers = [...new Set(card.plan.map((x) => x.layer))].map((layer) => {
     const parts = card.plan.filter((x) => x.layer === layer);
-    const sum = (pick: (x: (typeof parts)[number]) => number) =>
-      round(parts.reduce((total, x) => total + pick(x), 0));
+    const used = [...parts, ...card.outside.filter((x) => x.replaces && x.layer === layer)];
+    const sum = (values: number[]) => round(values.reduce((total, x) => total + x, 0));
     return {
       layer,
-      plan: sum((x) => x.planned),
-      fact: sum((x) => x.consumed),
-      overuse: sum((x) => x.overuse),
+      plan: sum(parts.map((x) => x.planned)),
+      fact: sum(used.map((x) => x.consumed)),
+      overuse: sum(used.map((x) => x.overuse)),
     };
   });
   const used = layers.reduce((total, x) => total + x.fact, 0);

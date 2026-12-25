@@ -14,7 +14,7 @@ import {
   nullableText,
   oneOf,
   record,
-} from '../validators/warehouse-response';
+} from '../../validators/warehouse-response';
 
 import type {
   FabricMovementCounts,

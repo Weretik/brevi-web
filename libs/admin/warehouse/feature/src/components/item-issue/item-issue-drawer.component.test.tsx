@@ -83,6 +83,7 @@ const card: ItemFabric = {
   returned: 0,
   pairs: [],
   canReturn: false,
+  outside: [],
 };
 
 describe('ItemIssueDrawer', () => {
@@ -134,7 +135,7 @@ describe('ItemIssueDrawer', () => {
 
     expect(
       screen.getByText(
-        'Не вистачає 2 м, на складі 10 м. Зменште метри, оберіть іншу тканину або спершу внесіть прихід.',
+        'FAB-023 · Темно-сірий: не вистачає 2 м, на складі 10 м. Зменште метри, оберіть іншу тканину або спершу внесіть прихід.',
       ),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Списати' }).hasAttribute('disabled')).toBe(true);
@@ -163,6 +164,34 @@ describe('ItemIssueDrawer', () => {
     ]);
   });
 
+  it('fills a row per fabric and colour of the plan and names the one the stock does not have', () => {
+    api.issue.mockClear();
+    const planned = card.plan[0]!;
+    const plan = [
+      { ...planned, planned: 5, missing: 5 },
+      { ...planned, color: 'Чорний', colorKey: 'чорний', planned: 3, missing: 3 },
+      { ...planned, color: 'Помаранчевий', colorKey: 'помаранчевий', planned: 4, missing: 4 },
+    ];
+    const black = { ...fabrics[0]!.colors[0]!, color: 'Чорний', colorKey: 'чорний' };
+    const held = [{ ...fabrics[0]!, colors: [...fabrics[0]!.colors, black] }];
+    render(
+      <ItemIssueDrawer
+        card={{ ...card, plan }}
+        fabrics={held}
+        fromPlan
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    const meters = screen.getAllByLabelText<HTMLInputElement>(/^Метри/).map((x) => x.value);
+    expect(meters).toEqual(['5', '3', '4']);
+    expect(
+      screen.getByText(/FAB-023 · Помаранчевий: на складі немає, за планом потрібно 4 м/),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
+    expect(api.issue).not.toHaveBeenCalled();
+  });
+
   it('blocks the transfer while the stock holds less than the plan', () => {
     render(
       <ItemIssueDrawer
@@ -173,7 +202,9 @@ describe('ItemIssueDrawer', () => {
         onSaved={vi.fn()}
       />,
     );
-    expect(screen.getByText(/Не вистачає 20 м, на складі 10 м/)).toBeTruthy();
+    expect(
+      screen.getByText(/^FAB-023 · Темно-сірий: не вистачає 20 м, на складі 10 м/),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Списати' }).hasAttribute('disabled')).toBe(true);
   });
 });

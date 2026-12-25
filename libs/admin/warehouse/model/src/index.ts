@@ -174,6 +174,7 @@ export type {
   FabricIssuePurpose,
   FabricLayer,
   FabricPlanPart,
+  ItemOutsideFabric,
   FabricAvailabilityPair,
   ItemFabric,
   RefreshItemPlanBody,
@@ -184,11 +185,14 @@ export {
   issueLineFor,
   issueLinePair,
   issueLinePart,
-  leavesPlanBooked,
   planPartKey,
   validateItemIssue,
 } from './forms/item-issue/item-issue-form';
-export { issueShortages, shortageText } from './forms/item-issue/item-issue-shortage';
+export {
+  issueShortages,
+  missingPlanPart,
+  shortageText,
+} from './forms/item-issue/item-issue-shortage';
 export type { ItemIssueShortage } from './forms/item-issue/item-issue-shortage';
 export { createPlanTransferValues, planLeftToTransfer } from './forms/item-issue/plan-transfer';
 export { itemIssueBody } from './forms/item-issue/item-issue-body';
@@ -288,7 +292,6 @@ export type {
 export { readV133Export, v133Tables } from './mappers/transfer/v133-export';
 export type { V133ExportFile, V133ExportResult } from './mappers/transfer/v133-export';
 export type { WarehouseAccess } from './entities/access/warehouse-access';
-export { factTotals, planFactState, unplannedFabrics } from './mappers/movements/item-plan-fact';
-export type { UnplannedFabric } from './mappers/movements/item-plan-fact';
+export { factTotals, outsideState, planFactState } from './mappers/movements/item-plan-fact';
 export { itemUsageRows, usageMovementRow } from './mappers/movements/item-usage-rows';
 export type { ItemUsageRow } from './mappers/movements/item-usage-rows';

@@ -6,7 +6,7 @@ import {
   mapFabricAvailability,
   mapFabricIssueItems,
   mapItemFabric,
-} from '../mappers/item-fabric.mapper';
+} from '../mappers/item/item-fabric.mapper';
 
 import type { components } from '@admin/shared/contracts';
 import type {

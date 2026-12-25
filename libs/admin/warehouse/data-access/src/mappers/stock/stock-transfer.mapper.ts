@@ -8,7 +8,7 @@ import {
   nullableText,
   record,
   text,
-} from '../validators/warehouse-response';
+} from '../../validators/warehouse-response';
 
 import type {
   StockTransferCurrent,

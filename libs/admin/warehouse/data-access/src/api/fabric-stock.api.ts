@@ -2,13 +2,13 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { warehouseBaseApi } from './warehouse-base-api';
 import { warehouseApiError } from '../errors/warehouse-api-error';
-import { mapFabricMovementPage } from '../mappers/fabric-movement.mapper';
+import { mapFabricMovementPage } from '../mappers/stock/fabric-movement.mapper';
 import {
   mapFabricConsumption,
   mapFabricStockChoices,
   mapFabricStockList,
   mapFabricStockOperation,
-} from '../mappers/fabric-stock.mapper';
+} from '../mappers/stock/fabric-stock.mapper';
 
 import type { components } from '@admin/shared/contracts';
 import type {

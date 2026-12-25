@@ -8,7 +8,7 @@ import {
   mapProductionQuoteDraft,
   mapProductionQuoteSources,
 } from '../../mappers/orders/sources/production-quote-draft.mapper';
-import { productionBaseApi } from '../base/production-base-api';
+import { bookingTags, productionBaseApi } from '../base/production-base-api';
 
 import type {
   ProductionEmbroideryChoice,
@@ -87,7 +87,7 @@ export const productionOrderSourcesApi = productionBaseApi.injectEndpoints({
           errors,
         ),
       invalidatesTags: (result, error) =>
-        error || !result || result.dryRun || result.errors > 0 ? [] : [list],
+        error || !result || result.dryRun || result.errors > 0 ? [] : [list, ...bookingTags],
     }),
   }),
 });

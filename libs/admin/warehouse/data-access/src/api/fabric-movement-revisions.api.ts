@@ -3,8 +3,8 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 import { stockChanged } from './fabric-stock.api';
 import { warehouseBaseApi } from './warehouse-base-api';
 import { warehouseApiError } from '../errors/warehouse-api-error';
-import { mapFabricMovementHistory } from '../mappers/fabric-movement.mapper';
-import { mapFabricStockOperation } from '../mappers/fabric-stock.mapper';
+import { mapFabricMovementHistory } from '../mappers/stock/fabric-movement.mapper';
+import { mapFabricStockOperation } from '../mappers/stock/fabric-stock.mapper';
 
 import type { components } from '@admin/shared/contracts';
 import type {

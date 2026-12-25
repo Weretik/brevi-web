@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ItemFabricCard } from './item-fabric-card';
 
-import type { FabricPlanPart, ItemFabric } from '@admin/warehouse/model';
+import type { FabricPlanPart, ItemFabric, ItemOutsideFabric } from '@admin/warehouse/model';
 
 afterEach(cleanup);
 
@@ -48,7 +48,24 @@ const fabric: ItemFabric = {
   returned: 0,
   pairs: [],
   canReturn: false,
+  outside: [],
 };
+
+const outsideRow = (patch: Partial<ItemOutsideFabric>): ItemOutsideFabric => ({
+  fabricCode: 'FAB-080',
+  fabricName: 'Полет Черкассы',
+  color: 'Сірий',
+  colorKey: 'сірий',
+  layer: 'Upper',
+  replaces: true,
+  planFabricCode: null,
+  planColorKey: null,
+  issued: 51.2,
+  returned: 0,
+  consumed: 51.2,
+  overuse: 0,
+  ...patch,
+});
 
 describe('ItemFabricCard', () => {
   it('keeps the plan and the fact in two blocks and transfers the plan from its own block', () => {
@@ -90,7 +107,8 @@ describe('ItemFabricCard', () => {
       { isReversed: false, lines: [line(1, 'Planned', 'Upper', 24.69)] },
       { isReversed: false, lines: [line(2, 'Additional', 'Lining', 51.2)] },
     ] as unknown as ItemFabric['issues'];
-    render(<ItemFabricCard fabric={{ ...fabric, plan: [used], issues, issued: 75.89 }} />);
+    const outside = [outsideRow({ fabricCode: 'FAB-2', layer: 'Lining', replaces: false })];
+    render(<ItemFabricCard fabric={{ ...fabric, plan: [used], issues, issued: 75.89, outside }} />);
     const fact = screen.getByRole('region', { name: 'Факт: списана тканина' });
     expect(within(fact).getByText('Ще 51,2 м тканин, яких немає в плані')).toBeTruthy();
     const rows = within(
@@ -100,6 +118,29 @@ describe('ItemFabricCard', () => {
     expect(rows[2]?.textContent).toContain('FAB-2 · Сірий (Підкладка)');
     expect(rows[2]?.textContent).toContain('Немає в плані');
     expect(within(fact).queryByText(/Понад план/)).toBeNull();
+  });
+
+  it('shows a replacement and its return in a row of its own, not in the replaced fabric', () => {
+    // «Флекс» of task 2 (client corrections, item 41).
+    const planned = { ...part, fabricCode: 'FAB-064', color: 'Темно-сірий', planned: 17.5 };
+    const used = { ...planned, issued: 17.51, consumed: 17.51, overuse: 0.01, reserved: 0 };
+    const outside = [outsideRow({ issued: 2, returned: 1, consumed: 1, overuse: 1 })];
+    const issues = [
+      {
+        isReversed: false,
+        lines: [{ purpose: 'Planned', layer: 'Upper', movements: [{ id: 1, operationDate: '' }] }],
+      },
+    ] as unknown as ItemFabric['issues'];
+    render(<ItemFabricCard fabric={{ ...fabric, plan: [used], issues, returned: 1, outside }} />);
+    const table = screen.getByRole('table', { name: 'Порівняння плану й факту' });
+    const cells = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => [...row.querySelectorAll('td')].map((x) => x.textContent));
+    expect(cells).toEqual([
+      ['FAB-064 · Темно-сірий', '17,5 м', '17,51 м', '—', '17,51 м', 'Понад план на 0,01 м'],
+      ['FAB-080 · Сірий', '—', '2 м', '1 м', '1 м', 'Заміна. Понад план на 1 м'],
+    ]);
   });
 
   it('offers no transfer without the right or with nothing left', () => {

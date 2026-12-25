@@ -32,10 +32,11 @@ export interface FabricPlanPart {
   colorKey: string;
   layer: FabricLayer;
   planned: number;
-  /** The plan of the products cut that issues covered. */
+  /** What issues closed of the part: a replacement closes it too. */
   covered: number;
+  /** Metres of this very fabric and colour; a replacement has its own row in `outside`. */
   issued: number;
-  /** Still held for the item; 0 unless the order is «Нове». */
+  /** Still held for the item; 0 once any usage of the item is recorded or the order is not «Нове». */
   reserved: number;
   stockId: number | null;
   stockMeters: number;
@@ -49,6 +50,25 @@ export interface FabricPlanPart {
   /** The plan of the products cut so far. */
   cutPlan: number;
   /** Used above the plan of the products cut; 0 when within it. */
+  overuse: number;
+}
+
+/** A fabric and colour the item used that its plan does not have (WH-D74). */
+export interface ItemOutsideFabric {
+  fabricCode: string;
+  fabricName: string;
+  color: string;
+  colorKey: string;
+  layer: FabricLayer | null;
+  /** «Заміна»: the plan has this layer; otherwise the plan knows nothing of it. */
+  replaces: boolean;
+  /** The planned part it replaced; null when it could be any of several. */
+  planFabricCode: string | null;
+  planColorKey: string | null;
+  issued: number;
+  returned: number;
+  consumed: number;
+  /** Used beyond what was left of the replaced plan; adds to the overuse of the parts. */
   overuse: number;
 }
 
@@ -87,6 +107,8 @@ export interface ItemFabric {
   pairs: ItemFabricPair[];
   /** The person may return unused fabric of this item. */
   canReturn: boolean;
+  /** Used fabrics the plan does not have, a row per fabric, colour and layer. */
+  outside: ItemOutsideFabric[];
 }
 
 /** An item of an open order found for «Видача на завдання». */

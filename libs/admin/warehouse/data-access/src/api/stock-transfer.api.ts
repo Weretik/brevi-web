@@ -2,7 +2,7 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { warehouseBaseApi } from './warehouse-base-api';
 import { warehouseApiError } from '../errors/warehouse-api-error';
-import { mapStockTransferResult } from '../mappers/stock-transfer.mapper';
+import { mapStockTransferResult } from '../mappers/stock/stock-transfer.mapper';
 
 import type { components } from '@admin/shared/contracts';
 import type { StockTransferInput, StockTransferResult } from '@admin/warehouse/model';

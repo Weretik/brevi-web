@@ -6,7 +6,6 @@ import {
   hasItemIssueErrors,
   issueLineFor,
   issueLinePart,
-  leavesPlanBooked,
   validateItemIssue,
 } from './item-issue-form';
 
@@ -94,6 +93,7 @@ const card: ItemFabric = {
   returned: 0,
   pairs: [],
   canReturn: false,
+  outside: [],
 };
 
 describe('actual usage form', () => {
@@ -109,21 +109,6 @@ describe('actual usage form', () => {
       usedOn: '2026-11-11',
     });
     expect(Object.keys(validateItemIssue(values, fabrics).line)).toHaveLength(1);
-  });
-
-  it('asks nothing about the replaced fabric, only says when the booking of the others stays', () => {
-    const line = {
-      ...issueLineFor(null, fabrics, '2026-11-11'),
-      fabricCode: 'FAB-023',
-      colorKey: 'сірий',
-    };
-    const several = { plan: [part('Темно-сірий', 30), part('Червоний', 3)] };
-    expect(leavesPlanBooked({ note: '', lines: [line] }, several, fabrics)).toBe(true);
-    expect(leavesPlanBooked({ note: '', lines: [line] }, card, fabrics)).toBe(false);
-    const planned = { ...line, colorKey: 'темно-сірий' };
-    expect(leavesPlanBooked({ note: '', lines: [planned] }, several, fabrics)).toBe(false);
-    const lining = { ...line, layer: 'Lining' as const };
-    expect(leavesPlanBooked({ note: '', lines: [lining] }, several, fabrics)).toBe(false);
   });
 
   it('sends rows of any held pair on their own days with no cut count', () => {

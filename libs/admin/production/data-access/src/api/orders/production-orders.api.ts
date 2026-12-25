@@ -5,7 +5,7 @@ import {
   mapProductionOrder,
   mapProductionOrderHistory,
 } from '../../mappers/orders/card/production-order.mapper';
-import { productionBaseApi } from '../base/production-base-api';
+import { bookingTags, productionBaseApi } from '../base/production-base-api';
 
 import type {
   CreateProductionOrderBody,
@@ -57,7 +57,7 @@ export const productionOrdersApi = productionBaseApi.injectEndpoints({
           mapProductionOrder,
           errors,
         ),
-      invalidatesTags: (_result, error) => (error ? [] : [list]),
+      invalidatesTags: (_result, error) => (error ? [] : [list, ...bookingTags]),
     }),
     updateProductionOrder: build.mutation<
       ProductionOrder,
@@ -73,7 +73,7 @@ export const productionOrdersApi = productionBaseApi.injectEndpoints({
           mapProductionOrder,
           errors,
         ),
-      invalidatesTags: (_result, error, { id }) => (error ? [] : [list, one(id)]),
+      invalidatesTags: (_result, error, { id }) => (error ? [] : [list, one(id), ...bookingTags]),
     }),
     copyProductionOrder: build.mutation<ProductionOrder, { id: number; requestId: string }>({
       queryFn: ({ id, requestId }, { signal }) =>
@@ -86,7 +86,7 @@ export const productionOrdersApi = productionBaseApi.injectEndpoints({
           mapProductionOrder,
           errors,
         ),
-      invalidatesTags: (_result, error) => (error ? [] : [list]),
+      invalidatesTags: (_result, error) => (error ? [] : [list, ...bookingTags]),
     }),
     deleteProductionOrder: build.mutation<void, { id: number; version: number }>({
       queryFn: ({ id, version }, { signal }) =>
@@ -98,7 +98,7 @@ export const productionOrdersApi = productionBaseApi.injectEndpoints({
           undefined,
           errors,
         ),
-      invalidatesTags: (_result, error, { id }) => (error ? [] : [list, one(id)]),
+      invalidatesTags: (_result, error, { id }) => (error ? [] : [list, one(id), ...bookingTags]),
     }),
   }),
 });

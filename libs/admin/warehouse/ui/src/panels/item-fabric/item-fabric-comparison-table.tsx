@@ -1,8 +1,8 @@
 import {
   fabricLayerLabels,
   formatMeters,
+  outsideState,
   planFactState,
-  unplannedFabrics,
 } from '@admin/warehouse/model';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 
@@ -10,7 +10,7 @@ import type { ItemFabric } from '@admin/warehouse/model';
 
 const toneColor = { none: undefined, ok: 'success.main', over: 'error.main' } as const;
 
-/** Whether the fact matches the plan, per planned part; overuse is above the whole plan (PRD-D77). Other fabrics have rows of their own. */
+/** Whether the fact matches the plan, per planned part; overuse is above the whole plan (PRD-D77). A replacement and any other fabric have rows of their own (WH-D74). */
 export function ItemFabricComparisonTable({ fabric }: { fabric: ItemFabric }) {
   const returned = fabric.returned > 0;
   return (
@@ -28,7 +28,7 @@ export function ItemFabricComparisonTable({ fabric }: { fabric: ItemFabric }) {
         </TableHead>
         <TableBody>
           {fabric.plan.map((part) => {
-            const state = planFactState(part);
+            const state = planFactState(part, fabric.outside);
             return (
               <TableRow key={`${part.fabricCode}|${part.colorKey}|${part.layer}`}>
                 <TableCell>
@@ -49,25 +49,33 @@ export function ItemFabricComparisonTable({ fabric }: { fabric: ItemFabric }) {
               </TableRow>
             );
           })}
-          {unplannedFabrics(fabric).map((row) => (
-            <TableRow key={`${row.fabricCode}|${row.color}|${row.layer ?? ''}`}>
-              <TableCell>
-                {row.fabricCode} · {row.color}
-                {row.layer ? ` (${fabricLayerLabels[row.layer]})` : ''}
-              </TableCell>
-              <TableCell align="right">—</TableCell>
-              <TableCell align="right">{formatMeters(row.issued)}</TableCell>
-              {returned && (
-                <TableCell align="right">
-                  {row.returned > 0 ? formatMeters(row.returned) : '—'}
+          {fabric.outside.map((row) => {
+            const state = outsideState(row, fabric.plan);
+            return (
+              <TableRow key={`${row.fabricCode}|${row.colorKey}|${row.layer ?? ''}`}>
+                <TableCell>
+                  {row.fabricCode} · {row.color}
+                  {row.layer && row.layer !== 'Upper' ? ` (${fabricLayerLabels[row.layer]})` : ''}
                 </TableCell>
-              )}
-              {returned && (
-                <TableCell align="right">{formatMeters(row.issued - row.returned)}</TableCell>
-              )}
-              <TableCell sx={{ color: 'text.secondary' }}>Немає в плані</TableCell>
-            </TableRow>
-          ))}
+                <TableCell align="right">—</TableCell>
+                <TableCell align="right">{formatMeters(row.issued)}</TableCell>
+                {returned && (
+                  <TableCell align="right">
+                    {row.returned > 0 ? formatMeters(row.returned) : '—'}
+                  </TableCell>
+                )}
+                {returned && <TableCell align="right">{formatMeters(row.consumed)}</TableCell>}
+                <TableCell
+                  sx={{
+                    color: toneColor[state.tone] ?? 'text.secondary',
+                    fontWeight: row.replaces ? 600 : undefined,
+                  }}
+                >
+                  {state.text}
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </TableContainer>

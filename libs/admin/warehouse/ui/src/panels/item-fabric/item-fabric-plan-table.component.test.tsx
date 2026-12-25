@@ -57,7 +57,7 @@ describe('ItemFabricComparisonTable', () => {
   it('compares the fact with the plan of each part, returns included', () => {
     render(
       <ItemFabricComparisonTable
-        fabric={{ plan, issues: [], pairs: [], returned: 1 } as unknown as ItemFabric}
+        fabric={{ plan, issues: [], outside: [], returned: 1 } as unknown as ItemFabric}
       />,
     );
     const rows = screen.getAllByRole('row');
