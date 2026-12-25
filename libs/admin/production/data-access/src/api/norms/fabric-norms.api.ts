@@ -4,7 +4,7 @@ import { fabricNormErrors, toProductionApiError } from '../../errors/production-
 import { mapFabricNormRow, mapFabricNormRows } from '../../mappers/norms/fabric-norm.mapper';
 import { mapModelCompositions } from '../../mappers/norms/model-composition.mapper';
 import { mapFabricNormImportResult } from '../../mappers/orders/sources/production-import.mapper';
-import { productionBaseApi } from '../base/production-base-api';
+import { bookingTags, productionBaseApi } from '../base/production-base-api';
 
 import type {
   FabricNormImportRow,
@@ -20,6 +20,8 @@ type NormInput = components['schemas']['FabricNormInput'];
 const toInput = (norm: FabricNormValues): NormInput => ({ ...norm });
 
 const normList = [{ type: 'FabricNorm' as const, id: 'LIST' }];
+/** A norm is the plan of the items that have no saved one, so their booking follows it. */
+const normChanged = [...normList, ...bookingTags];
 const errors = (response: unknown) => toProductionApiError(response, fabricNormErrors);
 
 export const fabricNormsApi = productionBaseApi.injectEndpoints({
@@ -53,7 +55,7 @@ export const fabricNormsApi = productionBaseApi.injectEndpoints({
           mapFabricNormRow,
           errors,
         ),
-      invalidatesTags: (_result, error) => (error ? [] : normList),
+      invalidatesTags: (_result, error) => (error ? [] : normChanged),
     }),
     deleteFabricNorm: build.mutation<void, string>({
       queryFn: (modelCode, { signal }) =>
@@ -65,7 +67,7 @@ export const fabricNormsApi = productionBaseApi.injectEndpoints({
           undefined,
           errors,
         ),
-      invalidatesTags: (_result, error) => (error ? [] : normList),
+      invalidatesTags: (_result, error) => (error ? [] : normChanged),
     }),
     importFabricNorms: build.mutation<
       ProductionImportResult,
@@ -82,7 +84,7 @@ export const fabricNormsApi = productionBaseApi.injectEndpoints({
           errors,
         ),
       invalidatesTags: (result, error) =>
-        error || !result || result.dryRun || result.errors > 0 ? [] : normList,
+        error || !result || result.dryRun || result.errors > 0 ? [] : normChanged,
     }),
   }),
 });

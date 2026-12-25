@@ -9,6 +9,11 @@ import {
   mapFabricStockOperation,
 } from './fabric-stock.mapper';
 
+import type { components } from '@admin/shared/contracts';
+import type { FabricMovementKind } from '@admin/warehouse/model';
+
+type Schemas = components['schemas'];
+
 const permissions = { canMove: true, seesValue: false, canTransfer: false };
 
 describe('warehouse mappers', () => {
@@ -208,8 +213,16 @@ describe('warehouse mappers', () => {
     expect(list.fabrics[0]?.colors[0]?.lastMovement?.kind).toBe(kind);
   });
 
-  it('knows a return to the stock, which the server writes as its own kind', () => {
-    expect(fabricMovementKinds).toContain('Return');
+  it('knows every kind of the contract: a new one fails the type check here, not the whole stock', () => {
+    const contract: Record<Schemas['FabricMovementKind'], FabricMovementKind> = {
+      Opening: 'Opening',
+      Receipt: 'Receipt',
+      Issue: 'Issue',
+      Adjustment: 'Adjustment',
+      Reversal: 'Reversal',
+      Return: 'Return',
+    };
+    expect([...fabricMovementKinds].sort()).toEqual(Object.keys(contract).sort());
   });
 
   it('maps the history of a movement and refuses an unknown action', () => {

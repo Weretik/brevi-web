@@ -1,69 +1,59 @@
-import { stockColorKey } from '../../queries/stock/fabric-stock-search';
 import { formatMeters } from '../format/warehouse-format';
 
-import type { FabricLayer, FabricPlanPart, ItemFabric } from '../../entities/issues/item-fabric';
+import type {
+  FabricPlanPart,
+  ItemFabric,
+  ItemOutsideFabric,
+} from '../../entities/issues/item-fabric';
 
 export interface PlanFactState {
   text: string;
   tone: 'none' | 'ok' | 'over';
 }
 
-const planPairKey = (fabricCode: string, colorKey: string) => `${fabricCode}|${colorKey}`;
-
 const round = (value: number) => Math.round(value * 100) / 100;
 
+const isInstead = (part: FabricPlanPart, row: ItemOutsideFabric) =>
+  row.planFabricCode === part.fabricCode &&
+  row.planColorKey === part.colorKey &&
+  row.layer === part.layer;
+
 /** Whether what was written off for a planned part matches its plan, in words. */
-export function planFactState(part: FabricPlanPart): PlanFactState {
+export function planFactState(
+  part: FabricPlanPart,
+  outside: readonly ItemOutsideFabric[] = [],
+): PlanFactState {
   if (part.overuse > 0)
     return { text: `Понад план на ${formatMeters(part.overuse)}`, tone: 'over' };
-  if (part.issued === 0) return { text: 'Ще не списано', tone: 'none' };
+  if (part.issued === 0)
+    return {
+      text: outside.some((row) => isInstead(part, row))
+        ? 'Замінено іншою тканиною'
+        : 'Ще не списано',
+      tone: 'none',
+    };
   const less = round(part.planned - part.consumed);
   return less > 0
     ? { text: `Менше плану на ${formatMeters(less)}`, tone: 'none' }
     : { text: 'Точно за планом', tone: 'ok' };
 }
 
-/** A fabric the item used that is no part of its plan, such as lining the norm does not know. */
-export interface UnplannedFabric {
-  fabricCode: string;
-  color: string;
-  layer: FabricLayer | null;
-  issued: number;
-  /** Returned of the pair; shown on its first row, because returns do not know the layer. */
-  returned: number;
+/** «Заміна» or a fabric beyond the plan, with the metres the replaced plan had no room for. */
+export function outsideState(row: ItemOutsideFabric, plan: readonly FabricPlanPart[]) {
+  if (!row.replaces) return { text: 'Немає в плані', tone: 'none' } as const;
+  const part = plan.find((x) => isInstead(x, row));
+  const instead = part ? `Заміна: замість ${part.fabricCode} · ${part.color}` : 'Заміна';
+  return row.overuse > 0
+    ? ({ text: `${instead}. Понад план на ${formatMeters(row.overuse)}`, tone: 'over' } as const)
+    : ({ text: instead, tone: 'none' } as const);
 }
 
-/** Used fabrics outside the plan, each pair and layer on its own, so they never mix with the planned ones. */
-export function unplannedFabrics(card: Pick<ItemFabric, 'issues' | 'pairs'>): UnplannedFabric[] {
-  const lines = card.issues.filter((x) => !x.isReversed).flatMap((x) => x.lines);
-  const outside = lines.filter((x) => x.purpose === 'Additional' && x.meters > 0);
-  const found = new Map<string, UnplannedFabric>();
-  const seen = new Set(
-    lines
-      .filter((x) => x.purpose !== 'Additional')
-      .map((x) => planPairKey(x.fabricCode, stockColorKey(x.color))),
-  );
-  for (const line of outside) {
-    const pair = planPairKey(line.fabricCode, stockColorKey(line.color));
-    const key = `${pair}|${line.layer ?? ''}`;
-    const before = found.get(key);
-    const returned = seen.has(pair)
-      ? 0
-      : (card.pairs.find((x) => planPairKey(x.fabricCode, x.colorKey) === pair)?.returned ?? 0);
-    seen.add(pair);
-    found.set(key, {
-      fabricCode: line.fabricCode,
-      color: line.color,
-      layer: line.layer,
-      issued: round((before?.issued ?? 0) + line.meters),
-      returned: before?.returned ?? returned,
-    });
-  }
-  return [...found.values()];
-}
-
-/** Metres used of the planned fabrics, and of everything else after returns. */
-export function factTotals(card: Pick<ItemFabric, 'plan' | 'issued' | 'returned'>) {
-  const planned = round(card.plan.reduce((sum, part) => sum + part.consumed, 0));
-  return { planned, unplanned: Math.max(0, round(card.issued - card.returned - planned)) };
+/** Metres used for the plan (the planned fabrics and their replacements), and of everything else. */
+export function factTotals(card: Pick<ItemFabric, 'plan' | 'outside'>) {
+  const sum = (rows: readonly { consumed: number }[]) =>
+    round(rows.reduce((total, row) => total + row.consumed, 0));
+  return {
+    planned: sum([...card.plan, ...card.outside.filter((x) => x.replaces)]),
+    unplanned: sum(card.outside.filter((x) => !x.replaces)),
+  };
 }

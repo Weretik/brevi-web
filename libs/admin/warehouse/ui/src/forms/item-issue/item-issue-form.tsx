@@ -1,8 +1,9 @@
 import {
   FABRIC_ISSUE_MAX_LINES,
+  formatMeters,
   issueLineFor,
   issueShortages,
-  leavesPlanBooked,
+  missingPlanPart,
   shortageText,
 } from '@admin/warehouse/model';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -50,6 +51,7 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
       />
       {errors.lines && <Alert severity="error">{errors.lines}</Alert>}
       {values.lines.map((line, index) => {
+        const absent = missingPlanPart(line, card, fabrics);
         const shortage = shortages.find((x) => x.lineKeys[0] === line.key);
         return (
           <Stack key={line.key} sx={{ gap: 1 }}>
@@ -66,16 +68,16 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
                 onChange({ ...values, lines: values.lines.filter((x) => x.key !== line.key) })
               }
             />
+            {absent && (
+              <Alert severity="error">
+                {absent.fabricCode} · {absent.color}: на складі немає, за планом потрібно{' '}
+                {formatMeters(absent.missing)}. Оберіть іншу тканину або спершу внесіть прихід.
+              </Alert>
+            )}
             {shortage && <Alert severity="error">{shortageText(shortage)}</Alert>}
           </Stack>
         );
       })}
-      {leavesPlanBooked(values, card, fabrics) && (
-        <Alert severity="info">
-          У плані кілька тканин. Бронь кожної зніметься, коли її спишуть або коли позиція стане
-          «Завершено».
-        </Alert>
-      )}
       <Button
         startIcon={<AddOutlinedIcon />}
         disabled={disabled || values.lines.length >= FABRIC_ISSUE_MAX_LINES}

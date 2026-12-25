@@ -43,8 +43,9 @@ export function ItemIssueDrawer({ card, fabrics, fromPlan = false, onClose, onSa
       <Stack sx={{ gap: 2 }}>
         {issue.message && <Alert severity="error">{issue.message}</Alert>}
         <Alert severity="info">
-          Після «Списати» метри підуть зі складу, а бронь зніметься, навіть якщо пішло менше або
-          інша тканина. Кожен рядок потрапить у «Рух тканини» як «На завдання Ц-{card.orderNumber}».
+          Після «Списати» зі складу підуть лише введені метри, а вся бронь цієї позиції зніметься,
+          навіть якщо пішло менше або інша тканина. Кожен рядок потрапить у «Рух тканини» як «На
+          завдання Ц-{card.orderNumber}».
         </Alert>
         {issue.shortages.length > 0 && issue.values.lines.length > 1 && (
           <Alert severity="error">

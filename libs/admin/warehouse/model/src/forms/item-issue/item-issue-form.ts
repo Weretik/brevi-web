@@ -86,26 +86,6 @@ export const issueLinePair = (
 export const issueLinePart = (line: Pick<ItemIssueLineValues, 'partKey'>, card: ItemFabric) =>
   line.partKey === null ? null : (card.plan.find((x) => planPartKey(x) === line.partKey) ?? null);
 
-/**
- * Another fabric while several fabrics of its role are still planned: nobody is asked what it replaced,
- * so their booking stays until each is written off or the item is «Завершено».
- */
-export const leavesPlanBooked = (
-  values: ItemIssueFormValues,
-  card: Pick<ItemFabric, 'plan'>,
-  fabrics: readonly FabricStockFabric[],
-) =>
-  values.lines.some((line) => {
-    const pair = issueLinePair(line, fabrics);
-    if (!pair || line.partKey !== null) return false;
-    const sameRole = card.plan.filter((part) => part.layer === line.layer);
-    const planned = sameRole.some(
-      (part) =>
-        pair.fabric.codes.includes(part.fabricCode) && pair.color.colorKey === part.colorKey,
-    );
-    return !planned && sameRole.filter((part) => part.missing > 0).length > 1;
-  });
-
 export function validateItemIssue(
   values: ItemIssueFormValues,
   fabrics: readonly FabricStockFabric[],

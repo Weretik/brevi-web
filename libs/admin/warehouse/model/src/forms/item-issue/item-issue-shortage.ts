@@ -1,8 +1,9 @@
-import { issueLinePair } from './item-issue-form';
+import { issueLinePair, issueLinePart } from './item-issue-form';
 import { formatMeters } from '../../mappers/format/warehouse-format';
 import { parseStockMeters } from '../../validators/stock-operation-rules';
 
-import type { ItemIssueFormValues } from './item-issue-form';
+import type { ItemIssueFormValues, ItemIssueLineValues } from './item-issue-form';
+import type { ItemFabric } from '../../entities/issues/item-fabric';
 import type { FabricStockFabric } from '../../entities/stock/fabric-stock';
 
 export interface ItemIssueShortage {
@@ -50,6 +51,15 @@ export function issueShortages(
     .map(({ asked, ...x }) => ({ ...x, missing: hundredths(asked - x.held) }));
 }
 
-/** «Не вистачає 2 м, на складі 12 м.» and what the person can do about it. */
-export const shortageText = (shortage: Pick<ItemIssueShortage, 'missing' | 'held'>) =>
-  `Не вистачає ${formatMeters(shortage.missing)}, на складі ${formatMeters(shortage.held)}. Зменште метри, оберіть іншу тканину або спершу внесіть прихід.`;
+/** «FAB-023 · Сірий: не вистачає 2 м, на складі 12 м.» and what the person can do about it. */
+export const shortageText = (
+  shortage: Pick<ItemIssueShortage, 'fabricCode' | 'color' | 'missing' | 'held'>,
+) =>
+  `${shortage.fabricCode} · ${shortage.color}: не вистачає ${formatMeters(shortage.missing)}, на складі ${formatMeters(shortage.held)}. Зменште метри, оберіть іншу тканину або спершу внесіть прихід.`;
+
+/** The planned part of a row moved from the plan while the stock does not have its fabric and colour at all. */
+export const missingPlanPart = (
+  line: ItemIssueLineValues,
+  card: ItemFabric,
+  fabrics: readonly FabricStockFabric[],
+) => (issueLinePair(line, fabrics) ? null : issueLinePart(line, card));

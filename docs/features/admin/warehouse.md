@@ -14,7 +14,7 @@
 - **«Звіти › Вартість»** (`/warehouse/reports?tab=valuation`, page `fabric-valuation`). Positive stock at the lowest price of the fabric group in «Тканини». Figures: value (partial when some pairs have no price), metres, «Без ціни», «Дефіцит». Chips «Усі», «Без ціни», «Дефіцит» (the shortage table). One row per fabric, the most valuable first, with metres, price, value and a share bar; a fabric without a price is marked with «До «Тканини»»; a row opens its colours. Time of calculation and price source in the subtitle.
 - **«Що замовити › Фурнітура»** (`/warehouse/to-order?tab=hardware`, page `hardware-order`). Full accessory need of open orders by model composition, the nearest due date first. Search (code, name, note, client, task), chips «Усі», «Неповна потреба», «Назву не знайдено» (empty ones hide); columns «Найближчий термін», «Завдань» and «Потреба» with its unit; a missing reference name is marked on the row. A row opens norm × products by task in a side panel. Excel with «Зведена потреба» and «За замовленнями».
 
-Every form makes a new operation id and keeps it across failed tries, so a lost answer is replayed by the server instead of moving the stock twice; the default operation date is today in Kyiv. The «Тканина» section of an order item in «Швейний цех» ([production](production.md)) is `ItemFabricSection` of this library: the same card and «Фактична витрата» form, read through the orders endpoint. The card is two equal blocks, each with its total and a one-line hint. «План: запланована тканина» shows per material, colour and layer (main fabric, lining, insulation apart) За планом, Заброньовано («бронь знято» once any actual usage closed the part, even with fewer metres or another fabric; an item at «Завершено» holds nothing), На складі and Вільно після броні. «Факт: списана тканина» compares each planned part with what was written off («Менше плану на…», «Точно за планом», «Понад план на…» above the whole plan of the item) and gives fabrics that are not in the plan rows of their own («Немає в плані»), outside the total; then come the write-off rows. A usage row asks only the fabric, colour, metres, day and «Шар виробу» (Верх by default), never what it replaced: the server finds the planned part of the same layer (WH-D71). «Перенести план у витрату» opens the same form filled with the parts still booked; the metres are checked and corrected before «Списати», a shortage blocks it, and a part already written off is not offered again; «Повернути на склад» (`returnItemFabric`, `canReturn`) asks how much of a written-off pair was really used (all of it by default) and sends only the rest back to the stock, with the real date and its own operation id, shown in «Рух тканини» as «Повернення на склад» ([SDD 012](../../specs/admin/production/012-task-fabric-work-print/README.md)). An order-issue edit hides «Куди використано».
+Every form makes a new operation id and keeps it across failed tries, so a lost answer is replayed by the server instead of moving the stock twice; the default operation date is today in Kyiv. The «Тканина» section of an order item in «Швейний цех» ([production](production.md)) is `ItemFabricSection` of this library: the same card and «Фактична витрата» form, read through the orders endpoint. The card is two equal blocks, each with its total and a one-line hint. «План: запланована тканина» shows per material, colour and layer (main fabric, lining, insulation apart) За планом, Заброньовано («бронь знято» of every part once any actual usage of the item is recorded, even with fewer metres or another fabric; an item at «Завершено» holds nothing), На складі and Вільно після броні. «Факт: списана тканина» compares each planned part with what was written off of that very fabric and colour («Менше плану на…», «Точно за планом», «Понад план на…» above the whole plan of the item) and gives every other fabric a row of its own with its returns: «Заміна» (with the fabric it replaced, when known; counted in the total) or «Немає в плані» for a layer the plan does not have, outside the total; then come the write-off rows. A usage row asks only the fabric, colour, metres, day and «Шар виробу» (Верх by default), never what it replaced: the server finds the planned part of the same layer (WH-D71). «Перенести план у витрату» opens the same form filled with the parts not written off yet, a row per fabric and colour; the metres are checked and corrected before «Списати», a shortage names the fabric, the colour and the metres and blocks it, and a part already written off is not offered again; «Повернути на склад» (`returnItemFabric`, `canReturn`) asks how much of a written-off pair was really used (all of it by default) and sends only the rest back to the stock, with the real date and its own operation id, shown in «Рух тканини» as «Повернення на склад» ([SDD 012](../../specs/admin/production/012-task-fabric-work-print/README.md)). An order-issue edit hides «Куди використано».
 
 ## Code structure
 
@@ -47,7 +47,7 @@ libs/admin/warehouse/data-access/src/
   api/warehouse-base-api.ts, api/fabric-stock.api.ts # endpoints and hooks on adminApi
   api/item-fabric.api.ts                  # issue-items search, «Нове завдання» availability of the asked fabric and colour pairs (`getFabricAvailability`), item card (orders or stock), issue, «Оновити план»
   api/stock-reports.api.ts, mappers/stock-reports.mapper.ts # the four reports
-  mappers/fabric-stock.mapper.ts, mappers/item-fabric.mapper.ts # runtime-checked responses
+  mappers/stock/*, mappers/item/* # runtime-checked responses
   api/stock-transfer.api.ts, mappers/stock-transfer.mapper.ts # «Перенесення з v133» check and transfer
   validators/warehouse-response.ts, errors/warehouse-api-error.ts # the server's Ukrainian reason
 libs/admin/warehouse/ui/src/
@@ -106,9 +106,9 @@ apps/admin-react/src/app/router/
 - `libs/admin/warehouse/model/src/queries/stock/fabric-stock-search.test.ts`
 - `libs/admin/warehouse/model/src/queries/stock/stock-problems.test.ts`
 - `libs/admin/warehouse/model/src/mappers/exports/xlsx-workbook.test.ts`
-- `libs/admin/warehouse/data-access/src/mappers/fabric-stock.mapper.test.ts`
-- `libs/admin/warehouse/data-access/src/mappers/item-fabric.mapper.test.ts`
-- `libs/admin/warehouse/data-access/src/mappers/stock-transfer.mapper.test.ts`
+- `libs/admin/warehouse/data-access/src/mappers/stock/fabric-stock.mapper.test.ts`
+- `libs/admin/warehouse/data-access/src/mappers/item/item-fabric.mapper.test.ts`
+- `libs/admin/warehouse/data-access/src/mappers/stock/stock-transfer.mapper.test.ts`
 - `libs/admin/warehouse/model/src/mappers/transfer/v133-export.test.ts`
 - `libs/admin/warehouse/feature/src/components/transfer/stock-transfer-drawer.component.test.tsx`
 - `libs/admin/warehouse/feature/src/components/item-issue/item-issue-drawer.component.test.tsx`
@@ -116,7 +116,7 @@ apps/admin-react/src/app/router/
 - `libs/admin/warehouse/feature/src/pages/stock/fabric-stock-page.component.test.tsx`
 - `libs/admin/warehouse/feature/src/pages/movements/fabric-movements-page.component.test.tsx`
 - `libs/admin/warehouse/model/src/queries/reports/booking-filters.test.ts`, `libs/admin/warehouse/model/src/queries/reports/hardware-filters.test.ts`, `libs/admin/warehouse/model/src/queries/reports/plan-fact-filters.test.ts`, `libs/admin/warehouse/model/src/queries/reports/report-tables.test.ts`, `libs/admin/warehouse/model/src/mappers/exports/hardware-exports.test.ts`
-- `libs/admin/warehouse/data-access/src/mappers/stock-reports.mapper.test.ts`
+- `libs/admin/warehouse/data-access/src/mappers/stock/stock-reports.mapper.test.ts`
 - `libs/admin/warehouse/feature/src/pages/reports/report-pages.component.test.tsx`
 - `apps/admin-react/src/app/router/routes/app-router.integration.test.tsx`, `apps/admin-react/src/app/router/navigation/navigation-config.unit.test.ts`
 

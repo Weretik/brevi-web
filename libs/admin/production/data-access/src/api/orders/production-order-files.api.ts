@@ -6,7 +6,7 @@ import {
   mapProgressImportResult,
   mapReportPriceImportResult,
 } from '../../mappers/orders/card/production-tracking.mapper';
-import { productionBaseApi } from '../base/production-base-api';
+import { bookingTags, productionBaseApi } from '../base/production-base-api';
 
 import type {
   ProductionFileKind,
@@ -97,7 +97,9 @@ export const productionOrderFilesApi = productionBaseApi.injectEndpoints({
           errors,
         ),
       invalidatesTags: (result, error) =>
-        error || !result || result.dryRun || result.errors > 0 ? [] : [{ type: 'ProductionOrder' }],
+        error || !result || result.dryRun || result.errors > 0
+          ? []
+          : [{ type: 'ProductionOrder' }, ...bookingTags],
     }),
     importProductionReportPrices: build.mutation<
       ProductionImportResult,

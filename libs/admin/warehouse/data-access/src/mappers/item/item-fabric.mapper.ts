@@ -1,35 +1,27 @@
-import { fabricIssuePurposes, fabricLayers } from '@admin/warehouse/model';
+import { fabricLayers } from '@admin/warehouse/model';
 
+import { itemFabricIssue, nullableLayer } from './item-fabric-issue.mapper';
 import {
   boolean,
-  dateTime,
-  day,
   decimal,
   integer,
   list,
   nonEmptyText,
-  nullableDateTime,
   nullableInteger,
-  nullableNumber,
   nullableText,
   oneOf,
   record,
   text,
-} from '../validators/warehouse-response';
+} from '../../validators/warehouse-response';
 
 import type {
   FabricAvailabilityPair,
-  FabricIssue,
   FabricIssueItems,
-  FabricIssueMovement,
-  FabricLayer,
   FabricPlanPart,
   ItemFabric,
   ItemFabricPair,
+  ItemOutsideFabric,
 } from '@admin/warehouse/model';
-
-const nullableLayer = (value: unknown): FabricLayer | null =>
-  value === null || value === undefined ? null : oneOf(value, fabricLayers, 'шар');
 
 const planPart = (value: unknown): FabricPlanPart => {
   const row = record(value, 'план позиції');
@@ -65,70 +57,21 @@ const pairFlow = (value: unknown): ItemFabricPair => {
   };
 };
 
-const usageMovement = (value: unknown): FabricIssueMovement => {
-  const x = record(value, 'рух рядка видачі');
+const outsideFabric = (value: unknown): ItemOutsideFabric => {
+  const row = record(value, 'тканина поза планом');
   return {
-    id: integer(x['id'], 'id руху', 1),
-    stockId: integer(x['stockId'], 'рядок складу', 1),
-    revision: integer(x['revision'], 'версія руху'),
-    operationDate: day(x['operationDate'], 'дата витрати'),
-    fabricCode: nonEmptyText(x['fabricCode'], 'код тканини'),
-    fabricName: text(x['fabricName'], 'тканина'),
-    color: nonEmptyText(x['color'], 'колір'),
-    meters: decimal(x['meters'], 'метри'),
-    note: nullableText(x['note'], 'примітка'),
-    createdByName: nonEmptyText(x['createdByName'], 'хто записав'),
-    createdAt: dateTime(x['createdAt'], 'час запису'),
-    isVoided: boolean(x['isVoided'], 'скасовано'),
-    canEdit: boolean(x['canEdit'], 'можна виправити'),
-  };
-};
-
-const issue = (value: unknown): FabricIssue => {
-  const row = record(value, 'видача');
-  return {
-    id: integer(row['id'], 'id видачі', 1),
-    issuedOn: day(row['issuedOn'], 'дата видачі'),
-    note: nullableText(row['note'], 'примітка'),
-    createdByName: nonEmptyText(row['createdByName'], 'хто видав'),
-    createdAt: dateTime(row['createdAt'], 'час видачі'),
-    isReversed: boolean(row['isReversed'], 'скасовано'),
-    reversedAt: nullableDateTime(row['reversedAt'], 'час скасування'),
-    reversedByName: nullableText(row['reversedByName'], 'хто скасував'),
-    reverseReason: nullableText(row['reverseReason'], 'причина скасування'),
-    issuedQuantity: nullableInteger(row['issuedQuantity'], 'виробів розкроєно', 1),
-    comparison: list(row['comparison'], 'план і факт').map((item) => {
-      const x = record(item, 'план і факт');
-      return {
-        planFabricCode: nonEmptyText(x['planFabricCode'], 'код тканини плану'),
-        planColorKey: nonEmptyText(x['planColorKey'], 'колір плану'),
-        color: nonEmptyText(x['color'], 'колір'),
-        plan: decimal(x['plan'], 'план'),
-        actual: decimal(x['actual'], 'факт'),
-        difference: decimal(x['difference'], 'різниця'),
-        perProduct: decimal(x['perProduct'], 'на виріб'),
-      };
-    }),
-    lines: list(row['lines'], 'рядки видачі').map((item) => {
-      const x = record(item, 'рядок видачі');
-      return {
-        id: integer(x['id'], 'id рядка', 1),
-        purpose: oneOf(x['purpose'], fabricIssuePurposes, 'призначення'),
-        planFabricCode: nullableText(x['planFabricCode'], 'код тканини плану'),
-        planColorKey: nullableText(x['planColorKey'], 'плановий колір'),
-        plannedMeters: nullableNumber(x['plannedMeters'], 'план'),
-        stockId: integer(x['stockId'], 'рядок складу', 1),
-        fabricCode: nonEmptyText(x['fabricCode'], 'код тканини'),
-        fabricName: text(x['fabricName'], 'тканина'),
-        color: nonEmptyText(x['color'], 'колір'),
-        meters: decimal(x['meters'], 'метри'),
-        coveredMeters: decimal(x['coveredMeters'], 'покрито'),
-        layer: nullableLayer(x['layer']),
-        note: nullableText(x['note'], 'примітка рядка'),
-        isVoided: boolean(x['isVoided'], 'скасовано'),
-        movements: list(x['movements'], 'рухи рядка').map(usageMovement),
-      };
-    }),
+    fabricCode: nonEmptyText(row['fabricCode'], 'код тканини'),
+    fabricName: text(row['fabricName'], 'тканина'),
+    color: nonEmptyText(row['color'], 'колір'),
+    colorKey: nonEmptyText(row['colorKey'], 'ключ кольору'),
+    layer: nullableLayer(row['layer']),
+    replaces: boolean(row['replaces'], 'заміна'),
+    planFabricCode: nullableText(row['planFabricCode'], 'код тканини плану'),
+    planColorKey: nullableText(row['planColorKey'], 'плановий колір'),
+    issued: decimal(row['issued'], 'видано'),
+    returned: decimal(row['returned'], 'повернено'),
+    consumed: decimal(row['consumed'], 'використано'),
+    overuse: decimal(row['overuse'], 'перевитрата'),
   };
 };
 
@@ -150,12 +93,14 @@ export function mapItemFabric(value: unknown): ItemFabric {
     planMissing: nullableText(row['planMissing'], 'чому немає плану'),
     plan: list(row['plan'], 'план').map(planPart),
     issued: decimal(row['issued'], 'видано'),
-    issues: list(row['issues'], 'видачі').map(issue),
+    issues: list(row['issues'], 'видачі').map(itemFabricIssue),
     canIssue: boolean(row['canIssue'], 'можна видати'),
     cut: integer(row['cut'], 'розкроєно'),
     returned: decimal(row['returned'], 'повернено'),
     pairs: list(row['pairs'], 'пари тканини').map(pairFlow),
     canReturn: boolean(row['canReturn'], 'можна повернути'),
+    // An API not updated yet has no such list; the card must open with it too.
+    outside: list(row['outside'] ?? [], 'тканини поза планом').map(outsideFabric),
   };
 }
 

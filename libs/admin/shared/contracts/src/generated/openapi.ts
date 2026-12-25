@@ -10082,6 +10082,8 @@ export interface components {
             canRestore: boolean;
             revisions: components["schemas"]["FabricMovementRevisionResponse"][];
         };
+        /** @enum {unknown} */
+        FabricMovementKind: "Opening" | "Receipt" | "Issue" | "Adjustment" | "Reversal" | "Return";
         FabricMovementPageResponse: {
             rows: components["schemas"]["FabricMovementRowResponse"][];
             /** Format: int32 */
@@ -10114,7 +10116,7 @@ export interface components {
             id: number;
             /** Format: int32 */
             stockId: number;
-            kind: string;
+            kind: components["schemas"]["FabricMovementKind"];
             /** Format: date */
             operationDate: string;
             /** Format: date-time */
@@ -10410,7 +10412,7 @@ export interface components {
         FabricStockLastMovementResponse: {
             /** Format: int32 */
             id: number;
-            kind: string;
+            kind: components["schemas"]["FabricMovementKind"];
             /** Format: date */
             operationDate: string;
             /** Format: double */
@@ -11533,6 +11535,24 @@ export interface components {
             fabricDensity: null | string;
             compositionConfirmed: boolean;
             composition: components["schemas"]["ItemCompositionRowResponse"][];
+        };
+        ItemOutsideFabricResponse: {
+            fabricCode: string;
+            fabricName: string;
+            color: string;
+            colorKey: string;
+            layer: null | string;
+            replaces: boolean;
+            planFabricCode: null | string;
+            planColorKey: null | string;
+            /** Format: double */
+            issued: number;
+            /** Format: double */
+            returned: number;
+            /** Format: double */
+            consumed: number;
+            /** Format: double */
+            overuse: number;
         };
         ItemPairFlowResponse: {
             fabricCode: string;
@@ -13086,6 +13106,7 @@ export interface components {
             returned: number;
             pairs: components["schemas"]["ItemPairFlowResponse"][];
             canReturn: boolean;
+            outside: components["schemas"]["ItemOutsideFabricResponse"][];
         };
         ProductionItemImportRow: {
             modelCode: null | string;

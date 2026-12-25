@@ -190,6 +190,7 @@ vi.mock('@admin/warehouse/data-access', () => {
         returned: 0,
         pairs: [],
         canReturn: false,
+        outside: [],
       },
       isLoading: false,
     }),

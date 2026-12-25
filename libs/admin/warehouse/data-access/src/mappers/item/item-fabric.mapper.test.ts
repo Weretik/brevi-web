@@ -111,6 +111,22 @@ const card = {
     },
   ],
   canReturn: true,
+  outside: [
+    {
+      fabricCode: 'FAB-080',
+      fabricName: 'Полет Черкассы',
+      color: 'Сірий',
+      colorKey: 'сірий',
+      layer: 'Upper',
+      replaces: true,
+      planFabricCode: 'FAB-023',
+      planColorKey: 'темно-сірий',
+      issued: 2,
+      returned: 1,
+      consumed: 1,
+      overuse: 1,
+    },
+  ],
 };
 
 describe('item fabric mappers', () => {
@@ -138,6 +154,11 @@ describe('item fabric mappers', () => {
     expect(result).toMatchObject({ cut: 4, returned: 0.5, canReturn: true });
     expect(result.plan[0]).toMatchObject({ returned: 0.5, consumed: 12, cutPlan: 12, overuse: 0 });
     expect(result.pairs[0]).toMatchObject({ issued: 12.5, returned: 0.5, consumed: 12 });
+  });
+
+  it('maps a replacement apart from the plan, and opens the card of an API without the list', () => {
+    expect(mapItemFabric(card).outside[0]).toEqual(card.outside[0]);
+    expect(mapItemFabric({ ...card, outside: undefined }).outside).toEqual([]);
   });
 
   it('refuses an unknown layer', () => {

@@ -2,7 +2,7 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { productionOrderErrors, toProductionApiError } from '../../errors/production-api-error';
 import { mapProductionOrder } from '../../mappers/orders/card/production-order.mapper';
-import { productionBaseApi } from '../base/production-base-api';
+import { bookingTags, productionBaseApi } from '../base/production-base-api';
 
 import type {
   CreateProductionShipmentBody,
@@ -22,9 +22,9 @@ const errors = (response: unknown) => toProductionApiError(response, productionO
 const list = { type: 'ProductionOrder' as const, id: 'LIST' };
 const one = (id: number) => ({ type: 'ProductionOrder' as const, id });
 
-/** Every change returns the whole card; the list shows stages and status, so it is refreshed too. */
+/** Every change returns the whole card; the list shows stages and status, and the booking follows them. */
 const changed = (_result: unknown, error: unknown, { id }: { id: number }) =>
-  error ? [] : [list, one(id)];
+  error ? [] : [list, one(id), ...bookingTags];
 
 export interface UploadProductionFileArgs {
   id: number;

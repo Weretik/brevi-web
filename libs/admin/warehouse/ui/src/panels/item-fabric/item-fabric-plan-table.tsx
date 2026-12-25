@@ -3,16 +3,22 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from
 
 import type { FabricPlanPart } from '@admin/warehouse/model';
 
-const reservedText = (part: FabricPlanPart) => {
+const reservedText = (part: FabricPlanPart, used: boolean) => {
   if (part.reserved > 0) return formatMeters(part.reserved);
-  return part.covered > 0 ? 'бронь знято' : '—';
+  return part.covered > 0 || used ? 'бронь знято' : '—';
 };
+
+interface Props {
+  plan: readonly FabricPlanPart[];
+  /** Usage of the item is recorded: no part is booked any more, written off itself or not (WH-D71). */
+  used?: boolean;
+}
 
 /**
  * The plan of an item by material and colour, each layer (main fabric, lining, insulation) on its own
  * row: the metres by the norm, what is still booked, and what the stock has for it.
  */
-export function ItemFabricPlanTable({ plan }: { plan: readonly FabricPlanPart[] }) {
+export function ItemFabricPlanTable({ plan, used = false }: Props) {
   return (
     <TableContainer>
       <Table size="small" aria-label="План тканини">
@@ -35,7 +41,7 @@ export function ItemFabricPlanTable({ plan }: { plan: readonly FabricPlanPart[] 
                 {part.layer !== 'Upper' ? ` (${fabricLayerLabels[part.layer]})` : ''}
               </TableCell>
               <TableCell align="right">{formatMeters(part.planned)}</TableCell>
-              <TableCell align="right">{reservedText(part)}</TableCell>
+              <TableCell align="right">{reservedText(part, used)}</TableCell>
               <TableCell align="right">
                 {part.stockId === null ? 'немає' : formatMeters(part.stockMeters)}
               </TableCell>
