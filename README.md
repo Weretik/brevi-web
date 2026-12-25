@@ -9,7 +9,7 @@ The backend and the API are in [BreviERP](https://github.com/Weretik/BreviERP).
 
 > Status: in production and in active development.
 
-**Results for the business:** a commercial offer takes **5 minutes instead of half a day**, a workshop task **5–10 minutes instead of 2 hours**, and monthly profit grew by **+15%** after launch.
+**Results for the business:** a commercial offer, invoice or workshop order takes **5–10 minutes instead of 4 hours**, managers freed up **30+ hours a week**, and orders grew by **about 20%** with the same team of 2 managers.
 
 | Commercial offer editor                                             | Fabric shortages: what to order                                  |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
