@@ -61,7 +61,8 @@ export function ItemFabricUsageTable({ rows, busy, onEdit, onCancel }: Props) {
                 <TableCell>
                   {x.fabricCode} · {x.fabricName} · {x.color}
                   <Typography variant="caption" color="text.secondary" component="div">
-                    {purposeText(row)} · {x.createdByName}
+                    {purposeText(row)}
+                    {row.products !== null && ` · на ${row.products} шт.`} · {x.createdByName}
                   </Typography>
                 </TableCell>
                 <TableCell align="right">

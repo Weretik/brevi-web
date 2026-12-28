@@ -104,8 +104,8 @@ describe('ItemFabricCard', () => {
       ],
     });
     const issues = [
-      { isReversed: false, lines: [line(1, 'Planned', 'Upper', 24.69)] },
-      { isReversed: false, lines: [line(2, 'Additional', 'Lining', 51.2)] },
+      { isReversed: false, usedProducts: null, lines: [line(1, 'Planned', 'Upper', 24.69)] },
+      { isReversed: false, usedProducts: null, lines: [line(2, 'Additional', 'Lining', 51.2)] },
     ] as unknown as ItemFabric['issues'];
     const outside = [outsideRow({ fabricCode: 'FAB-2', layer: 'Lining', replaces: false })];
     render(<ItemFabricCard fabric={{ ...fabric, plan: [used], issues, issued: 75.89, outside }} />);
@@ -128,6 +128,7 @@ describe('ItemFabricCard', () => {
     const issues = [
       {
         isReversed: false,
+        usedProducts: null,
         lines: [{ purpose: 'Planned', layer: 'Upper', movements: [{ id: 1, operationDate: '' }] }],
       },
     ] as unknown as ItemFabric['issues'];

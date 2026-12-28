@@ -10,6 +10,7 @@ afterEach(cleanup);
 const row = (id: number, patch: Partial<ItemUsageRow['movement']> = {}): ItemUsageRow => ({
   purpose: id === 2 ? 'Replacement' : 'Planned',
   layer: 'Upper',
+  products: id === 2 ? 10 : null,
   movement: {
     id,
     stockId: 1,
@@ -42,7 +43,7 @@ describe('ItemFabricUsageTable', () => {
     );
     const [, first, second] = screen.getAllByRole('row');
     expect(within(first!).getByText('05.12.2026')).toBeTruthy();
-    expect(within(first!).getByText('Заміна · Юлія')).toBeTruthy();
+    expect(within(first!).getByText('Заміна · на 10 шт. · Юлія')).toBeTruthy();
     expect(within(first!).getByText(/FAB-023 · Грета · Сірий/)).toBeTruthy();
     fireEvent.click(within(first!).getByRole('button', { name: 'Виправити' }));
     fireEvent.click(within(first!).getByRole('button', { name: 'Скасувати' }));

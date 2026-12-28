@@ -10,6 +10,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Alert, Button, Stack, TextField } from '@mui/material';
 
 import { ItemIssueLine } from './item-issue-line';
+import { WriteOffPreview } from './write-off-preview';
 
 import type {
   FabricStockFabric,
@@ -41,6 +42,19 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
   const lastDay = values.lines.at(-1)?.usedOn ?? '';
   return (
     <Stack sx={{ gap: 2 }}>
+      <TextField
+        label="Кількість виробів цього списання"
+        required
+        value={values.products}
+        error={Boolean(errors.products)}
+        helperText={
+          errors.products ??
+          `На скільки виробів пішла ця тканина зараз, а не скільки в усьому завданні. У позиції ${card.quantity} шт.`
+        }
+        disabled={disabled}
+        slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+        onChange={(event) => onChange({ ...values, products: event.target.value })}
+      />
       <TextField
         label="Коментар"
         value={values.note}
@@ -88,6 +102,7 @@ export function ItemIssueForm({ values, errors, card, fabrics, disabled, onChang
       >
         Додати рядок
       </Button>
+      <WriteOffPreview values={values} card={card} fabrics={fabrics} />
     </Stack>
   );
 }

@@ -14,6 +14,14 @@ export function parseStockMeters(value: string): number | null {
   return Math.abs(meters) <= FABRIC_STOCK_MAX_METERS ? meters : null;
 }
 
+/** «Кількість виробів цього списання» as a whole number from 1 to the quantity of the item, or null. */
+export function parseWriteOffProducts(value: string, quantity: number): number | null {
+  const text = value.trim();
+  if (!/^\d+$/.test(text)) return null;
+  const products = Number(text);
+  return products >= 1 && products <= Math.max(1, quantity) ? products : null;
+}
+
 /** The server takes operation dates from 1900-01-01 to 2100-12-31. */
 export function operationDateError(value: string): string | undefined {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)))

@@ -1,5 +1,5 @@
 import { issueLinePair, issueLinePart } from './item-issue-form';
-import { parseStockMeters } from '../../validators/stock-operation-rules';
+import { parseStockMeters, parseWriteOffProducts } from '../../validators/stock-operation-rules';
 
 import type { ItemIssueFormValues } from './item-issue-form';
 import type { CreateItemIssueBody, ItemFabric } from '../../entities/issues/item-fabric';
@@ -39,6 +39,7 @@ export function itemIssueBody(
     planVersion: card.planVersion,
     issuedOn: days[0] ?? '',
     issuedQuantity: null,
+    usedProducts: parseWriteOffProducts(values.products, card.quantity),
     note: values.note.trim() || null,
     lines,
   };

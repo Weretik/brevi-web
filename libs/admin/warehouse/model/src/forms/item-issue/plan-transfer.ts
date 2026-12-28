@@ -27,5 +27,5 @@ export function createPlanTransferValues(
       partKey: planPartKey(part),
       meters: String(meters).replace('.', ','),
     }));
-  return { note: '', lines };
+  return { products: '', note: '', lines };
 }

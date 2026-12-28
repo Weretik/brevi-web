@@ -49,7 +49,7 @@ export function useItemIssue(
 
   async function submit() {
     if (state.isLoading || shortages.length > 0) return;
-    const validation = validateItemIssue(values, fabrics);
+    const validation = validateItemIssue(values, fabrics, card.quantity);
     setErrors(validation);
     if (hasItemIssueErrors(validation)) return;
     const body = itemIssueBody(values, card, fabrics, operationId.forPayload(values));

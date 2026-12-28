@@ -135,6 +135,8 @@ export interface CreateItemIssueBody {
   issuedOn: string;
   /** Products cut; null for «Фактична витрата». */
   issuedQuantity: number | null;
+  /** «Кількість виробів цього списання»: products of this usage (WH-D78). */
+  usedProducts: number | null;
   note: string | null;
   lines: {
     fabricCode: string;

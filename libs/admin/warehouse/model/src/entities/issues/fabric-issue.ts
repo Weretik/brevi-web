@@ -40,7 +40,7 @@ export interface FabricIssueLine {
   movements: FabricIssueMovement[];
 }
 
-/** Plan and fact of one planned part in an issue by cutting. */
+/** Plan and fact of one planned part for the products cut or written off by one issue. */
 export interface FabricIssueComparison {
   planFabricCode: string;
   planColorKey: string;
@@ -64,6 +64,8 @@ export interface FabricIssue {
   reverseReason: string | null;
   /** Products cut; null for issues recorded before issues by cutting. */
   issuedQuantity: number | null;
+  /** «Кількість виробів цього списання»; null for issues by cutting and older records (WH-D78). */
+  usedProducts: number | null;
   comparison: FabricIssueComparison[];
   lines: FabricIssueLine[];
 }

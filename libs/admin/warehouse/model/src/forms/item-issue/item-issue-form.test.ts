@@ -108,7 +108,7 @@ describe('actual usage form', () => {
       meters: '',
       usedOn: '2026-11-11',
     });
-    expect(Object.keys(validateItemIssue(values, fabrics).line)).toHaveLength(1);
+    expect(Object.keys(validateItemIssue(values, fabrics, 10).line)).toHaveLength(1);
   });
 
   it('sends rows of any held pair on their own days with no cut count', () => {
@@ -129,9 +129,9 @@ describe('actual usage form', () => {
       meters: '1',
       layer: 'Lining' as const,
     };
-    const values = { ...base, lines: [first, second, extra] };
+    const values = { ...base, products: '4', lines: [first, second, extra] };
 
-    expect(hasItemIssueErrors(validateItemIssue(values, fabrics))).toBe(false);
+    expect(hasItemIssueErrors(validateItemIssue(values, fabrics, 10))).toBe(false);
     const body = itemIssueBody(values, card, fabrics, 'op');
     expect(body).toMatchObject({
       operationId: 'op',
@@ -139,6 +139,7 @@ describe('actual usage form', () => {
       planVersion: 1,
       issuedOn: '2026-11-09',
       issuedQuantity: null,
+      usedProducts: 4,
     });
     expect(
       body?.lines.map((x) => [x.color, x.expectedVersion, x.planColorKey, x.layer, x.usedOn]),
@@ -154,6 +155,12 @@ describe('actual usage form', () => {
     const base = createItemIssueValues(card, fabrics, '2026-11-11');
     const values = { ...base, lines: [{ ...base.lines[0]!, meters: '2', usedOn: '' }] };
     const key = values.lines[0]!.key;
-    expect(validateItemIssue(values, fabrics).line[key]?.usedOn).toBeTruthy();
+    expect(validateItemIssue(values, fabrics, 10).line[key]?.usedOn).toBeTruthy();
+  });
+
+  it.each(['', '0', '11', '1,5'])('refuses «%s» products of an item of 10', (products) => {
+    const base = createItemIssueValues(card, fabrics, '2026-11-11');
+    expect(validateItemIssue({ ...base, products }, fabrics, 10).products).toBeTruthy();
+    expect(validateItemIssue({ ...base, products: '10' }, fabrics, 10).products).toBeUndefined();
   });
 });

@@ -5,6 +5,7 @@ import { Button, Typography } from '@mui/material';
 import { ItemFabricBlock } from './item-fabric-block';
 import { ItemFabricComparisonTable } from './item-fabric-comparison-table';
 import { ItemFabricUsageTable } from './item-fabric-usage-table';
+import { SavedWriteOffs } from '../write-off/saved-write-offs';
 
 import type { ItemFabric, ItemUsageRow } from '@admin/warehouse/model';
 
@@ -64,6 +65,7 @@ export function ItemFabricFact({
       }
     >
       {rows.length > 0 && hasPlan && <ItemFabricComparisonTable fabric={fabric} />}
+      <SavedWriteOffs issues={fabric.issues} />
       {rows.length > 0 && (
         <Typography variant="subtitle2" component="h4" sx={{ px: 2, pt: 2 }}>
           Записи списання

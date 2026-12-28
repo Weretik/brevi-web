@@ -6,6 +6,7 @@ import { findStockPair } from '../../queries/stock/fabric-stock-search';
 import {
   noteError,
   operationDateError,
+  parseWriteOffProducts,
   positiveMetersError,
 } from '../../validators/stock-operation-rules';
 
@@ -33,11 +34,14 @@ export interface ItemIssueLineValues {
 
 /** «Фактична витрата»: rows of what an item really used, each on its own day (WH-D69). */
 export interface ItemIssueFormValues {
+  /** «Кількість виробів цього списання»: one number for every row (WH-D78). */
+  products: string;
   note: string;
   lines: ItemIssueLineValues[];
 }
 
 export interface ItemIssueErrors {
+  products?: string;
   note?: string;
   lines?: string;
   line: Record<
@@ -75,7 +79,7 @@ export function createItemIssueValues(
   today: string,
 ): ItemIssueFormValues {
   const part = card.plan.find((x) => x.missing > 0) ?? null;
-  return { note: '', lines: [issueLineFor(part, fabrics, today)] };
+  return { products: '', note: '', lines: [issueLineFor(part, fabrics, today)] };
 }
 
 export const issueLinePair = (
@@ -89,8 +93,11 @@ export const issueLinePart = (line: Pick<ItemIssueLineValues, 'partKey'>, card: 
 export function validateItemIssue(
   values: ItemIssueFormValues,
   fabrics: readonly FabricStockFabric[],
+  quantity: number,
 ): ItemIssueErrors {
   const errors: ItemIssueErrors = { line: {} };
+  if (parseWriteOffProducts(values.products, quantity) === null)
+    errors.products = `Вкажіть ціле число від 1 до ${Math.max(1, quantity)}.`;
   const note = noteError(values.note);
   if (note) errors.note = note;
   if (values.lines.length === 0 || values.lines.length > FABRIC_ISSUE_MAX_LINES)
@@ -111,4 +118,4 @@ export function validateItemIssue(
 }
 
 export const hasItemIssueErrors = (errors: ItemIssueErrors) =>
-  Boolean(errors.note || errors.lines || Object.keys(errors.line).length);
+  Boolean(errors.products || errors.note || errors.lines || Object.keys(errors.line).length);

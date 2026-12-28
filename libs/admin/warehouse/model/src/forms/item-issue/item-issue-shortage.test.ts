@@ -45,6 +45,7 @@ const line = (key: string, colorKey: string, meters: string) => ({
 });
 
 const values = (...lines: ReturnType<typeof line>[]): ItemIssueFormValues => ({
+  products: '',
   note: '',
   lines,
 });

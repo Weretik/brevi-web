@@ -8741,6 +8741,8 @@ export interface components {
             issuedQuantity: null | number;
             note: null | string;
             lines: components["schemas"]["FabricIssueLineInput"][];
+            /** Format: int32 */
+            usedProducts?: null | number;
         };
         CreateFabricRequest: {
             /** Format: int32 */
@@ -10057,6 +10059,8 @@ export interface components {
             issuedQuantity: null | number;
             comparison: components["schemas"]["FabricIssueComparisonResponse"][];
             lines: components["schemas"]["FabricIssueLineResponse"][];
+            /** Format: int32 */
+            usedProducts: null | number;
         };
         FabricMovementCountsResponse: {
             /** Format: int32 */
