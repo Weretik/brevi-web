@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 
+import type { RenderLeadTasks } from './components/leads/lead-card-drawer';
 import type { LeadStatsViewer, LeadViewer, SiteRequestViewer } from '@admin/leads/model';
 import type { RouteObject } from 'react-router-dom';
 
@@ -20,6 +21,8 @@ export interface LeadsRouteOptions {
   useLeadStatsViewer: () => LeadStatsViewer;
   /** Rights on «Заявки з сайту». */
   useSiteRequestViewer: () => SiteRequestViewer;
+  /** The tasks of a lead inside its card, from the tasks domain. */
+  renderLeadTasks?: RenderLeadTasks;
 }
 
 type LeadRoute = RouteObject & { path: string };
@@ -29,12 +32,19 @@ export function createLeadsRoutes({
   useLeadViewer,
   useLeadStatsViewer,
   useSiteRequestViewer,
+  renderLeadTasks,
 }: LeadsRouteOptions): LeadRoute[] {
   function MyDay() {
-    return <MyDayPage viewer={useLeadViewer()} freeLeadsPath={`${leadsPath}?scope=free`} />;
+    return (
+      <MyDayPage
+        viewer={useLeadViewer()}
+        freeLeadsPath={`${leadsPath}?scope=free`}
+        renderLeadTasks={renderLeadTasks}
+      />
+    );
   }
   function Work() {
-    return <LeadsPage viewer={useLeadViewer()} />;
+    return <LeadsPage viewer={useLeadViewer()} renderLeadTasks={renderLeadTasks} />;
   }
   function Stats() {
     return <LeadStatsPage viewer={useLeadStatsViewer()} />;

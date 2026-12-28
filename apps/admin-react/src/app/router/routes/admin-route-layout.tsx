@@ -11,7 +11,7 @@ import {
   productionOrderRoutes,
   productionReportRoutes,
   productionRoutes,
-  tasksBoardRedirect,
+  tasksBoardRoutes,
   tasksRoutes,
 } from './admin-route-definitions';
 import { useAdminColorMode } from '../../providers/color-mode-provider';
@@ -26,7 +26,7 @@ const registeredPaths = new Set([
     ...adminRouteDefinitions,
     ...embroideryRoutes,
     ...tasksRoutes.admin,
-    ...tasksBoardRedirect,
+    ...tasksBoardRoutes,
     ...productionRoutes,
     ...productionOrderRoutes,
     ...productionReportRoutes,

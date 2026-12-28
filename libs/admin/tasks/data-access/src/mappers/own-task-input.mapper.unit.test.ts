@@ -23,4 +23,11 @@ describe('own task input', () => {
     expect(new Date(body.dueAt).getTime()).toBe(new Date('2026-12-20T10:00').getTime());
     expect(toEditOwnTaskBody(values, customer).version).toBe(4);
   });
+
+  it('sends the lead of a lead card', () => {
+    expect(toCreateOwnTaskBody(values, null, 7)).toMatchObject({
+      customerPublicId: null,
+      leadId: 7,
+    });
+  });
 });

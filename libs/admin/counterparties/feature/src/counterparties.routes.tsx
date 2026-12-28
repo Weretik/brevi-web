@@ -11,6 +11,7 @@ import {
 } from './model/counterparty-paths';
 
 import type { CounterpartiesTab } from './model/counterparties-tabs';
+import type { CardTaskAccess } from '@admin/tasks/model';
 import type { RouteObject } from 'react-router-dom';
 
 const CounterpartiesPage = lazy(() => import('./pages/counterparties/counterparties-page'));
@@ -47,7 +48,7 @@ export interface CustomerCardAccess {
   /** «Контрагенти» Delete («Видаляти нотатки клієнтів»): «Видалити» a note (правка 19.12 п.3). */
   readonly deleteNotes: boolean;
   /** «Мій день» Edit: «Додати завдання» and «Редагувати» an own task from the card (правка 19.12 п.54). */
-  readonly addTasks: boolean;
+  readonly taskActions: CardTaskAccess;
   /** «Виробничі завдання» Create: «Нове завдання в цех» from a КП of this client (правка 19.12 п.55). */
   readonly createProductionOrders: boolean;
   /** «Борги клієнтів» Edit (the director): the debt start date and a client's opening debt (REC-001). */

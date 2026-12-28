@@ -25,6 +25,7 @@ export const mapTaskSummary = (value: Schemas['TaskSummaryResponse']): TaskSumma
   dueAt: value.dueAt,
   assignee: { userId: value.assignee.userId, name: value.assignee.name },
   customerName: value.customerName ?? null,
+  leadCompany: value.leadCompany ?? null,
   stepsTotal: value.stepsTotal,
   stepsDone: value.stepsDone,
   completedAt: value.completedAt ?? null,

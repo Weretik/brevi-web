@@ -9,25 +9,31 @@ import { useLeadCard } from '../../hooks/leads/use-lead-card';
 import { useLeadOwner } from '../../hooks/leads/use-lead-owner';
 import { useLeadParam } from '../../hooks/leads/use-lead-param';
 import { useMyDay } from '../../hooks/my-day/use-my-day';
+import { useMyDayDate } from '../../hooks/my-day/use-my-day-date';
 import { useOwnTask } from '../../hooks/my-day/use-own-task';
 import { useLeadNotice } from '../../hooks/notice/use-lead-notice';
 
+import type { RenderLeadTasks } from '../../components/leads/lead-card-drawer';
 import type { LeadViewer } from '@admin/leads/model';
 
 /**
- * «Менеджер сервісу › Мій день» (LEAD-001): what the manager does today — own leads to call, tasks from the head,
+ * «Менеджер сервісу › Мій день» (LEAD-001): what the manager does today or on
+ * the day chosen in the calendar (`?date=`) — own leads to call, tasks from the head,
  * CRM tasks by clients and leads, and own reminders. «Дзвонити» opens the lead card here (`?lead=<id>`).
  */
 export default function MyDayPage({
   viewer,
   freeLeadsPath,
+  renderLeadTasks,
 }: {
   viewer: LeadViewer;
   freeLeadsPath: string;
+  renderLeadTasks?: RenderLeadTasks;
 }) {
   const notice = useLeadNotice();
-  const state = useMyDay(notice.notify);
-  const ownTask = useOwnTask(notice.notify);
+  const date = useMyDayDate();
+  const state = useMyDay(date.value, notice.notify);
+  const ownTask = useOwnTask(date.value, notice.notify);
   const param = useLeadParam();
   const card = useLeadCard(param.leadId, notice.notify);
   const owner = useLeadOwner(notice.notify);
@@ -36,7 +42,7 @@ export default function MyDayPage({
 
   return (
     <>
-      <MyDayHeader day={state.day} now={now} freeLeadsPath={freeLeadsPath} />
+      <MyDayHeader day={state.day} date={date} freeLeadsPath={freeLeadsPath} />
       {state.error ? (
         <Alert
           severity="error"
@@ -58,13 +64,20 @@ export default function MyDayPage({
           state={state}
           ownTask={ownTask}
           now={now}
+          isToday={date.isToday}
           canDone={can('edit', 'tasks')}
           canAdd={can('edit')}
           onOpenLead={param.open}
         />
       )}
       {param.leadId !== null && (
-        <LeadCardDrawer card={card} owner={owner} viewer={viewer} onClose={param.close} />
+        <LeadCardDrawer
+          card={card}
+          owner={owner}
+          viewer={viewer}
+          renderTasks={renderLeadTasks}
+          onClose={param.close}
+        />
       )}
       <LeadNotice message={notice.message} onClose={notice.close} />
     </>

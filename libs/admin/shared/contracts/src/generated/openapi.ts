@@ -5334,7 +5334,7 @@ export interface paths {
         };
         /**
          * A page of tasks
-         * @description A page of tasks. Not done: overdue first, then urgent, then by due time. `Done`: newest completion first. Search matches the number («ЗД-0142», «142»), title, client and manager name.
+         * @description A page of tasks. Not done: overdue first, then urgent, then by due time. `Done`: newest completion first. Search matches the number («ЗД-0142», «142»), title, client and manager name. `customerPublicId` and `leadId` keep the tasks of one client or lead card.
          */
         get: operations["getCrmTasks"];
         put?: never;
@@ -5511,7 +5511,7 @@ export interface paths {
         };
         /**
          * Get CRM my day
-         * @description Requires access:my-day (view). «Мій день» of the signed-in user: own open leads never called or due before the end of the Kyiv day (overdue first), own open tasks due before the end of the day or urgent (overdue first, then urgent) with their group `FromManager`, `Crm` or `Own`, and the counts of free leads, overdue items and today's calls.
+         * @description Requires access:my-day (view). «Мій день» of the signed-in user: own open leads never called or due before the end of the Kyiv day (overdue first), own open tasks due before the end of the day or urgent (overdue first, then urgent) with their group `FromManager`, `Crm` or `Own`, and the counts of free leads, overdue items and today's calls. With `date` (a Kyiv day, правка 74): `tasks` are all own tasks due that day, done ones last, `overdueTasks` are own open tasks of other days past their due time, and `leads` of a day other than today are those with the next contact on it.
          */
         get: operations["getCrmMyDay"];
         put?: never;
@@ -5533,7 +5533,7 @@ export interface paths {
         put?: never;
         /**
          * Create CRM my day task
-         * @description Requires access:my-day (edit). «Моє завдання»: a task whose author and assignee are the signed-in user, optionally about a client card (`customerPublicId`, правка 19.12 п.54); it shows in «Мої завдання» and in «Мій день» as `Own`. Giving tasks to others stays «Завдання менеджерам».
+         * @description Requires access:my-day (edit). «Моє завдання»: a task whose author and assignee are the signed-in user, optionally about a client card (`customerPublicId`, правка 19.12 п.54) or a lead (`leadId`, правка 74); it shows in «Мої завдання» and in «Мій день» as `Own`. Giving tasks to others stays «Завдання менеджерам».
          */
         post: operations["createCrmMyDayTask"];
         delete?: never;
@@ -5552,7 +5552,7 @@ export interface paths {
         get?: never;
         /**
          * Edit own CRM task
-         * @description Requires access:my-day (edit). «Редагувати» a task whose author and assignee are the signed-in user (client card, правка 19.12 п.54): title, description, due time and client; urgency, steps and status stay. 403 for a task given by somebody else, 409 for a stale `version`.
+         * @description Requires access:my-day (edit). «Редагувати» a task whose author and assignee are the signed-in user (client card, правка 19.12 п.54): title, description, due time and client; the lead, urgency, steps and status stay. 403 for a task given by somebody else, 409 for a stale `version`.
          */
         put: operations["editCrmMyDayTask"];
         post?: never;
@@ -8821,6 +8821,8 @@ export interface components {
             description: null | string;
             /** Format: uuid */
             customerPublicId?: null | string;
+            /** Format: int64 */
+            leadId?: null | number;
         };
         CreatePayrollAdjustmentInput: {
             /** Format: int32 */
@@ -12091,6 +12093,7 @@ export interface components {
             callsToday: number;
             /** Format: date-time */
             at: string;
+            overdueTasks: components["schemas"]["MyDayTaskResponse"][];
         };
         MyDayTaskResponse: {
             /** Format: int64 */
@@ -12117,6 +12120,7 @@ export interface components {
             stepsDone: number;
             /** Format: int32 */
             version: number;
+            leadCompany: null | string;
         };
         NamedReferenceAdminDetail: {
             /** Format: int32 */
@@ -15432,6 +15436,10 @@ export interface components {
             /** Format: uuid */
             customerPublicId: null | string;
             steps: null | components["schemas"]["TaskStepInput"][];
+            /** Format: int64 */
+            leadId?: null | number;
+            /** @default false */
+            clearLead: boolean;
         };
         SaveTimesheetDayInput: {
             /** Format: date */
@@ -16539,6 +16547,7 @@ export interface components {
             leadId: null | number;
             /** @default false */
             isFromKeepinCrm: boolean;
+            leadCompany: null | string;
         };
         TaskEventResponse: {
             kind: string;
@@ -16635,6 +16644,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             isFromKeepinCrm: boolean;
+            leadCompany: null | string;
         };
         TelephonyStaffDto: {
             /** Format: int32 */
@@ -25450,6 +25460,7 @@ export interface operations {
                 customerPublicId?: string;
                 from?: string;
                 to?: string;
+                leadId?: number;
             };
             header?: never;
             path?: never;
@@ -25746,7 +25757,9 @@ export interface operations {
     };
     getCrmMyDay: {
         parameters: {
-            query?: never;
+            query?: {
+                date?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

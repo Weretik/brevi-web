@@ -54,6 +54,10 @@ vi.mock('@admin/tasks/data-access', () => ({
   useImportTasksFromKeepinCrmMutation: idle,
 }));
 
+vi.mock('@admin/leads/data-access', () => ({
+  useListLeadsQuery: () => ({ data: undefined }),
+}));
+
 vi.mock('@admin/counterparties/data-access', () => ({
   useListCustomersQuery: () => ({ data: undefined }),
 }));

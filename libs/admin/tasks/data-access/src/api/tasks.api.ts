@@ -42,6 +42,7 @@ export const tasksApi = tasksBaseApi.injectEndpoints({
                 page: query.page,
                 pageSize: query.pageSize,
                 customerPublicId: query.customerPublicId,
+                leadId: query.leadId,
                 from: query.from,
                 to: query.to,
               },

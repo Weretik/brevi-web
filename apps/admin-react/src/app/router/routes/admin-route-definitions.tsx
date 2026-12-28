@@ -46,35 +46,33 @@ import {
   useSiteRequestViewer,
 } from '../../slots/leads/use-lead-viewer';
 import { MyDayWorkspace } from '../../slots/my-day/my-day-workspace';
-import { TasksRedirect } from '../../slots/my-day/tasks-redirect';
 import { useProductionOrderActor } from '../../slots/production/use-production-order-actor';
 import { useWorkshopPeopleAccess } from '../../slots/production/use-workshop-people-access';
 import { useQuoteActor } from '../../slots/quotes/use-quote-actor';
 import { useQuoteSupplierCard } from '../../slots/quotes/use-quote-supplier-card';
+import { LeadTasksSlot } from '../../slots/tasks/lead-tasks-slot';
 import { useTaskViewer } from '../../slots/tasks/use-task-viewer';
 import { useWarehouseAccess } from '../../slots/warehouse/use-warehouse-access';
 
 /** Task pages need a role check, so the router wraps them instead of listing them above. */
 export const tasksRoutes = createTasksRoutes({ useTaskViewer });
 
-/** «Мій день» holds «Сьогодні» (leads) and «Усі завдання» (the task board); `/crm/tasks` leads there. */
+/** «Мій день» holds «Сьогодні» (leads, `/crm/my-day`) and «Усі завдання» (the task board, `/crm/tasks`). */
 const leadsRoutes = createLeadsRoutes({
   useLeadViewer,
   useLeadStatsViewer,
   useSiteRequestViewer,
+  renderLeadTasks: (lead) => <LeadTasksSlot lead={lead} />,
 }).map((route) =>
   route.path === myDayPath
-    ? {
-        ...route,
-        element: <MyDayWorkspace today={route.element} tasks={tasksRoutes.board[0]?.element} />,
-      }
+    ? { ...route, element: <MyDayWorkspace tab="today">{route.element}</MyDayWorkspace> }
     : route,
 );
 
-/** The old «Мої завдання» address. */
-export const tasksBoardRedirect = tasksRoutes.board.map((route) => ({
+/** «Менеджер сервісу › Завдання»: the same board as the tab «Усі завдання». */
+export const tasksBoardRoutes = tasksRoutes.board.map((route) => ({
   path: route.path,
-  element: <TasksRedirect myDayPath={myDayPath} />,
+  element: <MyDayWorkspace tab="tasks">{route.element}</MyDayWorkspace>,
 }));
 
 export const adminRouteDefinitions = [

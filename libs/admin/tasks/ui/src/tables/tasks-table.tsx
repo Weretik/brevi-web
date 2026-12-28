@@ -1,14 +1,13 @@
-import { UserAvatar, useGridLocaleText } from '@admin/shared/ui';
-import { formatTaskDue } from '@admin/tasks/model';
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { useGridLocaleText } from '@admin/shared/ui';
+import { Box, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
-import { TaskSourceMark } from '../components/status/task-source-mark';
-import { TaskStatePill } from '../components/status/task-state-pill';
+import { taskColumns } from './tasks-table.columns';
 
 import type { TaskSummary } from '@admin/tasks/model';
-import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
+import type { GridPaginationModel } from '@mui/x-data-grid';
 import type {} from '@mui/x-data-grid/themeAugmentation';
+import type { ReactNode } from 'react';
 
 interface Props {
   rows: readonly TaskSummary[];
@@ -18,81 +17,8 @@ interface Props {
   paginationModel: GridPaginationModel;
   onPaginationModelChange: (model: GridPaginationModel) => void;
   onOpen: (id: number) => void;
-}
-
-function columns(now: Date): GridColDef<TaskSummary>[] {
-  return [
-    { field: 'number', headerName: '№', width: 96, cellClassName: 'task-mono' },
-    {
-      field: 'title',
-      headerName: 'Завдання',
-      flex: 1.6,
-      minWidth: 240,
-      renderCell: ({ row }) => (
-        <Box sx={{ py: 0.75, lineHeight: 1.3, minWidth: 0 }}>
-          <Stack direction="row" sx={{ alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-            <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-              {row.title}
-            </Typography>
-            {row.isFromKeepinCrm && <TaskSourceMark />}
-          </Stack>
-          {row.customerName && (
-            <Typography variant="caption" color="text.secondary" noWrap component="p">
-              Клієнт: {row.customerName}
-            </Typography>
-          )}
-        </Box>
-      ),
-    },
-    {
-      field: 'assignee',
-      headerName: 'Менеджер',
-      flex: 0.8,
-      minWidth: 170,
-      valueGetter: (_value, row) => row.assignee.name,
-      renderCell: ({ row }) => (
-        <Stack direction="row" sx={{ alignItems: 'center', gap: 1, height: '100%' }}>
-          <UserAvatar name={row.assignee.name} size={24} />
-          <Typography variant="body2" noWrap>
-            {row.assignee.name}
-          </Typography>
-        </Stack>
-      ),
-    },
-    {
-      field: 'dueAt',
-      headerName: 'Термін',
-      width: 150,
-      cellClassName: 'task-mono',
-      renderCell: ({ row }) => (
-        <Typography
-          variant="body2"
-          sx={{
-            fontFamily: 'inherit',
-            color: row.isOverdue ? 'error.main' : 'text.primary',
-            fontWeight: row.isOverdue ? 600 : 400,
-          }}
-        >
-          {formatTaskDue(row.dueAt, now, row.isOverdue)}
-        </Typography>
-      ),
-    },
-    {
-      field: 'steps',
-      headerName: 'Кроки',
-      width: 90,
-      align: 'right',
-      headerAlign: 'right',
-      cellClassName: 'task-mono',
-      valueGetter: (_value, row) => (row.stepsTotal ? `${row.stepsDone}/${row.stepsTotal}` : ''),
-    },
-    {
-      field: 'status',
-      headerName: 'Статус',
-      width: 140,
-      renderCell: ({ row }) => <TaskStatePill task={row} />,
-    },
-  ];
+  /** Buttons of a row; the column shows only when given. */
+  actions?: (task: TaskSummary) => ReactNode;
 }
 
 /** «Завдання менеджерам» table: one server page, overdue first; a row opens the side panel. */
@@ -104,6 +30,7 @@ export function TasksTable({
   paginationModel,
   onPaginationModelChange,
   onOpen,
+  actions,
 }: Props) {
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
@@ -111,7 +38,7 @@ export function TasksTable({
         <DataGrid
           aria-label="Завдання менеджерам"
           rows={rows as TaskSummary[]}
-          columns={columns(new Date())}
+          columns={taskColumns(new Date(), actions)}
           loading={loading}
           rowCount={rowCount}
           rowHeight={52}

@@ -1,4 +1,4 @@
-import type { TaskCustomerOption, TaskDetail } from '../entities/manager-task';
+import type { TaskCustomerOption, TaskDetail, TaskLeadOption } from '../entities/manager-task';
 
 export interface TaskStepDraft {
   readonly key: string;
@@ -18,6 +18,7 @@ export interface TaskFormValues {
   readonly dueTime: string;
   readonly isUrgent: boolean;
   readonly customer: TaskCustomerOption | null;
+  readonly lead: TaskLeadOption | null;
   readonly steps: readonly TaskStepDraft[];
 }
 
@@ -47,6 +48,7 @@ export function emptyTaskForm(now: Date, assigneeUserId: number | null = null): 
     dueTime: '18:00',
     isUrgent: false,
     customer: null,
+    lead: null,
     steps: [],
   };
 }
@@ -65,6 +67,9 @@ export function taskFormFromDetail(task: TaskDetail): TaskFormValues {
       task.customerPublicId && task.customerName
         ? { publicId: task.customerPublicId, name: task.customerName }
         : null,
+    lead: task.leadId
+      ? { id: task.leadId, company: task.leadCompany ?? `Лід № ${task.leadId}` }
+      : null,
     steps: task.steps.map((step) => ({ key: newStepKey(), text: step.text, isDone: step.isDone })),
   };
 }

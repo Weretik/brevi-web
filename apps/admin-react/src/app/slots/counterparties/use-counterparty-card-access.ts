@@ -1,9 +1,12 @@
 import { canAccess, canUsePurchaseInvoices, useAdminSession } from '@admin/core/auth';
 
+import { useCardTaskAccess } from '../tasks/use-task-viewer';
+
 import type { CustomerCardAccess, SupplierCardAccess } from '@admin/counterparties/feature';
 
 /** Client card tabs (CARD-001): each follows the «Права доступу» page of its list. */
 export function useCustomerCardAccess(): CustomerCardAccess {
+  const taskActions = useCardTaskAccess();
   const session = useAdminSession();
   const can = (page: string, action?: Parameters<typeof canAccess>[2]) =>
     session.status === 'authenticated' && canAccess(session.user, page, action);
@@ -20,7 +23,7 @@ export function useCustomerCardAccess(): CustomerCardAccess {
     shipments: can('shipments'),
     editCard: can('counterparties', 'edit'),
     deleteNotes: can('counterparties', 'delete'),
-    addTasks: can('my-day', 'edit'),
+    taskActions,
     createProductionOrders: can('production-orders', 'create') && can('quotes'),
     editReceivables: can('receivables-settings', 'edit'),
   };

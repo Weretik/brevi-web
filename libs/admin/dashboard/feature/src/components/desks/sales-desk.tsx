@@ -78,7 +78,7 @@ export function SalesDesk({ viewer, today }: SalesDeskProps) {
         {desk.burning && desk.burning.rows.length > 0 && (
           <DeskListCard
             id="burning-tasks"
-            link={{ label: 'Усі завдання', to: '/crm/my-day?tab=tasks' }}
+            link={{ label: 'Усі завдання', to: '/crm/tasks' }}
             list={desk.burning}
             moreText={(more) => `І ще ${more} — у «Мої завдання».`}
             title="Завдання, що горять"

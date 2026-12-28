@@ -245,7 +245,14 @@ const all: CustomerCardAccess = {
   shipments: true,
   editCard: true,
   deleteNotes: true,
-  addTasks: true,
+  taskActions: {
+    viewerUserId: 5,
+    canSee: true,
+    canAdd: true,
+    canGive: true,
+    canManage: true,
+    canComplete: true,
+  },
   createProductionOrders: true,
   editReceivables: false,
 };
@@ -263,7 +270,14 @@ const noRights: CustomerCardAccess = {
   shipments: false,
   editCard: false,
   deleteNotes: false,
-  addTasks: false,
+  taskActions: {
+    viewerUserId: null,
+    canSee: false,
+    canAdd: false,
+    canGive: false,
+    canManage: false,
+    canComplete: false,
+  },
   createProductionOrders: false,
   editReceivables: false,
 };

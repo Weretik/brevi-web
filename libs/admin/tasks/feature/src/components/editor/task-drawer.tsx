@@ -110,8 +110,7 @@ export function TaskDrawer({ editor, viewer }: Props) {
             showErrors={editor.showErrors}
             disabled={editor.saving}
             assignees={editor.assignees}
-            customers={editor.customers}
-            onCustomerSearch={editor.searchCustomers}
+            links={editor.links}
             onChange={editor.change}
           />
         )}

@@ -97,6 +97,7 @@ export function TaskCard({
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1, justifyContent: 'space-between' }}>
         <Typography variant="caption" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
           {task.customerName ??
+            task.leadCompany ??
             (task.stepsTotal > 0 ? `Кроки ${task.stepsDone} з ${task.stepsTotal}` : '')}
         </Typography>
         {showAssignee && (

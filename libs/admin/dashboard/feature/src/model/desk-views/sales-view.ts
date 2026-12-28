@@ -36,7 +36,7 @@ export function burningTasks(tasks: readonly TaskSummary[]): DeskList {
       .map<DeskListRow>((task) => ({
         key: String(task.id),
         name: task.customerName ? `${task.title} · ${task.customerName}` : task.title,
-        href: '/crm/my-day?tab=tasks',
+        href: '/crm/tasks',
         mark: task.isOverdue
           ? { text: 'прострочено', tone: 'error' }
           : { text: 'терміново', tone: 'warning' },

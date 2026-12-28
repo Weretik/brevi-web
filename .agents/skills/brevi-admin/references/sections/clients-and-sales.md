@@ -76,8 +76,9 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
   lead (`assignCrmLeadOwner`).
 - A recorded call (`recordCrmLeadCall`) keeps the result, outcome and comment; a next contact creates a «Подзвонити»
   task and closes the previous one.
-- «Мій день» (`getCrmMyDay`): the signed-in user's leads to call today and today's tasks; `createCrmMyDayTask` adds an
-  own task, optionally for a client (`customerPublicId`, as from the client card); `editCrmMyDayTask` changes title,
+- «Мій день» (`getCrmMyDay`): the signed-in user's leads to call today and today's tasks; with `date` (`yyyy-mm-dd`,
+  Kyiv) all own tasks due that day, done ones too, and `overdueTasks` apart. `createCrmMyDayTask` adds an own task,
+  optionally for a client (`customerPublicId`) or a lead (`leadId`); `editCrmMyDayTask` changes title,
   description, due time and client of a task the signed-in user both gave and holds (403 otherwise, 409 for a stale
   `version`). Sync and references: `syncCrmLeads`, `getCrmLeadStats` (Admin).
 
@@ -86,6 +87,9 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
 - Director and Admin give tasks, edit, reassign, mark urgent, delete and see every manager's workload
   (`getCrmTaskOverview`, `getCrmTaskBoard`). With «Мої завдання» only, a person sees own tasks, changes status
   (`New`, `InProgress`, `Done` via `changeCrmTaskStatus`) and ticks steps (`markCrmTaskStep`).
+- A task may be about a client (`customerPublicId`) and a lead (`leadId`); an edit without `leadId` keeps the lead,
+  `clearLead: true` removes it. `getCrmTasks` filters by `customerPublicId` or `leadId`. To move a task, edit it with a
+  new `dueAt`.
 - Every change checks the loaded version. `importManagerTasksFromKeepinCrm` brings KeepinCRM tasks (Admin).
 
 ## Deals («Угоди», `Deals`)

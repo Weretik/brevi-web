@@ -42,7 +42,14 @@ const noAccess: CustomerCardAccess = {
   shipments: false,
   editCard: false,
   deleteNotes: false,
-  addTasks: false,
+  taskActions: {
+    viewerUserId: null,
+    canSee: false,
+    canAdd: false,
+    canGive: false,
+    canManage: false,
+    canComplete: false,
+  },
   createProductionOrders: false,
   editReceivables: false,
 };

@@ -32,6 +32,7 @@ const task: MyDayTask = {
   customerPublicId: null,
   customerName: null,
   leadId: 3,
+  leadCompany: null,
   version: 2,
 };
 
@@ -99,5 +100,23 @@ describe('«Мій день» rows', () => {
       </MyDayBlock>,
     );
     expect(screen.getByText('Нагадувань на сьогодні немає.')).toBeVisible();
+  });
+
+  it('shows a done task checked and locked, with the lead company', () => {
+    render(
+      <MyDayTaskRow
+        task={{ ...task, status: 'Done', leadCompany: 'ТОВ Склад' }}
+        now={now}
+        busy={false}
+        onDone={vi.fn()}
+        onOpenLead={vi.fn()}
+        clientHref={(id) => id}
+      />,
+    );
+    const box = screen.getByRole('checkbox', { name: 'Готово: Надіслати КП' });
+    expect(box).toBeChecked();
+    expect(box).toBeDisabled();
+    expect(screen.getByText('виконано')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'ТОВ Склад' })).toBeVisible();
   });
 });
