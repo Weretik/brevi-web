@@ -86,6 +86,11 @@ const card: ItemFabric = {
   outside: [],
 };
 
+const enterProducts = (value: string) =>
+  fireEvent.change(screen.getByLabelText(/^Кількість виробів цього списання/), {
+    target: { value },
+  });
+
 describe('ItemIssueDrawer', () => {
   it('records the actual usage at once, on the day given, with no cut count', async () => {
     const onSaved = vi.fn();
@@ -95,6 +100,7 @@ describe('ItemIssueDrawer', () => {
     expect(screen.queryByLabelText(/Розкроєно виробів/)).toBeNull();
     expect(screen.queryByLabelText(/що з плану/)).toBeNull();
     expect(screen.queryByText(/додаткова/i)).toBeNull();
+    enterProducts('4');
     fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '9,5' } });
     fireEvent.change(screen.getByLabelText(/^Дата витрати/), { target: { value: '2026-12-02' } });
     fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
@@ -106,6 +112,7 @@ describe('ItemIssueDrawer', () => {
         itemId: 3,
         body: expect.objectContaining({
           issuedQuantity: null,
+          usedProducts: 4,
           issuedOn: '2026-12-02',
           planVersion: 0,
           lines: [
@@ -156,6 +163,7 @@ describe('ItemIssueDrawer', () => {
     const meters = screen.getByLabelText<HTMLInputElement>(/^Метри/);
     expect(meters.value).toBe('9,5');
     expect(api.issue).not.toHaveBeenCalled();
+    enterProducts('3');
     fireEvent.change(meters, { target: { value: '8' } });
     fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
     await waitFor(() => expect(api.issue).toHaveBeenCalledTimes(1));
@@ -206,5 +214,22 @@ describe('ItemIssueDrawer', () => {
       screen.getByText(/^FAB-023 · Темно-сірий: не вистачає 20 м, на складі 10 м/),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Списати' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('asks how many products it is for and shows the difference before anything is spent', () => {
+    api.issue.mockClear();
+    render(<ItemIssueDrawer card={card} fabrics={fabrics} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/^Метри/), { target: { value: '7' } });
+    enterProducts('11');
+    fireEvent.click(screen.getByRole('button', { name: 'Списати' }));
+    expect(screen.getByText('Вкажіть ціле число від 1 до 10.')).toBeTruthy();
+    expect(screen.queryByRole('table', { name: 'Порівняння цього списання з планом' })).toBeNull();
+
+    enterProducts('2');
+
+    const table = screen.getByRole('table', { name: 'Порівняння цього списання з планом' });
+    expect(table.textContent).toContain('6 м');
+    expect(table.textContent).toContain('Перевитрата 1 м');
+    expect(api.issue).not.toHaveBeenCalled();
   });
 });

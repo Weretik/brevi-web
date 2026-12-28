@@ -195,6 +195,8 @@ export {
 } from './forms/item-issue/item-issue-shortage';
 export type { ItemIssueShortage } from './forms/item-issue/item-issue-shortage';
 export { createPlanTransferValues, planLeftToTransfer } from './forms/item-issue/plan-transfer';
+export { writeOffPlan } from './forms/item-issue/write-off-plan';
+export type { WriteOffPlanRow } from './forms/item-issue/write-off-plan';
 export { itemIssueBody } from './forms/item-issue/item-issue-body';
 export type {
   ItemIssueErrors,

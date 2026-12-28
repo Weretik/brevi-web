@@ -54,6 +54,7 @@ export const itemFabricIssue = (value: unknown): FabricIssue => {
     reversedByName: nullableText(row['reversedByName'], 'хто скасував'),
     reverseReason: nullableText(row['reverseReason'], 'причина скасування'),
     issuedQuantity: nullableInteger(row['issuedQuantity'], 'виробів розкроєно', 1),
+    usedProducts: nullableInteger(row['usedProducts'], 'виробів цього списання', 1),
     comparison: list(row['comparison'], 'план і факт').map((item) => {
       const x = record(item, 'план і факт');
       return {

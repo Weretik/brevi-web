@@ -10,6 +10,8 @@ export interface ItemUsageRow {
   movement: FabricIssueMovement;
   purpose: FabricIssueLine['purpose'];
   layer: FabricIssueLine['layer'];
+  /** «Кількість виробів цього списання» of the record; null when it was not asked yet. */
+  products: number | null;
 }
 
 /** The movements of the item's active issues, newest day first; reversed packages are left out. */
@@ -18,7 +20,12 @@ export function itemUsageRows(card: Pick<ItemFabric, 'issues'>): ItemUsageRow[] 
     .filter((issue) => !issue.isReversed)
     .flatMap((issue) =>
       issue.lines.flatMap((line) =>
-        line.movements.map((movement) => ({ movement, purpose: line.purpose, layer: line.layer })),
+        line.movements.map((movement) => ({
+          movement,
+          purpose: line.purpose,
+          layer: line.layer,
+          products: issue.usedProducts,
+        })),
       ),
     )
     .sort(

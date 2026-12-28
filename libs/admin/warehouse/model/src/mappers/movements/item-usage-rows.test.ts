@@ -39,6 +39,7 @@ const issue = (
   reversedByName: null,
   reverseReason: null,
   issuedQuantity: null,
+  usedProducts: 10,
   comparison: [],
   lines: movements.map((x) => ({
     id: x.id,
