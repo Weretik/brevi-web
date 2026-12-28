@@ -25,7 +25,7 @@ export function ItemIssueDrawer({ card, fabrics, fromPlan = false, onClose, onSa
       title={`${fromPlan ? 'План у витрату' : 'Фактична витрата'}: № ${card.orderNumber} · ${card.modelName}`}
       description={
         fromPlan
-          ? 'Метри взято з плану. Перевірте їх і виправте, якщо насправді пішло інакше.'
+          ? 'Підставлено метри плану, які ще не списано. Перевірте їх і виправте, якщо насправді пішло інакше.'
           : 'Яку тканину й колір зі складу фактично використали, скільки метрів і коли. План не змінюється.'
       }
       formId="item-issue-form"

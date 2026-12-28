@@ -41,7 +41,7 @@ export interface FabricPlanPart {
   stockId: number | null;
   stockMeters: number;
   stockAvailable: number;
-  /** Plan minus covered. */
+  /** Metres of the plan not written off yet; offered for the usage, never booked (WH-D77). */
   missing: number;
   /** Returned to the stock from this part. */
   returned: number;

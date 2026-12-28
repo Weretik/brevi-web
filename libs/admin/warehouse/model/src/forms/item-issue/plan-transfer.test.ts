@@ -54,6 +54,17 @@ describe('plan transfer', () => {
     });
   });
 
+  it.each([
+    [10, 0.25, 9.75],
+    [10, 2, 8],
+    [64.5, 1, 63.5],
+  ])('offers the rest of %s m after %s m were written off', (planned, issued, rest) => {
+    const black = part({ planned, issued, consumed: issued, covered: issued, missing: rest });
+    const closed = part({ colorKey: 'сірий', planned: 3, issued: 3, covered: 3, missing: 0 });
+    const { lines } = createPlanTransferValues(card([black, closed]), fabrics, '2026-12-28');
+    expect(lines.map((x) => x.meters)).toEqual([String(rest).replace('.', ',')]);
+  });
+
   it('offers nothing of a part the server counts as written off', () => {
     expect(planLeftToTransfer(card([part({ missing: 0, covered: 18, issued: 5 })]))).toEqual([]);
   });
