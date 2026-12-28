@@ -16,7 +16,7 @@ type TaskRoute = RouteObject & { path: string };
 
 /**
  * `admin`: «Адміністрування › Завдання менеджерам» (page `manager-tasks`).
- * `board`: «Менеджер сервісу › Мої завдання» (page `tasks`).
+ * `board`: «Менеджер сервісу › Завдання», the board «Усі завдання» (page `tasks`).
  */
 export function createTasksRoutes({ useTaskViewer }: TasksRouteOptions): {
   admin: TaskRoute[];

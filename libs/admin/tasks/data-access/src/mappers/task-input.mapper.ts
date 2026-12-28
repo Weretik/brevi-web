@@ -16,6 +16,8 @@ export function toSaveTaskInput(values: TaskFormValues): components['schemas']['
     dueAt,
     isUrgent: values.isUrgent,
     customerPublicId: values.customer?.publicId ?? null,
+    leadId: values.lead?.id ?? null,
+    clearLead: values.lead === null,
     steps: values.steps.map((step) => ({ text: step.text.trim(), isDone: step.isDone })),
   };
 }

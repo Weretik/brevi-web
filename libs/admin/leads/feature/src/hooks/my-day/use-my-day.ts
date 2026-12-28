@@ -7,11 +7,13 @@ import { useRef, useState } from 'react';
 import type { MyDayTask } from '@admin/leads/model';
 
 /**
- * «Мій день»: own leads and tasks of today. The checkbox of a task is «Готово» of «Мої завдання» (the same request),
+ * «Мій день»: own leads and tasks of the chosen day. The checkbox of a task is «Готово» of «Мої завдання» (the same request),
  * one task at a time; the day reloads after it.
  */
-export function useMyDay(notify: (message: string) => void) {
-  const day = useGetMyDayQuery();
+export function useMyDay(date: string, notify: (message: string) => void) {
+  const query = useGetMyDayQuery(date);
+  // Another day never shows under the chosen date while it loads.
+  const day = { ...query, data: query.currentData };
   const [changeStatus] = useChangeTaskStatusMutation();
   const [doneId, setDoneId] = useState<number | null>(null);
   const pending = useRef(false);
@@ -34,7 +36,7 @@ export function useMyDay(notify: (message: string) => void) {
   return {
     day: day.data,
     tasks: day.data ? splitMyDayTasks(day.data.tasks) : null,
-    loading: day.isLoading,
+    loading: day.isFetching && !day.data,
     error: day.isError
       ? adminApiErrorMessage(day.error, 'Не вдалося завантажити «Мій день».')
       : null,

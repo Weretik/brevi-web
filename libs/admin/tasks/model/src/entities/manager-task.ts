@@ -39,6 +39,8 @@ export interface TaskSummary {
   readonly dueAt: string;
   readonly assignee: TaskPerson;
   readonly customerName: string | null;
+  /** The company of the lead the task is about. */
+  readonly leadCompany: string | null;
   readonly stepsTotal: number;
   readonly stepsDone: number;
   readonly completedAt: string | null;
@@ -72,7 +74,7 @@ export interface TaskDetail extends TaskSummary {
   readonly description: string | null;
   readonly author: TaskPerson;
   readonly customerPublicId: string | null;
-  /** The lead whose next call this is (LEAD-001 R-08); null for tasks the director gives. */
+  /** The lead the task is about: its next call (LEAD-001 R-08) or a task given by hand. */
   readonly leadId: number | null;
   readonly steps: readonly TaskStep[];
   readonly history: readonly TaskEvent[];
@@ -115,6 +117,8 @@ export interface TaskAssignee {
 export interface TaskViewer {
   readonly userId: number | null;
   readonly isAdmin: boolean;
+  /** «Ліди» view: a task can be linked to a lead. */
+  readonly canSeeLeads?: boolean;
 }
 
 export interface TaskListQuery {
@@ -125,8 +129,16 @@ export interface TaskListQuery {
   readonly pageSize: number;
   /** The client card: this client's tasks created in the period (Kyiv days). */
   readonly customerPublicId?: string;
+  /** The lead card: this lead's tasks. */
+  readonly leadId?: number;
   readonly from?: string;
   readonly to?: string;
+}
+
+/** A lead the task is about. */
+export interface TaskLeadOption {
+  readonly id: number;
+  readonly company: string;
 }
 
 /** A Crm client the task points to. */

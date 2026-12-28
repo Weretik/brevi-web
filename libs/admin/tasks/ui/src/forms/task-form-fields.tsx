@@ -1,15 +1,12 @@
 import { taskLimits } from '@admin/tasks/model';
-import { Autocomplete, MenuItem, Stack, TextField } from '@mui/material';
+import { MenuItem, Stack, TextField } from '@mui/material';
 
+import { TaskLinkFields } from './task-link-fields';
 import { TaskScheduleFields } from './task-schedule-fields';
 import { TaskStepsEditor } from './task-steps-editor';
 
-import type {
-  TaskAssignee,
-  TaskCustomerOption,
-  TaskFormErrors,
-  TaskFormValues,
-} from '@admin/tasks/model';
+import type { TaskLinks } from './task-link-fields';
+import type { TaskAssignee, TaskFormErrors, TaskFormValues } from '@admin/tasks/model';
 
 interface Props {
   values: TaskFormValues;
@@ -18,8 +15,7 @@ interface Props {
   showErrors: boolean;
   disabled: boolean;
   assignees: readonly TaskAssignee[];
-  customers: readonly TaskCustomerOption[];
-  onCustomerSearch: (text: string) => void;
+  links: TaskLinks;
   onChange: (values: TaskFormValues) => void;
 }
 
@@ -30,8 +26,7 @@ export function TaskFormFields({
   showErrors,
   disabled,
   assignees,
-  customers,
-  onCustomerSearch,
+  links,
   onChange,
 }: Props) {
   const set = (patch: Partial<TaskFormValues>) => onChange({ ...values, ...patch });
@@ -81,22 +76,7 @@ export function TaskFormFields({
         ))}
       </TextField>
       <TaskScheduleFields values={values} error={error} disabled={disabled} onChange={set} />
-      <Autocomplete
-        options={customers as TaskCustomerOption[]}
-        value={values.customer}
-        disabled={disabled}
-        getOptionLabel={(option) => option.name}
-        isOptionEqualToValue={(option, value) => option.publicId === value.publicId}
-        filterOptions={(options) => options}
-        noOptionsText="Почніть вводити назву клієнта"
-        onInputChange={(_event, text, reason) => {
-          if (reason === 'input') onCustomerSearch(text);
-        }}
-        onChange={(_event, customer) => set({ customer })}
-        renderInput={(params) => (
-          <TextField {...params} label="Клієнт" helperText="Необов'язково, з «Контрагентів»" />
-        )}
-      />
+      <TaskLinkFields values={values} disabled={disabled} links={links} onChange={set} />
       <TaskStepsEditor
         steps={values.steps}
         error={error('steps')}

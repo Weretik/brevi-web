@@ -1,41 +1,44 @@
 import { canAccess, useAdminSession } from '@admin/core/auth';
 import { PageRightsScope } from '@admin/shared/ui';
 import { Box, Tab, Tabs } from '@mui/material';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 import type { ReactNode } from 'react';
 
 type MyDayTab = 'today' | 'tasks';
 
+const paths: Record<MyDayTab, string> = { today: '/crm/my-day', tasks: '/crm/tasks' };
+
 interface Props {
-  /** «Сьогодні»: the leads and tasks of today (page `my-day`). */
-  today: ReactNode;
-  /** «Усі завдання»: the task board (page `tasks`). */
-  tasks: ReactNode;
+  /** «Сьогодні» (page `my-day`) or «Усі завдання», the task board (page `tasks`). */
+  tab: MyDayTab;
+  children: ReactNode;
 }
 
 /**
- * «Менеджер сервісу › Мій день» is the one place of a manager's work: «Сьогодні» and «Усі завдання» (the former
- * «Мої завдання», `?tab=tasks`). Each tab keeps its own page of «Права доступу»; a tab without view is hidden.
+ * The one place of a manager's work: «Мій день» (`/crm/my-day`) and «Усі завдання» (`/crm/tasks`, also the menu item
+ * «Завдання») share the tabs. Each keeps its own page of «Права доступу»; a tab without view is hidden. The old
+ * address `/crm/my-day?tab=tasks&task=<id>` leads to the board.
  */
-export function MyDayWorkspace({ today, tasks }: Props) {
+export function MyDayWorkspace({ tab, children }: Props) {
   const session = useAdminSession();
   const user = session.status === 'authenticated' ? session.user : null;
-  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const canToday = !!user && canAccess(user, 'my-day');
   const canTasks = !!user && canAccess(user, 'tasks');
-  const tab: MyDayTab =
-    (params.get('tab') === 'tasks' && canTasks) || !canToday ? 'tasks' : 'today';
 
-  const select = (next: MyDayTab) =>
-    setParams(next === 'tasks' ? { tab: 'tasks' } : {}, { replace: false });
+  if (tab === 'today' && canTasks && (params.get('tab') === 'tasks' || !canToday)) {
+    const task = params.get('task');
+    return <Navigate to={task ? `${paths.tasks}?task=${task}` : paths.tasks} replace />;
+  }
 
   return (
     <Box>
       {canToday && canTasks && (
         <Tabs
           value={tab}
-          onChange={(_, next: MyDayTab) => select(next)}
+          onChange={(_, next: MyDayTab) => navigate(paths[next])}
           aria-label="Мій день"
           sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
         >
@@ -43,11 +46,7 @@ export function MyDayWorkspace({ today, tasks }: Props) {
           <Tab value="tasks" label="Усі завдання" />
         </Tabs>
       )}
-      {tab === 'today' ? (
-        <PageRightsScope page="my-day">{today}</PageRightsScope>
-      ) : (
-        <PageRightsScope page="tasks">{tasks}</PageRightsScope>
-      )}
+      <PageRightsScope page={tab === 'today' ? 'my-day' : 'tasks'}>{children}</PageRightsScope>
     </Box>
   );
 }

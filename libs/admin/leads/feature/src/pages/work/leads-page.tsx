@@ -13,13 +13,20 @@ import { useLeadsList } from '../../hooks/leads/use-leads-list';
 import { useNewLead } from '../../hooks/leads/use-new-lead';
 import { useLeadNotice } from '../../hooks/notice/use-lead-notice';
 
+import type { RenderLeadTasks } from '../../components/leads/lead-card-drawer';
 import type { LeadViewer } from '@admin/leads/model';
 
 /**
  * «Менеджер сервісу › Ліди» (LEAD-001): every lead from the sheet, KeepinCRM and «Додати ліда» in one table. The
  * «Менеджер» select takes, gives or frees a lead; a row opens the lead card (`?lead=<id>`) to call and record.
  */
-export default function LeadsPage({ viewer }: { viewer: LeadViewer }) {
+export default function LeadsPage({
+  viewer,
+  renderLeadTasks,
+}: {
+  viewer: LeadViewer;
+  renderLeadTasks?: RenderLeadTasks;
+}) {
   const notice = useLeadNotice();
   const param = useLeadParam();
   const list = useLeadsList(viewer.canEdit ? 'Free' : 'All');
@@ -43,7 +50,13 @@ export default function LeadsPage({ viewer }: { viewer: LeadViewer }) {
       />
       <LeadsList list={list} owner={owner} viewer={viewer} onOpen={param.open} />
       {param.leadId !== null && (
-        <LeadCardDrawer card={card} owner={owner} viewer={viewer} onClose={param.close} />
+        <LeadCardDrawer
+          card={card}
+          owner={owner}
+          viewer={viewer}
+          renderTasks={renderLeadTasks}
+          onClose={param.close}
+        />
       )}
       {newLead.isOpen && <NewLeadDrawer form={newLead} />}
       <LeadNotice message={notice.message} onClose={notice.close} />

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { myDayLeadNote, ownTaskDueAt, splitMyDayTasks, todayDateInput } from './my-day-rules';
+import {
+  formatMyDayDate,
+  myDayDate,
+  myDayLeadNote,
+  ownTaskDueAt,
+  splitMyDayTasks,
+  todayDateInput,
+} from './my-day-rules';
 
 import type { MyDayTask } from '../../entities/my-day';
 
@@ -53,5 +60,13 @@ describe('own reminder dates', () => {
   it('is due at 18:00, or at the end of the day in the evening', () => {
     expect(ownTaskDueAt('2026-12-09', now)).toBe(at(18));
     expect(ownTaskDueAt('2026-12-09', new Date(2026, 11, 9, 19, 0))).toBe(at(23, 59));
+  });
+
+  it('reads the day of the address and falls back to today', () => {
+    expect(myDayDate('2026-12-28', now)).toBe('2026-12-28');
+    expect(myDayDate(null, now)).toBe('2026-12-09');
+    expect(myDayDate('28.12.2026', now)).toBe('2026-12-09');
+    expect(myDayDate('2026-13-45', now)).toBe('2026-12-09');
+    expect(formatMyDayDate('2026-12-28')).toBe('понеділок, 28 грудня');
   });
 });

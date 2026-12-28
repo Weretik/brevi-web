@@ -10,6 +10,7 @@ interface Props {
   state: MyDayState;
   ownTask: ReturnType<typeof useOwnTask>;
   now: Date;
+  isToday: boolean;
   /** «Мої завдання» edit: the checkbox «Готово». */
   canDone: boolean;
   /** «Мій день» edit: the form of own reminders. */
@@ -20,8 +21,19 @@ interface Props {
 const clientHref = (publicId: string) =>
   `/crm/counterparties/clients/${encodeURIComponent(publicId)}`;
 
-/** The four blocks of «Мій день» in two columns (one on a narrow screen). */
-export function MyDayBlocks({ day, state, ownTask, now, canDone, canAdd, onOpenLead }: Props) {
+const openCount = (list: readonly MyDayTask[]) => list.filter((x) => x.status !== 'Done').length;
+
+/** «Прострочені завдання» when there are any, then the four blocks of the day in two columns (one when narrow). */
+export function MyDayBlocks({
+  day,
+  state,
+  ownTask,
+  now,
+  isToday,
+  canDone,
+  canAdd,
+  onOpenLead,
+}: Props) {
   const tasks = state.tasks ?? { FromManager: [], Crm: [], Own: [] };
   const rows = (list: readonly MyDayTask[]) =>
     list.map((task) => (
@@ -44,11 +56,27 @@ export function MyDayBlocks({ day, state, ownTask, now, canDone, canAdd, onOpenL
         alignItems: 'start',
       }}
     >
+      {day.overdueTasks.length > 0 && (
+        <Box sx={{ gridColumn: '1 / -1' }}>
+          <MyDayBlock
+            id="my-day-overdue"
+            title="Прострочені завдання"
+            count={day.overdueTasks.length}
+            empty=""
+          >
+            {rows(day.overdueTasks)}
+          </MyDayBlock>
+        </Box>
+      )}
       <MyDayBlock
         id="my-day-leads"
-        title="Мої ліди — ще не оброблені"
+        title={isToday ? 'Мої ліди — ще не оброблені' : 'Мої ліди на цей день'}
         count={day.leads.length}
-        empty="На сьогодні дзвінків немає. Візьміть вільних лідів у «Ліди»."
+        empty={
+          isToday
+            ? 'На сьогодні дзвінків немає. Візьміть вільних лідів у «Ліди».'
+            : 'На цей день дзвінків не заплановано.'
+        }
       >
         {day.leads.map((lead) => (
           <MyDayLeadRow key={lead.id} lead={lead} now={now} onCall={onOpenLead} />
@@ -57,24 +85,27 @@ export function MyDayBlocks({ day, state, ownTask, now, canDone, canAdd, onOpenL
       <MyDayBlock
         id="my-day-from-manager"
         title="Завдання від керівника"
-        count={tasks.FromManager.length}
-        empty="Нових завдань від керівника немає."
+        count={openCount(tasks.FromManager)}
+        rowCount={tasks.FromManager.length}
+        empty="Завдань від керівника немає."
       >
         {rows(tasks.FromManager)}
       </MyDayBlock>
       <MyDayBlock
         id="my-day-crm"
         title="CRM: по клієнтах і лідах"
-        count={tasks.Crm.length}
-        empty="Сьогодні нікому не треба передзвонювати."
+        count={openCount(tasks.Crm)}
+        rowCount={tasks.Crm.length}
+        empty="Завдань по клієнтах і лідах немає."
       >
         {rows(tasks.Crm)}
       </MyDayBlock>
       <MyDayBlock
         id="my-day-own"
         title="Мої нагадування собі"
-        count={tasks.Own.length}
-        empty="Нагадувань на сьогодні немає."
+        count={openCount(tasks.Own)}
+        rowCount={tasks.Own.length}
+        empty="Нагадувань на цей день немає."
         footer={
           canAdd && (
             <MyDayOwnTaskForm

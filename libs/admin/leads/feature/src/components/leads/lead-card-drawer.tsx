@@ -1,10 +1,5 @@
 import { leadOwnerChoices } from '@admin/leads/model';
-import {
-  LeadCallHistory,
-  LeadCardHeader,
-  LeadInfo,
-  LeadOwnerSelect,
-} from '@admin/leads/ui';
+import { LeadCallHistory, LeadCardHeader, LeadInfo, LeadOwnerSelect } from '@admin/leads/ui';
 import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Box, CircularProgress, Divider, Stack } from '@mui/material';
 
@@ -12,17 +7,22 @@ import { LeadCardCall } from './lead-card-call';
 
 import type { LeadCard } from '../../hooks/leads/use-lead-card';
 import type { LeadOwner } from '../../hooks/leads/use-lead-owner';
-import type { LeadViewer } from '@admin/leads/model';
+import type { LeadDetail, LeadViewer } from '@admin/leads/model';
+import type { ReactNode } from 'react';
+
+/** The tasks of a lead come from the tasks domain; the app puts them into the card. */
+export type RenderLeadTasks = (lead: LeadDetail) => ReactNode;
 
 interface Props {
   card: LeadCard;
   owner: LeadOwner;
   viewer: LeadViewer;
+  renderTasks?: RenderLeadTasks;
   onClose: () => void;
 }
 
-/** The lead card (`?lead=<id>`): who and how to call, what to say, the call form, the sheet row and the history. */
-export function LeadCardDrawer({ card, owner, viewer, onClose }: Props) {
+/** The lead card (`?lead=<id>`): who and how to call, what to say, the call form, its tasks, the sheet row and the history. */
+export function LeadCardDrawer({ card, owner, viewer, renderTasks, onClose }: Props) {
   const lead = card.lead;
   return (
     <ReferenceEditorDrawer
@@ -64,6 +64,7 @@ export function LeadCardDrawer({ card, owner, viewer, onClose }: Props) {
             }
           />
           <LeadCardCall lead={lead} results={card.results} call={card.call} viewer={viewer} />
+          {renderTasks?.(lead)}
           <Divider />
           <LeadInfo lead={lead} narrow />
           <LeadCallHistory calls={lead.calls} />

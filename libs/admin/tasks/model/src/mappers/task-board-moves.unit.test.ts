@@ -18,6 +18,7 @@ const card = (patch: Partial<TaskSummary> = {}): TaskSummary => ({
   dueAt: '2026-11-05T10:00:00Z',
   assignee: { userId: 17, name: 'Ольга' },
   customerName: null,
+  leadCompany: null,
   stepsTotal: 0,
   stepsDone: 0,
   completedAt: null,

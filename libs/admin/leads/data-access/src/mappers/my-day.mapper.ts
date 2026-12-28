@@ -19,12 +19,14 @@ export const mapMyDayTask = (value: Schemas['MyDayTaskResponse']): MyDayTask => 
   customerPublicId: value.customerPublicId ?? null,
   customerName: value.customerName ?? null,
   leadId: value.leadId ?? null,
+  leadCompany: value.leadCompany ?? null,
   version: value.version,
 });
 
 export const mapMyDay = (value: Schemas['MyDayResponse']): MyDay => ({
   leads: value.leads.map(mapLeadSummary),
   tasks: value.tasks.map(mapMyDayTask),
+  overdueTasks: value.overdueTasks.map(mapMyDayTask),
   freeLeads: value.freeLeads,
   overdue: value.overdue,
   callsToday: value.callsToday,

@@ -20,13 +20,16 @@ export interface MyDayTask {
   readonly customerPublicId: string | null;
   readonly customerName: string | null;
   readonly leadId: number | null;
+  readonly leadCompany: string | null;
   readonly version: number;
 }
 
-/** «Мій день»: own leads to call today, own tasks due today or urgent, and the counts of the header. */
+/** «Мій день» of one day: own leads to call, own tasks due that day (done ones last), and the header counts. */
 export interface MyDay {
   readonly leads: readonly LeadSummary[];
   readonly tasks: readonly MyDayTask[];
+  /** Open tasks of other days whose time has passed. */
+  readonly overdueTasks: readonly MyDayTask[];
   readonly freeLeads: number;
   readonly overdue: number;
   readonly callsToday: number;

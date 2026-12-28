@@ -10,14 +10,18 @@ import type { MyDay, OwnTaskFormValues } from '@admin/leads/model';
 const tasks = [{ type: 'ManagerTaskList' as const, id: 'LIST' }];
 
 /**
- * «Мій день»: own leads and tasks of today. It reloads after a lead change (`LeadList`) and after any task change
+ * «Мій день»: own leads and tasks of the chosen day (`yyyy-mm-dd`, Kyiv). It reloads after a lead change (`LeadList`) and after any task change
  * (`ManagerTaskList`), including «Готово» from «Мої завдання».
  */
 export const myDayApi = leadsBaseApi.injectEndpoints({
   endpoints: (build) => ({
-    getMyDay: build.query<MyDay, void>({
-      queryFn: (_arg, { signal }) =>
-        apiCall(apiClient.GET('/api/crm/my-day', { signal }), mapMyDay, toLeadApiError),
+    getMyDay: build.query<MyDay, string>({
+      queryFn: (date, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/crm/my-day', { params: { query: { date } }, signal }),
+          mapMyDay,
+          toLeadApiError,
+        ),
       providesTags: [{ type: 'LeadList', id: 'LIST' }, ...tasks],
     }),
     /** «Мої нагадування собі»: a task for oneself; it also shows in «Мої завдання». */
