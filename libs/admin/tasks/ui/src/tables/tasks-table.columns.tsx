@@ -9,6 +9,13 @@ import type { TaskSummary } from '@admin/tasks/model';
 import type { GridColDef } from '@mui/x-data-grid';
 import type { ReactNode } from 'react';
 
+const cardWidths: Record<string, Partial<GridColDef<TaskSummary>>> = {
+  title: { minWidth: 180 },
+  assignee: { minWidth: 140 },
+  dueAt: { width: 140 },
+  status: { width: 120 },
+};
+
 /** The columns of a task table; `actions` adds the buttons of an open task (a client card). */
 export function taskColumns(
   now: Date,
@@ -86,12 +93,17 @@ export function taskColumns(
       renderCell: ({ row }) => <TaskStatePill task={row} />,
     },
   ];
-  if (actions)
-    columns.push({
+  if (!actions) return columns;
+  // On a card the buttons must fit without scrolling: narrower columns, and steps stay in the task.
+  return [
+    ...columns
+      .filter((column) => column.field !== 'steps')
+      .map((column) => ({ ...column, ...cardWidths[column.field] })),
+    {
       field: 'actions',
       headerName: 'Дії',
-      width: 330,
+      width: 270,
       renderCell: ({ row }) => actions(row),
-    });
-  return columns;
+    },
+  ];
 }

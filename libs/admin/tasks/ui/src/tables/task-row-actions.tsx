@@ -21,7 +21,7 @@ export function TaskRowActions({ task, busy, onEdit, onMove, onComplete }: Props
       direction="row"
       // The row itself opens the task.
       onClick={(event) => event.stopPropagation()}
-      sx={{ alignItems: 'center', height: '100%', gap: 0.5 }}
+      sx={{ alignItems: 'center', height: '100%', gap: 0.5, '& > button': { minWidth: 0, px: 1 } }}
     >
       {onEdit && (
         <Button
