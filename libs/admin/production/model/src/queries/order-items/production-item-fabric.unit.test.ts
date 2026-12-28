@@ -31,6 +31,35 @@ describe('itemFabricSummary', () => {
     expect(unplanned).toBe(0);
   });
 
+  it('shows lining and insulation without a plan apart from the main fabric', () => {
+    const beyond = (layer: string, consumed: number) => ({
+      layer,
+      replaces: false,
+      consumed,
+      overuse: 0,
+    });
+    const dickson = {
+      plan: [part('Upper', 12, 10.2), { ...part('Upper', 13, 14.49), overuse: 1.49 }],
+      outside: [beyond('Lining', 17.2), beyond('Insulation', 34)],
+      issued: 75.89,
+      returned: 0,
+    };
+    expect(itemFabricSummary(dickson, null)).toEqual({
+      layers: [{ layer: 'Upper', plan: 25, fact: 24.69, overuse: 1.49 }],
+      unplanned: 51.2,
+    });
+    const leader = {
+      plan: [part('Upper', 12, 12)],
+      outside: [beyond('Lining', 10), beyond('Insulation', 10)],
+      issued: 32,
+      returned: 0,
+    };
+    expect(itemFabricSummary(leader, null)).toEqual({
+      layers: [{ layer: 'Upper', plan: 12, fact: 12, overuse: 0 }],
+      unplanned: 20,
+    });
+  });
+
   it('adds a replacement to the fact and the overrun of its layer', () => {
     const plan = [part('Upper', 17.5, 17.51)].map((x) => ({ ...x, overuse: 0.01 }));
     const outside = [

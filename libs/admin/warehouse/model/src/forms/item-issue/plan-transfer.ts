@@ -10,7 +10,7 @@ export interface PlanTransferPart {
   meters: number;
 }
 
-/** What «Перенести план у витрату» may still spend: the metres of the plan nothing was written off for. */
+/** What «Перенести план у витрату» may still spend: the metres of each part not written off yet (WH-D77). */
 export const planLeftToTransfer = (card: Pick<ItemFabric, 'plan'>): PlanTransferPart[] =>
   card.plan.filter((part) => part.missing > 0).map((part) => ({ part, meters: part.missing }));
 
