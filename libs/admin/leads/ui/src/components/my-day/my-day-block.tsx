@@ -7,8 +7,11 @@ import type { ReactNode } from 'react';
 interface Props {
   id: string;
   title: string;
+  /** Open items; done tasks are in the list but not in the count. */
   count: number;
-  /** Plain words when the block has nothing for today. */
+  /** Rows to show; `count` unless some are done. */
+  rowCount?: number;
+  /** Plain words when the block has nothing for the day. */
   empty: string;
   children: ReactNode;
   /** Under the list, such as the form of «Мої нагадування собі». */
@@ -16,7 +19,7 @@ interface Props {
 }
 
 /** A data card of «Мій день»: title with the count, its rows or a short empty line. */
-export function MyDayBlock({ id, title, count, empty, children, footer }: Props) {
+export function MyDayBlock({ id, title, count, rowCount = count, empty, children, footer }: Props) {
   return (
     <Paper
       variant="outlined"
@@ -42,7 +45,7 @@ export function MyDayBlock({ id, title, count, empty, children, footer }: Props)
           {count}
         </Typography>
       </Stack>
-      {count === 0 ? (
+      {rowCount === 0 ? (
         <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
           {empty}
         </Typography>

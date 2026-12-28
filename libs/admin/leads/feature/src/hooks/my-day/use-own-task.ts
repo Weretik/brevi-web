@@ -5,11 +5,15 @@ import { useState } from 'react';
 
 import type { OwnTaskFormValues } from '@admin/leads/model';
 
-const blank = (): OwnTaskFormValues => ({ title: '', date: todayDateInput(new Date()) });
-
-/** «Мої нагадування собі»: the inline form; one save at a time, then it empties for the next one. */
-export function useOwnTask(notify: (message: string) => void) {
-  const [values, setValues] = useState<OwnTaskFormValues>(blank);
+/**
+ * «Мої нагадування собі»: the inline form; one save at a time, then it empties for the next one. The day is the one
+ * open on «Мій день» (today when that day has passed) until another is picked.
+ */
+export function useOwnTask(day: string, notify: (message: string) => void) {
+  const [title, setTitle] = useState('');
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const today = todayDateInput(new Date());
+  const values: OwnTaskFormValues = { title, date: pickedDate ?? (day < today ? today : day) };
   const [showErrors, setShowErrors] = useState(false);
   const [create, creating] = useCreateMyDayTaskMutation();
   const errors = validateOwnTaskForm(values);
@@ -22,7 +26,8 @@ export function useOwnTask(notify: (message: string) => void) {
     }
     try {
       await create(values).unwrap();
-      setValues(blank());
+      setTitle('');
+      setPickedDate(null);
       setShowErrors(false);
       notify(`Додано: ${values.title.trim()}`);
     } catch (error) {
@@ -35,7 +40,10 @@ export function useOwnTask(notify: (message: string) => void) {
     errors,
     showErrors,
     saving: creating.isLoading,
-    change: setValues,
+    change: (next: OwnTaskFormValues) => {
+      setTitle(next.title);
+      if (next.date !== values.date) setPickedDate(next.date);
+    },
     submit: () => void submit(),
   };
 }

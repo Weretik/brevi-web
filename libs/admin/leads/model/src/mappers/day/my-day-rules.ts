@@ -41,8 +41,15 @@ export function splitMyDayTasks(
   };
 }
 
+/** `?date=` of «Мій день»: a real `yyyy-mm-dd` day, else today. */
+export function myDayDate(value: string | null, now: Date): string {
+  const valid =
+    value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00`));
+  return valid ? value : todayDateInput(now);
+}
+
 /** «середа, 9 грудня» for the header of «Мій день». */
-export const formatMyDayDate = (now: Date) => dayFormat.format(now);
+export const formatMyDayDate = (date: string) => dayFormat.format(new Date(`${date}T00:00:00`));
 
 /** `date` value of today for «Мої нагадування собі». */
 export const todayDateInput = (now: Date) => toLocalInput(now).slice(0, 10);

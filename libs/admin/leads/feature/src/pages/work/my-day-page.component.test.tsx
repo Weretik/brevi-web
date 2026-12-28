@@ -34,6 +34,7 @@ const task = (
   customerPublicId: null,
   customerName: null,
   leadId: null,
+  leadCompany: null,
   version: 4,
   ...extra,
 });
@@ -41,6 +42,7 @@ const task = (
 const day: MyDay = {
   leads: [lead],
   tasks: [task(1, 'FromManager'), task(2, 'Crm', { leadId: 1 }), task(3, 'Own')],
+  overdueTasks: [],
   freeLeads: 12,
   overdue: 2,
   callsToday: 3,
@@ -70,10 +72,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function renderPage(data: MyDay = day) {
-  dayQuery.mockReturnValue({ data, isLoading: false, isError: false });
+function renderPage(data: MyDay = day, address = '/crm/my-day') {
+  dayQuery.mockReturnValue({ currentData: data, isFetching: false, isError: false });
   return render(
-    <MemoryRouter initialEntries={['/crm/my-day']}>
+    <MemoryRouter initialEntries={[address]}>
       <MyDayPage
         viewer={{ userId: 5, isAdmin: false, canEdit: true }}
         freeLeadsPath="/crm/leads?scope=free"
@@ -112,7 +114,7 @@ describe('«Мій день»', () => {
   it('hides «Прострочено» when nothing is late and says plainly when a block is empty', () => {
     renderPage({ ...day, overdue: 0, tasks: [] });
     expect(screen.queryByText(/Прострочено/)).toBeNull();
-    expect(screen.getByText('Нових завдань від керівника немає.')).toBeVisible();
+    expect(screen.getByText('Завдань від керівника немає.')).toBeVisible();
   });
 
   it('opens the lead card with «Дзвонити»', () => {
@@ -143,5 +145,33 @@ describe('«Мій день»', () => {
     await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
     expect(createTask.mock.calls[0][0]).toMatchObject({ title: 'Передзвонити бухгалтеру' });
     expect(createTask.mock.calls[0][0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('opens the day of the address and another one from the calendar, and returns to today', () => {
+    renderPage(day, '/crm/my-day?date=2030-12-28');
+    expect(dayQuery).toHaveBeenLastCalledWith('2030-12-28');
+    expect(screen.getByText(/Субота, 28 грудня/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText('День'), { target: { value: '2030-12-29' } });
+    expect(dayQuery).toHaveBeenLastCalledWith('2030-12-29');
+    fireEvent.click(screen.getByRole('button', { name: 'Сьогодні' }));
+    const now = new Date();
+    const pad = (value: number) => String(value).padStart(2, '0');
+    expect(dayQuery).toHaveBeenLastCalledWith(
+      `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    );
+    expect(screen.queryByRole('button', { name: 'Сьогодні' })).toBeNull();
+  });
+
+  it('keeps overdue tasks apart and does not count done ones', () => {
+    renderPage({
+      ...day,
+      tasks: [task(1, 'FromManager'), task(4, 'FromManager', { status: 'Done' })],
+      overdueTasks: [task(9, 'Crm', { isOverdue: true })],
+    });
+    const overdue = screen.getByRole('region', { name: 'Прострочені завдання' });
+    expect(within(overdue).getByText('Завдання 9')).toBeVisible();
+    const given = screen.getByRole('region', { name: 'Завдання від керівника' });
+    expect(within(given).getByText('1')).toBeVisible();
+    expect(within(given).getByRole('checkbox', { name: 'Готово: Завдання 4' })).toBeChecked();
   });
 });

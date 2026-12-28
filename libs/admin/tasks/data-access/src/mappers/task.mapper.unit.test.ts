@@ -19,6 +19,7 @@ describe('task mappers', () => {
       author: { userId: 1, name: 'Віталій' },
       customerPublicId: null,
       customerName: null,
+      leadCompany: 'Агро',
       leadId: 7,
       steps: [
         { id: 2, position: 1, text: 'Надіслати', isDone: false },
@@ -34,7 +35,7 @@ describe('task mappers', () => {
     expect(task.isFromKeepinCrm).toBe(true);
     expect(task.steps.map((x) => x.text)).toEqual(['Розрахувати', 'Надіслати']);
     expect([task.stepsDone, task.stepsTotal]).toEqual([1, 2]);
-    expect(task.leadId).toBe(7);
+    expect([task.leadId, task.leadCompany]).toEqual([7, 'Агро']);
   });
 
   it('sends trimmed text, the client id and an ISO due time', () => {
@@ -47,12 +48,15 @@ describe('task mappers', () => {
       dueTime: '12:00',
       isUrgent: true,
       customer: { publicId: '6f9619ff-8b86-d011-b42d-00cf4fc964ff', name: 'Пузата хата' },
+      lead: null,
       steps: [{ key: 'a', text: ' Крок ', isDone: false }],
     });
     expect(body).toMatchObject({
       title: 'КП для кухні',
       description: null,
       customerPublicId: '6f9619ff-8b86-d011-b42d-00cf4fc964ff',
+      leadId: null,
+      clearLead: true,
       steps: [{ text: 'Крок', isDone: false }],
     });
     expect(body.dueAt).toBe(new Date(2026, 10, 5, 12, 0).toISOString());

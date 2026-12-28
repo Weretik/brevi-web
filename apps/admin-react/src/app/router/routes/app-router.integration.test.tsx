@@ -99,6 +99,7 @@ describe('React Admin routing', () => {
         'Менеджер сервісу',
         [
           'Мій день',
+          'Завдання',
           'Ліди',
           'Заявки з сайту',
           'Комерційні пропозиції',
@@ -137,7 +138,7 @@ describe('React Admin routing', () => {
         section === 'Загальні довідники'
           ? 6
           : section === 'Менеджер сервісу'
-            ? 7
+            ? 8
             : section === 'Швейний цех'
               ? 3
               : section === 'Склад тканин'
@@ -203,20 +204,23 @@ describe('React Admin routing', () => {
     renderApp();
     await vi.dynamicImportSettled();
     expect(await screen.findByRole('heading', { name: 'Усі завдання' })).toBeVisible();
-    expect(window.location.pathname).toBe('/crm/my-day');
-    expect(window.location.search).toBe('?tab=tasks');
+    expect(window.location.pathname).toBe('/crm/tasks');
     const navigation = screen.getByRole('navigation', { name: 'Основна навігація' });
     expect(within(navigation).getByRole('link', { name: /Мій день/ })).toHaveAttribute(
       'href',
       '/crm/my-day',
     );
+    expect(within(navigation).getByRole('link', { name: 'Завдання' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await user.click(screen.getByRole('tab', { name: 'Сьогодні' }));
     await vi.dynamicImportSettled();
     expect(await screen.findByRole('heading', { name: 'Мій день' })).toBeVisible();
-    expect(window.location.search).toBe('');
+    expect(window.location.pathname).toBe('/crm/my-day');
   }, 15_000);
 
-  it('keeps the task of an old «Мої завдання» link', async () => {
+  it('keeps the task of an old «Мій день › Усі завдання» link', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockImplementation(() =>
@@ -228,14 +232,14 @@ describe('React Admin routing', () => {
         ),
       ),
     );
-    window.history.replaceState({}, '', '/crm/tasks?task=5');
+    window.history.replaceState({}, '', '/crm/my-day?tab=tasks&task=5');
     renderApp();
     await vi.dynamicImportSettled();
     expect(
       await screen.findByRole('heading', { name: 'Усі завдання', hidden: true }),
     ).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/crm/my-day');
-    expect(window.location.search).toBe('?tab=tasks&task=5');
+    expect(window.location.pathname).toBe('/crm/tasks');
+    expect(window.location.search).toBe('?task=5');
   }, 15_000);
 
   it('sends the old suppliers URL to «Менеджер сервісу → Контрагенти» inside the Brevi shell', async () => {

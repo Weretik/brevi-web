@@ -44,6 +44,7 @@ export type { LeadOwnerChoice } from './mappers/leads/lead-owner-rules';
 export { leadSyncSummary } from './mappers/leads/lead-sync-summary';
 export {
   formatMyDayDate,
+  myDayDate,
   myDayLeadNote,
   ownTaskDueAt,
   splitMyDayTasks,

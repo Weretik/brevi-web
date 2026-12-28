@@ -13,6 +13,8 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
     label: 'Менеджер сервісу',
     items: [
       { id: 'my-day', label: 'Мій день', path: '/crm/my-day', access: ['my-day', 'tasks'] },
+      // The board «Усі завдання», the second tab of «Мій день» (правка 74).
+      { id: 'tasks', label: 'Завдання', path: '/crm/tasks', access: 'tasks' },
       { id: 'leads', label: 'Ліди', path: '/crm/leads', access: 'leads' },
       {
         id: 'site-requests',

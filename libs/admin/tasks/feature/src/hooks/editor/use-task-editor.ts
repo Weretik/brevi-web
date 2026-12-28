@@ -12,6 +12,7 @@ import { emptyTaskForm, taskFormFromDetail, validateTaskForm } from '@admin/task
 import { useState } from 'react';
 
 import { useTaskCustomers } from './use-task-customers';
+import { useTaskLeads } from './use-task-leads';
 
 import type { TaskFormValues, TaskViewer } from '@admin/tasks/model';
 
@@ -36,6 +37,7 @@ export function useTaskEditor(viewer: TaskViewer, notify: (message: string) => v
   // Director and Admin also pick another manager in the read view (R-13).
   const assignees = useGetTaskAssigneesQuery(undefined, { skip: !viewer.isAdmin || mode === null });
   const customers = useTaskCustomers(editing);
+  const leads = useTaskLeads(editing && viewer.canSeeLeads === true);
 
   const [createTask, createState] = useCreateTaskMutation();
   const [editTask, editState] = useEditTaskMutation();
@@ -75,8 +77,12 @@ export function useTaskEditor(viewer: TaskViewer, notify: (message: string) => v
     showErrors,
     error,
     assignees: assignees.data ?? [],
-    customers: customers.options,
-    searchCustomers: customers.search,
+    links: {
+      customers: customers.options,
+      onCustomerSearch: customers.search,
+      leads: viewer.canSeeLeads ? leads.options : null,
+      onLeadSearch: leads.search,
+    },
     saving: createState.isLoading || editState.isLoading,
     busy: statusState.isLoading || stepState.isLoading || editState.isLoading,
     deleting: deleteState.isLoading,

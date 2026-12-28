@@ -18,6 +18,7 @@ const task: TaskDetail = {
   dueAt: '2030-01-01T10:00:00Z',
   assignee: { userId: 5, name: 'Олена' },
   customerName: null,
+  leadCompany: null,
   stepsTotal: 0,
   stepsDone: 0,
   completedAt: null,

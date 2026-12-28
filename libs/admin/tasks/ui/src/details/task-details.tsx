@@ -97,7 +97,9 @@ export function TaskDetails({ task, busy, onStatus, onStep, assignees, onReassig
         {task.customerName && <Row label="Клієнт">{task.customerName}</Row>}
         {task.leadId && (
           <Row label="Лід">
-            <Link href={`/crm/leads?lead=${task.leadId}`}>Відкрити картку ліда</Link>
+            <Link href={`/crm/leads?lead=${task.leadId}`}>
+              {task.leadCompany ?? 'Відкрити картку ліда'}
+            </Link>
           </Row>
         )}
         <Row label="Поставив">

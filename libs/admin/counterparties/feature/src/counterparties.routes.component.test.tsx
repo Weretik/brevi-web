@@ -14,7 +14,14 @@ const none = {
   embroidery: false,
   createEmbroidery: false,
   deleteNotes: false,
-  addTasks: false,
+  taskActions: {
+    viewerUserId: null,
+    canSee: false,
+    canAdd: false,
+    canGive: false,
+    canManage: false,
+    canComplete: false,
+  },
   createProductionOrders: false,
   editReceivables: false,
 };

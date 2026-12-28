@@ -16,6 +16,7 @@ const card: TaskSummary = {
   dueAt: '2030-01-01T10:00:00Z',
   assignee: { userId: 5, name: 'Олена' },
   customerName: null,
+  leadCompany: null,
   stepsTotal: 0,
   stepsDone: 0,
   completedAt: null,
@@ -52,6 +53,10 @@ vi.mock('@admin/tasks/data-access', () => ({
   useEditTaskMutation: idle,
   useMarkTaskStepMutation: idle,
   useDeleteTaskMutation: idle,
+}));
+
+vi.mock('@admin/leads/data-access', () => ({
+  useListLeadsQuery: () => ({ data: undefined }),
 }));
 
 vi.mock('@admin/counterparties/data-access', () => ({

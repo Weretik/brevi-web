@@ -10,22 +10,22 @@ import type { OwnTaskFormValues, TaskDetail } from '@admin/tasks/model';
 const list = [{ type: 'ManagerTaskList' as const, id: 'LIST' }];
 
 interface OwnTaskIntent {
-  readonly customerPublicId: string;
+  readonly customerPublicId: string | null;
   readonly values: OwnTaskFormValues;
 }
 
 /**
- * «Додати завдання» and «Редагувати» an own task from a client card (правка 19.12 п.54), through
- * «Мій день»: the task is the signed-in person's own, about this client. Both refresh the lists and
+ * «Додати завдання» and «Редагувати» an own task from a client or lead card (правка 19.12
+ * п.54, правка 74), through «Мій день»: the task is the signed-in person's own, about this client or lead. Both refresh the lists and
  * «Мій день».
  */
 export const ownTasksApi = tasksBaseApi.injectEndpoints({
   endpoints: (build) => ({
-    createOwnTask: build.mutation<TaskDetail, OwnTaskIntent>({
-      queryFn: ({ customerPublicId, values }, { signal }) =>
+    createOwnTask: build.mutation<TaskDetail, OwnTaskIntent & { readonly leadId: number | null }>({
+      queryFn: ({ customerPublicId, leadId, values }, { signal }) =>
         apiCall(
           apiClient.POST('/api/crm/my-day/tasks', {
-            body: toCreateOwnTaskBody(values, customerPublicId),
+            body: toCreateOwnTaskBody(values, customerPublicId, leadId),
             signal,
           }),
           mapTaskDetail,

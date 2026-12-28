@@ -23,6 +23,7 @@ function detail(title: string): TaskDetail {
     dueAt: '2026-12-20T08:00:00Z',
     assignee: person,
     customerName: 'ТОВ «Агро»',
+    leadCompany: null,
     stepsTotal: 0,
     stepsDone: 0,
     completedAt: null,

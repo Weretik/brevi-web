@@ -64,7 +64,7 @@ export function CustomerTabContent({ tab, customer, access, from, to }: Props) {
         <CustomerTasks
           customerPublicId={id}
           customerName={name}
-          canAdd={access.addTasks}
+          access={access.taskActions}
           from={from}
           to={to}
         />

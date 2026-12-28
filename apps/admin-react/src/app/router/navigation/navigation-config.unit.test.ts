@@ -52,8 +52,8 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([7, 7, 3, 4, 6, 3, 11, 2, 11]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(54);
+    expect(groups.map((group) => group.items.length)).toEqual([8, 7, 3, 4, 6, 3, 11, 2, 11]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(55);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
@@ -196,7 +196,7 @@ describe('legacy Admin navigation', () => {
   });
 
   it('shows «Мій день» and «Ліди» to Manager and Admin and «Статистика лідів» to Admin by default', () => {
-    const paths = new Set(['/crm/my-day', '/crm/leads', '/admin/leads']);
+    const paths = new Set(['/crm/my-day', '/crm/tasks', '/crm/leads', '/admin/leads']);
     const item = (roles: string[], group: string, id: string) =>
       createNavigation(paths, as(...roles))
         .find((x) => x.id === group)
@@ -210,8 +210,12 @@ describe('legacy Admin navigation', () => {
       createNavigation(paths, as('Manager'))
         .find((x) => x.id === 'service-manager')
         ?.items.map((x) => x.id)
-        .slice(0, 2),
-    ).toEqual(['my-day', 'leads']);
+        .slice(0, 3),
+    ).toEqual(['my-day', 'tasks', 'leads']);
+    expect(item(['Manager'], 'service-manager', 'tasks')).toMatchObject({
+      label: 'Завдання',
+      to: '/crm/tasks',
+    });
     expect(item(['Admin'], 'administration', 'lead-stats')?.to).toBe('/admin/leads');
     expect(item(['Manager'], 'administration', 'lead-stats')).toBeUndefined();
     expect(item(['Accountant'], 'service-manager', 'leads')).toBeUndefined();
