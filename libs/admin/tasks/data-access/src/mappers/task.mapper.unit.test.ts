@@ -48,12 +48,15 @@ describe('task mappers', () => {
       dueTime: '12:00',
       isUrgent: true,
       customer: { publicId: '6f9619ff-8b86-d011-b42d-00cf4fc964ff', name: 'Пузата хата' },
+      lead: null,
       steps: [{ key: 'a', text: ' Крок ', isDone: false }],
     });
     expect(body).toMatchObject({
       title: 'КП для кухні',
       description: null,
       customerPublicId: '6f9619ff-8b86-d011-b42d-00cf4fc964ff',
+      leadId: null,
+      clearLead: true,
       steps: [{ text: 'Крок', isDone: false }],
     });
     expect(body.dueAt).toBe(new Date(2026, 10, 5, 12, 0).toISOString());
