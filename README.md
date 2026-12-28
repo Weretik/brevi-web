@@ -2,17 +2,23 @@
 
 Front ends for **Brevi**, a Ukrainian workwear manufacturer:
 
-- **Admin panel** for staff (`apps/admin-react`). Pricing, commercial offers, CRM, production, warehouse, purchasing, accounting, website content and access rights, all in one place. It replaced a set of Google Sheets.
+- **Admin panel** for staff (`apps/admin-react`). Pricing, commercial offers, CRM, production, warehouse, purchasing, accounting, website content and access rights. It replaced a set of Google Sheets.
 - **Public website** (`apps/site`). A fast, SEO-first catalogue site in two languages that replaces the old OpenCart site. It has a product catalogue with prices and a request form, with no cart or online payment by design.
 
 The backend and the API are in [BreviERP](https://github.com/Weretik/BreviERP).
 
-> Status: in production and in active development.
+> Status: works every day and is actively growing.
 
 **Results for the business:** a commercial offer, invoice or workshop order takes **5–10 minutes instead of 4 hours**, managers freed up **30+ hours a week**, and orders grew by **about 20%** with the same team of 2 managers.
 
 - About 10 commercial offers a day, which turn into 10–15 orders a week
 - New catalog, not yet on the main domain: Google PageSpeed 100 desktop, 98 mobile (old site: 81 desktop, 83 mobile)
+
+**How the system works.** It works every day and is actively growing.
+
+- Admin follows the path: lead → commercial offer as PDF → deal → workshop order (9 stages, ready-by date) → shipment with a Nova Poshta waybill
+- 6 roles, each with its own start screen and only its own pages; 4 people use it every day
+- Catalogue: 366 products; models come in several fabrics, each with its own price
 
 | Commercial offer editor                                             | Fabric shortages: what to order                                  |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
