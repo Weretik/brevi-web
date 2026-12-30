@@ -5,6 +5,7 @@ export { LeadOwnerSelect } from './components/card/lead-owner-select';
 export { LeadContactList } from './components/card/lead-contact-list';
 export { LeadInfo } from './components/card/lead-info';
 export { LeadCallHistory } from './components/card/lead-call-history';
+export { LeadClientMatchList } from './components/card/lead-client-match-list';
 export { MyDayBlock } from './components/my-day/my-day-block';
 export { MyDayLeadRow } from './components/my-day/my-day-lead-row';
 export { MyDayTaskRow } from './components/my-day/my-day-task-row';

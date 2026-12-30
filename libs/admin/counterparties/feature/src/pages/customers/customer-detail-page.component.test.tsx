@@ -29,7 +29,7 @@ const fixture = vi.hoisted(() => ({
     canMerge: false,
     createdAt: '2021-05-06T08:30:00Z',
     contacts: [],
-    externalIdentities: [],
+    externalIdentities: [{ source: 'brevi', type: 'lead', externalId: '9009' }],
   },
   stale: false,
   revise: vi.fn(),
@@ -145,6 +145,23 @@ vi.mock('@admin/quotes/data-access', () => ({
     };
   },
 }));
+vi.mock('@admin/leads/data-access', () => ({
+  useGetCustomerLeadsQuery: () => ({
+    currentData: [
+      {
+        id: 9,
+        company: 'Synthetic лід',
+        source: 'Manual',
+        owner: null,
+        convertedAt: '2026-12-30T10:00:00Z',
+        convertedBy: { userId: 5, name: 'Оля' },
+        note: null,
+        calls: [],
+      },
+    ],
+    isError: false,
+  }),
+}));
 vi.mock('@admin/deals/data-access', () => ({
   useGetDealsQuery: () => ({
     data: { items: [], total: 3, totals: [{ currency: 'UAH', count: 3, amount: 12000 }] },
@@ -248,6 +265,7 @@ const all: CustomerCardAccess = {
   deals: true,
   calls: true,
   correspondence: true,
+  leads: true,
   shipments: true,
   editCard: true,
   deleteNotes: true,
@@ -274,6 +292,7 @@ const noRights: CustomerCardAccess = {
   deals: false,
   calls: false,
   correspondence: false,
+  leads: false,
   shipments: false,
   editCard: false,
   deleteNotes: false,
@@ -331,6 +350,18 @@ describe('client card (CARD-001)', () => {
     ).toHaveTextContent('3');
     expect(screen.getByText('Фартухи для кухні')).toBeInTheDocument();
     expect(screen.queryByText('До списку клієнтів')).not.toBeInTheDocument();
+  });
+
+  it('shows the lead the client came from to those who see «Ліди» (LEAD-003)', () => {
+    openCard();
+    expect(screen.getByRole('link', { name: 'Synthetic лід' })).toHaveAttribute(
+      'href',
+      '/crm/leads?lead=9',
+    );
+    expect(screen.queryByText('9009')).not.toBeInTheDocument();
+    cleanup();
+    openCard({ ...all, leads: false });
+    expect(screen.queryByText('Історія ліда')).not.toBeInTheDocument();
   });
 
   it('applies one period to every tab and keeps it in the address', () => {

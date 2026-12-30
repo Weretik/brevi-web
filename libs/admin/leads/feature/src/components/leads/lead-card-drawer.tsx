@@ -4,6 +4,8 @@ import { ReferenceEditorDrawer } from '@admin/references/ui';
 import { Alert, Box, CircularProgress, Divider, Stack } from '@mui/material';
 
 import { LeadCardCall } from './lead-card-call';
+import { ConvertLeadDrawer } from '../conversion/convert-lead-drawer';
+import { LeadCardClient } from '../conversion/lead-card-client';
 
 import type { LeadCard } from '../../hooks/leads/use-lead-card';
 import type { LeadOwner } from '../../hooks/leads/use-lead-owner';
@@ -21,9 +23,14 @@ interface Props {
   onClose: () => void;
 }
 
-/** The lead card (`?lead=<id>`): who and how to call, what to say, the call form, its tasks, the sheet row and the history. */
+/**
+ * The lead card (`?lead=<id>`): who and how to call, what to say, the call form, its tasks, the sheet row and the history.
+ * «Перетворити на клієнта» (LEAD-003) opens in the same panel and leads back to the card.
+ */
 export function LeadCardDrawer({ card, owner, viewer, renderTasks, onClose }: Props) {
   const lead = card.lead;
+  if (lead && card.conversion.isOpen)
+    return <ConvertLeadDrawer lead={lead} conversion={card.conversion} managers={owner.managers} />;
   return (
     <ReferenceEditorDrawer
       titleId="lead-card-title"
@@ -57,11 +64,16 @@ export function LeadCardDrawer({ card, owner, viewer, renderTasks, onClose }: Pr
             owner={
               <LeadOwnerSelect
                 owner={lead.owner}
-                choices={leadOwnerChoices(lead.owner, owner.managers, viewer)}
+                choices={leadOwnerChoices(lead.owner, owner.managers, viewer, lead.isConverted)}
                 busy={owner.busyId === lead.id}
                 onChange={(userId) => owner.change(lead, userId)}
               />
             }
+          />
+          <LeadCardClient
+            lead={lead}
+            canConvert={viewer.canEdit}
+            onConvert={card.conversion.open}
           />
           <LeadCardCall lead={lead} results={card.results} call={card.call} viewer={viewer} />
           {renderTasks?.(lead)}

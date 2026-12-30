@@ -1,3 +1,4 @@
+import { customerCardHref } from '@admin/leads/model';
 import { MyDayBlock, MyDayLeadRow, MyDayOwnTaskForm, MyDayTaskRow } from '@admin/leads/ui';
 import { Box } from '@mui/material';
 
@@ -17,9 +18,6 @@ interface Props {
   canAdd: boolean;
   onOpenLead: (id: number) => void;
 }
-
-const clientHref = (publicId: string) =>
-  `/crm/counterparties/clients/${encodeURIComponent(publicId)}`;
 
 const openCount = (list: readonly MyDayTask[]) => list.filter((x) => x.status !== 'Done').length;
 
@@ -44,7 +42,7 @@ export function MyDayBlocks({
         busy={!canDone || state.doneId !== null}
         onDone={state.done}
         onOpenLead={onOpenLead}
-        clientHref={clientHref}
+        clientHref={customerCardHref}
       />
     ));
   return (

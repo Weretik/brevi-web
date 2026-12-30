@@ -18,6 +18,7 @@ const actions: Readonly<Record<CustomerChangeAction, string>> = {
   AliasAdded: 'Додано назву',
   AliasChanged: 'Змінено назву',
   AliasRemoved: 'Видалено назву',
+  LeadAccepted: 'Прийнято ліда',
 };
 
 /** The title of a history line: «Змінено контакт «Олена»». */

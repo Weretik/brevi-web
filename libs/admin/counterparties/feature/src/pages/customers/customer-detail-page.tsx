@@ -41,6 +41,7 @@ const noAccess: CustomerCardAccess = {
   deals: false,
   calls: false,
   correspondence: false,
+  leads: false,
   shipments: false,
   editCard: false,
   deleteNotes: false,

@@ -1,3 +1,5 @@
+import type { LeadClient } from './lead-client';
+
 export type LeadStage = 'New' | 'InWork' | 'Talking' | 'Offer' | 'Client' | 'Closed';
 export type LeadOutcome = 'Retry' | 'Callback' | 'Talking' | 'Offer' | 'Client' | 'Closed';
 export type LeadScope = 'All' | 'Mine' | 'Free';
@@ -34,6 +36,8 @@ export interface LeadSummary {
   readonly contacts: string | null;
   readonly email: string | null;
   readonly whomToCall: string | null;
+  /** Turned into a client card (LEAD-003); the stage `Client` without it is only an old call result. */
+  readonly isConverted: boolean;
   readonly version: number;
 }
 
@@ -72,6 +76,8 @@ export interface LeadDetail extends LeadSummary {
   readonly note: string | null;
   readonly takenAt: string | null;
   readonly openTaskId: number | null;
+  /** The client card this lead became. */
+  readonly client: LeadClient | null;
   readonly calls: readonly LeadCall[];
 }
 

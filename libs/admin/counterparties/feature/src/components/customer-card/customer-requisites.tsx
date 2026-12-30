@@ -8,7 +8,7 @@ const mono = { fontFamily: 'var(--admin-font-mono)', fontVariantNumeric: 'tabula
 
 /**
  * «Реквізити» of a client card: responsible manager (п.29), activity and employees (таблиця п.61, 62), KeepinCRM link,
- * creation and the last change.
+ * creation and the last change. The leads the card took (type `lead`) are shown in «Історія ліда», not by number.
  */
 export function CustomerRequisites({ customer }: { customer: CustomerDetail }) {
   const rows: [string, string | null, boolean?][] = [
@@ -17,7 +17,9 @@ export function CustomerRequisites({ customer }: { customer: CustomerDetail }) {
     ['Кількість працівників', customer.employeeCount, true],
     ['KeepinCRM', customer.keepinCrmId, true],
     ...customer.externalIdentities
-      .filter((identity) => identity.externalId !== customer.keepinCrmId)
+      .filter(
+        (identity) => identity.type !== 'lead' && identity.externalId !== customer.keepinCrmId,
+      )
       .map((identity): [string, string, boolean] => [identity.source, identity.externalId, true]),
     ['Створено', formatCardMoment(customer.createdAt), true],
     ['Змінено', formatCardMoment(customer.updatedAt), true],

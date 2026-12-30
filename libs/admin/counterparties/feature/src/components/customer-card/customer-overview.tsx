@@ -1,4 +1,5 @@
 import { CustomerContacts } from '@admin/counterparties/ui';
+import { CustomerLeads } from '@admin/leads/feature';
 import { CardMetricStrip, CardSection } from '@admin/shared/ui';
 import { Box, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -26,7 +27,7 @@ interface Props {
 
 /**
  * «Огляд» of a client card (CARD-001): counts of the period, «Контакти» in the left column, «Взаєморозрахунки»
- * (правка 19.12 п.22), the latest КП, «Юридичні особи та назви» (CP-004) and requisites.
+ * (правка 19.12 п.22), the latest КП, «Історія ліда» of a client that came from a lead (LEAD-003), «Юридичні особи та назви» (CP-004) and requisites.
  */
 export function CustomerOverview(props: Props) {
   const { customer, access, from, to, canEditContacts, onEditContact, onTab } = props;
@@ -94,6 +95,7 @@ export function CustomerOverview(props: Props) {
               onOpenAll={() => onTab('quotes')}
             />
           )}
+          {access.leads && <CustomerLeads customerPublicId={customer.publicId} />}
           <CustomerNames customer={customer} canEdit={canEditContacts} />
           <CustomerRequisites customer={customer} />
         </Stack>

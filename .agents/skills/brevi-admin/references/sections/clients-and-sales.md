@@ -77,6 +77,10 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
   lead (`assignCrmLeadOwner`).
 - A recorded call (`recordCrmLeadCall`) keeps the result, outcome and comment; a next contact creates a «Подзвонити»
   task and closes the previous one.
+- A lead becomes a client once (`convertCrmLead`, `requestId` and the lead `version`): first read
+  `getCrmLeadClientMatches` (`taxCode` optional) and let the person choose a card (`customerPublicId`) or a new one;
+  `confirmNew` only when they say it is another company, `responsibleUserId` when `needsResponsible`. Leads of a
+  client: `getCrmLeadsByCustomer`.
 - «Мій день» (`getCrmMyDay`): the signed-in user's leads to call today and today's tasks; with `date` (`yyyy-mm-dd`,
   Kyiv) all own tasks due that day, done ones too, and `overdueTasks` apart. `createCrmMyDayTask` adds an own task,
   optionally for a client (`customerPublicId`) or a lead (`leadId`); `editCrmMyDayTask` changes title,

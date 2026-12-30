@@ -32,6 +32,7 @@ const lead: Schemas['LeadSummaryResponse'] = {
   contacts: '+380 67 000 00 00',
   email: null,
   whomToCall: 'Бухгалтер',
+  isConverted: false,
 };
 
 describe('my day mappers', () => {

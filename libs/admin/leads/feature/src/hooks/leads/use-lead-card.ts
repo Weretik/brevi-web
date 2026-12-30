@@ -2,14 +2,16 @@ import { useGetLeadCallResultsQuery, useGetLeadQuery } from '@admin/leads/data-a
 import { adminApiErrorMessage } from '@admin/shared/api-client';
 
 import { useLeadCall } from './use-lead-call';
+import { useLeadConversion } from '../conversion/use-lead-conversion';
 
-/** The lead card: the lead, the call results of «Довідники» and the call form. */
+/** The lead card: the lead, the call results of «Довідники» , the call form and the conversion to a client. */
 export function useLeadCard(leadId: number | null, notify: (message: string) => void) {
   const lead = useGetLeadQuery(leadId ?? 0, { skip: leadId === null });
   const results = useGetLeadCallResultsQuery(undefined, { skip: leadId === null });
   const detail = lead.data && lead.data.id === leadId ? lead.data : undefined;
   const active = (results.data ?? []).filter((x) => x.isActive);
   const call = useLeadCall(detail, active, notify);
+  const conversion = useLeadConversion(detail, notify);
 
   return {
     leadId,
@@ -22,6 +24,7 @@ export function useLeadCard(leadId: number | null, notify: (message: string) => 
         : null,
     results: active,
     call,
+    conversion,
   };
 }
 

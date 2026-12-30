@@ -29,6 +29,7 @@ const summary: LeadSummary = {
   contacts: '+380 93 405 94 66',
   email: null,
   whomToCall: null,
+  isConverted: false,
   version: 3,
 };
 
@@ -49,6 +50,7 @@ const detail: LeadDetail = {
   note: null,
   takenAt: null,
   openTaskId: null,
+  client: null,
   calls: [],
 };
 
@@ -79,6 +81,8 @@ vi.mock('@admin/leads/data-access', () => ({
     ],
   }),
   useListLeadsQuery: listQuery,
+  useConvertLeadMutation: () => [vi.fn(), { isLoading: false }],
+  useGetLeadClientMatchesQuery: () => ({ isFetching: false, isError: false }),
 }));
 
 afterEach(() => {

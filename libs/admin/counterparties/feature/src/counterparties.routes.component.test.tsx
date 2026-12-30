@@ -32,6 +32,7 @@ const options = {
     deals: false,
     calls: false,
     correspondence: false,
+    leads: false,
     shipments: false,
     editCard: false,
   }),

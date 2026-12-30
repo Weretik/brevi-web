@@ -1,8 +1,8 @@
 import { apiCall, apiClient } from '@admin/shared/api-client';
 
-import { leadsBaseApi } from './leads-base-api';
-import { toSiteRequestApiError } from '../errors/site-request-api-error';
-import { mapSiteRequest, mapSiteRequestPage } from '../mappers/site-request.mapper';
+import { toSiteRequestApiError } from '../../errors/site-request-api-error';
+import { mapSiteRequest, mapSiteRequestPage } from '../../mappers/site-request.mapper';
+import { leadsBaseApi } from '../leads/leads-base-api';
 
 import type {
   SiteRequest,
