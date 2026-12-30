@@ -13,7 +13,7 @@ export function LeadTasksSlot({ lead }: { lead: LeadDetail }) {
       key={lead.id}
       leadId={lead.id}
       company={lead.company}
-      ownerUserId={lead.owner?.userId ?? null}
+      owner={lead.owner}
       access={access}
     />
   );

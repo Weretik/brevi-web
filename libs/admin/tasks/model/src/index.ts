@@ -19,6 +19,7 @@ export type {
   TaskViewer,
 } from './entities/manager-task';
 export type { CardTaskAccess, CardTaskSubject } from './entities/card-tasks';
+export { assigneeOptions } from './forms/assignee-options';
 export { cardTaskEdit, givenTaskForm, managedTaskForm } from './forms/card-task-form';
 export type { CardTaskEdit } from './forms/card-task-form';
 export type { TasksImportResult } from './entities/tasks-import';
