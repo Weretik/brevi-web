@@ -10,6 +10,9 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
+      "@admin/correspondence/model": ["libs/admin/correspondence/model/src/index.ts"],
+      "@admin/correspondence/data-access": ["libs/admin/correspondence/data-access/src/index.ts"],
+      "@admin/correspondence/feature": ["libs/admin/correspondence/feature/src/index.ts"],
       "@admin/counterparties/model": ["libs/admin/counterparties/model/src/index.ts"],
       "@admin/counterparties/data-access": ["libs/admin/counterparties/data-access/src/index.ts"],
       "@admin/counterparties/ui": ["libs/admin/counterparties/ui/src/index.ts"],

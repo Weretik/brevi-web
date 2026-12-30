@@ -29,7 +29,7 @@ const fixture = vi.hoisted(() => ({
     canMerge: false,
     createdAt: '2021-05-06T08:30:00Z',
     contacts: [],
-    externalIdentities: [],
+    externalIdentities: [{ source: 'brevi', type: 'lead', externalId: '9009' }],
   },
   stale: false,
   revise: vi.fn(),
@@ -145,6 +145,23 @@ vi.mock('@admin/quotes/data-access', () => ({
     };
   },
 }));
+vi.mock('@admin/leads/data-access', () => ({
+  useGetCustomerLeadsQuery: () => ({
+    currentData: [
+      {
+        id: 9,
+        company: 'Synthetic лід',
+        source: 'Manual',
+        owner: null,
+        convertedAt: '2026-12-30T10:00:00Z',
+        convertedBy: { userId: 5, name: 'Оля' },
+        note: null,
+        calls: [],
+      },
+    ],
+    isError: false,
+  }),
+}));
 vi.mock('@admin/deals/data-access', () => ({
   useGetDealsQuery: () => ({
     data: { items: [], total: 3, totals: [{ currency: 'UAH', count: 3, amount: 12000 }] },
@@ -213,6 +230,11 @@ vi.mock('@admin/telephony/feature', () => ({
     <p>Дзвінки клієнта {customerPublicId}</p>
   ),
 }));
+vi.mock('@admin/correspondence/feature', () => ({
+  CardLetters: ({ card }: { card: { customerId: string } }) => (
+    <p>Листи клієнта {card.customerId}</p>
+  ),
+}));
 vi.mock('@admin/shipping/feature', () => ({
   CustomerShipments: ({ customerPublicId }: { customerPublicId: string }) => (
     <p>Відправки клієнта {customerPublicId}</p>
@@ -242,6 +264,8 @@ const all: CustomerCardAccess = {
   finance: true,
   deals: true,
   calls: true,
+  correspondence: true,
+  leads: true,
   shipments: true,
   editCard: true,
   deleteNotes: true,
@@ -267,6 +291,8 @@ const noRights: CustomerCardAccess = {
   finance: false,
   deals: false,
   calls: false,
+  correspondence: false,
+  leads: false,
   shipments: false,
   editCard: false,
   deleteNotes: false,
@@ -326,6 +352,18 @@ describe('client card (CARD-001)', () => {
     expect(screen.queryByText('До списку клієнтів')).not.toBeInTheDocument();
   });
 
+  it('shows the lead the client came from to those who see «Ліди» (LEAD-003)', () => {
+    openCard();
+    expect(screen.getByRole('link', { name: 'Synthetic лід' })).toHaveAttribute(
+      'href',
+      '/crm/leads?lead=9',
+    );
+    expect(screen.queryByText('9009')).not.toBeInTheDocument();
+    cleanup();
+    openCard({ ...all, leads: false });
+    expect(screen.queryByText('Історія ліда')).not.toBeInTheDocument();
+  });
+
   it('applies one period to every tab and keeps it in the address', () => {
     openCard(all, '?period=custom&from=2026-11-01&to=2026-11-27');
     expect(fixture.quoteQueries[0]).toEqual(
@@ -359,6 +397,15 @@ describe('client card (CARD-001)', () => {
     expect(screen.getByRole('tab', { name: 'Дзвінки' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(`Дзвінки клієнта ${fixture.customer.publicId}`)).toBeInTheDocument();
     expect(screen.getByText('«Дзвінки» показано за весь час.')).toBeInTheDocument();
+  });
+
+  it('opens «Листування» of this client for all time and hides it without the right', () => {
+    openCard(all, '?tab=letters');
+    expect(screen.getByText(`Листи клієнта ${fixture.customer.publicId}`)).toBeInTheDocument();
+    expect(screen.getByText('«Листування» показано за весь час.')).toBeInTheDocument();
+    cleanup();
+    openCard({ ...all, correspondence: false }, '?tab=letters');
+    expect(screen.queryByRole('tab', { name: 'Листування' })).not.toBeInTheDocument();
   });
 
   it('opens «Відправки» of this client for all time', () => {

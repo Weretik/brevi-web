@@ -10,7 +10,8 @@ Source: BreviERP feature cards `identity/*`, `activity-log/*`, `scheduling/*`, `
   delete). Every work page's API checks them. The Director always has everything. `getAccessRights`,
   `saveRoleAccess` (versioned). What the signed-in token may do: `getSessionAccess`; who is signed in: `getCurrentSession` (`AuthSession`).
   Pages added in December: `shipments` («Відправки», Admin + Manager), `nova-poshta-settings` (Admin), `calls`
-  (Admin + Manager), `telephony-settings` (Admin).
+  (Admin + Manager), `telephony-settings` (Admin), `correspondence` («Листування») and
+  `unsorted-letters` («Нерозібрані листи»), both Admin + Manager.
 - **Users** («Користувачі», `AdminUsers`): list, create, change name / email / phone, role, block, password, delete.
   At most one director; only the director changes the director account. `getStaffAccounts`.
 - **CLI access and tokens** are managed only in the browser; a token gets 401 there by design.
@@ -21,7 +22,7 @@ Source: BreviERP feature cards `identity/*`, `activity-log/*`, `scheduling/*`, `
   one year. Read-only.
 - **«Фонові задачі»** (`ScheduledTasks`): periodic tasks with schedule, last success / failure and history;
   `getScheduledTasks`, `getScheduledTaskRuns`, `runScheduledTaskNow` (starts a real job: confirm). Among them
-  «Дзвінки Binotel» (`binotel-calls`, hourly, on by default) and «Статуси Нової пошти» (`nova-poshta-tracking`,
+  «Дзвінки Binotel» (`binotel-calls`, hourly, on by default), «Листування Gmail» (`gmail-letters`, every 15 minutes, on by default) and «Статуси Нової пошти» (`nova-poshta-tracking`,
   hourly, off until switched on and the Nova Poshta key is set).
 - **Integrations** (Admin): «Телефонія Binotel» (`getTelephonyStatus`, internal numbers, see
   [clients-and-sales](clients-and-sales.md)) and «Нова пошта» (`getShippingStatus`: key set or not, never the key;

@@ -1,3 +1,4 @@
+import { CardLetters } from '@admin/correspondence/feature';
 import { CustomerDeals } from '@admin/deals/feature';
 import { CustomerEmbroidery } from '@admin/embroidery/feature';
 import { embroideryCardState } from '@admin/embroidery/model';
@@ -29,7 +30,7 @@ interface Props {
 /**
  * The list tabs of a client card; «Огляд» is rendered by the page itself. Each tab with records the
  * person may add has its «Додати» (правка 19.12 п.55), bound to this client; a row opens the record's
- * own form. Calls and history stay read-only.
+ * own form. Calls, letters and history stay read-only.
  */
 export function CustomerTabContent({ tab, customer, access, from, to }: Props) {
   const navigate = useNavigate();
@@ -89,6 +90,8 @@ export function CustomerTabContent({ tab, customer, access, from, to }: Props) {
       return <CustomerDeals customerPublicId={id} customerName={name} />;
     case 'calls':
       return <CustomerCalls customerPublicId={id} />;
+    case 'letters':
+      return <CardLetters key={id} card={{ customerId: id }} />;
     case 'shipments':
       return <CustomerShipments customerPublicId={id} />;
     case 'finance':

@@ -2,8 +2,8 @@ import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { leadsBaseApi } from './leads-base-api';
 import { leadChanged } from './leads.api';
-import { toLeadApiError } from '../errors/lead-api-error';
-import { mapLeadDetail, mapLeadManagers } from '../mappers/lead.mapper';
+import { toLeadApiError } from '../../errors/lead-api-error';
+import { mapLeadDetail, mapLeadManagers } from '../../mappers/lead.mapper';
 
 import type { LeadDetail, LeadPerson } from '@admin/leads/model';
 

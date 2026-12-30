@@ -38,6 +38,11 @@ describe('leadOwnerChoices', () => {
     expect(enabled(leadOwnerChoices(null, managers, viewer))).toEqual([]);
   });
 
+  it('locks a lead that became a client, even for Admin', () => {
+    const admin = { userId: 1, isAdmin: true, canEdit: true };
+    expect(enabled(leadOwnerChoices(managers[0], managers, admin, true))).toEqual([]);
+  });
+
   it('keeps an owner who is no longer a manager in the list', () => {
     const gone = { userId: 9, name: 'Звільнений' };
     const choices = leadOwnerChoices(gone, managers, manager);

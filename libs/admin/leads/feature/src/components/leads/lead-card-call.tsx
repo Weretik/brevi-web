@@ -16,11 +16,13 @@ interface Props {
 export function LeadCardCall({ lead, results, call, viewer }: Props) {
   const reason = !viewer.canEdit
     ? 'Записувати дзвінки може менеджер, якому дано право редагувати «Ліди».'
-    : !isLeadOpen(lead.stage)
-      ? 'Лід закрито: дзвінки більше не записуються.'
-      : !lead.owner
-        ? 'Спершу оберіть менеджера: дзвінки записує той, хто веде лід.'
-        : null;
+    : lead.isConverted
+      ? 'Лід уже став клієнтом: дзвінки в ньому більше не записуються.'
+      : !isLeadOpen(lead.stage)
+        ? 'Лід закрито: дзвінки більше не записуються.'
+        : !lead.owner
+          ? 'Спершу оберіть менеджера: дзвінки записує той, хто веде лід.'
+          : null;
   return (
     <Box component="section" aria-labelledby="lead-card-call" sx={{ display: 'grid', gap: 1.5 }}>
       <Typography id="lead-card-call" variant="subtitle2" component="h3" color="text.secondary">

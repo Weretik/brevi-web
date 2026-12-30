@@ -17,7 +17,10 @@ export const mapLeadPerson = (value: Schemas['LeadPersonResponse']): LeadPerson 
   name: value.name,
 });
 
-export const mapLeadSummary = (value: Schemas['LeadSummaryResponse']): LeadSummary => ({
+/** The card response has the client itself instead of the `isConverted` sign of a row. */
+type SummaryResponse = Omit<Schemas['LeadSummaryResponse'], 'isConverted'>;
+
+const summary = (value: SummaryResponse): Omit<LeadSummary, 'isConverted'> => ({
   id: value.id,
   sourceId: value.sourceId ?? null,
   source: value.source as LeadSource,
@@ -43,6 +46,11 @@ export const mapLeadSummary = (value: Schemas['LeadSummaryResponse']): LeadSumma
   version: value.version,
 });
 
+export const mapLeadSummary = (value: Schemas['LeadSummaryResponse']): LeadSummary => ({
+  ...summary(value),
+  isConverted: value.isConverted,
+});
+
 export const mapLeadPage = (value: Schemas['LeadPageResponse']): LeadPage => ({
   items: value.items.map(mapLeadSummary),
   total: value.total,
@@ -51,7 +59,7 @@ export const mapLeadPage = (value: Schemas['LeadPageResponse']): LeadPage => ({
   all: value.all,
 });
 
-const call = (value: Schemas['LeadCallResponse']): LeadCall => ({
+export const mapLeadCall = (value: Schemas['LeadCallResponse']): LeadCall => ({
   id: value.id,
   by: mapLeadPerson(value.by),
   at: value.at,
@@ -62,7 +70,16 @@ const call = (value: Schemas['LeadCallResponse']): LeadCall => ({
 });
 
 export const mapLeadDetail = (value: Schemas['LeadDetailResponse']): LeadDetail => ({
-  ...mapLeadSummary(value),
+  ...summary(value),
+  isConverted: Boolean(value.client),
+  client: value.client
+    ? {
+        customerId: value.client.customerPublicId,
+        name: value.client.name,
+        at: value.client.at,
+        by: mapLeadPerson(value.client.by),
+      }
+    : null,
   categoryDescription: value.categoryDescription ?? null,
   scale: value.scale ?? null,
   signal: value.signal ?? null,
@@ -78,7 +95,7 @@ export const mapLeadDetail = (value: Schemas['LeadDetailResponse']): LeadDetail 
   note: value.note ?? null,
   takenAt: value.takenAt ?? null,
   openTaskId: value.openTaskId ?? null,
-  calls: value.calls.map(call),
+  calls: value.calls.map(mapLeadCall),
 });
 
 export const mapLeadManagers = (value: Schemas['LeadManagerResponse'][]): readonly LeadPerson[] =>

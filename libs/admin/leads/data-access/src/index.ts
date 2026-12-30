@@ -5,9 +5,15 @@ export {
   useGetLeadQuery,
   useListLeadsQuery,
   useRecordLeadCallMutation,
-} from './api/leads.api';
-export { useAssignLeadOwnerMutation, useGetLeadManagersQuery } from './api/lead-owner.api';
-export { useCreateMyDayTaskMutation, useGetMyDayQuery } from './api/my-day.api';
+} from './api/leads/leads.api';
+export {
+  useConvertLeadMutation,
+  useGetCustomerLeadsQuery,
+  useGetLeadClientMatchesQuery,
+} from './api/leads/lead-client.api';
+export type { ConvertLeadArgs } from './api/leads/lead-client.api';
+export { useAssignLeadOwnerMutation, useGetLeadManagersQuery } from './api/leads/lead-owner.api';
+export { useCreateMyDayTaskMutation, useGetMyDayQuery } from './api/pages/my-day.api';
 export {
   useGetLeadCategoriesQuery,
   useGetLeadStatsCallResultsQuery,
@@ -15,6 +21,9 @@ export {
   useSaveLeadCallResultMutation,
   useSaveLeadCategoryMutation,
   useSyncLeadsMutation,
-} from './api/lead-settings.api';
-export { useChangeSiteRequestMutation, useListSiteRequestsQuery } from './api/site-requests.api';
-export type { ChangeSiteRequestArgs } from './api/site-requests.api';
+} from './api/pages/lead-settings.api';
+export {
+  useChangeSiteRequestMutation,
+  useListSiteRequestsQuery,
+} from './api/pages/site-requests.api';
+export type { ChangeSiteRequestArgs } from './api/pages/site-requests.api';

@@ -38,6 +38,10 @@ export interface CustomerCardAccess {
   readonly deals: boolean;
   /** «Дзвінки»: the tab «Дзвінки» (calls from Binotel). */
   readonly calls: boolean;
+  /** «Листування»: the tab of the same name (letters of the managers' work Gmail). */
+  readonly correspondence: boolean;
+  /** «Ліди»: «Історія ліда» on «Огляд», the leads this client came from (LEAD-003). */
+  readonly leads: boolean;
   /** «Відправки»: the tab «Відправки» (delivery addresses and Nova Poshta waybills). */
   readonly shipments: boolean;
   /**

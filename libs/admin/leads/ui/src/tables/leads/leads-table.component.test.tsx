@@ -28,6 +28,7 @@ const lead = (id: number, extra: Partial<LeadSummary> = {}): LeadSummary => ({
   contacts: '+380 93 405 94 66; info@ls.ua',
   email: null,
   whomToCall: null,
+  isConverted: false,
   version: 1,
   ...extra,
 });

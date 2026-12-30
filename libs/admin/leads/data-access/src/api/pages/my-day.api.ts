@@ -1,9 +1,9 @@
 import { apiCall, apiClient } from '@admin/shared/api-client';
 
-import { leadsBaseApi } from './leads-base-api';
-import { toLeadApiError } from '../errors/lead-api-error';
-import { toCreateOwnTaskInput } from '../mappers/lead-input.mapper';
-import { mapMyDay } from '../mappers/my-day.mapper';
+import { toLeadApiError } from '../../errors/lead-api-error';
+import { toCreateOwnTaskInput } from '../../mappers/lead-input.mapper';
+import { mapMyDay } from '../../mappers/my-day.mapper';
+import { leadsBaseApi } from '../leads/leads-base-api';
 
 import type { MyDay, OwnTaskFormValues } from '@admin/leads/model';
 

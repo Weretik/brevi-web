@@ -39,6 +39,7 @@ section are in [sections/](sections/).
 - **Deals** («Угоди», `Deals`): agreements with client, stage, total, prepayment date and lines.
 - **Managers' salary** («Зарплата менеджерів», `ManagerPayroll`, Director only): percent of prepaid deals and a fixed part.
 - **Calls** (`Telephony`): Binotel calls matched to clients by phone.
+- **Letters** (`Correspondence`): work Gmail letters matched to clients and leads by e-mail.
 
 ## Production («Швейний цех»)
 

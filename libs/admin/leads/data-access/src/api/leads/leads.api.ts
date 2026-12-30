@@ -1,11 +1,11 @@
 import { apiCall, apiClient } from '@admin/shared/api-client';
 
 import { leadsBaseApi } from './leads-base-api';
-import { toLeadApiError } from '../errors/lead-api-error';
-import { toCreateLeadInput, toRecordLeadCallInput } from '../mappers/lead-input.mapper';
-import { mapLeadCallResults } from '../mappers/lead-stats.mapper';
-import { mapLeadDetail, mapLeadPage } from '../mappers/lead.mapper';
-import { mapLeadMyDay } from '../mappers/my-day.mapper';
+import { toLeadApiError } from '../../errors/lead-api-error';
+import { toCreateLeadInput, toRecordLeadCallInput } from '../../mappers/lead-input.mapper';
+import { mapLeadCallResults } from '../../mappers/lead-stats.mapper';
+import { mapLeadDetail, mapLeadPage } from '../../mappers/lead.mapper';
+import { mapLeadMyDay } from '../../mappers/my-day.mapper';
 
 import type {
   LeadCallFormValues,

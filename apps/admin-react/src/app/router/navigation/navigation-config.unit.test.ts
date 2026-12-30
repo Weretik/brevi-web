@@ -52,8 +52,8 @@ describe('legacy Admin navigation', () => {
       'Загальні звіти',
       'Адміністрування',
     ]);
-    expect(groups.map((group) => group.items.length)).toEqual([8, 7, 3, 4, 6, 3, 11, 2, 11]);
-    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(55);
+    expect(groups.map((group) => group.items.length)).toEqual([9, 7, 3, 4, 6, 3, 11, 2, 11]);
+    expect(new Set(groups.flatMap((group) => group.items.map((item) => item.id))).size).toBe(56);
     expect(groups[0].items.map((item) => item.id)).not.toContain('clients');
   });
   it('shows «Налаштування КП» only for the server Admin role', () => {
@@ -219,6 +219,22 @@ describe('legacy Admin navigation', () => {
     expect(item(['Admin'], 'administration', 'lead-stats')?.to).toBe('/admin/leads');
     expect(item(['Manager'], 'administration', 'lead-stats')).toBeUndefined();
     expect(item(['Accountant'], 'service-manager', 'leads')).toBeUndefined();
+  });
+
+  it('shows «Нерозібрані листи» to Manager and Admin and hides it from other roles by default', () => {
+    const paths = new Set(['/crm/unsorted-letters']);
+    const letters = (roles: string[]) =>
+      createNavigation(paths, as(...roles))
+        .find((group) => group.id === 'service-manager')
+        ?.items.find((item) => item.id === 'unsorted-letters');
+
+    expect(letters(['Manager'])).toMatchObject({
+      label: 'Нерозібрані листи',
+      to: '/crm/unsorted-letters',
+    });
+    expect(letters(['Admin'])?.to).toBe('/crm/unsorted-letters');
+    expect(letters(['Accountant'])).toBeUndefined();
+    expect(letters(['WorkshopChief'])).toBeUndefined();
   });
 
   it('shows «Угоди» to Manager and Admin and hides it from other roles by default', () => {

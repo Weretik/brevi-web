@@ -32,6 +32,7 @@ const actions: readonly CustomerChangeAction[] = [
   'AliasAdded',
   'AliasChanged',
   'AliasRemoved',
+  'LeadAccepted',
 ];
 
 function action(value: unknown): CustomerChangeAction {

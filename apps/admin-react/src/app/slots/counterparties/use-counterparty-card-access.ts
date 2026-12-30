@@ -20,6 +20,8 @@ export function useCustomerCardAccess(): CustomerCardAccess {
     finance: can('accounting'),
     deals: can('deals'),
     calls: can('calls'),
+    correspondence: can('correspondence'),
+    leads: can('leads'),
     shipments: can('shipments'),
     editCard: can('counterparties', 'edit'),
     deleteNotes: can('counterparties', 'delete'),
