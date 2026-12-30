@@ -22,6 +22,12 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
         path: '/crm/site-requests',
         access: 'site-requests',
       },
+      {
+        id: 'unsorted-letters',
+        label: 'Нерозібрані листи',
+        path: '/crm/unsorted-letters',
+        access: 'unsorted-letters',
+      },
       { id: 'quotes', label: 'Комерційні пропозиції', path: '/crm/quotes', access: 'quotes' },
       {
         id: 'embroidery-price',

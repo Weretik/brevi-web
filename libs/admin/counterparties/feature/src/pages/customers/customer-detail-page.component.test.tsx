@@ -213,6 +213,11 @@ vi.mock('@admin/telephony/feature', () => ({
     <p>Дзвінки клієнта {customerPublicId}</p>
   ),
 }));
+vi.mock('@admin/correspondence/feature', () => ({
+  CardLetters: ({ card }: { card: { customerId: string } }) => (
+    <p>Листи клієнта {card.customerId}</p>
+  ),
+}));
 vi.mock('@admin/shipping/feature', () => ({
   CustomerShipments: ({ customerPublicId }: { customerPublicId: string }) => (
     <p>Відправки клієнта {customerPublicId}</p>
@@ -242,6 +247,7 @@ const all: CustomerCardAccess = {
   finance: true,
   deals: true,
   calls: true,
+  correspondence: true,
   shipments: true,
   editCard: true,
   deleteNotes: true,
@@ -267,6 +273,7 @@ const noRights: CustomerCardAccess = {
   finance: false,
   deals: false,
   calls: false,
+  correspondence: false,
   shipments: false,
   editCard: false,
   deleteNotes: false,
@@ -359,6 +366,15 @@ describe('client card (CARD-001)', () => {
     expect(screen.getByRole('tab', { name: 'Дзвінки' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(`Дзвінки клієнта ${fixture.customer.publicId}`)).toBeInTheDocument();
     expect(screen.getByText('«Дзвінки» показано за весь час.')).toBeInTheDocument();
+  });
+
+  it('opens «Листування» of this client for all time and hides it without the right', () => {
+    openCard(all, '?tab=letters');
+    expect(screen.getByText(`Листи клієнта ${fixture.customer.publicId}`)).toBeInTheDocument();
+    expect(screen.getByText('«Листування» показано за весь час.')).toBeInTheDocument();
+    cleanup();
+    openCard({ ...all, correspondence: false }, '?tab=letters');
+    expect(screen.queryByRole('tab', { name: 'Листування' })).not.toBeInTheDocument();
   });
 
   it('opens «Відправки» of this client for all time', () => {
