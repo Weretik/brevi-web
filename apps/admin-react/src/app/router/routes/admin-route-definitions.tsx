@@ -1,5 +1,6 @@
 import { activityLogRoutes } from '@admin/activity-log/feature';
 import { createContentRoutes } from '@admin/content/feature';
+import { correspondenceRoutes } from '@admin/correspondence/feature';
 import { createCounterpartiesRoutes } from '@admin/counterparties/feature';
 import { createDashboardRoutes } from '@admin/dashboard/feature';
 import { dealsRoutes } from '@admin/deals/feature';
@@ -40,6 +41,7 @@ import {
 } from '../../slots/counterparties/use-counterparty-card-access';
 import { useDashboardViewer } from '../../slots/dashboard/use-dashboard-viewer';
 import { useEmbroideryViewer } from '../../slots/embroidery/use-embroidery-viewer';
+import { LeadLettersSlot } from '../../slots/leads/lead-letters-slot';
 import {
   useLeadStatsViewer,
   useLeadViewer,
@@ -62,7 +64,13 @@ const leadsRoutes = createLeadsRoutes({
   useLeadViewer,
   useLeadStatsViewer,
   useSiteRequestViewer,
-  renderLeadTasks: (lead) => <LeadTasksSlot lead={lead} />,
+  // What other domains add to a lead card: its tasks and its letters.
+  renderLeadTasks: (lead) => (
+    <>
+      <LeadTasksSlot lead={lead} />
+      <LeadLettersSlot lead={lead} />
+    </>
+  ),
 }).map((route) =>
   route.path === myDayPath
     ? { ...route, element: <MyDayWorkspace tab="today">{route.element}</MyDayWorkspace> }
@@ -105,6 +113,7 @@ export const adminRouteDefinitions = [
   ...backgroundTasksRoutes,
   ...activityLogRoutes,
   ...telephonyRoutes,
+  ...correspondenceRoutes,
   ...shippingRoutes,
 ];
 

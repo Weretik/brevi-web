@@ -1,7 +1,8 @@
 # Clients, suppliers, leads, tasks, deals and calls
 
 Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-tasks.md`, `crm/site-requests.md`,
-`deals/deals.md`, `telephony/binotel-calls.md`, `shipping/shipments.md`.
+`deals/deals.md`, `telephony/binotel-calls.md`, `correspondence/letters.md`,
+`shipping/shipments.md`.
 
 ## Clients («Контрагенти › Клієнти», `Customers`, `CustomerContacts`, `CustomerFiles`)
 
@@ -117,3 +118,14 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
 - Settings page «Телефонія Binotel» (Admin): `getTelephonyStatus` (connected, how far loaded), internal numbers
   `getInternalLines`, `getTelephonyStaff`, `createInternalLine`, `updateInternalLine`, `deleteInternalLine`.
   Tying numbers to managers is optional: without it the manager's name comes from Binotel.
+
+## Letters («Листування» and «Нерозібрані листи», `Correspondence`)
+
+- Letters of the managers' work Gmail with every e-mail of a card: `getCustomerLetters` (`customerId` = the client's
+  public id), `getLeadLetters`; the text of one `getLetter` (pass the same `customerId` or `leadId`). They load by
+  themselves every 15 minutes, two years back.
+- `getUnsortedLetters` (`hidden`, `search`): letters of the signed-in person's own mailbox that no card or several
+  cards fit; nobody else's can be read. `attachLetter` puts one letter into a client or lead card, `hideLetters` and
+  `returnLetters` take lists of ids. Never guess the card: ask the person when several fit.
+- The mailbox is connected only in the browser («Нерозібрані листи» → «Підключити пошту»); `getMyMailbox` tells its
+  state.
