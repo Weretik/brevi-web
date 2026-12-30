@@ -27,6 +27,7 @@ const deal = (stageName: string | null): DealSummary => ({
   result: null,
   openedAt: '2026-12-09T10:00:00Z',
   closedAt: null,
+  prepaidOn: null,
   keepinCrmAgreementId: null,
 });
 

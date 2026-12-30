@@ -8,6 +8,7 @@ export {
   useGetDealOptionsQuery,
   useGetDealQuery,
   useGetDealsQuery,
+  useGetMonthSalesQuery,
   useImportDealsFromKeepinCrmMutation,
   useSaveDealStagesMutation,
 } from './deals-api';

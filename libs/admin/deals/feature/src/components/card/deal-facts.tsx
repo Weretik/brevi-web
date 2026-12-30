@@ -1,4 +1,4 @@
-import { formatDealTime } from '@admin/deals/model';
+import { formatDealDate, formatDealTime } from '@admin/deals/model';
 import { ReferenceDetailsList, ReferenceFormSection } from '@admin/references/ui';
 import { Box, Stack, Typography } from '@mui/material';
 
@@ -31,6 +31,11 @@ export function DealFacts({ deal }: { deal: DealDetail }) {
         <ReferenceDetailsList
           items={[
             { label: 'Створено', value: formatDealTime(deal.openedAt), mono: true },
+            {
+              label: 'Передоплата',
+              value: deal.prepaidOn ? formatDealDate(deal.prepaidOn) : null,
+              mono: true,
+            },
             {
               label: 'Закрито',
               value: deal.closedAt ? formatDealTime(deal.closedAt) : null,

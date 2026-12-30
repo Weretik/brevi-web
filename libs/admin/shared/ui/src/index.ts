@@ -30,3 +30,5 @@ export { SupplierName } from './counterparties/supplier-name';
 export { KeepinCrmImportButton } from './keepin-crm/keepin-crm-import-button';
 export { useKeepinCrmImport } from './keepin-crm/use-keepin-crm-import';
 export type { KeepinCrmImportNotice } from './keepin-crm/use-keepin-crm-import';
+export { monthShort, monthTitle, shiftMonth } from './months/month-names';
+export { MonthStepper } from './months/month-stepper';

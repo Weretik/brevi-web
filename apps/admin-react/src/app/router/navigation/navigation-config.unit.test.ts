@@ -250,6 +250,21 @@ describe('legacy Admin navigation', () => {
     expect(deals(['WorkshopChief'])).toBeUndefined();
   });
 
+  it('shows «Зарплата менеджерів» only to the director by default (MPAY-001)', () => {
+    const paths = new Set(['/crm/manager-payroll']);
+    const payroll = (role: string) =>
+      createNavigation(paths, as(role))
+        .find((group) => group.id === 'service-manager')
+        ?.items.find((item) => item.id === 'manager-payroll');
+
+    expect(payroll('Director')).toMatchObject({
+      label: 'Зарплата менеджерів',
+      to: '/crm/manager-payroll',
+    });
+    for (const role of ['Admin', 'Manager', 'Accountant', 'WorkshopChief'])
+      expect(payroll(role)).toBeUndefined();
+  });
+
   it('shows the «Швейний цех» pages to the head of the workshop and Admin only', () => {
     const paths = new Set([
       '/production/orders',

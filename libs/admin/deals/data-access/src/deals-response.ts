@@ -29,6 +29,7 @@ export const mapDealSummary = (value: Schemas['DealSummaryDto']): DealSummary =>
   result: value.result ?? null,
   openedAt: value.openedAt,
   closedAt: value.closedAt ?? null,
+  prepaidOn: value.prepaidOn ?? null,
   keepinCrmAgreementId: value.keepinCrmAgreementId ?? null,
 });
 

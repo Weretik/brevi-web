@@ -144,6 +144,7 @@ const paid: DealSummary = {
   result: null,
   openedAt: '2026-12-01T10:00:00Z',
   closedAt: null,
+  prepaidOn: null,
   keepinCrmAgreementId: 1042,
 };
 
@@ -499,6 +500,28 @@ describe('DealsPage', () => {
         total: 12500,
         openedAt: paid.openedAt,
       },
+    });
+  });
+
+  it('makes the first prepayment date the opening date and saves both (DEAL-004 SC-01)', async () => {
+    fixture.items = [paid];
+    fixture.detail = { ...detailOf(paid), version: 5 };
+    fixture.editDeal.mockReturnValue({ unwrap: () => Promise.resolve(fixture.detail) });
+    renderPage(['view', 'edit'], '/crm/deals?deal=d1');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Редагувати' }));
+    fireEvent.change(screen.getByLabelText('Дата передоплати'), {
+      target: { value: '2026-12-03' },
+    });
+    expect(screen.getByLabelText('Відкрита')).toHaveValue('2026-12-03');
+    fireEvent.change(screen.getByLabelText('Відкрита'), { target: { value: '2026-11-30' } });
+    expect(screen.getByText(/Продаж рахується за датою «Відкрита»: листопад/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
+
+    await waitFor(() => expect(fixture.editDeal).toHaveBeenCalledTimes(1));
+    expect(fixture.editDeal.mock.calls[0][0].input).toMatchObject({
+      prepaidOn: '2026-12-03',
+      openedAt: '2026-11-29T22:00:00.000Z',
     });
   });
 

@@ -8,6 +8,7 @@ import { callQueue } from '../../model/desk-views/sales-view';
 import { DeskGrid } from '../desk-grid/desk-grid';
 import { DeskListCard } from '../desk-list/desk-list-card';
 import { MetricStrip } from '../metrics/metric-strip';
+import { MonthSalesCard } from '../month-sales/month-sales-card';
 import { RecentQuotesCard } from '../quotes/recent-quotes-card';
 
 import type { DashboardViewer } from '../../model/desk-views/dashboard-view';
@@ -20,7 +21,7 @@ interface SalesDeskProps {
 
 /**
  * «Робочий стіл менеджера» (DESK-001 stage 2): «Мій день» of leads, the tasks that burn, own КП and own orders in the
- * workshop, with the quick actions. Each block needs its own page of «Права доступу».
+ * workshop, «Продажі за місяць» of every manager, with the quick actions. Each block needs its own page of «Права доступу».
  */
 export function SalesDesk({ viewer, today }: SalesDeskProps) {
   const desk = useSalesDesk(viewer, today);
@@ -29,7 +30,8 @@ export function SalesDesk({ viewer, today }: SalesDeskProps) {
   if (desk.blocked) {
     return (
       <Typography color="text.secondary">
-        Для цього столу потрібні права на «Ліди», «Мої завдання», КП або «Виробничі завдання».
+        Для цього столу потрібні права на «Ліди», «Мої завдання», КП, «Угоди» або «Виробничі
+        завдання».
       </Typography>
     );
   }
@@ -64,6 +66,7 @@ export function SalesDesk({ viewer, today }: SalesDeskProps) {
         </Alert>
       ))}
       {desk.metrics.length > 0 && <MetricStrip metrics={desk.metrics} />}
+      {sees.deals && <MonthSalesCard today={today} />}
       <DeskGrid columns={2}>
         {desk.day && (
           <DeskListCard

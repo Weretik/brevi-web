@@ -36,7 +36,8 @@ section are in [sections/](sections/).
   `QuoteIntroTemplates`): for a client, lists products with quantities and prices; stages 1–6, PDF, e-mail.
 - **Leads** (`Leads`, `LeadStats`), **«Мій день»** (`MyDay`), **manager tasks** (`ManagerTasks`), **site
   requests** (`SiteRequests`), **embroidery price** (`Embroidery`), mailboxes (`Mailboxes`).
-- **Deals** («Угоди», `Deals`): KeepinCRM agreements with client, stage, total and lines.
+- **Deals** («Угоди», `Deals`): agreements with client, stage, total, prepayment date and lines.
+- **Managers' salary** («Зарплата менеджерів», `ManagerPayroll`, Director only): percent of prepaid deals and a fixed part.
 - **Calls** (`Telephony`): Binotel calls matched to clients by phone.
 - **Letters** (`Correspondence`): work Gmail letters matched to clients and leads by e-mail.
 

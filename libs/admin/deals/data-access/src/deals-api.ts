@@ -8,6 +8,7 @@ import {
   mapDealsImportResult,
   mapDealsPage,
 } from './deals-response';
+import { mapMonthSales } from './month-sales-response';
 
 import type {
   DealDetail,
@@ -17,6 +18,7 @@ import type {
   DealsImportResult,
   DealsPage,
   DealsQuery,
+  MonthSales,
 } from '@admin/deals/model';
 import type { AdminApiError } from '@admin/shared/api-client';
 
@@ -68,6 +70,16 @@ export const dealsApi = dealsApiBase.injectEndpoints({
           dealsApiError,
         ),
       providesTags: (_result, _error, id) => [{ type: 'Deal', id }],
+    }),
+    /** «Продажі за місяць» (DEAL-004 R-05), `yyyy-mm`; a saved deal refreshes it like the list. */
+    getMonthSales: build.query<MonthSales, string>({
+      queryFn: (month, { signal }) =>
+        apiCall(
+          apiClient.GET('/api/deals/sales', { params: { query: { month } }, signal }),
+          mapMonthSales,
+          dealsApiError,
+        ),
+      providesTags: [{ type: 'DealList', id: 'SALES' }],
     }),
     getDealOptions: build.query<DealOptions, void>({
       queryFn: (_arg, { signal }) =>
@@ -147,6 +159,7 @@ export const dealsApi = dealsApiBase.injectEndpoints({
 export const {
   useGetDealsQuery,
   useGetDealQuery,
+  useGetMonthSalesQuery,
   useGetDealOptionsQuery,
   useCreateDealMutation,
   useEditDealMutation,

@@ -108,6 +108,20 @@ Source: BreviERP feature cards `counterparties/*`, `crm/leads.md`, `crm/manager-
   filter), `getDeal`, `createDeal` (`requestId`, sums from lines), `editDeal`
   (`version`), `deleteDeal` (`version`; check `getDealLinks` first and warn), `getDealOptions`.
 
+- `prepaidOn` («Дата передоплати») makes a deal a sale; the month of the sale is the opening date. When it is set for
+  the first time without `openedAt`, the opening date becomes the same day. Month sales by manager: `getMonthSales`
+  (`month=YYYY-MM`), net sums without the retro bonus.
+
+## Managers' salary («Зарплата менеджерів», `ManagerPayroll`, Director only)
+
+- `getManagerPayrollMonth` (`YYYY-MM`): per manager the sales, base, percent (4 % by default), fixed part by days
+  worked (2 000 грн by default), accrued, payout and deals; `leftOut` lists the deals not counted with the reason.
+- `setManagerPayrollDays`, `setManagerPayrollRates` (from a month on) change the calculation of unpaid salaries only.
+- `createManagerPayout` is money: it freezes the salary and writes an expense to «Бухгалтерія». Show the manager,
+  month, sum, account and category (`getManagerPayoutOptions`) and get an explicit «да»; `expectedAmount` is the
+  accrued sum just read, `requestId` is new per payout. `cancelManagerPayout` voids the expense; ask first too.
+- The workshop payroll (`Payroll`) is another thing: see production.
+
 ## Site requests («Заявки з сайту», `SiteRequests`) and calls (`Telephony`)
 
 - The site form saves a request and the bot posts it to Telegram; managers take and close it (done or spam) with

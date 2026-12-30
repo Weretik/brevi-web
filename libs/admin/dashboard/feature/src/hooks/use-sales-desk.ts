@@ -20,6 +20,7 @@ export function useSalesDesk(viewer: DashboardViewer, today: string) {
     quotes: viewer.canSee('quotes'),
     orders: viewer.canSee('production-orders') && me !== null,
     embroidery: viewer.canSee('embroidery'),
+    deals: viewer.canSee('deals'),
     clients: viewer.canSee('counterparties'),
   };
   const day = useGetLeadMyDayQuery(undefined, { skip: !sees.leads });
@@ -58,7 +59,7 @@ export function useSalesDesk(viewer: DashboardViewer, today: string) {
 
   return {
     sees,
-    blocked: !sees.leads && !sees.tasks && !sees.quotes && !sees.orders,
+    blocked: !sees.leads && !sees.tasks && !sees.quotes && !sees.orders && !sees.deals,
     day: day.data ?? null,
     quotes: quotes.data ?? null,
     burning: tasks.data ? burningTasks(tasks.data.items) : null,
