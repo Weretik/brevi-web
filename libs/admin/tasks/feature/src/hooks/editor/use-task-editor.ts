@@ -8,7 +8,12 @@ import {
   useGetTaskQuery,
   useMarkTaskStepMutation,
 } from '@admin/tasks/data-access';
-import { emptyTaskForm, taskFormFromDetail, validateTaskForm } from '@admin/tasks/model';
+import {
+  assigneeOptions,
+  emptyTaskForm,
+  taskFormFromDetail,
+  validateTaskForm,
+} from '@admin/tasks/model';
 import { useState } from 'react';
 
 import { useTaskCustomers } from './use-task-customers';
@@ -76,7 +81,11 @@ export function useTaskEditor(viewer: TaskViewer, notify: (message: string) => v
     errors,
     showErrors,
     error,
-    assignees: assignees.data ?? [],
+    // An own task of a director keeps its assignee, who is not in the list of managers (правка 74).
+    assignees: assigneeOptions(
+      assignees.data ?? [],
+      mode?.kind === 'edit' && task ? task.assignee : null,
+    ),
     links: {
       customers: customers.options,
       onCustomerSearch: customers.search,

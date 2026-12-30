@@ -1,3 +1,5 @@
+import type { TaskPerson } from './manager-task';
+
 /** The client or lead card whose tasks are shown; a task added there is about it. */
 export type CardTaskSubject =
   | { readonly kind: 'customer'; readonly publicId: string; readonly name: string }
@@ -6,7 +8,7 @@ export type CardTaskSubject =
       readonly id: number;
       readonly name: string;
       /** Who leads the lead: a new task goes to them by default. */
-      readonly ownerUserId: number | null;
+      readonly owner: TaskPerson | null;
     };
 
 /** What the signed-in person may do with the tasks of a card («Права доступу»). */

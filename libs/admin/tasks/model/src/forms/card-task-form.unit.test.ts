@@ -69,7 +69,7 @@ describe('tasks of a card', () => {
   });
 
   it('gives a new task about the lead of the card', () => {
-    const form = givenTaskForm(values, 17, { kind: 'lead', id: 7, name: 'Агро', ownerUserId: 17 });
+    const form = givenTaskForm(values, 17, { kind: 'lead', id: 7, name: 'Агро', owner: null });
     expect(form).toMatchObject({
       version: 0,
       assigneeUserId: 17,

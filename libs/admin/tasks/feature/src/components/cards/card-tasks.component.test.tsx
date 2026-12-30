@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CustomerTasks } from './customer-tasks';
 import { LeadTasks } from './lead-tasks';
 
-import type { CardTaskAccess, TaskDetail } from '@admin/tasks/model';
+import type { CardTaskAccess, TaskDetail, TaskPerson } from '@admin/tasks/model';
 
 const manager: CardTaskAccess = {
   viewerUserId: 5,
@@ -94,10 +94,13 @@ const customerCard = (access: CardTaskAccess) =>
       </div>
     </MemoryRouter>,
   );
-const leadCard = (access: CardTaskAccess, ownerUserId: number | null = 5) =>
+const leadCard = (
+  access: CardTaskAccess,
+  owner: TaskPerson | null = { userId: 5, name: 'Олена' },
+) =>
   render(
     <MemoryRouter>
-      <LeadTasks leadId={7} company="Агро лід" ownerUserId={ownerUserId} access={access} />
+      <LeadTasks leadId={7} company="Агро лід" owner={owner} access={access} />
     </MemoryRouter>,
   );
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -153,7 +156,7 @@ describe('tasks of a client or lead card (правка 74)', () => {
   });
 
   it('gives a task from the lead card to the owner of the lead by default', async () => {
-    leadCard(director, 6);
+    leadCard(director, { userId: 6, name: 'Вадим' });
     press('Поставити завдання');
     expect(screen.getByRole('combobox', { name: /Відповідальний/ })).toHaveTextContent('Вадим');
     press('Додати завдання');
@@ -163,6 +166,16 @@ describe('tasks of a client or lead card (правка 74)', () => {
       assigneeUserId: 6,
       lead: { id: 7, company: 'Агро лід' },
     });
+  });
+
+  it('gives an own task to a director who leads the lead without the «Менеджер» role', async () => {
+    leadCard(director, { userId: 1, name: 'Юлія' });
+    press('Поставити завдання');
+    expect(screen.getByRole('combobox', { name: /Відповідальний/ })).toHaveTextContent('Юлія');
+    press('Додати завдання');
+    await waitFor(() => expect(api.createOwn).toHaveBeenCalledTimes(1));
+    expect(api.createOwn.mock.calls[0][0]).toMatchObject({ leadId: 7, customerPublicId: null });
+    expect(api.create).not.toHaveBeenCalled();
   });
 
   it('asks for the manager when the lead is free', () => {

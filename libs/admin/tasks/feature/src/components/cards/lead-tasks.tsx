@@ -8,14 +8,14 @@ import { CardTaskDialog } from './card-task-dialog';
 import { useCardTask } from '../../hooks/editor/use-card-task';
 import { useCompleteTask } from '../../hooks/editor/use-complete-task';
 
-import type { CardTaskAccess, CardTaskSubject } from '@admin/tasks/model';
+import type { CardTaskAccess, CardTaskSubject, TaskPerson } from '@admin/tasks/model';
 
 const pageSize = 50;
 
 interface Props {
   leadId: number;
   company: string;
-  ownerUserId: number | null;
+  owner: TaskPerson | null;
   access: CardTaskAccess;
 }
 
@@ -23,9 +23,9 @@ interface Props {
  * «Завдання» of the lead card (правка 74): «Поставити завдання» without a call first, and the lead's tasks
  * with «Редагувати», «Перенести» and «Виконано», the same tasks as on «Мій день» and «Усі завдання».
  */
-export function LeadTasks({ leadId, company, ownerUserId, access }: Props) {
+export function LeadTasks({ leadId, company, owner, access }: Props) {
   const navigate = useNavigate();
-  const subject: CardTaskSubject = { kind: 'lead', id: leadId, name: company, ownerUserId };
+  const subject: CardTaskSubject = { kind: 'lead', id: leadId, name: company, owner };
   const editor = useCardTask(subject, access);
   const done = useCompleteTask();
   const list = useListTasksQuery(
