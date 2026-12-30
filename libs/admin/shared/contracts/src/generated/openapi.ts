@@ -6292,6 +6292,270 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/correspondence/customers/{customerId}/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page of a client's letters, newest first
+         * @description Client card tab «Листування» (MAIL-001 R-06), page access:correspondence and access to the client card. Letters of every e-mail of the client's contacts and of the leads that became this client, and letters attached by hand. direction: all (default), incoming or outgoing. hasAddresses and connected explain an empty list.
+         */
+        get: operations["getCustomerLetters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/leads/{leadId}/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page of a lead's letters, newest first
+         * @description Lead card tab «Листування» (MAIL-001 R-06), page access:correspondence. Letters of every e-mail written in the lead and letters attached by hand. direction: all (default), incoming or outgoing.
+         */
+        get: operations["getLeadLetters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/letters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One letter of a client or lead card
+         * @description Opens a letter from the card it is shown in (MAIL-001 R-07): exactly one of customerId and leadId is required, and a letter that card does not show is 404. body is plain text.
+         */
+        get: operations["getLetter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/letters/{id}/attachments/{partId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a file of a letter of a client or lead card
+         * @description Reads the file from Gmail at this moment (MAIL-001 R-15). Exactly one of customerId and leadId is required. 404 when the card does not show the letter or it is gone from Gmail; 503 when its mailbox is disconnected or Gmail does not answer.
+         */
+        get: operations["getLetterAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/unsorted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page of the own letters that fit no card or several, newest first
+         * @description «Нерозібрані листи» (MAIL-001 R-08), page access:unsorted-letters. Only the signed-in person's own mailbox. cards names the cards that fit when there are several. hidden=true lists the hidden letters; search takes words of the subject, name or address.
+         */
+        get: operations["getUnsortedLetters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/unsorted/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One letter of the own mailbox
+         * @description Opens a letter from «Нерозібрані листи» (MAIL-001 R-07); a letter of somebody else's mailbox is 404.
+         */
+        get: operations["getUnsortedLetter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/unsorted/{id}/attachments/{partId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a file of a letter of the own mailbox
+         * @description Reads the file from Gmail at this moment (MAIL-001 R-15); a letter of somebody else's mailbox is 404; 503 when the mailbox is disconnected or Gmail does not answer.
+         */
+        get: operations["getUnsortedLetterAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/unsorted/{id}/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a letter into a client or lead card
+         * @description MAIL-001 R-09, action edit. Only the owner of a mailbox that has the letter; exactly one of customerId (an active client) and leadId. Repeating the same choice changes nothing.
+         */
+        post: operations["attachLetter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/unsorted/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hide letters that are nobody's
+         * @description MAIL-001 R-09, action edit: up to 100 letters of the own mailbox leave «Нерозібрані листи». Nothing is deleted. 409 when one of them is attached to a card.
+         */
+        post: operations["hideLetters"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/unsorted/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return hidden or attached letters
+         * @description MAIL-001 R-09, action edit: forgets the person's choice for up to 100 letters of the own mailbox, so they go by their addresses again.
+         */
+        post: operations["returnLetters"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/mailbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The own mailbox and how far it is read
+         * @description MAIL-001 R-10. address is null when none is connected; configured is false when the server cannot read mail yet; needsReconnect when Google withdrew the consent.
+         */
+        get: operations["getMyMailbox"];
+        put?: never;
+        post?: never;
+        /**
+         * Stop reading the own mailbox
+         * @description MAIL-001 R-10, action edit: forgets the token; the letters read before stay. A repeat changes nothing.
+         */
+        delete: operations["disconnectMyMailbox"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/mailbox/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * «Підключити пошту»: Google's consent page for reading
+         * @description MAIL-001 R-11, action edit. The admin opens consentUrl in the same tab; Google returns to the callback, which goes back to «Нерозібрані листи» with gmail=connected or gmail=error&reason=… 409 when the server has no Google client.
+         */
+        post: operations["connectMyMailbox"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/correspondence/mailbox/google-callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google's return from the consent page
+         * @description Called by Google through the browser, not by the admin. Saves the mailbox and redirects to «Нерозібрані листи».
+         */
+        get: operations["mailboxGoogleCallback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/shipping/customers/{customerId}/addresses": {
         parameters: {
             query?: never;
@@ -8265,6 +8529,12 @@ export interface components {
             chatId: number;
             organizations: string[];
         };
+        AttachLetterRequest: {
+            /** Format: uuid */
+            customerId?: null | string;
+            /** Format: int64 */
+            leadId?: null | number;
+        };
         AttachSewingPassportRequest: {
             /** Format: int32 */
             mediaFileId: number;
@@ -8440,6 +8710,24 @@ export interface components {
             /** Format: int32 */
             version: number;
             reason: string;
+        };
+        CandidateCardDto: {
+            /** Format: uuid */
+            customerId: null | string;
+            /** Format: int64 */
+            leadId: null | number;
+            name: string;
+        };
+        CardLettersDto: {
+            items: components["schemas"]["LetterRowDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+            hasAddresses: boolean;
+            connected: boolean;
         };
         CategoryAdminDetail: {
             /** Format: int32 */
@@ -11253,6 +11541,9 @@ export interface components {
             /** Format: date-time */
             calculatedAt: string;
         };
+        HideLettersRequest: {
+            letterIds: string[];
+        };
         /** Format: binary */
         IFormFile: string;
         IFormFileCollection: components["schemas"]["IFormFile"][];
@@ -11958,6 +12249,47 @@ export interface components {
             address: null | string;
             isPrimary: boolean;
         };
+        LetterDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            sentAt: string;
+            direction: string;
+            subject: string;
+            body: string;
+            from: components["schemas"]["LetterPersonDto"][];
+            to: components["schemas"]["LetterPersonDto"][];
+            cc: components["schemas"]["LetterPersonDto"][];
+            bcc: components["schemas"]["LetterPersonDto"][];
+            files: components["schemas"]["LetterFileDto"][];
+            managers: string[];
+            canReturn: boolean;
+        };
+        LetterFileDto: {
+            partId: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            size: number;
+            inline: boolean;
+        };
+        LetterPersonDto: {
+            address: string;
+            name: null | string;
+        };
+        LetterRowDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            sentAt: string;
+            direction: string;
+            subject: string;
+            snippet: string;
+            correspondents: components["schemas"]["LetterPersonDto"][];
+            managers: string[];
+            hasFiles: boolean;
+            attached: boolean;
+        };
         MailboxConnectRequest: {
             returnPath: string;
         };
@@ -12125,6 +12457,17 @@ export interface components {
             /** Format: int32 */
             version: number;
             leadCompany: null | string;
+        };
+        MyMailboxDto: {
+            configured: boolean;
+            address: null | string;
+            needsReconnect: boolean;
+            /** Format: date-time */
+            historyReachedAt: null | string;
+            historyComplete: boolean;
+            /** Format: date-time */
+            lastRunAt: null | string;
+            lastError: null | string;
         };
         NamedReferenceAdminDetail: {
             /** Format: int32 */
@@ -15205,6 +15548,9 @@ export interface components {
             returnedOn: string;
             note: null | string;
         };
+        ReturnLettersRequest: {
+            letterIds: string[];
+        };
         ReverseFabricIssueInput: {
             /** Format: int32 */
             orderVersion: number;
@@ -16383,6 +16729,9 @@ export interface components {
             phoneNumber: null | string;
             cliAccessAllowed: boolean;
         };
+        StartMailboxConnectResponse: {
+            consentUrl: string;
+        };
         StockTransferCurrent: {
             /** Format: int32 */
             lines: number;
@@ -16766,6 +17115,19 @@ export interface components {
             /** Format: int32 */
             callCount: number;
             binotelName: null | string;
+        };
+        UnsortedLetterDto: {
+            letter: components["schemas"]["LetterRowDto"];
+            cards: components["schemas"]["CandidateCardDto"][];
+        };
+        UnsortedLettersDto: {
+            items: components["schemas"]["UnsortedLetterDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
         };
         UpdateDeliveryAddressRequest: {
             kind: null | string;
@@ -27609,6 +27971,548 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TelephonyStatusDto"];
+                };
+            };
+        };
+    };
+    getCustomerLetters: {
+        parameters: {
+            query?: {
+                direction?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardLettersDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getLeadLetters: {
+        parameters: {
+            query?: {
+                direction?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                leadId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardLettersDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getLetter: {
+        parameters: {
+            query?: {
+                customerId?: string;
+                leadId?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LetterDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getLetterAttachment: {
+        parameters: {
+            query?: {
+                customerId?: string;
+                leadId?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+                partId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getUnsortedLetters: {
+        parameters: {
+            query?: {
+                hidden?: boolean;
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsortedLettersDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getUnsortedLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LetterDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getUnsortedLetterAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                partId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    attachLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachLetterRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    hideLetters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideLettersRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    returnLetters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnLettersRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getMyMailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMailboxDto"];
+                };
+            };
+        };
+    };
+    disconnectMyMailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    connectMyMailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartMailboxConnectResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    mailboxGoogleCallback: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+                error?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Found */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
