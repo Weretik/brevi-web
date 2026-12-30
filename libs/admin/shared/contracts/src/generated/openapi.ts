@@ -4700,6 +4700,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crm/leads/{id}/client-matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get client cards similar to a CRM lead
+         * @description Requires access:leads (view). Client cards that may already be the lead's company, by ЄДРПОУ (`taxCode`), KeepinCRM, phone, e-mail and name, the surest first; merged cards are not listed. Also what the card will take from the lead and whether a responsible manager must be chosen. Nothing is changed.
+         */
+        get: operations["getCrmLeadClientMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/leads/{id}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convert CRM lead to a client
+         * @description Requires access:leads (edit). Turns any lead into a client once: on the card `customerPublicId`, or on a new card when it is null. 409 when a card is surely this company and a new one was asked, when similar cards were found without `confirmNew`, when the lead is already a client, or when `version` is stale. A card that has a responsible keeps it; `responsibleUserId` is required when the lead has no manager. A repeat with the same `requestId` returns the same lead; other data under it is 409.
+         */
+        post: operations["convertCrmLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/leads/by-customer/{customerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get CRM leads that became a client
+         * @description Requires access:leads (view). The leads converted to this client, or to a client merged into it, with the note and the calls; the last converted first.
+         */
+        get: operations["getCrmLeadsByCustomer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crm/mailboxes/{userId}/connect": {
         parameters: {
             query?: never;
@@ -8644,6 +8704,18 @@ export interface components {
             revision: number;
             slug: string;
         };
+        ConvertLeadInput: {
+            /** Format: uuid */
+            requestId: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            customerPublicId: null | string;
+            taxCode: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
+            confirmNew: boolean;
+        };
         CopyProductionOrderInput: {
             /** Format: uuid */
             requestId: string;
@@ -9179,6 +9251,18 @@ export interface components {
             externalIdentities: components["schemas"]["ExternalIdentityInput"][];
             profile?: null | components["schemas"]["CustomerProfileInput"];
             responsible?: null | components["schemas"]["CustomerResponsibleInput"];
+        };
+        CustomerLeadResponse: {
+            /** Format: int64 */
+            id: number;
+            company: string;
+            source: string;
+            owner: null | components["schemas"]["LeadPersonResponse"];
+            /** Format: date-time */
+            convertedAt: string;
+            convertedBy: components["schemas"]["LeadPersonResponse"];
+            note: null | string;
+            calls: components["schemas"]["LeadCallResponse"][];
         };
         CustomerNamesView: {
             legalEntities: components["schemas"]["LegalEntityView"][];
@@ -11642,6 +11726,30 @@ export interface components {
             /** Format: int32 */
             leads: number;
         };
+        LeadClientLinkResponse: {
+            /** Format: uuid */
+            customerPublicId: string;
+            name: string;
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LeadPersonResponse"];
+        };
+        LeadClientMatchesResponse: {
+            items: components["schemas"]["LeadClientMatchResponse"][];
+            needsResponsible: boolean;
+            phones: string[];
+            emails: string[];
+        };
+        LeadClientMatchResponse: {
+            /** Format: uuid */
+            customerPublicId: string;
+            name: string;
+            taxCode: null | string;
+            responsibleName: null | string;
+            active: boolean;
+            isSame: boolean;
+            reasons: string[];
+        };
         LeadCountResponse: {
             name: string;
             /** Format: int32 */
@@ -11699,6 +11807,7 @@ export interface components {
             note: null | string;
             lastOutcome: null | string;
             lastComment: null | string;
+            client: null | components["schemas"]["LeadClientLinkResponse"];
         };
         LeadIndustryStatsResponse: {
             industry: string;
@@ -11831,6 +11940,7 @@ export interface components {
             contacts: null | string;
             email: null | string;
             whomToCall: null | string;
+            isConverted: boolean;
         };
         LeadSyncResponse: {
             /** Format: int32 */
@@ -24562,6 +24672,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeadDetailResponse"];
+                };
+            };
+        };
+    };
+    getCrmLeadClientMatches: {
+        parameters: {
+            query?: {
+                taxCode?: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadClientMatchesResponse"];
+                };
+            };
+        };
+    };
+    convertCrmLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertLeadInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetailResponse"];
+                };
+            };
+        };
+    };
+    getCrmLeadsByCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerLeadResponse"][];
                 };
             };
         };

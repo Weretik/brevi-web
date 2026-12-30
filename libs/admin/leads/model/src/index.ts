@@ -13,6 +13,14 @@ export type {
   LeadViewer,
 } from './entities/lead';
 export type {
+  CustomerLead,
+  LeadClient,
+  LeadClientMatch,
+  LeadClientMatches,
+  LeadClientReason,
+  LeadConversion,
+} from './entities/lead-client';
+export type {
   LeadCallResult,
   LeadCategory,
   LeadCount,
@@ -41,6 +49,23 @@ export {
   leadOwnerChoices,
 } from './mappers/leads/lead-owner-rules';
 export type { LeadOwnerChoice } from './mappers/leads/lead-owner-rules';
+export {
+  customerCardHref,
+  leadClientReasons,
+  leadWithoutCardNote,
+} from './mappers/conversion/lead-client-labels';
+export {
+  chosenClient,
+  emptyLeadConversionForm,
+  leadConversionErrors,
+  newClient,
+  newClientRefusal,
+  toLeadConversion,
+} from './mappers/conversion/lead-conversion-rules';
+export type {
+  LeadConversionErrors,
+  LeadConversionForm,
+} from './mappers/conversion/lead-conversion-rules';
 export { leadSyncSummary } from './mappers/leads/lead-sync-summary';
 export {
   formatMyDayDate,

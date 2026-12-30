@@ -1,3 +1,4 @@
+export { CustomerLeads } from './components/conversion/customer-leads';
 export {
   createLeadsRoutes,
   leadsPath,

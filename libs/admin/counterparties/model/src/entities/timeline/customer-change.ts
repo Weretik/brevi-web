@@ -22,7 +22,8 @@ export type CustomerChangeAction =
   | 'LegalEntityRemoved'
   | 'AliasAdded'
   | 'AliasChanged'
-  | 'AliasRemoved';
+  | 'AliasRemoved'
+  | 'LeadAccepted';
 
 /** One line of «Історія змін» of a client card (CP-002): when, who, what. */
 export interface CustomerChange {
