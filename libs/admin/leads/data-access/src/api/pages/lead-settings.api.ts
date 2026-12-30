@@ -1,8 +1,7 @@
 import { apiCall, apiClient } from '@admin/shared/api-client';
 
-import { leadsBaseApi } from './leads-base-api';
-import { toLeadApiError } from '../errors/lead-api-error';
-import { toSaveLeadCallResultInput } from '../mappers/lead-input.mapper';
+import { toLeadApiError } from '../../errors/lead-api-error';
+import { toSaveLeadCallResultInput } from '../../mappers/lead-input.mapper';
 import {
   mapLeadCallResult,
   mapLeadCallResults,
@@ -10,7 +9,8 @@ import {
   mapLeadCategory,
   mapLeadStats,
   mapLeadSync,
-} from '../mappers/lead-stats.mapper';
+} from '../../mappers/lead-stats.mapper';
+import { leadsBaseApi } from '../leads/leads-base-api';
 
 import type {
   LeadCallResult,

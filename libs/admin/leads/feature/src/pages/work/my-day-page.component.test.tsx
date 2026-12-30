@@ -59,6 +59,8 @@ vi.mock('@admin/leads/data-access', () => ({
   useGetLeadCallResultsQuery: () => ({ data: [], isLoading: false, isError: false }),
   useGetLeadQuery: () => ({ isFetching: true, isError: false }),
   useRecordLeadCallMutation: () => [vi.fn(), { isLoading: false }],
+  useConvertLeadMutation: () => [vi.fn(), { isLoading: false }],
+  useGetLeadClientMatchesQuery: () => ({ isFetching: false, isError: false }),
   useAssignLeadOwnerMutation: () => [vi.fn(), { isLoading: false }],
   useGetLeadManagersQuery: () => ({ data: [] }),
 }));

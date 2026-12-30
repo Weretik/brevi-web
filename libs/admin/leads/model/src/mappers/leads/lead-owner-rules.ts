@@ -13,18 +13,20 @@ export const freeLeadLabel = '— вільно —';
 
 /**
  * Who the viewer may put on a lead (LEAD-001, the server checks the same): Admin sets any manager or frees any lead;
- * a manager takes a free lead for himself or frees his own; nobody without «Ліди» edit changes anything.
+ * a manager takes a free lead for himself or frees his own; nobody without «Ліди» edit changes anything. The manager
+ * of a lead that became a client stays as it was (LEAD-003 R-08).
  */
 export function leadOwnerChoices(
   owner: LeadPerson | null,
   managers: readonly LeadPerson[],
   viewer: LeadViewer,
+  isConverted = false,
 ): readonly LeadOwnerChoice[] {
   const people =
     owner && !managers.some((x) => x.userId === owner.userId) ? [owner, ...managers] : managers;
   const mine = owner !== null && owner.userId === viewer.userId;
   const allowed = (userId: number | null) => {
-    if (!viewer.canEdit) return false;
+    if (!viewer.canEdit || isConverted) return false;
     if (viewer.isAdmin) return true;
     if (owner === null) return userId === null || userId === viewer.userId;
     return mine && (userId === null || userId === viewer.userId);

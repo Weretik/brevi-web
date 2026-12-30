@@ -50,6 +50,11 @@ export function leadColumns({
                 {leadSourceLabels[row.source]}
               </Box>
             )}
+            {row.isConverted && (
+              <Box component="span" sx={{ ml: 1, color: 'success.main', fontWeight: 600 }}>
+                Клієнт
+              </Box>
+            )}
           </Typography>
         </Box>
       ),
@@ -62,7 +67,7 @@ export function leadColumns({
         <Stack sx={{ justifyContent: 'center', height: '100%' }}>
           <LeadOwnerSelect
             owner={row.owner}
-            choices={leadOwnerChoices(row.owner, managers, viewer)}
+            choices={leadOwnerChoices(row.owner, managers, viewer, row.isConverted)}
             busy={busyId === row.id}
             label={`Менеджер: ${row.company}`}
             onChange={(userId) => onAssign(row, userId)}
