@@ -29,6 +29,7 @@ const summary = {
   result: null,
   openedAt: '2026-12-01T10:00:00Z',
   closedAt: null,
+  prepaidOn: null,
   keepinCrmAgreementId: 1042,
 };
 

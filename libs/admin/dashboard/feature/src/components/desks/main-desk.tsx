@@ -13,6 +13,7 @@ import { fabricShortages, hardwareToOrder } from '../../model/desks/stock-shorta
 import { DeskGrid } from '../desk-grid/desk-grid';
 import { DeskListCard } from '../desk-list/desk-list-card';
 import { MetricStrip } from '../metrics/metric-strip';
+import { MonthSalesCard } from '../month-sales/month-sales-card';
 
 import type { DashboardViewer } from '../../model/desk-views/dashboard-view';
 import type { DeskList } from '../../model/desks/desk-list';
@@ -75,6 +76,7 @@ export function MainDesk({ viewer, today }: MainDeskProps) {
   return (
     <Stack spacing={2}>
       {metrics.length > 0 && <MetricStrip metrics={metrics} />}
+      {viewer.canSee('deals') && <MonthSalesCard today={today} />}
       <DeskGrid columns={2}>
         {attention.rows.length > 0 && (
           <DeskListCard id="attention" list={attention} title="Потребує уваги" />

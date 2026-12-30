@@ -6047,7 +6047,7 @@ export interface paths {
         put?: never;
         /**
          * Create a deal
-         * @description Page access:deals, action create. A deal of an active client of «Клієнти» (customerId required; 404 when there is no such active client). Lines are priced quantity × price; with lines the deal's total is their sum, without lines the typed total. No openedAt means now. `requestId` is new for every form: a repeat returns the first deal (200), the same id with other data answers 409. DEAL-003: responsibleUserId is an active Manager or Admin (404 otherwise), stageName one of «Етапи угод» (400 otherwise), retroBonus from 0 to the total (400 otherwise).
+         * @description Page access:deals, action create. A deal of an active client of «Клієнти» (customerId required; 404 when there is no such active client). Lines are priced quantity × price; with lines the deal's total is their sum, without lines the typed total. No openedAt means now. `requestId` is new for every form: a repeat returns the first deal (200), the same id with other data answers 409. DEAL-003: responsibleUserId is an active Manager or Admin (404 otherwise), stageName one of «Етапи угод» (400 otherwise), retroBonus from 0 to the total (400 otherwise). DEAL-004: prepaidOn is the prepayment day, not after today; without openedAt it is also the opening day.
          */
         post: operations["createDeal"];
         delete?: never;
@@ -6090,7 +6090,7 @@ export interface paths {
         get: operations["getDeal"];
         /**
          * Edit a deal
-         * @description Page access:deals, action edit. Replaces every field and the lines; sums as on create. A stale version answers 409 «Угоду вже змінив хтось інший…»; nothing different writes nothing. A newly chosen client must be active (404 otherwise); a deal linked to a client cannot lose it; an imported deal whose client was never found may stay unlinked. The first change of an imported deal stops «Оновити з KeepinCRM» from overwriting it. DEAL-003: a newly chosen responsibleUserId must be an active Manager or Admin (the same one stays even if blocked; none keeps an imported name never linked); a new stageName must be one of «Етапи угод», the deal's own stage may stay; retroBonus from 0 to the total.
+         * @description Page access:deals, action edit. Replaces every field and the lines; sums as on create. A stale version answers 409 «Угоду вже змінив хтось інший…»; nothing different writes nothing. A newly chosen client must be active (404 otherwise); a deal linked to a client cannot lose it; an imported deal whose client was never found may stay unlinked. The first change of an imported deal stops «Оновити з KeepinCRM» from overwriting it. DEAL-003: a newly chosen responsibleUserId must be an active Manager or Admin (the same one stays even if blocked; none keeps an imported name never linked); a new stageName must be one of «Етапи угод», the deal's own stage may stay; retroBonus from 0 to the total. DEAL-004: prepaidOn (null clears it) is not after today; marked for the first time without openedAt, it also becomes the opening day.
          */
         put: operations["editDeal"];
         post?: never;
@@ -6158,6 +6158,26 @@ export interface paths {
          * @description Page access:deals, action edit («Оновити з KeepinCRM»; Admin and the director by default). Reads every KeepinCRM agreement, archived ones too (GET /agreements, 25 a page, paced under KeepinCRM's 100 requests a minute), and adds or refreshes the deals by the agreement id in one save: a repeat adds nothing and leaves unchanged deals untouched. Clients are matched by their KeepinCRM id in «Клієнти»; deals without a match keep the client's name only. 409 while another KeepinCRM import or sync runs (one shared lock for every KeepinCRM reader); 503 when KeepinCRM cannot be read, and then nothing in Brevi changes.
          */
         post: operations["importDealsFromKeepinCrm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales of a month by manager
+         * @description Page access:deals. month is yyyy-MM. A sale is a deal with a prepayment day, not failed, in UAH; it belongs to the Kyiv month of its opening date and counts with its sum without the retro bonus. Answers the managers' figures and the sales of the month and the twelve months of its year. Every manager's sales are shown to everyone with the page.
+         */
+        get: operations["getMonthSales"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6441,6 +6461,130 @@ export interface paths {
          */
         get: operations["getShippingStatus"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager-payroll/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Managers' rates with the month each starts in
+         * @description Page access:manager-payroll. Newest first; an empty list means the default 4 % and 2000 UAH.
+         */
+        get: operations["getManagerPayrollRates"];
+        /**
+         * Set the managers' rates from a month on
+         * @description Page access:manager-payroll, action Edit. The rates are the same for every manager and apply from the month until later ones; paid salaries keep theirs. The same rates again change nothing.
+         */
+        put: operations["setManagerPayrollRates"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager-payroll/payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel a paid salary
+         * @description Page access:manager-payroll, action Delete. The month of the manager is counted live again and the expense in «Бухгалтерія» is voided. An already cancelled payout answers 204.
+         */
+        delete: operations["cancelManagerPayout"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager-payroll/{month}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a manager's salary of a month as paid
+         * @description Page access:manager-payroll, action Create. Freezes the salary with its deals and writes one expense in «Бухгалтерія». A repeat with the same requestId changes nothing; 409 when the manager is paid already, the sum changed or the requestId came with other data.
+         */
+        post: operations["createManagerPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager-payroll/payout-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Accounts and expense categories for a payout
+         * @description Page access:manager-payroll, action Create. Active UAH accounts and expense categories of «Бухгалтерія» the expense of a paid salary may use.
+         */
+        get: operations["getManagerPayoutOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager-payroll/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Managers' salary of a month with the deals it is counted from
+         * @description Page access:manager-payroll. month is yyyy-MM. The commission is a percent of each sale of the month (a deal with a prepayment, by its opening date) without the retro bonus, the fixed part follows the days worked. A paid manager is shown as paid. leftOut lists the other deals of the month with the reason.
+         */
+        get: operations["getManagerPayrollMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager-payroll/{month}/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the working days of a month and the days managers worked
+         * @description Page access:manager-payroll, action Edit. The fixed part is paid by days worked of working days. 409 for a manager already paid for the month. The same days again change nothing.
+         */
+        put: operations["setManagerPayrollDays"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8716,6 +8860,8 @@ export interface components {
             lines: components["schemas"]["DealLineInput"][];
             /** Format: uuid */
             legalEntityId?: null | string;
+            /** Format: date */
+            prepaidOn?: null | string;
         };
         CreateDeliveryAddressRequest: {
             kind: null | string;
@@ -8815,6 +8961,20 @@ export interface components {
             whomToCall: null | string;
             comment: null | string;
             takeForMe: boolean;
+        };
+        CreateManagerPayoutRequest: {
+            /** Format: uuid */
+            requestId: string;
+            /** Format: int32 */
+            userId: number;
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** Format: date */
+            paidOn: string;
+            /** Format: double */
+            expectedAmount: number;
         };
         CreateOwnTaskInput: {
             title: string;
@@ -9346,6 +9506,8 @@ export interface components {
             version: number;
             changedInBrevi: boolean;
             lines: components["schemas"]["DealLineDto"][];
+            /** Format: date */
+            prepaidOn: null | string;
         };
         DealLineDto: {
             /** Format: int32 */
@@ -9382,6 +9544,22 @@ export interface components {
             /** Format: int32 */
             id: number;
             name: string;
+        };
+        DealSaleDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            openedOn: string;
+            title: string;
+            /** Format: uuid */
+            customerId: null | string;
+            customerName: null | string;
+            /** Format: int32 */
+            responsibleUserId: null | number;
+            responsibleName: string;
+            stageName: null | string;
+            /** Format: double */
+            amount: number;
         };
         DealsPageDto: {
             items: components["schemas"]["DealSummaryDto"][];
@@ -9425,6 +9603,8 @@ export interface components {
             closedAt: null | string;
             /** Format: int64 */
             keepinCrmAgreementId: null | number;
+            /** Format: date */
+            prepaidOn: null | string;
         };
         DeliveryAddressDto: {
             /** Format: uuid */
@@ -9477,6 +9657,8 @@ export interface components {
             lines: components["schemas"]["DealLineInput"][];
             /** Format: uuid */
             legalEntityId?: null | string;
+            /** Format: date */
+            prepaidOn?: null | string;
         };
         EditFabricMovementInput: {
             /** Format: uuid */
@@ -11866,6 +12048,22 @@ export interface components {
         };
         /** @enum {unknown} */
         LedgerScope: "Current" | "LegacyArchive";
+        LeftOutDealDto: {
+            /** Format: uuid */
+            dealId: string;
+            title: string;
+            customerName: null | string;
+            managerName: null | string;
+            /** Format: date */
+            openedOn: string;
+            /** Format: date */
+            prepaidOn: null | string;
+            /** Format: double */
+            base: number;
+            reason: components["schemas"]["LeftOutReason"];
+        };
+        /** @enum {unknown} */
+        LeftOutReason: "NoPrepayment" | "Failed" | "Currency" | "NoManager" | "AlreadyPaid" | "AfterPayout";
         LegacyArchivedQuotesResponse: {
             /** Format: int32 */
             count: number;
@@ -11963,6 +12161,63 @@ export interface components {
         };
         MailboxConnectResponse: {
             consentUrl: string;
+        };
+        ManagerPayrollMonthDto: {
+            month: string;
+            /** Format: int32 */
+            workDays: number;
+            /** Format: double */
+            commissionPercent: number;
+            /** Format: double */
+            fixedAmount: number;
+            /** Format: double */
+            accrued: number;
+            /** Format: double */
+            paid: number;
+            /** Format: double */
+            toPay: number;
+            managers: components["schemas"]["ManagerSalaryDto"][];
+            leftOut: components["schemas"]["LeftOutDealDto"][];
+        };
+        ManagerPayrollRatesDto: {
+            fromMonth: string;
+            /** Format: double */
+            commissionPercent: number;
+            /** Format: double */
+            fixedAmount: number;
+        };
+        ManagerSalaryDto: {
+            /** Format: int32 */
+            userId: number;
+            name: string;
+            /** Format: int32 */
+            workDays: number;
+            /** Format: int32 */
+            workedDays: number;
+            /** Format: double */
+            commissionPercent: number;
+            /** Format: double */
+            fixedAmount: number;
+            /** Format: double */
+            salesTotal: number;
+            /** Format: double */
+            retroBonusTotal: number;
+            /** Format: double */
+            base: number;
+            /** Format: double */
+            commission: number;
+            /** Format: double */
+            fixedPart: number;
+            /** Format: double */
+            accrued: number;
+            payout: null | components["schemas"]["SalaryPayoutDto"];
+            deals: components["schemas"]["SalaryDealDto"][];
+        };
+        ManagerWorkedDaysRequest: {
+            /** Format: int32 */
+            userId: number;
+            /** Format: int32 */
+            workedDays: null | number;
         };
         MarkTaskStepRequest: {
             /** Format: int32 */
@@ -12069,6 +12324,18 @@ export interface components {
             /** Format: double */
             quantity: number;
             unit: string;
+        };
+        MonthSalesDto: {
+            month: string;
+            /** Format: double */
+            total: number;
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            withoutPrepayment: number;
+            managers: components["schemas"]["SalesManagerDto"][];
+            months: components["schemas"]["SalesMonthDto"][];
+            deals: components["schemas"]["DealSaleDto"][];
         };
         MoveMediaFilesInput: {
             fileIds: number[];
@@ -12359,6 +12626,27 @@ export interface components {
             modelCode: null | string;
             modelName: null | string;
         };
+        PayoutAccountDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date */
+            openingDate: string;
+        };
+        PayoutCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            parentName: null | string;
+        };
+        PayoutChoices: {
+            /** Format: date */
+            earliestDate: string;
+            accounts: components["schemas"]["PayoutAccountDto"][];
+            categories: components["schemas"]["PayoutCategoryDto"][];
+        };
+        /** @enum {unknown} */
+        PayoutExpenseState: "Pending" | "Recorded" | "Voided";
         PayrollAdjustmentResponse: {
             /** Format: int32 */
             id: number;
@@ -15234,6 +15522,61 @@ export interface components {
             title: string;
             builtIn: boolean;
         };
+        SalaryDealDto: {
+            /** Format: uuid */
+            dealId: string;
+            title: string;
+            customerName: null | string;
+            /** Format: date */
+            openedOn: string;
+            /** Format: date */
+            prepaidOn: string;
+            /** Format: double */
+            total: number;
+            /** Format: double */
+            retroBonus: number;
+            /** Format: double */
+            base: number;
+            /** Format: double */
+            accrual: number;
+        };
+        SalaryPayoutDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            paidOn: string;
+            /** Format: date-time */
+            paidAt: string;
+            paidBy: string;
+            /** Format: double */
+            amount: number;
+            expense: components["schemas"]["PayoutExpenseState"];
+        };
+        SalesManagerDto: {
+            /** Format: int32 */
+            userId: null | number;
+            name: string;
+            /** Format: double */
+            total: number;
+            /** Format: int32 */
+            count: number;
+        };
+        SalesMonthDto: {
+            month: string;
+            /** Format: double */
+            total: number;
+            /** Format: int32 */
+            count: number;
+            parts: components["schemas"]["SalesPartDto"][];
+        };
+        SalesPartDto: {
+            /** Format: int32 */
+            userId: null | number;
+            /** Format: double */
+            total: number;
+            /** Format: int32 */
+            count: number;
+        };
         SaveContentArticleRequest: {
             /** Format: int32 */
             revision: number;
@@ -15556,6 +15899,18 @@ export interface components {
         SetEmbroideryMockupInput: {
             /** Format: int32 */
             mediaFileId: null | number;
+        };
+        SetManagerPayrollDaysRequest: {
+            /** Format: int32 */
+            workDays: number;
+            managers: components["schemas"]["ManagerWorkedDaysRequest"][];
+        };
+        SetManagerPayrollRatesRequest: {
+            fromMonth: string;
+            /** Format: double */
+            commissionPercent: number;
+            /** Format: double */
+            fixedAmount: number;
         };
         SetPayrollEmbroideryInput: {
             /** Format: int32 */
@@ -27338,6 +27693,37 @@ export interface operations {
             };
         };
     };
+    getMonthSales: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthSalesDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getCustomerCalls: {
         parameters: {
             query?: {
@@ -28079,6 +28465,257 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShippingStatusDto"];
+                };
+            };
+        };
+    };
+    getManagerPayrollRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagerPayrollRatesDto"][];
+                };
+            };
+        };
+    };
+    setManagerPayrollRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetManagerPayrollRatesRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    cancelManagerPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createManagerPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateManagerPayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getManagerPayoutOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutChoices"];
+                };
+            };
+        };
+    };
+    getManagerPayrollMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagerPayrollMonthDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setManagerPayrollDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetManagerPayrollDaysRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

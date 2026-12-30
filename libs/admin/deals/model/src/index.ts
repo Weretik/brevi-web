@@ -38,6 +38,7 @@ export {
   emptyDealForm,
   validateDealForm,
 } from './forms/deal-form';
+export { markPrepaid, prepaymentMonthHint } from './forms/deal-prepayment';
 export type { DealProductChoice } from './forms/deal-lines';
 export { emptyDealLine, productDealLine } from './forms/deal-lines';
 export { matchDealResponsible } from './forms/deal-responsible';
@@ -48,4 +49,11 @@ export {
   dealLineSum,
   parseDealNumber,
 } from './forms/deal-sums';
+export type {
+  MonthSale,
+  MonthSales,
+  SalesManager,
+  SalesMonth,
+  SalesMonthPart,
+} from './entities/month-sales';
 export { dealResultLabel, dealResults } from './entities/deal-result';

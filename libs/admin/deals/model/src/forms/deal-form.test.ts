@@ -31,6 +31,7 @@ const detail: DealDetail = {
   result: null,
   openedAt: '2026-12-01T09:30:00Z',
   closedAt: null,
+  prepaidOn: null,
   keepinCrmAgreementId: 7,
   comment: null,
   keepinCrmUpdatedAt: null,
@@ -93,6 +94,7 @@ describe('deal form', () => {
       stageName: 'Оплачено',
       openedAt: '2026-12-01T09:30:00Z',
       closedAt: null,
+      prepaidOn: null,
       total: 500,
       lines: [{ title: 'Куртка', sku: 'K-1', quantity: 2, price: 250 }],
     });

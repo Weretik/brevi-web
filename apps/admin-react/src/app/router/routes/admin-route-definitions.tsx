@@ -5,6 +5,7 @@ import { createDashboardRoutes } from '@admin/dashboard/feature';
 import { dealsRoutes } from '@admin/deals/feature';
 import { createEmbroideryRoutes } from '@admin/embroidery/feature';
 import { createLeadsRoutes, myDayPath } from '@admin/leads/feature';
+import { managerPayrollRoutes } from '@admin/manager-payroll/feature';
 import { mediaRoutes } from '@admin/media/feature';
 import {
   createProductionOrderRoutes,
@@ -86,6 +87,7 @@ export const adminRouteDefinitions = [
   }),
   ...leadsRoutes,
   ...dealsRoutes,
+  ...managerPayrollRoutes,
   ...productsRoutes,
   ...remindersRoutes,
   ...mediaRoutes,

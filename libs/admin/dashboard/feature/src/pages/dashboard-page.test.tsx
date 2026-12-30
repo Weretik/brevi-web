@@ -122,6 +122,48 @@ vi.mock('@admin/production/data-access', () => ({
         };
   },
 }));
+const salesMonths: string[] = [];
+const sale = (dealId: string, title: string, managerId: number, managerName: string) => ({
+  dealId,
+  title,
+  openedOn: '2026-12-03',
+  customerId: null,
+  customerName: 'ТОВ «Нива»',
+  managerId,
+  managerName,
+  stageName: 'В роботі',
+  amount: managerId * 1000,
+});
+vi.mock('@admin/deals/data-access', () => ({
+  useGetMonthSalesQuery: (month: string) => {
+    salesMonths.push(month);
+    return {
+      data: {
+        month,
+        total: 5000,
+        count: 2,
+        withoutPrepayment: 3,
+        managers: [
+          { userId: 2, name: 'Вадим', total: 2000, count: 1 },
+          { userId: 3, name: 'Настя', total: 3000, count: 1 },
+        ],
+        months: [
+          { month: '2026-01', total: 0, count: 0, parts: [] },
+          {
+            month: '2026-12',
+            total: 5000,
+            count: 2,
+            parts: [{ userId: 3, total: 3000, count: 1 }],
+          },
+        ],
+        sales: [sale('d-1', 'Куртки', 2, 'Вадим'), sale('d-2', 'Халати', 3, 'Настя')],
+      },
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    };
+  },
+}));
 vi.mock('@admin/leads/data-access', () => ({
   useGetLeadStatsQuery: (_: unknown, options: { skip: boolean }) =>
     options.skip
@@ -389,6 +431,32 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('region', { name: 'Дошка цеху' })).toBeVisible();
     expect(screen.queryByRole('region', { name: 'Не вистачає тканини' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Фурнітура до замовлення' })).toBeNull();
+  });
+
+  it('shows the month sales to whoever sees «Угоди», with the filter and the months (DEAL-004)', () => {
+    renderFor('desk-sales', 'deals');
+
+    const block = screen.getByRole('region', { name: 'Продажі за місяць' });
+    expect(within(block).getByRole('link', { name: 'Куртки' })).toHaveAttribute(
+      'href',
+      '/crm/deals?deal=d-1',
+    );
+    expect(within(block).getByText('Не враховано без «Дати передоплати»: 3 угоди.')).toBeVisible();
+
+    fireEvent.click(within(block).getByRole('button', { name: 'Настя' }));
+    expect(within(block).queryByRole('link', { name: 'Куртки' })).toBeNull();
+    expect(within(block).getByRole('link', { name: 'Халати' })).toBeVisible();
+
+    fireEvent.click(within(block).getByRole('button', { name: /^Січень 2026/ }));
+    expect(salesMonths.at(-1)).toBe('2026-01');
+    fireEvent.click(within(block).getByRole('button', { name: 'Попередній місяць' }));
+    expect(salesMonths.at(-1)).toBe('2025-12');
+  });
+
+  it('hides the month sales without «Угоди»', () => {
+    renderFor('desk-sales', 'desk-main', 'quotes');
+
+    expect(screen.queryByRole('region', { name: 'Продажі за місяць' })).toBeNull();
   });
 
   it('gives a manager their day: calls, burning tasks, own КП and own orders in the workshop', () => {

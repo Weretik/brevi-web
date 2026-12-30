@@ -1,4 +1,4 @@
-import { dealResults } from '@admin/deals/model';
+import { dealResults, markPrepaid, prepaymentMonthHint } from '@admin/deals/model';
 import { ReferenceFormSection } from '@admin/references/ui';
 import { Box, MenuItem, TextField } from '@mui/material';
 
@@ -9,7 +9,10 @@ import type { DealFormValues } from '@admin/deals/model';
 
 const twoColumns = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } };
 
-/** Funnel, stage (only from «Етапи угод», DEAL-003 D2), result and the dates of a deal. */
+/**
+ * Funnel, stage (only from «Етапи угод», DEAL-003 D2), result and the dates of a deal; the first prepayment date
+ * moves «Відкрита» to the same day (DEAL-004 R-02).
+ */
 export function DealStageFields({ editor }: { editor: DealEditor }) {
   const { values, errors, saving, names } = editor;
   const set = (patch: Partial<DealFormValues>) => editor.change({ ...values, ...patch });
@@ -58,7 +61,20 @@ export function DealStageFields({ editor }: { editor: DealEditor }) {
           ))}
           {!knownResult && <MenuItem value={values.result}>{values.result}</MenuItem>}
         </TextField>
-        <Box />
+        <TextField
+          type="date"
+          label="Дата передоплати"
+          value={values.prepaidOn}
+          disabled={saving}
+          error={Boolean(errors.prepaidOn)}
+          helperText={
+            errors.prepaidOn ??
+            prepaymentMonthHint(values) ??
+            'Без неї угода не входить у продажі та зарплату менеджера'
+          }
+          slotProps={{ inputLabel: { shrink: true } }}
+          onChange={(event) => editor.change(markPrepaid(values, event.target.value))}
+        />
         <TextField
           type="date"
           label="Відкрита"

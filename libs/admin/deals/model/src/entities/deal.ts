@@ -22,6 +22,8 @@ export interface DealSummary {
   result: string | null;
   openedAt: string;
   closedAt: string | null;
+  /** «Дата передоплати» (DEAL-004, `yyyy-mm-dd`); null while the deal is not a sale yet. */
+  prepaidOn: string | null;
   /** Set for a deal imported from KeepinCRM; null for a deal made in Brevi. */
   keepinCrmAgreementId: number | null;
 }
@@ -93,6 +95,7 @@ export interface DealInput {
   result: string | null;
   openedAt: string | null;
   closedAt: string | null;
+  prepaidOn: string | null;
   lines: DealLineInput[];
 }
 

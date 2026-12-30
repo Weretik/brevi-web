@@ -59,8 +59,16 @@ Statuses use `success`, `warning`, `error`, and `info`: `.main` is the text and 
 | `error`   | `#B42318` / `#FDE9E7`    | `#FF8A80` / `#2E1513`   | Відмова, прострочено            |
 | `info`    | `#175CD3` / `#E6EEFC`    | `#8DB4FF` / `#141F33`   | Надіслано, у роботі             |
 
+Chart series (`palette.chart`, used as `chart.first` … `chart.other`), a fixed order checked for color blindness on the card surface; a person keeps one color in every month and filter, and `other` is for the rest:
+
+| Theme | `first`   | `second`  | `third`   | `fourth`  | `other`   |
+| ----- | --------- | --------- | --------- | --------- | --------- |
+| Light | `#FD9600` | `#2F6DB5` | `#1BAF7A` | `#4A3AA7` | `#8C8C86` |
+| Dark  | `#C98500` | `#3987E5` | `#199E70` | `#9085E9` | `#7C7C85` |
+
 Rules:
 
+- A chart has a legend, a tooltip and the same figures in text or a table beside it; example: «Продажі за місяць» on «Робочий стіл».
 - `#FD9600` on white is about 2:1, so orange text always uses `primary.dark`. Text on an orange fill is graphite (`primary.contrastText`), never white.
 - One orange action per area. Orange marks the main action, the active menu item, progress bars, and one highlighted value; it is not decoration.
 - Status colors mark state only. A status always has a text label, never color alone.

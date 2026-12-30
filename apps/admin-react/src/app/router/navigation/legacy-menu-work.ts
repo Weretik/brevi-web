@@ -36,6 +36,13 @@ export const workGroups: readonly LegacyNavigationGroup[] = [
         access: 'counterparties',
       },
       { id: 'deals', label: 'Угоди', path: '/crm/deals', access: 'deals' },
+      // No role has it by default: only the director (MPAY-001 R-11).
+      {
+        id: 'manager-payroll',
+        label: 'Зарплата менеджерів',
+        path: '/crm/manager-payroll',
+        access: 'manager-payroll',
+      },
     ],
   },
   {
