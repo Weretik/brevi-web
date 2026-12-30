@@ -38,6 +38,7 @@ section are in [sections/](sections/).
   requests** (`SiteRequests`), **embroidery price** (`Embroidery`), mailboxes (`Mailboxes`).
 - **Deals** («Угоди», `Deals`): KeepinCRM agreements with client, stage, total and lines.
 - **Calls** (`Telephony`): Binotel calls matched to clients by phone.
+- **Letters** (`Correspondence`): work Gmail letters matched to clients and leads by e-mail.
 
 ## Production («Швейний цех»)
 
